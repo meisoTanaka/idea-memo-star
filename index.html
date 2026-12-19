@@ -11,27 +11,29 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
 <style>
   :root{
-    --bg:#f4f2ee; --ink:#3d4a56; --muted:#8494a0; --card:#ffffff;
+    --bg:#d9eaf8; --ink:#3d4a56; --muted:#8494a0; --card:#ffffff;
     --line:#dde3e6; --accent:#5f8fb4; --accent-ink:#ffffff;
     --sans:"Noto Sans JP","Hiragino Sans","Yu Gothic UI",system-ui,sans-serif;
   }
   *{box-sizing:border-box}
-  html{-webkit-text-size-adjust:100%}
+  html{-webkit-text-size-adjust:100%; height:100%; background:#ffffff}
   body{
-    margin:0; height:100dvh; display:flex; flex-direction:column;
+    margin:0; height:100%; min-height:100dvh; display:flex; flex-direction:column;
     color:var(--ink); background:var(--bg);
     font-family:var(--sans);
     -webkit-tap-highlight-color:transparent; overflow:hidden;
   }
   .room-wrap{position:relative; flex:1; min-height:0; touch-action:none}
   .room{position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none}
-  .head{position:absolute; top:16px; left:18px; z-index:3; pointer-events:none}
-  .head h1{margin:0; font-size:19px; font-weight:700; letter-spacing:.04em; line-height:1.2}
-  .head p{margin:3px 0 0; font-size:11.5px; color:var(--muted)}
+  /* small chip in the corner, clear of the room art, like the garden */
+  .head{position:absolute; top:10px; left:10px; z-index:3; pointer-events:none;
+    display:flex; flex-wrap:wrap; align-items:baseline; gap:1px 8px; max-width:min(198px,58vw);
+    padding:6px 11px 7px; border-radius:14px; background:rgba(255,255,255,.78); backdrop-filter:blur(4px)}
+  .head h1{margin:0; font-size:15px; font-weight:700; letter-spacing:.03em; line-height:1.25}
+  .head p{margin:0; flex-basis:100%; font-size:10px; color:var(--muted); line-height:1.45}
   .head .count{
-    display:flex; flex-wrap:wrap; align-items:center; gap:3px 5px;
-    margin-top:8px; max-width:min(330px,64vw);
-    font-size:11.5px; color:var(--muted); line-height:1.5;
+    display:flex; align-items:center; gap:3px 5px;
+    font-size:11px; color:var(--muted); line-height:1.5;
   }
   .head .count b{color:var(--ink); font-size:13px}
   .copy-icon{
@@ -56,22 +58,20 @@
     box-shadow:0 6px 20px rgba(51,80,94,.2); pointer-events:none; white-space:nowrap;
   }
 
-  /* one neat bottom bar */
+  /* one neat bottom bar, flat against the screen edge like the garden */
   .bar{
-    position:relative; z-index:5;
+    position:relative; z-index:5; background:rgba(255,255,255,.97);
     padding:10px 12px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   }
   .bar-card{
-    max-width:860px; margin:0 auto; padding:10px 12px;
-    background:rgba(255,255,255,.94); border:1px solid var(--line); border-radius:20px;
-    box-shadow:0 8px 28px rgba(51,80,94,.08);
-    display:grid; gap:8px;
+    max-width:860px; margin:0 auto; padding:0;
+    display:grid; gap:6px;
   }
   .bar-card>*{min-width:0}
   .bar-row{display:flex; align-items:center; gap:8px; min-width:0}
   form{display:flex; gap:8px; flex:1; min-width:0; width:100%; align-items:stretch}
   textarea{
-    flex:1 1 auto; width:100%; min-width:0; min-height:78px; padding:14px 16px;
+    flex:1 1 auto; width:100%; min-width:0; min-height:60px; padding:12px 16px;
     border:1.5px solid var(--line); border-radius:14px; resize:none;
     background:#f5f9f9; color:var(--ink); font:inherit; font-size:16px; line-height:1.55; outline:none;
   }
@@ -115,15 +115,17 @@
   .status{margin:10px 2px 0; font-size:12.5px; color:var(--muted); min-height:1.3em}
   @media (min-width:561px){ .meta{flex-wrap:nowrap} }
   @media (max-width:560px){
-    .head{top:12px; left:14px}
+    .head{top:10px; left:10px}
     .copy-icon{top:10px; right:10px}
-    form{flex-direction:column}
-    textarea{min-height:84px}
-    form button[type="submit"]{width:100%; min-height:50px}
-    .meta{flex-direction:column; align-items:stretch; gap:8px}
-    .meta details{width:100%}
-    .meta summary{width:100%; min-height:44px; justify-content:center; padding:0 11px}
-    .json-box{left:0; right:0; width:100%}
+    .bar{padding:8px 10px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .bar-card{gap:6px}
+    form{flex-direction:row}
+    textarea{height:54px; min-height:54px; padding:13px 14px}
+    form button[type="submit"]{width:auto; min-height:54px; padding:0 24px}
+    .meta{flex-direction:row; justify-content:flex-end; gap:8px}
+    .meta details{width:auto}
+    .meta summary{width:auto; min-height:36px; justify-content:center; padding:0 13px}
+    .json-box{left:auto; right:0; width:min(320px,86vw)}
   }
 
   /* PNG fallback: when the clipboard refuses the image, the
@@ -160,15 +162,15 @@
     -webkit-user-select:none; user-select:none; -webkit-touch-callout:none}
   .drag-item *{touch-action:none}
   .drag-item .hit{fill:#ffffff; opacity:0; pointer-events:all}
-  .drag-item.dragging{cursor:grabbing; filter:drop-shadow(0 6px 8px rgba(51,80,94,.4))}
-  .drag-item:hover,.drag-item:focus-visible{filter:drop-shadow(0 3px 5px rgba(51,80,94,.35))}
+  .drag-item.dragging{cursor:grabbing}
+  .drag-item:focus-visible .hit{opacity:.1}
   .hoshi{animation:bob 5.5s ease-in-out infinite; transform-box:fill-box; transform-origin:center}
   .hoshi .glow{animation:pulse 3.6s ease-in-out infinite; transform-box:fill-box; transform-origin:center}
   /* メイスター idle: in place, never travelling — a soft
      breathing squash/stretch anchored at the feet with a
      slight side-to-side tilt, the face lagging a touch
-     behind the body, an occasional blink, and the ground
-     shadow breathing with it. The ear/foot tips are part of
+     behind the body, and an occasional blink. The ear/foot
+     tips are part of
      the one silhouette path, so they ride the body motion.
      Page CSS does not travel into the copied PNG, so the
      exported frame is the neutral pose. */
@@ -197,24 +199,21 @@
     93.5%{transform:scaleY(.1)}
     96%{transform:scaleY(1)}
   }
-  .meister-shadow{animation:meisterShadow 4.4s ease-in-out infinite;
-    transform-box:fill-box; transform-origin:center}
-  @keyframes meisterShadow{
-    0%,100%{transform:scale(1,1); opacity:.13}
-    22%,68%{transform:scale(1.045,1); opacity:.15}
-    45%,85%{transform:scale(.99,1); opacity:.12}
-  }
   /* held still while being dragged (the drag lift scales the
      whole visual instead) */
   .drag-item.dragging .meister-bob,.drag-item.dragging .meister-face,
-  .drag-item.dragging .meister-eyes,.drag-item.dragging .meister-shadow{
+  .drag-item.dragging .meister-eyes{
     animation-play-state:paused}
   @keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
   @keyframes pulse{0%,100%{opacity:.4; transform:scale(1)}50%{opacity:.8; transform:scale(1.18)}}
   .cloud{animation:drift 40s ease-in-out infinite alternate}
   @keyframes drift{from{transform:translateX(-7px)}to{transform:translateX(9px)}}
-  .curtain{animation:sway 7s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:top center}
-  @keyframes sway{from{transform:skewX(-1.1deg)}to{transform:skewX(1.3deg)}}
+  /* curtains stir a little in the breeze from the open
+     lower windows: a slow, quiet sway from the top edge,
+     the two sides slightly out of step */
+  .curtain{animation:sway 5.6s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:top center}
+  .curtain-late{animation-delay:-2.9s}
+  @keyframes sway{from{transform:skewX(-.9deg)}to{transform:skewX(2.1deg)}}
   .drop{animation:fall 1.1s linear infinite}
   .flake{animation:fall 3.2s linear infinite}
   @keyframes fall{0%{transform:translateY(-6px); opacity:0}25%{opacity:.9}100%{transform:translateY(20px); opacity:0}}
@@ -225,24 +224,18 @@
   .orb-glow{animation:pulse 4.2s ease-in-out infinite; transform-box:fill-box; transform-origin:center}
   @media (prefers-reduced-motion: reduce){
     .hoshi,.hoshi .glow,.meister-bob,.meister-face,.meister-eyes,
-    .meister-shadow,.cloud,.curtain,.drop,.flake,
+    .cloud,.curtain,.drop,.flake,
     .obj-new,.ripple-ring,.orb-glow{animation:none}
   }
 </style>
 </head>
 <body>
   <div class="room-wrap" id="roomWrap">
-    <svg class="room" id="roomSvg" viewBox="15 30 870 805" preserveAspectRatio="xMidYMid meet" role="img"
-         aria-label="天井の高い淡い青い壁の広い部屋。左の壁に窓がひとつ、右の壁にも窓があり、白いシーツのベッドにメイスターが座っています。左に横長の棚、右に机と木の椅子、手前にソファとローテーブルがあり、ほしが部屋の外に浮かんで小さく光っています。メモ5つごとに小物がひとつ増え、小物とメイスターはドラッグで動かせます">
+    <svg class="room" id="roomSvg" viewBox="50 -30 800 880" preserveAspectRatio="xMidYMid meet" role="img"
+         aria-label="画面の端まで淡い青い壁と木の床が広がる部屋。右の壁の高いところに格子のない横長のフィックス窓があり、太陽はそこから見えます。左の壁と右の壁の下の方の窓は引き違いで開いていて、カーテンが少し揺れています。白いシーツのベッドにメイスターが座っています。左に横長の棚、右に机と木の椅子、手前に大きくソファとローテーブルがあり、右手前には観葉植物が常設されていて（12月1日から25日まではクリスマスツリーになります）、ほしが部屋の中に浮かんで小さく光っています。メモ5つごとに小物がひとつ増え、小物とメイスターはドラッグで動かせます">
       <defs>
-        <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#faf8f4"/><stop offset="1" stop-color="#eceee9"/>
-        </linearGradient>
-        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop id="skyTop" offset="0" stop-color="#a5d8f2"/>
-          <stop id="skyBottom" offset="1" stop-color="#e2f4fc"/>
-        </linearGradient>
         <radialGradient id="lampGrad"><stop offset="0" stop-color="#eed9a4" stop-opacity=".55"/><stop offset="1" stop-color="#eed9a4" stop-opacity="0"/></radialGradient>
+        <clipPath id="winClipFix"><polygon points="510,-14.4 710,77.6 710,213.6 510,121.6"/></clipPath>
         <clipPath id="winClipL1"><polygon points="326,232.6 254,265.8 254,374.6 326,341.4"/></clipPath>
         <clipPath id="winClip2"><polygon points="754,315.4 826,348.6 826,457.4 754,424.2"/></clipPath>
         <linearGradient id="meisterGrad" x1="0.2" y1="1" x2="0.85" y2="0">
@@ -251,7 +244,7 @@
           <stop offset="1" stop-color="#FFD0B4"/>
         </linearGradient>
       </defs>
-      <rect x="-1600" y="-1600" width="4200" height="4200" fill="url(#bgGrad)"/>
+      <rect x="-1600" y="-1600" width="4200" height="4200" fill="#d9eaf8"/>
       <g id="roomGeo"><g id="built"></g></g>
       <g id="objects"></g>
       <g id="ripples"></g>
@@ -265,7 +258,6 @@
         <circle class="hit" cx="0" cy="-44" r="76" fill="transparent" fill-opacity="0" opacity="0"/>
         <g class="item-visual" transform="scale(1)">
         <g transform="scale(.13) translate(-353 -1902)">
-        <ellipse class="meister-shadow" cx="353" cy="1896" rx="190" ry="26" fill="#33505e" opacity=".13"/>
         <g class="meister-bob">
           <path fill="url(#meisterGrad)" stroke="url(#meisterGrad)" stroke-width="16" stroke-linejoin="round"
             d="M300 1235
@@ -303,9 +295,10 @@
         </g>
       </g>
 
-      <!-- ほし, floating outside the room above the right wall,
-           glowing on its own — not hung from anything -->
-      <g id="hoshiPos" transform="translate(712 108) scale(.62)"><g class="hoshi">
+      <!-- ほし, floating inside the room high on the right wall,
+           clear of the FIX window, glowing on its own — not
+           hung from anything -->
+      <g id="hoshiPos" transform="translate(758 86) scale(.62)"><g class="hoshi">
         <circle class="glow" cx="0" cy="0" r="20" fill="#f2e3ae" opacity=".5"/>
         <path d="M0 -17 L5.5 -4.5 L19 -3.5 L8.5 4.5 L12 17.5 L0 10 L-12 17.5 L-8.5 4.5 L-19 -3.5 L-5.5 -4.5 Z" fill="#f0d98c"/>
         <path d="M-5.5 1 q2 2 4 0 M2 1 q2 2 4 0" stroke="#8a6d1f" stroke-width="1.5" fill="none" stroke-linecap="round"/>
@@ -338,8 +331,8 @@
             <div class="json-actions">
               <button type="button" id="downloadBtn">JSONをダウンロード</button>
               <button type="button" id="copyBtn">JSONをコピー</button>
-              <label class="file-label" for="importFile">JSONを読み込む</label>
-              <input type="file" id="importFile" accept=".json,application/json" />
+              <button type="button" id="importBtn">JSONを読み込む</button>
+              <input type="file" id="importFile" />
               <button type="button" id="clearBtn" class="danger">部屋をまっさらに</button>
             </div>
             <p class="status" id="status" role="status"></p>
@@ -422,67 +415,265 @@
   function pick(rand, arr){ return arr[Math.floor(rand()*arr.length)]; }
   function f1(n){ return Math.round(n*10)/10; }
 
-  /* ---------- storage: same key, existing memos carry over ---------- */
-  var memos = [];
-  try{
-    var raw = localStorage.getItem(STORAGE_KEY);
-    if (raw){
-      var parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) memos = parsed.filter(function(m){ return m && typeof m.text === "string" && m.text.trim(); });
-    }
-  }catch(e){ memos = []; }
-  function save(){
-    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(memos)); }catch(e){}
+  /* ---------- storage: the trial's own keys, never clobbered ----------
+     Memos live in hakoniwa-memo-v1 (a plain array of
+     {date, text, kind} — the JSON format is unchanged) and
+     dragged item positions in hakoniwa-memo-v1-item-pos.
+     Recovery rules, after a build showed 0 memos on a phone
+     that had 200: every known key is read (the main key,
+     the brief multi-room trial's -rooms-v1, a backup copy,
+     and the previous app's idea-memo-star-v1), and their
+     memos are merged with duplicates dropped by date+text.
+     An empty or unreadable main key never hides memos that
+     survive in another key, nothing is written back on load
+     unless a merge actually recovered something, and save()
+     refuses to overwrite stored memos with fewer (or zero)
+     memos — it merges the stored ones back in instead.
+     The only way to empty the room is the explicit
+     "部屋をまっさらに" button, which also drops the backup. */
+  var ROOMS_KEY = STORAGE_KEY + "-rooms-v1";
+  var POS_KEY = STORAGE_KEY + "-item-pos";
+  var POS_V2_KEY = STORAGE_KEY + "-pos-v2";
+  var BACKUP_KEY = STORAGE_KEY + "-backup-v1";
+  var OLD_KEY = "idea-memo-star-v1";
+  var CLEARED_KEY = STORAGE_KEY + "-cleared-v1";
+  var posIsV2 = false;
+  try{ posIsV2 = !!localStorage.getItem(POS_V2_KEY); }catch(e){}
+  function sanitizeMemos(list){
+    if (!Array.isArray(list)) return [];
+    var kindMap = { move:"movement", feeling:"feelings", make:"making" };
+    var out = [];
+    list.forEach(function(m){
+      if (!m || typeof m.text !== "string" || !m.text.trim()) return;
+      var date = typeof m.date === "string" && m.date ? m.date
+        : (m.ts ? new Date(m.ts).toISOString() : new Date(0).toISOString());
+      var kind = kindMap[m.kind] || m.kind;
+      out.push({ date:date, text:m.text, kind:KINDS[kind] ? kind : "other" });
+    });
+    return out;
   }
-  /* Migration from the previous public app (key idea-memo-star-v1):
-     copy its memos in, merging and deduping by date+text.
-     The old key is never modified or deleted. */
-  try{
-    var oldRaw = localStorage.getItem("idea-memo-star-v1");
-    if (oldRaw){
-      var oldParsed = JSON.parse(oldRaw);
-      var oldMemos = (oldParsed && Array.isArray(oldParsed.memos)) ? oldParsed.memos : [];
-      var kindMap = { move:"movement", feeling:"feelings", make:"making" };
-      var seen = {};
-      memos.forEach(function(m){ seen[(m.date||"")+"\n"+m.text]=true; });
+  /* One memo identity everywhere — load, save, import and
+     the displayed count all read the same deduped list.
+     Identity is date+text, with the date compared by the
+     instant it names (so "2026-01-01T00:00:00Z" and
+     "2026-01-01T00:00:00.000Z" are the same memo, not two)
+     and the text trimmed. The stored {date, text, kind}
+     values themselves are never rewritten. */
+  function memoKey(m){
+    var t = Date.parse(m.date);
+    return (isNaN(t) ? String(m.date || "") : t) + "|" + String(m.text).trim();
+  }
+  function dedupeMemos(list){
+    var seen = {}, out = [];
+    list.forEach(function(m){
+      var key = memoKey(m);
+      if (seen[key]) return;
+      seen[key] = true;
+      out.push(m);
+    });
+    return out;
+  }
+  /* a stored value may be the plain memo array, an
+     {app, memos:[...]} export object, or the multi-room
+     trial's {rooms:[{memos:[...]}]} — all read the same */
+  function extractMemos(parsed){
+    if (Array.isArray(parsed)) return sanitizeMemos(parsed);
+    if (!parsed || typeof parsed !== "object") return null;
+    if (Array.isArray(parsed.memos)) return sanitizeMemos(parsed.memos);
+    if (Array.isArray(parsed.rooms)){
+      var all = [];
+      parsed.rooms.forEach(function(room){
+        if (room && typeof room === "object")
+          all = all.concat(sanitizeMemos(room.memos));
+      });
+      return all;
+    }
+    return null;
+  }
+  function readStored(key){
+    var raw = null;
+    try{ raw = localStorage.getItem(key); }catch(e){ return { raw:null, memos:null, parsed:null }; }
+    if (!raw) return { raw:null, memos:null, parsed:null };
+    try{
+      var parsed = JSON.parse(raw);
+      return { raw:raw, memos:extractMemos(parsed), parsed:parsed };
+    }catch(e){
+      return { raw:raw, memos:null, parsed:null, broken:true };
+    }
+  }
+  function sanitizeItemPos(obj){
+    var out = {};
+    if (!obj || typeof obj !== "object") return out;
+    Object.keys(obj).forEach(function(k){
+      var pos = obj[k];
+      if (!pos || !isFinite(pos.x) || !isFinite(pos.y)) return;
+      if (pos.x < -200 || pos.x > 1100 || pos.y < -200 || pos.y > 1400) return;
+      out[k] = { x:pos.x, y:pos.y };
+    });
+    return out;
+  }
+  var memos = [], itemPos = {};
+  var loadNeedsSave = false;
+  (function loadSaved(){
+    var main = readStored(STORAGE_KEY);
+    var rooms = readStored(ROOMS_KEY);
+    var seen = {}, merged = [];
+    function addAll(list){
+      if (!list) return 0;
       var added = 0;
-      oldMemos.forEach(function(m){
-        if (!m || typeof m.text !== "string" || !m.text.trim()) return;
-        var date = m.date || (m.ts ? new Date(m.ts).toISOString() : new Date(0).toISOString());
-        var key = date+"\n"+m.text;
-        if (seen[key]) return;
-        seen[key]=true;
-        var kind = kindMap[m.kind] || m.kind;
-        memos.push({ date:date, text:m.text, kind: KINDS[kind] ? kind : detectKind(m.text) });
+      list.forEach(function(m){
+        var key = memoKey(m);
+        if (seen[key]){ loadNeedsSave = true; return; }
+        seen[key] = true;
+        merged.push(m);
         added++;
       });
-      if (added){
-        memos.sort(function(a,b){ return String(a.date).localeCompare(String(b.date)); });
-        save();
+      return added;
+    }
+    addAll(main.memos);
+    /* duplicates dropped from the main key (e.g. the same
+       200 memos stored twice) are written back cleaned, so
+       storage, the count and the items agree from now on */
+    /* the multi-room trial's memos merge back in even when
+       the main key already has some — but an empty rooms
+       entry must never replace the main key's memos */
+    if (addAll(rooms.memos)) loadNeedsSave = true;
+    var wasCleared = false;
+    try{ wasCleared = !!localStorage.getItem(CLEARED_KEY); }catch(e){}
+    if (!merged.length && !wasCleared){
+      /* main key empty, missing, or unreadable: recover
+         from the backup, the previous app's key, or any
+         other memo-shaped key this app may have used */
+      if (addAll(readStored(BACKUP_KEY).memos)) loadNeedsSave = true;
+      if (!merged.length && addAll(readStored(OLD_KEY).memos)) loadNeedsSave = true;
+      if (!merged.length){
+        try{
+          for (var i=0;i<localStorage.length;i++){
+            var k = localStorage.key(i);
+            if (!k || k === STORAGE_KEY || k === ROOMS_KEY ||
+                k === BACKUP_KEY || k === OLD_KEY || k === CLEARED_KEY) continue;
+            if (!/hakoniwa|inside-?room|idea-memo/i.test(k)) continue;
+            if (/pos/i.test(k)) continue;
+            if (addAll(readStored(k).memos)){ loadNeedsSave = true; break; }
+          }
+        }catch(e){}
+      }
+      if (main.broken && merged.length){
+        /* keep the unreadable original before replacing it */
+        try{ localStorage.setItem(BACKUP_KEY + "-raw", main.raw); }catch(e){}
       }
     }
-  }catch(e){}
-  /* dragged item positions, keyed by the item's 5-memo group */
-  var POS_KEY = STORAGE_KEY + "-item-pos";
-  var itemPos = {};
-  try{
-    var rawPos = localStorage.getItem(POS_KEY);
-    if (rawPos){
-      var parsedPos = JSON.parse(rawPos);
-      if (parsedPos && typeof parsedPos === "object"){
-        Object.keys(parsedPos).forEach(function(k){
-          var p = parsedPos[k];
-          if (!p || !isFinite(p.x) || !isFinite(p.y)) return;
-          /* items left sitting on the sofa back/seat go back to
-             their own place; メイスター may stay anywhere */
-          if (k !== "meister" && p.x > 315 && p.x < 555 && p.y > 465 && p.y < 610) return;
-          itemPos[k] = { x:p.x, y:p.y };
+    memos = merged;
+    if (rooms.raw && memos.length) loadNeedsSave = true;
+    try{
+      var rawPos = localStorage.getItem(POS_KEY);
+      if (rawPos) itemPos = sanitizeItemPos(JSON.parse(rawPos));
+    }catch(e){}
+    if (rooms.parsed && Array.isArray(rooms.parsed.rooms)){
+      rooms.parsed.rooms.forEach(function(room){
+        if (!room || typeof room !== "object") return;
+        var pos = sanitizeItemPos(room.itemPos);
+        Object.keys(pos).forEach(function(k){
+          if (!itemPos[k]) itemPos[k] = pos[k];
+        });
+      });
+    }
+  })();
+  /* Places saved while this trial was briefly a garden
+     (flagged pos-v2) come back onto the room floor by their
+     relative spot in the plot: garden point -> (u,v) ->
+     room floor point. Items that would land on the sofa
+     back/seat go back to their own place instead;
+     メイスター may stay anywhere. */
+  if (posIsV2){
+    Object.keys(itemPos).forEach(function(k){
+      var pos = itemPos[k];
+      var v = Math.max(0, Math.min(2, (pos.y - 145) / 480));
+      var t = v / 2, left = 105 - 75*t, width = 570 + 150*t;
+      var u = Math.max(0, Math.min(2, 2 * (pos.x - left) / width));
+      itemPos[k] = {
+        x:Math.round(450 + 200*(u - v)),
+        y:Math.round(400 + 92*(u + v))
+      };
+    });
+  }
+  Object.keys(itemPos).forEach(function(k){
+    var p = itemPos[k];
+    if (k !== "meister" && ((p.x > 270 && p.x < 580 && p.y > 555 && p.y < 845) ||
+        (p.x > 660 && p.y > 560))) delete itemPos[k]; /* sofa, and the corner plant */
+  });
+  function storedMemoCount(key){
+    var stored = readStored(key);
+    return stored.memos ? stored.memos.length : 0;
+  }
+  /* Returns true only when the memos really landed in
+     storage. Unless allowEmpty (the explicit clear button),
+     stored memos are merged back in first, so a save can
+     never shrink or zero out what is already saved; and
+     when there is nothing to save and nothing stored, the
+     stored value (even an unreadable one) is left alone. */
+  function save(allowEmpty){
+    try{
+      if (!allowEmpty){
+        memos = dedupeMemos(memos);
+        var seen = {};
+        memos.forEach(function(m){ seen[memoKey(m)] = true; });
+        [STORAGE_KEY, ROOMS_KEY, BACKUP_KEY].forEach(function(key){
+          var stored = readStored(key);
+          if (!stored.memos) return;
+          stored.memos.forEach(function(m){
+            var k = memoKey(m);
+            if (!seen[k]){ seen[k] = true; memos.push(m); }
+          });
+        });
+        if (!memos.length){
+          if (storedMemoCount(BACKUP_KEY) > 0) return false;
+          return false; /* nothing anywhere: write nothing */
+        }
+        memos.sort(function(a,b){
+          return String(a.date) < String(b.date) ? -1 :
+                 String(a.date) > String(b.date) ? 1 : 0;
         });
       }
-    }
-  }catch(e){ itemPos = {}; }
-  function saveItemPos(){
-    try{ localStorage.setItem(POS_KEY, JSON.stringify(itemPos)); }catch(e){}
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(memos));
+      if (Object.keys(itemPos).length || allowEmpty)
+        localStorage.setItem(POS_KEY, JSON.stringify(itemPos));
+      if (memos.length){
+        /* the merge above already pulled every unique stored
+           memo into memos, so the backup can safely become
+           the same deduped list — a backup holding the same
+           memos twice is cleaned instead of kept forever */
+        try{ localStorage.setItem(BACKUP_KEY, JSON.stringify(memos)); }catch(e){}
+      }
+      if (allowEmpty && !memos.length){
+        localStorage.removeItem(BACKUP_KEY);
+        localStorage.removeItem(BACKUP_KEY + "-raw");
+        /* remember the explicit clear, so recovery from an
+           older key does not resurrect the memos next load */
+        localStorage.setItem(CLEARED_KEY, "1");
+      }
+      if (memos.length) localStorage.removeItem(CLEARED_KEY);
+      localStorage.removeItem(ROOMS_KEY);
+      localStorage.removeItem(POS_V2_KEY);
+      return true;
+    }catch(e){ return false; }
+  }
+  function saveItemPos(allowEmpty){
+    try{
+      if (!Object.keys(itemPos).length && !allowEmpty){
+        var raw = localStorage.getItem(POS_KEY);
+        if (raw && Object.keys(sanitizeItemPos(JSON.parse(raw))).length)
+          return false; /* never zero out saved places */
+      }
+      localStorage.setItem(POS_KEY, JSON.stringify(itemPos));
+      return true;
+    }catch(e){ return false; }
+  }
+  /* persist only an actual recovery/merge — a plain load
+     writes nothing, so it cannot overwrite saved memos */
+  if (loadNeedsSave && memos.length) save();
+  else if (posIsV2 && saveItemPos(true)){
+    try{ localStorage.removeItem(POS_V2_KEY); }catch(e){}
   }
 
   /* iso floor point: u toward the right wall, v toward the left wall,
@@ -492,15 +683,18 @@
   function pts(list){ return list.map(function(p){ return f1(p[0]) + "," + f1(p[1]); }).join(" "); }
   function polyP(list, fill, extra){ return poly(pts(list), fill, extra); }
 
-  /* ---------- the room: one wide, flat floor, high ceiling ----------
-     Pale blue walls, light wood floor, one 4-pane window on the
-     left wall and one on the right wall above the desk,
-     white-sheet bed. No stairs, no loft. A long empty shelf
-     stands along the left wall, clear of the window and the
-     bed; a desk with a wooden chair stands along the right
-     wall; the sofa and its low table are in front from the
-     start, on a rug. The only things memos add are the small
-     draggable items; every fixed piece is initial furniture. */
+  /* ---------- the room: walls and floor to the screen edges ----------
+     Pale blue walls, light wood floor, a high FIX window on
+     the right wall with the sun in it, a 4-pane window on
+     the left wall and one lower on the right wall above the
+     desk, white-sheet bed. No stairs, no loft. A long empty
+     shelf stands along the left wall, clear of the window
+     and the bed; a desk with a wooden chair stands along
+     the right wall; the sofa and its low table sit well
+     into the foreground from the start, on a wide rug, so
+     the enlarged frame is used largely. The only things
+     memos add are the small draggable items; every fixed
+     piece is initial furniture. */
   var INK = "#b9cdd8", WOOD = "#f0dcbc", WOOD2 = "#e6c99e";
   function rect(x,y,w,h,fill,rx,extra){
     return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (rx||0) +
@@ -519,22 +713,44 @@
     var r = hashStr(dateKey) % 9;
     var precip = r < 2, cloudy = r === 2;
     var snowy = month === 12 || month === 1 || month === 2;
-    var skyTop = document.getElementById("skyTop"), skyBottom = document.getElementById("skyBottom");
-    if (skyTop && skyBottom){
-      skyTop.setAttribute("stop-color", precip ? "#9fb4c0" : cloudy ? "#b8c8d2" : "#a5d8f2");
-      skyBottom.setAttribute("stop-color", precip ? "#c9d8df" : cloudy ? "#dfe9ed" : "#e2f4fc");
-    }
-    return { precip:precip, cloudy:cloudy, snowy:snowy, dateKey:dateKey };
+    /* one flat sky colour per weather — no gradient */
+    var sky = precip ? "#b3c7d1" : cloudy ? "#c3d6df" : "#b9e0f4";
+    return { precip:precip, cloudy:cloudy, snowy:snowy, dateKey:dateKey, sky:sky };
   }
-  function skyScene(wx, x, y, w, h, clipId, showSun){
-    var out = '<g clip-path="url(#' + clipId + ')">' + rect(x, y, w, h, "url(#skyGrad)");
+  /* one flat cloud: a single solid colour, a flat underside
+     and three round bumps on top — no gradient, no shadow,
+     no layered ellipses. The shapes share one fill, so they
+     read as one silhouette. */
+  function flatCloud(cx, cy, w, h, fill){
+    var yb = cy + h/2;
+    return '<g fill="' + fill + '">' +
+      '<rect x="' + f1(cx - w/2) + '" y="' + f1(yb - h*.48) + '" width="' + f1(w) +
+        '" height="' + f1(h*.48) + '" rx="' + f1(h*.2) + '"/>' +
+      '<circle cx="' + f1(cx - w*.24) + '" cy="' + f1(yb - h*.48) + '" r="' + f1(h*.36) + '"/>' +
+      '<circle cx="' + f1(cx + w*.04) + '" cy="' + f1(yb - h*.56) + '" r="' + f1(h*.46) + '"/>' +
+      '<circle cx="' + f1(cx + w*.31) + '" cy="' + f1(yb - h*.46) + '" r="' + f1(h*.31) + '"/></g>';
+  }
+  function skyScene(wx, x, y, w, h, clipId, showSun, fix){
+    var out = '<g clip-path="url(#' + clipId + ')">' + rect(x, y, w, h, wx.sky);
     if (showSun && !wx.precip && !wx.cloudy){
-      out += '<circle cx="' + (x+w*.7) + '" cy="' + (y+h*.26) + '" r="' + (w*.2) + '" fill="#eed9a4" opacity=".35"/>' +
-             '<circle cx="' + (x+w*.7) + '" cy="' + (y+h*.26) + '" r="' + (w*.12) + '" fill="#eed9a4"/>';
+      /* the one sun lives in the high FIX window on the right
+         wall, toward its back-corner (left) end where the
+         pane sits highest, sized to fit inside the pane.
+         Flat, like the cloud: one solid disc, no halo. */
+      var sunX = fix ? x + w*.18 : x + w*.7;
+      var sunY = fix ? y + h*.32 : y + h*.26;
+      var sunR = fix ? 15 : w*.12;
+      out += '<circle cx="' + f1(sunX) + '" cy="' + f1(sunY) + '" r="' + f1(sunR) + '" fill="#f2d492"/>';
     }
-    out += '<g class="cloud" fill="' + (wx.precip || wx.cloudy ? "#e4ecee" : "#ffffff") + '" opacity=".95">' +
-      '<ellipse cx="' + (x+w*.42) + '" cy="' + (y+h*.4) + '" rx="' + (w*.3) + '" ry="' + (h*.06) + '"/>' +
-      '<ellipse cx="' + (x+w*.62) + '" cy="' + (y+h*.34) + '" rx="' + (w*.22) + '" ry="' + (h*.05) + '"/></g>';
+    /* in the FIX pane the cloud drifts lower and toward the
+       front (right) end, clear of the sun; a small flat pill
+       cloud keeps it company. Both are the one solid colour. */
+    var cloudFill = wx.precip || wx.cloudy ? "#e8eff1" : "#ffffff";
+    out += '<g class="cloud">' +
+      flatCloud(x + w*(fix ? .62 : .46), y + h*(fix ? .56 : .4),
+                w*(fix ? .52 : .66), fix ? 27 : 17, cloudFill) +
+      flatCloud(x + w*(fix ? .82 : .68), y + h*(fix ? .38 : .62),
+                w*(fix ? .3 : .4), fix ? 17 : 12, cloudFill) + '</g>';
     if (wx.precip){
       var pr = rng(hashStr(wx.dateKey + "precip" + x));
       for (var k=0;k<18;k++){
@@ -551,11 +767,18 @@
     return out + '</g>';
   }
 
-  /* 4-pane windows: one on the left wall toward the back corner
-     (the single sun is in it), clear of the long shelf in front
-     of it, and one on the right wall above the desk */
+  /* High on the right wall, a long FIX window — one fixed
+     pane, no lattice, no curtains — and the single sun is
+     seen through it. Its top edge is raised well above the
+     4-pane windows' .34 top and the pane is taller than
+     before (t -.30 to .10), reaching up into the enlarged
+     frame. The usual 4-pane window stays on the left wall
+     toward the back corner, clear of the long shelf in
+     front of it, and one lower on the right wall above the
+     desk; neither of those carries a sun. */
   var WINDOWS = [
-    { side:"L", a0:.62, a1:.98, clip:"winClipL1", sun:true },
+    { side:"R", a0:.30, a1:1.30, t0:-.30, t1:.10, clip:"winClipFix", sun:true, fix:true },
+    { side:"L", a0:.62, a1:.98, clip:"winClipL1" },
     { side:"R", a0:1.52, a1:1.88, clip:"winClip2" }
   ];
   function wallPt(side, a, t){
@@ -563,18 +786,45 @@
                         : [450 + 200*a, 60 + 92*a + 340*t];
   }
   function windowShape(w){
-    return [wallPt(w.side,w.a0,.34), wallPt(w.side,w.a1,.34),
-            wallPt(w.side,w.a1,.66), wallPt(w.side,w.a0,.66)];
+    var t0 = w.t0 == null ? .34 : w.t0, t1 = w.t1 == null ? .66 : w.t1;
+    return [wallPt(w.side,w.a0,t0), wallPt(w.side,w.a1,t0),
+            wallPt(w.side,w.a1,t1), wallPt(w.side,w.a0,t1)];
   }
   function drawWindow(w, tint, wx, curtains){
     var s = windowShape(w), am = (w.a0 + w.a1) / 2;
     var xs = s.map(function(p){ return p[0]; }), ys = s.map(function(p){ return p[1]; });
     var h = skyScene(wx, Math.min.apply(null,xs), Math.min.apply(null,ys),
                      Math.max.apply(null,xs)-Math.min.apply(null,xs),
-                     Math.max.apply(null,ys)-Math.min.apply(null,ys), w.clip, w.sun);
+                     Math.max.apply(null,ys)-Math.min.apply(null,ys), w.clip, w.sun, w.fix);
+    if (w.fix){
+      /* one plain pane and a simple frame — no lattice,
+         nothing to open, no sheen over the flat sky */
+      h += polyP(s, "none", ' stroke="#f3e3c2" stroke-width="6" stroke-linejoin="round"');
+      return h;
+    }
+    /* the lower windows stand open, sliding-sash style: the
+       back half is clear open sky (a touch brighter, no
+       lattice, no glass), and its sash has slid over the
+       front half — drawn as a second frame a few px into
+       the room over the front pane, with a small handle by
+       the meeting rail. The breeze from the opening is
+       what stirs the curtains. */
+    h += polyP([wallPt(w.side,w.a0,.34),wallPt(w.side,am,.34),
+                wallPt(w.side,am,.66),wallPt(w.side,w.a0,.66)],
+               "#ffffff", ' opacity=".14"');
+    var c = wallPt(w.side,am,.50), d = wallPt(w.side,w.a1,.50);
+    h += line(c[0],c[1],d[0],d[1],"#f3e3c2",5);
+    var inward = w.side === "L" ? [5,2.5] : [-5,2.5];
+    var sash = [wallPt(w.side,am,.34),wallPt(w.side,w.a1,.34),
+                wallPt(w.side,w.a1,.66),wallPt(w.side,am,.66)]
+               .map(function(p){ return [p[0]+inward[0], p[1]+inward[1]]; });
+    h += polyP(sash, "#ffffff",
+               ' fill-opacity=".16" stroke="#f3e3c2" stroke-width="5" stroke-linejoin="round"');
     var a = wallPt(w.side,am,.34), b = wallPt(w.side,am,.66);
-    var c = wallPt(w.side,w.a0,.50), d = wallPt(w.side,w.a1,.50);
-    h += line(a[0],a[1],b[0],b[1],"#f3e3c2",5) + line(c[0],c[1],d[0],d[1],"#f3e3c2",5);
+    h += line(a[0],a[1],b[0],b[1],"#f3e3c2",6);
+    var h1 = wallPt(w.side,am+.025,.455), h2 = wallPt(w.side,am+.025,.545);
+    h += line(f1(h1[0]+inward[0]),f1(h1[1]+inward[1]),
+              f1(h2[0]+inward[0]),f1(h2[1]+inward[1]),"#c9a877",3.5);
     h += polyP(s, "none", ' stroke="#f3e3c2" stroke-width="7" stroke-linejoin="round"');
     if (curtains){
       var l1 = wallPt(w.side,w.a0,.32), l2 = wallPt(w.side,w.a0+.09,.32);
@@ -582,7 +832,7 @@
       var r1 = wallPt(w.side,w.a1-.09,.32), r2 = wallPt(w.side,w.a1,.32);
       var r3 = wallPt(w.side,w.a1,.68), r4 = wallPt(w.side,w.a1-.07,.68);
       h += '<g class="curtain">' + polyP([l1,l2,l3,l4], tint, ' opacity=".5"') + '</g>' +
-           '<g class="curtain">' + polyP([r1,r2,r3,r4], tint, ' opacity=".5"') + '</g>';
+           '<g class="curtain curtain-late">' + polyP([r1,r2,r3,r4], tint, ' opacity=".5"') + '</g>';
     }
     return h;
   }
@@ -599,13 +849,16 @@
     }
     return out + '</g>';
   }
-  /* one flat light-wood floor */
+  /* one flat light-wood floor, running past every edge of the
+     frame: the floor plane (u,v >= 0) is the wedge below the
+     two skirting rays from the back corner (450,400), so the
+     wedge polygon and the plank lines are drawn far beyond
+     the furniture and clipped to that wedge. No plate edge,
+     no floor thickness — the floor meets the screen edges. */
   function floorOnly(){
     var h = "";
-    h += polyP([P(0,2,0),P(2,2,0),[450,794],[50,610]], "#d9bd8f");
-    h += polyP([P(2,2,0),P(2,0,0),[850,610],[450,794]], "#cbb086");
-    h += polyP([P(0,0,0),P(2,0,0),P(2,2,0),P(0,2,0)], "#ecd9b4");
-    h += planks(0,2,0,2,0,"lvlC");
+    h += poly("-1600,1343 450,400 2600,1389 2600,2600 -1600,2600", "#ecd9b4");
+    h += planks(0,7,0,7,0,"lvlC");
     return h;
   }
 
@@ -707,10 +960,12 @@
     return h;
   }
 
-  /* rug under the sofa and low table, there from the start */
+  /* wide rug under the foreground sofa and low table, there
+     from the start, carried toward the viewer with them so
+     the enlarged frame's floor is used largely */
   function rug(tint){
-    var h = polyP([P(.66,.98,2),P(1.54,.98,2),P(1.54,1.88,2),P(.66,1.88,2)], tint, ' opacity=".30"');
-    h += polyP([P(.76,1.08,3),P(1.44,1.08,3),P(1.44,1.78,3),P(.76,1.78,3)], "#ffffff", ' opacity=".32"');
+    var h = polyP([P(1.14,1.46,2),P(2.22,1.46,2),P(2.22,2.54,2),P(1.14,2.54,2)], tint, ' opacity=".30"');
+    h += polyP([P(1.24,1.56,3),P(2.12,1.56,3),P(2.12,2.44,3),P(1.24,2.44,3)], "#ffffff", ' opacity=".32"');
     return h;
   }
 
@@ -723,7 +978,11 @@
      armrests, flush with the front, so there are no gaps or
      overhangs anywhere: base front, seat front and arm fronts
      tile one continuous front panel down to the short legs,
-     and the side faces tile the same way. */
+     and the side faces tile the same way. The whole sofa is
+     then shifted well toward the viewer (straight
+     down-screen) and scaled up, so it sits large in the
+     foreground of the enlarged frame, its front near the
+     bottom of the core view. */
   function sofa(tint){
     var TOP = "#cfe4d2", FRONT = "#a9c8ae", SIDE = "#8fb596";
     var CTOP = "#dcefe0", CFRONT = "#bcd8c0", CSIDE = "#a3c4a9";
@@ -736,7 +995,7 @@
     function seam(a,b){
       return line(f1(a[0]),f1(a[1]),f1(b[0]),f1(b[1]),SEAM,3,' opacity=".55"');
     }
-    var h = '<ellipse cx="424" cy="632" rx="146" ry="29" fill="#1d2b33" opacity=".12" transform="rotate(24 424 632)"/>';
+    var h = '<g transform="translate(0 139.6) translate(424 600) scale(1.24) translate(-424 -600)">';
     /* short wooden legs flush under the three visible corners */
     [[.74,1.36],[1.40,1.36],[1.42,1.06]].forEach(function(p){
       h += box(p[0],p[0]+.06,p[1],p[1]+.06,0,10,"#b5906a","#a87f55","#96754f");
@@ -762,13 +1021,14 @@
     h += seam(P(1.10,1.04,84),P(1.10,1.18,84));
     h += seam(P(1.10,1.18,50),P(1.10,1.42,50));
     h += seam(P(1.10,1.42,50),P(1.10,1.42,37));
-    return h;
+    return h + '</g>';
   }
 
   /* low wooden table in front of the sofa, there from the
-     start; its top takes earned items */
+     start; shifted toward the viewer with the sofa and
+     scaled up to match. Its top takes earned items */
   function lowTable(){
-    var h = '<ellipse cx="338" cy="656" rx="100" ry="22" fill="#1d2b33" opacity=".10" transform="rotate(24 338 656)"/>';
+    var h = '<g transform="translate(0 139.6) translate(338 656) scale(1.24) translate(-338 -656)">';
     [[.90,1.56],[1.30,1.56],[.90,1.76],[1.30,1.76]].forEach(function(p){
       var a = P(p[0],p[1],20), b = P(p[0],p[1],0);
       h += line(f1(a[0]),f1(a[1]),f1(b[0]),f1(b[1]),"#c9a877",7);
@@ -777,724 +1037,1054 @@
     h += polyP([P(1.34,1.80,18),P(1.34,1.52,18),P(1.34,1.52,26),P(1.34,1.80,26)], "#d3af7d");
     h += polyP([P(.86,1.80,18),P(1.34,1.80,18),P(1.34,1.80,26),P(.86,1.80,26)], "#dcbd8f");
     h += polyP([P(.86,1.52,26),P(1.34,1.52,26),P(1.34,1.80,26),P(.86,1.80,26)], "#f0d9ae");
-    return h;
+    return h + '</g>';
+  }
+
+
+  /* permanent houseplant well into the right foreground,
+     part of the initial furniture (not draggable, never
+     earned or cleared), drawn large and low so it sits in
+     front of the desk corner. Every year from Dec 1 to
+     Dec 25 (device-local date) the same pot holds a
+     Christmas tree instead; from Dec 26 it is the
+     houseplant again. Fill only — no outline, no vein or
+     branch lines, no ground shadow — and the pot is small:
+     the foliage is drawn after it and droops over its rim,
+     so the pot never sits on top of the leaves. The tree
+     is abstract: three soft scalloped tiers, a scattering
+     of plain round ornaments and one flat star. Floor
+     spots keep clear of x>640 here. */
+  function isChristmasTree(now){
+    now = now || new Date();
+    return now.getMonth() === 11 && now.getDate() <= 25;
+  }
+  function cornerPlant(){
+    /* local coords: origin at the centre of the small pot's
+       base, foliage rising to about y=-300; scaled up and
+       set low in the right foreground */
+    var h = '<g aria-hidden="true" transform="translate(742 858) scale(1.18)">';
+    /* the small pot first — plain body and rim, no band line,
+       no shading — so the foliage drawn later covers its top */
+    h += '<path d="M-25 -32 L25 -32 L19 -2 Q0 3 -19 -2Z" fill="#c98f7a"/>' +
+      '<rect x="-29" y="-42" width="58" height="11" rx="5.5" fill="#b57f6d"/>' +
+      '<ellipse cx="0" cy="-40" rx="23" ry="4.4" fill="#8a6a52"/>';
+    if (isChristmasTree()){
+      /* a short trunk out of the soil, behind the branches */
+      h += '<rect x="-7" y="-62" width="14" height="26" rx="5" fill="#96754f"/>';
+      /* three soft tiers, bottom first; each lower edge is a
+         row of scallops drooping over the tier below, the
+         lowest over the pot rim. No stroke, no branch lines. */
+      [[88, -152, -58, "#6f9e7c"], [68, -208, -114, "#7fae8c"],
+       [46, -258, -170, "#8ab596"]].forEach(function(t){
+        var half = t[0], top = t[1], bot = t[2], step = 2 * half / 5;
+        var d = "M0 " + top +
+          " Q" + f1(half * .62) + " " + f1((top + bot) / 2) + " " + half + " " + bot;
+        for (var i = 1; i <= 5; i++){
+          var x = half - i * step;
+          d += " Q" + f1(x + step / 2) + " " + (bot + 15) + " " + f1(x) + " " + bot;
+        }
+        d += " Q" + f1(-half * .62) + " " + f1((top + bot) / 2) + " 0 " + top + "Z";
+        h += '<path d="' + d + '" fill="' + t[3] + '"/>';
+      });
+      /* plain round ornaments only — no strings, caps,
+         highlights, garlands, bows or candy canes */
+      [[-34, -96, 8, "#cf8b8b"], [30, -88, 7.5, "#f2d492"],
+       [-58, -72, 7.5, "#e8a7b8"], [56, -70, 7, "#cf8b8b"], [2, -76, 7, "#fdf3d8"],
+       [-28, -142, 7.5, "#f2d492"], [30, -134, 8, "#cf8b8b"],
+       [-48, -120, 7, "#e8a7b8"], [48, -116, 6.5, "#fdf3d8"],
+       [24, -188, 7, "#e8a7b8"], [-26, -180, 6.5, "#f2d492"],
+       [0, -222, 6.5, "#cf8b8b"], [-14, -206, 6, "#fdf3d8"]
+      ].forEach(function(b){ h += aC(b[0], b[1], b[2], b[3]); });
+      /* one flat star on top */
+      h += aStar(0, -282, 20, "#eec25e");
+    } else {
+      /* houseplant: plain pointed leaves, no veins; the stems
+         are soft filled shapes mostly hidden behind the
+         leaves, and the front leaves droop over the rim */
+      function leaf(x, y, rx, ry, rot, c){
+        return '<g transform="translate(' + x + ' ' + y + ') rotate(' + rot + ')">' +
+          '<path d="M' + (-rx) + ' 0 Q0 ' + (-2 * ry) + ' ' + rx + ' 0 Q0 ' + (2 * ry) +
+          ' ' + (-rx) + ' 0Z" fill="' + c + '"/></g>';
+      }
+      h += aE(-26, -96, 5, 52, "#7a9a6d", 26) + aE(26, -96, 5, 52, "#7a9a6d", -26) +
+        aE(-15, -122, 5, 66, "#7a9a6d", 14) + aE(15, -122, 5, 66, "#7a9a6d", -14) +
+        aE(0, -132, 5, 78, "#7a9a6d") +
+        leaf(-54, -150, 46, 21, -42, "#7aa883") + leaf(54, -150, 46, 21, 42, "#8ab596") +
+        leaf(-36, -198, 42, 19, -58, "#8ab596") + leaf(36, -198, 42, 19, 58, "#7aa883") +
+        leaf(0, -226, 44, 24, -90, "#93b79b") +
+        leaf(-60, -104, 40, 18, -26, "#93b79b") + leaf(60, -104, 40, 18, 26, "#7aa883") +
+        /* front leaves last, drooping over the small pot's rim */
+        leaf(-40, -56, 38, 16, -18, "#7aa883") + leaf(40, -56, 38, 16, 18, "#8ab596") +
+        leaf(0, -64, 32, 15, 0, "#93b79b");
+    }
+    return h + '</g>';
   }
 
   function building(tint, total){
     var wx = weather();
     var h = '<defs>' +
-      '<clipPath id="lvlC"><polygon points="' + pts([P(0,0,0),P(2,0,0),P(2,2,0),P(0,2,0)]) + '"/></clipPath>' +
+      '<clipPath id="lvlC"><polygon points="-1600,1343 450,400 2600,1389 2600,2600 -1600,2600"/></clipPath>' +
       '</defs>';
-    h += '<ellipse cx="450" cy="822" rx="430" ry="26" fill="#e3e7e2"/>';
-    /* tall walls: left lighter, right slightly deeper */
-    h += poly("50,244 38,251 38,591 50,584", "#c4dcf2");
-    h += poly("850,244 862,251 862,591 850,584", "#a8c6e8");
-    h += poly("50,244 450,60 450,400 50,584", "#d9eaf8");
-    h += poly("450,60 850,244 850,584 450,400", "#b9d4f0");
-    h += line(50,244,450,60,"#ffffff",6) + line(450,60,850,244,"#ffffff",6);
-    h += line(450,62,450,400,"#ffffff",3,' opacity=".55"');
-    if (total) h += line(56,250,450,70,tint,5,' opacity=".3"') + line(450,70,844,250,tint,5,' opacity=".3"');
+    /* the two walls fill the whole frame above the skirting
+       rays from the back corner (450,400): left lighter, right
+       slightly deeper, meeting at the corner line. However the
+       viewBox is fitted to the screen, wall and floor meet
+       every screen edge — no plate, margin or frame. */
+    h += poly("-1600,-1600 450,-1600 450,400 -1600,1343", "#d9eaf8");
+    h += poly("450,-1600 2600,-1600 2600,1389 450,400", "#b9d4f0");
+    h += line(450,-1600,450,400,"#ffffff",3,' opacity=".55"');
     WINDOWS.forEach(function(w){ h += drawWindow(w, tint, wx, true); });
     h += floorOnly();
+    /* skirting along the wall bases, tinted by the dominant
+       memo kind once there are memos */
+    if (total){
+      h += line(-1600,1343,450,400,tint,8,' opacity=".3"') +
+           line(450,400,2600,1389,tint,8,' opacity=".3"');
+    }
+    h += line(-1600,1343,450,400,"#ffffff",3.4,' opacity=".55"') +
+         line(450,400,2600,1389,"#ffffff",3.4,' opacity=".55"');
     h += rug(tint);
     h += deskUnit(tint);
     h += bed(tint);
     h += shelfUnit(tint);
     h += sofa(tint);
     h += lowTable();
+    h += cornerPlant();
     return h;
   }
 
 /* ---------- small items: the memo decides ---------- */
-  function shadow(rx){ return '<ellipse cx="0" cy="2" rx="' + rx + '" ry="4.4" fill="#000000" opacity=".18"/>'; }
+  /* items cast no shadow: no ground ellipse under them,
+     and dragging lifts by scale alone, no drop shadow */
 
-  var DRAW = {
-    plant: function(rand,c){
-      var h = shadow(17) + '<path d="M-13 0 L-10 -21 L10 -21 L13 0 Q0 4 -13 0Z" fill="#c98f7a"/>' +
-        '<rect x="-12" y="-26" width="24" height="6.4" rx="3" fill="#b57f6d"/>';
-      for (var i=0;i<6;i++){
-        var a = -Math.PI/2 + (i-2.5)*.42 + (rand()-.5)*.2, len = 30 + rand()*26;
-        var ex = Math.cos(a)*len, ey = -24 + Math.sin(a)*len;
-        h += '<path d="M0 -24 Q' + f1(ex*.4) + ' ' + f1(-24+(ey+24)*.6) + ' ' + f1(ex) + ' ' + f1(ey) +
-             '" stroke="#7aa883" stroke-width="3.4" fill="none" stroke-linecap="round"/>' +
-             '<ellipse cx="' + f1(ex) + '" cy="' + f1(ey) + '" rx="11" ry="5.8" fill="' + c +
-             '" transform="rotate(' + Math.round(a*180/Math.PI) + ' ' + f1(ex) + ' ' + f1(ey) + ')"/>';
+  /* ---------- abstract items ----------
+     Each item is only a few flat shapes in one or two
+     colours (plus a cream/brown neutral): no highlights,
+     no shading, no small detail — just enough silhouette
+     to tell what it is, kept round and soft. */
+  var A_CREAM = "#fdf8ec", A_BROWN = "#a8895f", A_GREEN = "#8ab596",
+      A_DGREEN = "#7aa883", A_WHITE = "#ffffff",
+      /* the grey accent (eyes, wheels, lines) is a light
+         blue-grey, never near-black, so it sits quietly in
+         the pale room */
+      A_DARK = "#8ea2ab",
+      A_PINK = "#e8a7b8", A_GOLD = "#f2d492", A_RED = "#cf8b8b",
+      A_SKY = "#a9c9d8", A_POT = "#c98f7a";
+  /* Grey, black and dark achromatic item colours are lifted
+     to the room's pale tone: a lightness floor of .60 for
+     low-saturation colours (black becomes light grey), and
+     .52 for near-black colours of any hue, so small eye
+     dots are never true black either. Hue and saturation
+     are kept, and chromatic browns (wood, soil) are left
+     as they are. Applied to item drawings only — the room,
+     furniture and corner plant are untouched. */
+  function softenItemColors(svg){
+    if (typeof svg !== "string") return "";
+    return svg.replace(/#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g, function(hex){
+      var h = hex.slice(1);
+      if (h.length === 3) h = h[0]+h[0] + h[1]+h[1] + h[2]+h[2];
+      var r = parseInt(h.slice(0,2),16)/255,
+          g = parseInt(h.slice(2,4),16)/255,
+          b = parseInt(h.slice(4,6),16)/255;
+      var max = Math.max(r,g,b), min = Math.min(r,g,b), d = max - min;
+      var l = (max + min)/2;
+      var s = d === 0 ? 0 : d/(1 - Math.abs(2*l - 1));
+      var floor = s <= .25 ? .60 : (l <= .30 ? .52 : 0);
+      if (!floor || l >= floor) return hex;
+      var hue = 0;
+      if (d !== 0){
+        if (max === r) hue = ((g-b)/d) % 6;
+        else if (max === g) hue = (b-r)/d + 2;
+        else hue = (r-g)/d + 4;
+        hue *= 60; if (hue < 0) hue += 360;
       }
-      return h;
-    },
-    vase: function(rand,c){
-      var h = shadow(13) +
-        '<path d="M0 -21 Q-4 -34 -11 -42 M0 -21 Q1 -36 0 -45 M0 -21 Q5 -35 11 -43" stroke="#7aa883" stroke-width="3.2" fill="none" stroke-linecap="round"/>' +
-        '<ellipse cx="-7" cy="-31" rx="6.4" ry="3.4" fill="#8ab596" transform="rotate(-34 -7 -31)"/>' +
-        '<path d="M-9 0 Q-13 -14 -5.4 -22 L5.4 -22 Q13 -14 9 0 Q0 3.4 -9 0Z" fill="' + c + '"/>' +
-        '<path d="M-9 -6 Q0 -2.4 9 -6" fill="none" stroke="#ffffff" stroke-width="2.8" opacity=".55"/>';
-      [[-12,-47,"#f2c4ce"],[0,-52,"#ffffff"],[12,-48,"#f6d9a8"]].forEach(function(p){
-        for (var i=0;i<5;i++){
-          var a = i/5*Math.PI*2 - Math.PI/2;
-          h += '<circle cx="' + f1(p[0]+Math.cos(a)*6.4) + '" cy="' + f1(p[1]+Math.sin(a)*6.4) + '" r="5.4" fill="' + p[2] + '"/>';
-        }
-        h += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="3.6" fill="#e3c88f"/>';
-      });
-      return h;
-    },
-    snail: function(rand,c){
-      return shadow(20) +
-        '<ellipse cx="-1" cy="-5" rx="21" ry="6.4" fill="#e8d9b8"/>' +
-        '<circle cx="-7" cy="-20" r="14.5" fill="' + c + '"/>' +
-        '<path d="M-7 -20 m-9.4 0 a9.4 9.4 0 1 1 9.4 9.4 a6.2 6.2 0 1 0 -6.2 -6.2 a3.2 3.2 0 1 1 3.2 3.2" fill="none" stroke="#0000002e" stroke-width="2.8" stroke-linecap="round"/>' +
-        '<ellipse cx="-12" cy="-27" rx="4.6" ry="2.8" fill="#ffffff" opacity=".55" transform="rotate(-28 -12 -27)"/>' +
-        '<circle cx="16" cy="-13" r="6.6" fill="#e8d9b8"/>' +
-        '<path d="M14 -18 Q11 -26 7 -29 M19 -18 Q20 -27 24 -30" fill="none" stroke="#d9c49a" stroke-width="2.8" stroke-linecap="round"/>' +
-        '<circle cx="7" cy="-29" r="2.6" fill="' + c + '"/><circle cx="24" cy="-30" r="2.6" fill="' + c + '"/>' +
-        '<circle cx="18.4" cy="-14" r="1.5" fill="#4a3428"/>';
-    },
-    sprout: function(rand,c){
-      return shadow(14) +
-        '<path d="M-12 0 L-9.4 -18 L9.4 -18 L12 0 Q0 4 -12 0Z" fill="#c98f7a"/>' +
-        '<rect x="-13" y="-23.4" width="26" height="6.6" rx="3.2" fill="#b57f6d"/>' +
-        '<ellipse cx="0" cy="-23" rx="10" ry="2.7" fill="#8a6f4d"/>' +
-        '<path d="M0 -23 Q1 -34 0 -42" stroke="#7aa883" stroke-width="3.6" fill="none" stroke-linecap="round"/>' +
-        '<ellipse cx="-9.4" cy="-43" rx="10.4" ry="5.2" fill="' + c + '" transform="rotate(-32 -9.4 -43)"/>' +
-        '<ellipse cx="9.4" cy="-46" rx="10.4" ry="5.2" fill="#8ab596" transform="rotate(28 9.4 -46)"/>' +
-        '<circle cx="0" cy="-50" r="3.6" fill="#bcd3ac"/>';
-    },
-    hanging: function(rand,c){
-      var h = '<path d="M0 -34 L-14 -8 M0 -34 L14 -8 M0 -34 L0 -8" stroke="#b5906a" stroke-width="2.4"/>' +
-        '<circle cx="0" cy="-34" r="3" fill="#b5906a"/>' +
-        '<path d="M-14 -8 L14 -8 L10 8 Q0 13 -10 8Z" fill="#d2a184"/>' +
-        '<rect x="-14.6" y="-12" width="29.2" height="5.4" rx="2.6" fill="#b57f6d"/>';
-      for (var i=0;i<5;i++){
-        var x = -12 + i*6, len = 24 + rand()*28;
-        h += '<path d="M' + x + ' 4 Q' + f1(x+(rand()-.5)*10) + ' ' + f1(4+len*.6) + ' ' + f1(x+(rand()-.5)*8) +
-             ' ' + f1(4+len) + '" stroke="#7aa883" stroke-width="2.8" fill="none" stroke-linecap="round"/>';
-        for (var j=1;j<=3;j++){
-          h += '<circle cx="' + f1(x+(rand()-.5)*7) + '" cy="' + f1(4+len*j/3.4) + '" r="' + f1(3.6+rand()*1.8) + '" fill="' + c + '"/>';
-        }
-      }
-      return h + '<ellipse cx="0" cy="-12" rx="15" ry="8" fill="' + c + '"/>';
-    },
-    mushroom: function(rand,c){
-      return shadow(16) +
-        '<path d="M-6.4 0 L-4.4 -17 L4.4 -17 L6.4 0Z" fill="#f4ecd9"/>' +
-        '<path d="M-18 -15 Q0 -38 18 -15 Q0 -7.4 -18 -15Z" fill="#d99a8e"/>' +
-        '<circle cx="-7.4" cy="-21" r="3.2" fill="#ffffff" opacity=".9"/><circle cx="6.4" cy="-25" r="2.6" fill="#ffffff" opacity=".9"/>' +
-        '<circle cx="1" cy="-17.4" r="2" fill="#ffffff" opacity=".85"/>' +
-        '<path d="M10.4 0 L11.4 -9.4 L15.4 -9.4 L16.4 0Z" fill="#f4ecd9"/>' +
-        '<path d="M5.4 -8.4 Q13.4 -21 21.4 -8.4 Q13.4 -4.4 5.4 -8.4Z" fill="' + c + '"/>' +
-        '<circle cx="12" cy="-12.4" r="1.8" fill="#ffffff" opacity=".9"/>';
-    },
-
-    mug: function(rand,c){
-      return shadow(14) +
-        '<path d="M-4 -32 Q-8 -40 -4 -46 M5 -32 Q1 -40 5 -46" stroke="#ffffff" stroke-width="2.8" fill="none" stroke-linecap="round" opacity=".7"/>' +
-        '<path d="M11 -23 Q23 -21 21 -12 Q19 -4 11 -5" fill="none" stroke="' + c + '" stroke-width="4.4"/>' +
-        '<path d="M-12 -27 L12 -27 L10 -2 Q0 2 -10 -2Z" fill="' + c + '"/>' +
-        '<ellipse cx="0" cy="-27" rx="12" ry="3.6" fill="#8a5a3a"/>' +
-        '<circle cx="0" cy="-14" r="4.4" fill="#ffffff" opacity=".55"/>';
-    },
-    fruit: function(rand,c){
-      var cols = ["#d99a8e","#dfb083","#e3c88f","#b5c99b"], h = shadow(21);
-      [[-11,-14],[11,-14],[0,-24]].forEach(function(p){
-        h += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="10.5" fill="' + pick(rand,cols) + '"/>' +
-             '<path d="M' + p[0] + ' ' + (p[1]-10) + ' q2 -5 6 -6" stroke="#a8895f" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
-             '<ellipse cx="' + (p[0]-3.5) + '" cy="' + (p[1]-3.5) + '" rx="3.4" ry="2.2" fill="#ffffff" opacity=".5"/>';
-      });
-      return h + '<path d="M-24 -12 Q0 8 24 -12 L19 -2 Q0 6 -19 -2Z" fill="#cfa878"/>';
-    },
-    bread: function(rand,c){
-      return shadow(22) +
-        '<path d="M-24 -2 L-24 -15 Q-24 -29 -10 -29 L2 -29 Q14 -29 14 -15 L14 -2 Q-5 3 -24 -2Z" fill="#eec088"/>' +
-        '<path d="M-24 -15 Q-24 -29 -10 -29 L2 -29 Q14 -29 14 -15 Q-5 -9 -24 -15Z" fill="#e2a866"/>' +
-        '<path d="M-16 -22 q4.4 4 8.6 1 M-5 -25 q4.4 4 8.6 1" stroke="#c9853e" stroke-width="3.2" fill="none" stroke-linecap="round"/>' +
-        '<g transform="translate(15.4 0) rotate(7)">' +
-        '<rect x="-8.4" y="-21" width="16.8" height="21" rx="7.6" fill="#fdf3dd" stroke="#d9a05f" stroke-width="3.8"/>' +
-        '<circle cx="-2.6" cy="-12" r="1.5" fill="#e8d3ae"/><circle cx="3" cy="-7" r="1.3" fill="#e8d3ae"/></g>';
-    },
-    teapot: function(rand,c){
-      return shadow(19) +
-        '<path d="M16 -18 Q30 -20 28 -8 Q26 0 15 -2" fill="none" stroke="' + c + '" stroke-width="5"/>' +
-        '<path d="M-17 -16 L-30 -26 L-26 -12 Q-21 -8 -16 -9Z" fill="' + c + '"/>' +
-        '<ellipse cx="0" cy="-14" rx="19" ry="15" fill="' + c + '"/>' +
-        '<ellipse cx="0" cy="-28" rx="9" ry="3.6" fill="' + c + '"/>' +
-        '<circle cx="0" cy="-32" r="3.6" fill="#b5906a"/>' +
-        '<ellipse cx="-6" cy="-19" rx="6" ry="3.6" fill="#ffffff" opacity=".45"/>';
-    },
-    cake: function(rand,c){
-      return '<ellipse cx="0" cy="0" rx="21" ry="5.4" fill="#ffffff"/>' +
-        '<path d="M-15 -3 L13 -3 L13 -20 L-15 -12Z" fill="' + c + '"/>' +
-        '<path d="M-15 -12 L13 -20 L13 -24 L-15 -16Z" fill="#ffffff"/>' +
-        '<path d="M-15 -8 L13 -8" stroke="#ffffff" stroke-width="3.4" opacity=".8"/>' +
-        '<circle cx="6" cy="-27" r="5" fill="#cf8b8b"/>' +
-        '<path d="M6 -31 q3 -5 7 -5" stroke="#7aa883" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
-    },
-    jar: function(rand,c){
-      return shadow(14) +
-        '<rect x="-13" y="-32" width="26" height="32" rx="6" fill="#e9f2f0"/>' +
-        '<rect x="-10" y="-27" width="20" height="24" rx="4.4" fill="' + c + '"/>' +
-        '<path d="M-7.4 -28 L-7.4 -6" stroke="#ffffff" stroke-width="3" opacity=".6" stroke-linecap="round"/>' +
-        '<rect x="-8.4" y="-19.4" width="16.8" height="10.4" rx="2.2" fill="#fdf8ec"/>' +
-        '<circle cx="0" cy="-14.2" r="3.2" fill="#cf8b8b"/>' +
-        '<path d="M0 -17.4 q2.4 -3 5.4 -2.6" stroke="#7aa883" stroke-width="2.2" fill="none" stroke-linecap="round"/>' +
-        '<rect x="-14.4" y="-39" width="28.8" height="8.4" rx="3.4" fill="#c98f7a"/>' +
-        '<path d="M-8 -39 L-8 -30.6 M0 -39 L0 -30.6 M8 -39 L8 -30.6" stroke="#ffffff" stroke-width="2.6" opacity=".55"/>';
-    },
-
-    shoes: function(rand,c){
-      var h = "";
-      [-15,13].forEach(function(x,i){
-        h += '<g transform="translate(' + x + ' ' + (i?3:-3) + ') rotate(' + (i?7:-6) + ')">' +
-          '<path d="M-13 0 L-13 -9 Q-4 -13 3 -8 Q13 -4 15 0 Q0 4 -13 0Z" fill="' + c + '"/>' +
-          '<rect x="-14" y="-1" width="30" height="4.6" rx="2.3" fill="#fdf8ec"/>' +
-          '<path d="M-6 -9 L2 -6 M-3 -11 L5 -8" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/></g>';
-      });
-      return h;
-    },
-    map: function(rand,c,meta){
-      var dy = meta.side === "L" ? -24 : 24;
-      return '<polygon points="-24,' + (-dy/2) + ' 24,' + (dy/2) + ' 24,' + (dy/2+40) + ' -24,' + (-dy/2+40) + '" fill="#f2e3c2"/>' +
-        '<path d="M-16 ' + (-dy/2+30) + ' Q-4 ' + (dy/4+8) + ' 4 ' + (dy/4+22) + ' T16 ' + (dy/2+10) +
-        '" stroke="' + c + '" stroke-width="3" fill="none" stroke-dasharray="5 4" stroke-linecap="round"/>' +
-        '<circle cx="-16" cy="' + (-dy/2+30) + '" r="3.6" fill="#cf8b8b"/>' +
-        '<path d="M13 ' + (dy/2+4) + ' l6 6 M19 ' + (dy/2+4) + ' l-6 6" stroke="#cf8b8b" stroke-width="2.8" stroke-linecap="round"/>';
-    },
-    postcard: function(rand,c,meta){
-      var dy = meta.side === "L" ? -15 : 15;
-      return '<polygon points="-19,' + (-dy/2) + ' 19,' + (dy/2) + ' 19,' + (dy/2+27) + ' -19,' + (-dy/2+27) + '" fill="#fdf8ec"/>' +
-        '<circle cx="9" cy="' + (dy/4+8) + '" r="5" fill="' + c + '"/>' +
-        '<polygon points="-15,' + (-dy/2+23) + ' -4,' + (dy/4+9) + ' 3,' + (dy/4+17) + ' 9,' + (dy/4+11) + ' 15,' + (dy/2+23) + '" fill="#93b79b"/>';
-    },
-    bag: function(rand,c){
-      return shadow(18) +
-        '<path d="M-9 -29 Q-9 -46 0 -46 Q9 -46 9 -29" fill="none" stroke="#b5906a" stroke-width="4"/>' +
-        '<path d="M-17 -31 L17 -31 L14 0 Q0 4 -14 0Z" fill="' + c + '"/>' +
-        '<path d="M-17 -31 L17 -31 L16.2 -23.6 L-16.2 -23.6Z" fill="#000000" opacity=".1"/>' +
-        '<rect x="-9.4" y="-19" width="18.8" height="13.4" rx="3" fill="#ffffff" opacity=".5"/>' +
-        '<rect x="-9.4" y="-19" width="18.8" height="13.4" rx="3" fill="none" stroke="#00000026" stroke-width="2" stroke-dasharray="4 3"/>' +
-        '<circle cx="-9" cy="-29.4" r="2.2" fill="#b5906a"/><circle cx="9" cy="-29.4" r="2.2" fill="#b5906a"/>';
-    },
-    pinwheel: function(rand,c){
-      var cols = [c,"#eed9a4","#a9c9d8","#bcd3ac"], h = '<rect x="-2" y="-30" width="4" height="32" rx="2" fill="#9a6c44"/>';
-      for (var i=0;i<4;i++){
-        h += '<path d="M0 -34 L7 -48 L16 -36 Q7 -32 0 -34Z" fill="' + cols[i] + '" transform="rotate(' + (i*90) + ' 0 -34)"/>';
-      }
-      return h + '<circle cx="0" cy="-34" r="3.6" fill="#ffffff"/>';
-    },
-    compass: function(rand,c){
-      return shadow(15) +
-        '<circle cx="0" cy="-35" r="4.8" fill="none" stroke="#b5906a" stroke-width="3.2"/>' +
-        '<circle cx="0" cy="-16" r="16.4" fill="#e8c98f"/>' +
-        '<circle cx="0" cy="-16" r="12.6" fill="#fdf8ec"/>' +
-        '<path d="M0 -27.4 L0 -24.4 M0 -7.6 L0 -4.6 M-11.4 -16 L-8.4 -16 M8.4 -16 L11.4 -16" stroke="#b9a888" stroke-width="2.4" stroke-linecap="round"/>' +
-        '<polygon points="0,-26.4 3.8,-16 0,-12.8 -3.8,-16" fill="#cf6f6f"/>' +
-        '<polygon points="0,-5.6 3.8,-16 0,-19.2 -3.8,-16" fill="' + c + '"/>' +
-        '<circle cx="0" cy="-16" r="2.4" fill="#b5906a"/>';
-    },
-
-    poster: function(rand,c,meta){
-      var dy = meta.side === "L" ? -24 : 24, motif = Math.floor(rand()*3), inner = "";
-      if (motif === 0){
-        inner = '<circle cx="9" cy="' + (dy/4-6) + '" r="6.4" fill="#eed9a4"/>' +
-          '<polygon points="-17,' + (-dy/2+24) + ' -5,' + (dy/4+2) + ' 4,' + (dy/4+13) + ' 17,' + (dy/2+24) + '" fill="#93b79b"/>';
-      } else if (motif === 1){
-        inner = '<circle cx="0" cy="' + (dy/4-2) + '" r="8.6" fill="' + c + '"/>' +
-          '<circle cx="0" cy="' + (dy/4-2) + '" r="3.4" fill="#e3c88f"/>' +
-          '<path d="M0 ' + (dy/4+7) + ' Q-2 ' + (dy/4+16) + ' 0 ' + (dy/4+24) + '" stroke="#8ab596" stroke-width="3" fill="none"/>';
-      } else {
-        inner = '<path d="M9 ' + (dy/4-14) + ' a10.5 10.5 0 1 0 5.6 19 a12.4 12.4 0 1 1 -5.6 -19Z" fill="' + c + '"/>' +
-          '<circle cx="-11" cy="' + (-dy/4-8) + '" r="2" fill="#dfb083"/>' +
-          '<circle cx="-7" cy="' + (-dy/4+13) + '" r="1.7" fill="#dfb083"/>';
-      }
-      return '<polygon points="-23,' + (-dy/2) + ' 23,' + (dy/2) + ' 23,' + (dy/2+52) + ' -23,' + (-dy/2+52) + '" fill="#fdf8ec"/>' +
-        '<polygon points="-18,' + (-dy/2+5) + ' 18,' + (dy/2+5) + ' 18,' + (dy/2+47) + ' -18,' + (-dy/2+47) + '" fill="#fdeede"/>' +
-        '<g transform="translate(0 22)">' + inner + '</g>' +
-        '<circle cx="-20" cy="' + (-dy/2+2) + '" r="2.8" fill="#f2d492"/>' +
-        '<circle cx="20" cy="' + (dy/2+2) + '" r="2.8" fill="#f2d492"/>';
-    },
-    cushion: function(rand,c){
-      return shadow(25) +
-        '<polygon points="0,-24 26,-10 0,4 -26,-10" fill="' + c + '"/>' +
-        '<polygon points="0,-24 26,-10 0,4 -26,-10" fill="#000000" opacity=".16"/>' +
-        '<polygon points="0,-30 26,-16 0,-2 -26,-16" fill="' + c + '"/>' +
-        '<polygon points="0,-23.4 17.4,-16 0,-8.6 -17.4,-16" fill="none" stroke="#ffffff" stroke-width="2.6" opacity=".55"/>' +
-        '<circle cx="0" cy="-16" r="3.4" fill="#ffffff" opacity=".85"/>' +
-        '<path d="M-26 -16 L-30.4 -13.4 M26 -16 L30.4 -13.4" stroke="#e3c88f" stroke-width="3" stroke-linecap="round"/>' +
-        '<circle cx="-31.4" cy="-13" r="2.6" fill="#e3c88f"/><circle cx="31.4" cy="-13" r="2.6" fill="#e3c88f"/>';
-    },
-    candle: function(rand,c){
-      return '<circle class="orb-glow" cx="0" cy="-34" r="19" fill="#eed9a4" opacity=".32"/>' +
-        '<ellipse cx="0" cy="0" rx="14" ry="4.4" fill="#b5906a"/>' +
-        '<rect x="-8" y="-28" width="16" height="27" rx="3" fill="' + c + '"/>' +
-        '<path d="M-8 -24 Q-4 -19 0 -24 Q4 -19 8 -24 L8 -28 L-8 -28Z" fill="#ffffff" opacity=".65"/>' +
-        '<ellipse cx="0" cy="-35" rx="4" ry="7" fill="#eed9a4"/>' +
-        '<ellipse cx="0" cy="-33" rx="1.9" ry="3.8" fill="#fff3c4"/>';
-    },
-    photo: function(rand,c,meta){
-      var dy = meta.side === "L" ? -13 : 13;
-      return '<polygon points="-16,' + (-dy/2) + ' 16,' + (dy/2) + ' 16,' + (dy/2+34) + ' -16,' + (-dy/2+34) + '" fill="#ffffff"/>' +
-        '<polygon points="-12,' + (-dy/2+4) + ' 12,' + (dy/2+4) + ' 12,' + (dy/2+25) + ' -12,' + (-dy/2+25) + '" fill="' + c + '" opacity=".55"/>' +
-        '<circle cx="-4" cy="' + (dy/4+13) + '" r="4.6" fill="#f9e8cf"/>' +
-        '<circle cx="6" cy="' + (dy/4+15) + '" r="3.8" fill="#f9e8cf"/>' +
-        '<path d="M-9 ' + (dy/4+24) + ' Q-4 ' + (dy/4+17) + ' 1 ' + (dy/4+24) + ' M2 ' + (dy/4+25) + ' Q6 ' + (dy/4+19) + ' 10 ' + (dy/4+25) + '" stroke="#b5906a" stroke-width="2.6" fill="none"/>';
-    },
-    lamp: function(rand,c){
-      return shadow(14) +
-        '<circle class="orb-glow" cx="0" cy="-35" r="22" fill="#eed9a4" opacity=".38"/>' +
-        '<path d="M0 -24 L0 -5" stroke="#8a9aa2" stroke-width="4.2" stroke-linecap="round"/>' +
-        '<ellipse cx="0" cy="-2.4" rx="12.5" ry="3.8" fill="#8a9aa2"/>' +
-        '<polygon points="-16,-24 16,-24 10.5,-47 -10.5,-47" fill="' + c + '"/>' +
-        '<polygon points="-16,-24 16,-24 14.6,-30 -14.6,-30" fill="#ffffff" opacity=".38"/>' +
-        '<ellipse cx="0" cy="-23" rx="7.4" ry="3.2" fill="#ffe2a0"/>';
-    },
-    plush: function(rand,c){
-      return shadow(16) +
-        '<circle cx="-11" cy="-34" r="7" fill="' + c + '"/><circle cx="11" cy="-34" r="7" fill="' + c + '"/>' +
-        '<circle cx="-11" cy="-34" r="3.2" fill="#ffffff" opacity=".6"/><circle cx="11" cy="-34" r="3.2" fill="#ffffff" opacity=".6"/>' +
-        '<ellipse cx="0" cy="-13" rx="16" ry="15" fill="' + c + '"/>' +
-        '<circle cx="0" cy="-30" r="12" fill="' + c + '"/>' +
-        '<ellipse cx="0" cy="-11" rx="8.6" ry="8" fill="#ffffff" opacity=".65"/>' +
-        '<circle cx="-4.4" cy="-32" r="1.9" fill="#4a3428"/><circle cx="4.4" cy="-32" r="1.9" fill="#4a3428"/>' +
-        '<path d="M-2.4 -26 q2.4 2.2 4.8 0" stroke="#4a3428" stroke-width="1.9" fill="none" stroke-linecap="round"/>';
-    },
-
-    books: function(rand,c){
-      var h = shadow(24), cols = ["#c98f7a","#8aa8b2","#93b79b","#dcb287","#b3a6c6","#cfa9ba",c];
-      for (var i=0;i<3;i++){
-        var w = 42 - i*5, y = -i*11, dx = (rand()-.5)*7 - 3;
-        h += '<g transform="translate(' + f1(dx) + ' ' + y + ')">' +
-          '<polygon points="' + (w/2) + ',-10 ' + (w/2+8) + ',-15 ' + (w/2+8) + ',-5 ' + (w/2) + ',0" fill="#f2e3c2"/>' +
-          '<polygon points="' + (-w/2) + ',-10 ' + (-w/2+8) + ',-15 ' + (w/2+8) + ',-15 ' + (w/2) + ',-10" fill="#fdf8ec"/>' +
-          '<rect x="' + (-w/2) + '" y="-10" width="' + w + '" height="10" rx="2" fill="' + pick(rand,cols) + '"/>' +
-          '<rect x="' + (-w/2) + '" y="-10" width="7" height="10" fill="#ffffff" opacity=".38"/>' +
-          '<rect x="' + (-w/2+11) + '" y="-6.4" width="' + (w-19) + '" height="2.8" rx="1.4" fill="#ffffff" opacity=".65"/></g>';
-      }
-      return h + '<polygon points="9,-31.4 14.4,-31.4 14.4,-18.4 11.7,-21.4 9,-18.4" fill="#cf8b8b"/>';
-    },
-    pencils: function(rand,c){
-      var h = "", cols = ["#c98f7a","#8aa8b2","#dcb287","#93b79b",c];
-      for (var i=0;i<4;i++){
-        var x = -9 + i*6, tilt = -12 + i*8;
-        h += '<g transform="rotate(' + tilt + ' ' + x + ' -16)">' +
-          '<rect x="' + (x-2) + '" y="-43" width="4.4" height="29" rx="2" fill="' + pick(rand,cols) + '"/>' +
-          '<polygon points="' + (x-2) + ',-43 ' + (x+2.4) + ',-43 ' + x + ',-50" fill="#f2d492"/></g>';
-      }
-      return h + '<path d="M-14 -20 L14 -20 L11 0 Q0 4 -11 0Z" fill="' + c + '"/>' +
-        '<circle cx="0" cy="-10" r="4.4" fill="#ffffff" opacity=".55"/>';
-    },
-    toolbox: function(rand,c){
-      return shadow(24) +
-        '<path d="M-11 -26 L-19 -43" stroke="#cfa878" stroke-width="5.2" stroke-linecap="round"/>' +
-        '<g transform="translate(-20.6 -46) rotate(-26)"><rect x="-9.4" y="-4.2" width="18.8" height="8.4" rx="2.6" fill="#8a9aa2"/></g>' +
-        '<path d="M11 -26 L19 -41" stroke="#8a9aa2" stroke-width="4.8" stroke-linecap="round"/>' +
-        '<circle cx="20.6" cy="-45" r="5.6" fill="none" stroke="#8a9aa2" stroke-width="3.8"/>' +
-        '<rect x="-23" y="-27" width="46" height="27" rx="4.4" fill="' + c + '"/>' +
-        '<rect x="-23" y="-27" width="46" height="8.4" rx="4" fill="#000000" opacity=".13"/>' +
-        '<path d="M-10 -27 Q0 -38.4 10 -27" fill="none" stroke="#96754f" stroke-width="4.2" stroke-linecap="round"/>' +
-        '<rect x="-4.2" y="-21.4" width="8.4" height="9.4" rx="2.2" fill="#f2d492"/>' +
-        '<circle cx="0" cy="-16.8" r="1.8" fill="#b5906a"/>';
-    },
-    notebook: function(rand,c){
-      return shadow(26) +
-        '<polygon points="0,-1 -31,-9.4 -31,5.4 0,13.4" fill="' + c + '"/>' +
-        '<polygon points="0,-1 31,-9.4 31,5.4 0,13.4" fill="' + c + '" opacity=".78"/>' +
-        '<polygon points="0,-5 -28,-12.6 -28,1.4 0,9.4" fill="#fdf8ec"/>' +
-        '<polygon points="0,-5 28,-12.6 28,1.4 0,9.4" fill="#ffffff"/>' +
-        '<path d="M0 -5 L0 9.4" stroke="#d9c9a8" stroke-width="2.8"/>' +
-        '<path d="M-22 -7.4 Q-13 -12.4 -6 -6.4 M-21 -2.4 Q-13 -7.4 -6 -1.4 M6 -6.4 Q14 -11.4 22 -6.4 M6 -1.4 Q13 -6 20 -1.8" fill="none" stroke="#9db4c0" stroke-width="2.7" stroke-linecap="round"/>' +
-        '<circle cx="14" cy="3.4" r="3.4" fill="' + c + '"/>';
-    },
-    yarn: function(rand,c){
-      return shadow(16) +
-        '<circle cx="-4" cy="-13" r="14" fill="' + c + '"/>' +
-        '<path d="M-17 -19 Q-4 -10 9 -19 M-18 -10 Q-4 -2 8 -9 M-12 -25 Q-2 -13 -8 -1 M3 -26 Q6 -13 0 -1" stroke="#00000026" stroke-width="2.6" fill="none"/>' +
-        '<path d="M8 -4 Q20 2 26 -3" stroke="' + c + '" stroke-width="3" fill="none" stroke-linecap="round"/>' +
-        '<path d="M6 -22 L22 -36 M10 -18 L27 -28" stroke="#d9b183" stroke-width="3" stroke-linecap="round"/>';
-    },
-    clock: function(rand,c,meta){
-      return '<circle cx="0" cy="0" r="17" fill="#fdf8ec" stroke="' + c + '" stroke-width="4.4"/>' +
-        '<path d="M0 0 L0 -10 M0 0 L7 4" stroke="#a8895f" stroke-width="3" stroke-linecap="round"/>' +
-        '<circle cx="0" cy="0" r="2.2" fill="#a8895f"/>';
-    },
-
-    sunflower: function(rand,c){
-      var h = shadow(13) +
-        '<path d="M-9 0 Q-12 -14 -5.4 -20 L5.4 -20 Q12 -14 9 0 Q0 3.4 -9 0Z" fill="' + c + '"/>' +
-        '<path d="M0 -20 Q-2 -31 -3 -39" stroke="#7aa883" stroke-width="3.6" fill="none" stroke-linecap="round"/>' +
-        '<ellipse cx="-10" cy="-29" rx="7.4" ry="3.8" fill="#8ab596" transform="rotate(-32 -10 -29)"/>';
-      for (var i=0;i<10;i++){
-        var a = i/10*Math.PI*2;
-        var px = -3 + Math.cos(a)*10.4, py = -48 + Math.sin(a)*10.4;
-        h += '<ellipse cx="' + f1(px) + '" cy="' + f1(py) + '" rx="6.6" ry="3.7" fill="#f2d492" transform="rotate(' +
-             Math.round(a*180/Math.PI) + ' ' + f1(px) + ' ' + f1(py) + ')"/>';
-      }
-      return h + '<circle cx="-3" cy="-48" r="7.6" fill="#8a6f4d"/>' +
-        '<circle cx="-5.6" cy="-50" r="1.3" fill="#6d5638"/><circle cx="-.6" cy="-46" r="1.3" fill="#6d5638"/>' +
-        '<circle cx="-3" cy="-44.6" r="1.2" fill="#6d5638"/>';
-    },
-    top: function(rand,c){
-      return shadow(16) +
-        '<path d="M-25 -25 Q-29 -16 -24 -8 M25 -25 Q29 -16 24 -8" fill="none" stroke="#b9c6cc" stroke-width="2.8" stroke-linecap="round"/>' +
-        '<polygon points="-19,-18 19,-18 0,1" fill="' + c + '" opacity=".82"/>' +
-        '<path d="M-14.4 -13.4 Q0 -8.4 14.4 -13.4 M-8.6 -7.4 Q0 -4.2 8.6 -7.4" fill="none" stroke="#ffffff" stroke-width="3" opacity=".65" stroke-linecap="round"/>' +
-        '<ellipse cx="0" cy="-18" rx="19" ry="6.2" fill="' + c + '"/>' +
-        '<rect x="-2.7" y="-31" width="5.4" height="10" rx="2.6" fill="#96754f"/>' +
-        '<circle cx="0" cy="-33" r="4.2" fill="#b5906a"/>';
-    },
-    starcharm: function(rand,c){
-      return '<path d="M0 -26 L0 -12" stroke="#b5906a" stroke-width="2.4"/>' +
-        '<circle class="orb-glow" cx="0" cy="2" r="17" fill="#f2e3ae" opacity=".4"/>' +
-        '<path d="M0 -13 L4.4 -3.4 L15 -2.6 L6.8 3.8 L9.6 14 L0 8.4 L-9.6 14 L-6.8 3.8 L-15 -2.6 L-4.4 -3.4 Z" fill="#f0d98c"/>';
-    },
-    shell: function(rand,c){
-      return shadow(18) +
-        '<path d="M0 -1 L-19.4 -8.4 Q-21.4 -24.4 -8.4 -28.4 Q0 -31.4 8.4 -28.4 Q21.4 -24.4 19.4 -8.4Z" fill="' + c + '"/>' +
-        '<path d="M0 -2.4 L-16.4 -14.4 M0 -2.4 L-9.4 -24.4 M0 -2.4 L0 -28.4 M0 -2.4 L9.4 -24.4 M0 -2.4 L16.4 -14.4" stroke="#00000026" stroke-width="2.7" stroke-linecap="round"/>' +
-        '<ellipse cx="0" cy="-2.2" rx="7.4" ry="3.6" fill="#ffffff" opacity=".6"/>';
-    },
-    bonsai: function(rand,c){
-      var h = shadow(19) +
-        '<path d="M-17 0 L-13 -13 L13 -13 L17 0 Q0 4 -17 0Z" fill="#7d9bb0"/>' +
-        '<path d="M0 -13 Q-4 -26 3 -34 Q8 -40 6 -46" stroke="#96754f" stroke-width="5.4" fill="none" stroke-linecap="round"/>';
-      [[-11,-40,14],[9,-50,16],[0,-34,12]].forEach(function(p){
-        h += '<ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="' + p[2] + '" ry="' + (p[2]*.55) + '" fill="' + c + '"/>';
-      });
-      return h;
-    },
-    fishbowl: function(rand,c){
-      return '<circle cx="0" cy="-19" r="19" fill="#cfe8ef" opacity=".8"/>' +
-        '<path d="M-18 -24 Q0 -17 18 -24 L18 -19 A19 19 0 0 1 -18 -19Z" fill="#9fd0e2" opacity=".75"/>' +
-        '<ellipse cx="-3" cy="-17" rx="7.4" ry="4.2" fill="' + c + '"/>' +
-        '<polygon points="4,-17 11,-21 11,-13" fill="' + c + '"/>' +
-        '<circle cx="-6.6" cy="-18" r="1.3" fill="#33414e"/>' +
-        '<path d="M-13 -4 Q0 1 13 -4" stroke="#e0cda6" stroke-width="4" fill="none" stroke-linecap="round"/>' +
-        '<ellipse cx="0" cy="-37" rx="10" ry="3" fill="#ffffff" opacity=".7"/>';
-    },
-    wateringcan: function(rand,c){
-      return shadow(18) +
-        '<path d="M-12 -8 L-26 -20" stroke="' + c + '" stroke-width="5" stroke-linecap="round"/>' +
-        '<circle cx="-28" cy="-22" r="5" fill="' + c + '"/>' +
-        '<path d="M12 -22 Q24 -18 20 -6" fill="none" stroke="' + c + '" stroke-width="4.4"/>' +
-        '<path d="M-14 -26 L14 -26 L12 0 Q0 4 -12 0Z" fill="' + c + '"/>' +
-        '<ellipse cx="0" cy="-26" rx="9" ry="3" fill="#00000018"/>' +
-        '<circle cx="-4" cy="-13" r="3.4" fill="#ffffff" opacity=".55"/>';
-    },
-    wreath: function(rand,c,meta){
-      var h = '<circle cx="0" cy="22" r="19" fill="none" stroke="#8fb69a" stroke-width="9"/>';
-      for (var i=0;i<10;i++){
-        var a = i/10*Math.PI*2;
-        h += '<circle cx="' + f1(Math.cos(a)*19) + '" cy="' + f1(22+Math.sin(a)*19) + '" r="4.6" fill="' + (i%3 ? "#a8c8ae" : c) + '"/>';
-      }
-      return h + '<polygon points="-3,42 -11,54 -2,52 0,46 2,52 11,54 3,42" fill="#dcb3c2"/>';
-    },
-    terrarium: function(rand,c){
-      return shadow(19) +
-        '<ellipse cx="0" cy="-5" rx="13" ry="3.6" fill="#a8895f"/>' +
-        '<path d="M-1 -5 Q-1 -16 -4 -23 M1 -5 Q4 -15 8 -19" stroke="#7aa883" stroke-width="3.4" fill="none" stroke-linecap="round"/>' +
-        '<ellipse cx="-8" cy="-25" rx="7.6" ry="4.2" fill="' + c + '" transform="rotate(-30 -8 -25)"/>' +
-        '<ellipse cx="10" cy="-21" rx="7" ry="4" fill="#8ab596" transform="rotate(26 10 -21)"/>' +
-        '<ellipse cx="-8.4" cy="-4.6" rx="5.6" ry="3.4" fill="#b9c6cc"/><ellipse cx="8.4" cy="-3.8" rx="4.8" ry="3" fill="#a7b6bd"/>' +
-        '<path d="M-16.4 -3 L-16.4 -20 A16.4 18.4 0 0 1 16.4 -20 L16.4 -3Z" fill="#dcefe8" opacity=".42" stroke="#9dbfb8" stroke-width="2.8"/>' +
-        '<path d="M-10.4 -30 Q-13.4 -20 -11.4 -10" fill="none" stroke="#ffffff" stroke-width="3.2" opacity=".75" stroke-linecap="round"/>' +
-        '<circle cx="0" cy="-40.4" r="3" fill="#cfa878"/>' +
-        '<rect x="-19.4" y="-3.4" width="38.8" height="6" rx="3" fill="#cfa878"/>';
-    },
-    birdhouse: function(rand,c,meta){
-      return '<path d="M0 0 L0 8" stroke="#b5906a" stroke-width="2.6"/>' +
-        '<polygon points="-19,22 0,7 19,22" fill="#c98f7a"/>' +
-        '<rect x="-14" y="22" width="28" height="26" rx="3" fill="' + c + '"/>' +
-        '<circle cx="0" cy="33" r="6" fill="#5a4632"/>' +
-        '<path d="M-7 44 L7 44" stroke="#96754f" stroke-width="3.4" stroke-linecap="round"/>';
-    },
-    donut: function(rand,c){
-      var h = '<ellipse cx="0" cy="-3" rx="21" ry="6" fill="#ffffff"/>' +
-        '<circle cx="0" cy="-14" r="15" fill="#eec088"/>' +
-        '<path d="M-15 -14 a15 15 0 0 1 30 0 q-4 6 -8 1 q-4 6 -7 0 q-4 5 -7 -1 q-4 5 -8 0Z" fill="' + c + '"/>' +
-        '<circle cx="0" cy="-14" r="5" fill="#f7f3ea"/>';
-      for (var i=0;i<8;i++){
-        var a = rand()*Math.PI*2, r = 8+rand()*5;
-        h += '<circle cx="' + f1(Math.cos(a)*r) + '" cy="' + f1(-16+Math.sin(a)*r*.8) + '" r="1.5" fill="#ffffff" opacity=".85"/>';
-      }
-      return h;
-    },
-    icecream: function(rand,c){
-      return '<polygon points="-10,-18 10,-18 0,2" fill="#e3ba82"/>' +
-        '<path d="M-7 -12 L5 -4 M7 -12 L-4 -5" stroke="#c99a5e" stroke-width="2" stroke-linecap="round"/>' +
-        '<circle cx="-7" cy="-24" r="9" fill="' + c + '"/><circle cx="7" cy="-24" r="9" fill="#ffffff"/>' +
-        '<circle cx="0" cy="-34" r="9.4" fill="' + c + '" opacity=".75"/>' +
-        '<circle cx="0" cy="-43" r="3.6" fill="#cf8b8b"/>';
-    },
-    bento: function(rand,c){
-      return shadow(23) +
-        '<ellipse cx="-11" cy="-20" rx="11.4" ry="6.4" fill="#ffffff"/>' +
-        '<circle cx="-11" cy="-23.4" r="2.8" fill="#cf6f6f"/>' +
-        '<rect x="1" y="-26.4" width="12.4" height="7.4" rx="2.2" fill="#f2d492" stroke="#dfb083" stroke-width="1.8"/>' +
-        '<path d="M17.4 -19 L17.4 -23" stroke="#7aa883" stroke-width="3.4" stroke-linecap="round"/>' +
-        '<circle cx="13.6" cy="-24.6" r="4.2" fill="#8ab596"/><circle cx="20.4" cy="-25.4" r="4.6" fill="#7aa883"/>' +
-        '<circle cx="17" cy="-28.4" r="4.2" fill="#93b79b"/>' +
-        '<rect x="-23" y="-17" width="46" height="17" rx="4.6" fill="' + c + '"/>' +
-        '<rect x="-23" y="-17" width="46" height="5.4" rx="2.6" fill="#000000" opacity=".13"/>' +
-        '<path d="M-6 -29.4 L25 -38 M-4 -25.6 L27 -33.4" stroke="#96754f" stroke-width="3.2" stroke-linecap="round"/>';
-    },
-    milk: function(rand,c){
-      return shadow(13) +
-        '<path d="M-6.4 -34 L6.4 -34 L9.6 -23.4 L9.6 -2 Q0 2.4 -9.6 -2 L-9.6 -23.4Z" fill="#ffffff" stroke="#d5dee2" stroke-width="2.2"/>' +
-        '<path d="M-6.4 -34 L9.6 -23.4 M6.4 -34 L-9.6 -23.4" stroke="#d5dee2" stroke-width="2"/>' +
-        '<rect x="-9.6" y="-18.4" width="19.2" height="11.4" fill="' + c + '"/>' +
-        '<circle cx="0" cy="-12.7" r="3.6" fill="#ffffff" opacity=".9"/>' +
-        '<rect x="-6.8" y="-40.6" width="13.6" height="7" rx="2.6" fill="' + c + '"/>';
-    },
-    kettle: function(rand,c){
-      return shadow(18) +
-        '<path d="M-13 -16 L-26 -28 L-21 -12 Q-17 -8 -13 -9Z" fill="' + c + '"/>' +
-        '<path d="M-8 -30 Q0 -44 10 -30" fill="none" stroke="#8a9aa2" stroke-width="4"/>' +
-        '<path d="M-15 -28 L15 -28 L17 -4 Q0 3 -17 -4Z" fill="' + c + '"/>' +
-        '<ellipse cx="0" cy="-28" rx="15" ry="3.6" fill="#00000014"/>' +
-        '<circle cx="0" cy="-32" r="3.4" fill="#8a9aa2"/>';
-    },
-    pancake: function(rand,c){
-      return '<ellipse cx="0" cy="-2" rx="22" ry="6" fill="#ffffff"/>' +
-        '<ellipse cx="0" cy="-9" rx="17" ry="6.4" fill="#f0d0a0"/>' +
-        '<ellipse cx="0" cy="-16" rx="16" ry="6.2" fill="#f6dcb2"/>' +
-        '<ellipse cx="0" cy="-23" rx="15" ry="6" fill="#f0d0a0"/>' +
-        '<path d="M-15 -24 a15 6 0 0 1 30 0 q-3 7 -8 2 q-4 6 -8 0 q-5 5 -8 -1 q-4 4 -6 -1Z" fill="' + c + '"/>' +
-        '<rect x="-4.6" y="-33" width="9.2" height="6.4" rx="1.6" fill="#ffe9a8" transform="rotate(-8)"/>';
-    },
-    skateboard: function(rand,c){
-      return '<g transform="rotate(-6)"><rect x="-24" y="-11" width="48" height="7" rx="3.5" fill="' + c + '"/>' +
-        '<rect x="-24" y="-11" width="48" height="3" rx="1.5" fill="#ffffff" opacity=".45"/></g>' +
-        '<circle cx="-14" cy="-2" r="4.4" fill="#fdf8ec" stroke="#b9c6cc" stroke-width="1.6"/>' +
-        '<circle cx="14" cy="-5" r="4.4" fill="#fdf8ec" stroke="#b9c6cc" stroke-width="1.6"/>';
-    },
-    kite: function(rand,c,meta){
-      return '<polygon points="0,2 17,22 0,44 -17,22" fill="' + c + '"/>' +
-        '<polygon points="0,2 17,22 0,22" fill="#ffffff" opacity=".55"/>' +
-        '<polygon points="0,44 -17,22 0,22" fill="#000000" opacity=".08"/>' +
-        '<path d="M0 44 Q6 56 -2 66" stroke="#9a8a76" stroke-width="2.4" fill="none"/>' +
-        '<polygon points="-2,58 -9,54 -8,63" fill="#e3c88f"/><polygon points="1,66 -6,63 -4,71" fill="#dcb3c2"/>';
-    },
-    balloon: function(rand,c){
-      return '<path d="M0 -4 Q-6 6 1 14" stroke="#9a8a76" stroke-width="2.2" fill="none"/>' +
-        '<ellipse cx="0" cy="-27" rx="16" ry="20" fill="' + c + '"/>' +
-        '<ellipse cx="-5.4" cy="-35" rx="4.6" ry="7" fill="#ffffff" opacity=".55"/>' +
-        '<polygon points="-3.4,-7 3.4,-7 0,-2" fill="' + c + '"/>';
-    },
-    umbrella: function(rand,c){
-      return shadow(15) +
-        '<path d="M0 -28 L0 -5" stroke="#96754f" stroke-width="3.6" stroke-linecap="round"/>' +
-        '<path d="M0 -5 Q0 3.4 -7 2.6 Q-12.4 2 -11.4 -4.4" fill="none" stroke="#96754f" stroke-width="3.6" stroke-linecap="round"/>' +
-        '<path d="M-26.4 -28 A26.4 22 0 0 1 26.4 -28 Q19.8 -21.6 13.2 -28 Q6.6 -21.6 0 -28 Q-6.6 -21.6 -13.2 -28 Q-19.8 -21.6 -26.4 -28Z" fill="' + c + '"/>' +
-        '<path d="M0 -49.4 Q-7 -39 -13.2 -28 M0 -49.4 Q7 -39 13.2 -28" fill="none" stroke="#00000022" stroke-width="2.6"/>' +
-        '<path d="M0 -49.4 L0 -56" stroke="#96754f" stroke-width="3.2" stroke-linecap="round"/>' +
-        '<circle cx="0" cy="-57.4" r="2.4" fill="#b5906a"/>';
-    },
-    train: function(rand,c){
-      return shadow(24) +
-        '<rect x="-24" y="-22" width="30" height="15" rx="4" fill="' + c + '"/>' +
-        '<rect x="2" y="-32" width="18" height="25" rx="4" fill="' + c + '" opacity=".82"/>' +
-        '<rect x="6" y="-28" width="10" height="9" rx="2" fill="#e8f4f8"/>' +
-        '<rect x="-20" y="-34" width="7" height="13" rx="2" fill="#8a9aa2"/>' +
-        '<circle cx="-16" cy="-4" r="5.4" fill="#5a6a72"/><circle cx="0" cy="-4" r="5.4" fill="#5a6a72"/>' +
-        '<circle cx="14" cy="-4" r="5.4" fill="#5a6a72"/>' +
-        '<circle cx="-16.5" cy="-38" r="4" fill="#ffffff" opacity=".8"/><circle cx="-11" cy="-44" r="5" fill="#ffffff" opacity=".6"/>';
-    },
-    boat: function(rand,c){
-      return '<path d="M0 -46 L0 -12" stroke="#96754f" stroke-width="3.4" stroke-linecap="round"/>' +
-        '<polygon points="2,-44 2,-14 24,-14" fill="#ffffff"/>' +
-        '<polygon points="-2,-40 -2,-14 -19,-14" fill="' + c + '"/>' +
-        '<path d="M-24 -11 L24 -11 L16 1 L-16 1Z" fill="#b08256"/>' +
-        '<path d="M-24 -11 L24 -11 L21 -5 L-21 -5Z" fill="' + c + '" opacity=".65"/>';
-    },
-    backpack: function(rand,c){
-      return shadow(17) +
-        '<path d="M-8 -36 Q0 -46 8 -36" fill="none" stroke="' + c + '" stroke-width="4.4"/>' +
-        '<rect x="-16" y="-38" width="32" height="38" rx="11" fill="' + c + '"/>' +
-        '<rect x="-10" y="-19" width="20" height="16" rx="6" fill="#ffffff" opacity=".5"/>' +
-        '<path d="M-16 -27 L16 -27" stroke="#0000001c" stroke-width="3"/>' +
-        '<circle cx="0" cy="-31" r="3" fill="#f2d492"/>';
-    },
-    letter: function(rand,c){
-      return '<g transform="rotate(-6)"><rect x="-20" y="-26" width="40" height="26" rx="3" fill="#fdf8ec"/>' +
-        '<path d="M-20 -26 L0 -11 L20 -26" fill="none" stroke="#e0d2b2" stroke-width="3"/>' +
-        '<path d="M0 -6 c-5 -6 -13 -1 -8 5 l8 6 8 -6 c5 -6 -3 -11 -8 -5Z" fill="' + c + '"/></g>';
-    },
-    musicbox: function(rand,c){
-      return shadow(20) +
-        '<polygon points="-19,-22 -25,-43 13,-43 19,-22" fill="' + c + '" opacity=".55"/>' +
-        '<circle cx="-17" cy="-39" r="3.2" fill="#8a9aa2"/>' +
-        '<path d="M-14 -39.4 L-14 -50 Q-9 -48.4 -8.6 -44" fill="none" stroke="#8a9aa2" stroke-width="2.4"/>' +
-        '<circle cx="18" cy="-33" r="3" fill="#8a9aa2"/>' +
-        '<path d="M20.8 -33.4 L20.8 -43.4 Q25.4 -42 25.8 -37.8" fill="none" stroke="#8a9aa2" stroke-width="2.4"/>' +
-        '<rect x="-20" y="-22" width="40" height="21" rx="4" fill="' + c + '"/>' +
-        '<rect x="-20" y="-22" width="40" height="5.4" rx="2.6" fill="#ffffff" opacity=".38"/>' +
-        '<circle cx="0" cy="-37" r="4.8" fill="#f9e8cf"/>' +
-        '<path d="M-4.8 -38.4 a4.8 4.8 0 0 1 9.6 0Z" fill="#8a6f4d"/>' +
-        '<path d="M0 -32.4 L0 -27 M0 -30.4 Q-7 -33 -9.4 -37.4 M0 -30.4 Q7 -33 9.4 -37.4" fill="none" stroke="#e8c9a8" stroke-width="3" stroke-linecap="round"/>' +
-        '<polygon points="0,-29 -10,-19.4 10,-19.4" fill="#f6d9e2"/>' +
-        '<path d="M20 -11.4 L25 -11.4" stroke="#b5906a" stroke-width="3.2" stroke-linecap="round"/>' +
-        '<circle cx="27.4" cy="-11.4" r="3.6" fill="none" stroke="#b5906a" stroke-width="2.8"/>';
-    },
-    mirror: function(rand,c,meta){
-      return '<ellipse cx="0" cy="24" rx="17" ry="24" fill="#e3f0f2" stroke="' + c + '" stroke-width="5"/>' +
-        '<path d="M-8 38 L5 12" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity=".8"/>' +
-        '<circle cx="0" cy="-3" r="3.4" fill="' + c + '"/>';
-    },
-    dreamcatcher: function(rand,c,meta){
-      var h = '<circle cx="0" cy="18" r="16" fill="none" stroke="#cfa878" stroke-width="3.6"/>' +
-        '<path d="M-16 18 L16 18 M0 2 L0 34 M-11 7 L11 29 M11 7 L-11 29" stroke="#d9c9a8" stroke-width="1.8"/>' +
-        '<circle cx="0" cy="18" r="3" fill="' + c + '"/>';
-      [-11,0,11].forEach(function(x,i){
-        h += '<path d="M' + x + ' 32 L' + x + ' 42" stroke="#cfa878" stroke-width="2"/>' +
-             '<ellipse cx="' + x + '" cy="' + (50+(i===1?5:0)) + '" rx="4.6" ry="9" fill="' + (i===1 ? c : "#f6d9e2") + '"/>';
-      });
-      return h;
-    },
-    ribbon: function(rand,c){
-      return '<polygon points="-4,-8 -18,4 -7,4 -10,12 0,4" fill="' + c + '" opacity=".8"/>' +
-        '<polygon points="4,-8 18,4 7,4 10,12 0,4" fill="' + c + '" opacity=".8"/>' +
-        '<ellipse cx="-13" cy="-16" rx="13" ry="8" fill="' + c + '" transform="rotate(-24 -13 -16)"/>' +
-        '<ellipse cx="13" cy="-16" rx="13" ry="8" fill="' + c + '" transform="rotate(24 13 -16)"/>' +
-        '<circle cx="0" cy="-13" r="5.4" fill="#ffffff" opacity=".65"/>';
-    },
-    heart: function(rand,c){
-      return '<circle class="orb-glow" cx="0" cy="-18" r="24" fill="' + c + '" opacity=".3"/>' +
-        '<path d="M0 -6 c-3 -12 -20 -14 -20 -3 c0 9 11 14 20 21 c9 -7 20 -12 20 -21 c0 -11 -17 -9 -20 3Z" fill="' + c + '" transform="translate(0 -14)"/>' +
-        '<ellipse cx="-8" cy="-24" rx="4.6" ry="3" fill="#ffffff" opacity=".6" transform="rotate(-24 -8 -24)"/>';
-    },
-    guitar: function(rand,c){
-      return '<g transform="rotate(24)">' +
-        '<rect x="-3.4" y="-52" width="6.8" height="34" rx="3" fill="#96754f"/>' +
-        '<rect x="-5" y="-58" width="10" height="9" rx="3" fill="#7d5f3e"/>' +
-        '<circle cx="0" cy="-8" r="14" fill="' + c + '"/><circle cx="0" cy="-22" r="10.4" fill="' + c + '"/>' +
-        '<circle cx="0" cy="-17" r="5" fill="#5a4632"/>' +
-        '<path d="M0 -52 L0 -12" stroke="#f2e3c2" stroke-width="1.6"/></g>';
-    },
-    camera: function(rand,c){
-      return shadow(19) +
-        '<rect x="-19" y="-28" width="38" height="26" rx="6" fill="' + c + '"/>' +
-        '<rect x="-19" y="-28" width="38" height="8" rx="4" fill="#00000014"/>' +
-        '<circle cx="0" cy="-14" r="9.4" fill="#5a6a72"/><circle cx="0" cy="-14" r="5.6" fill="#a9cfe0"/>' +
-        '<circle cx="-2" cy="-16" r="2" fill="#ffffff"/>' +
-        '<rect x="9" y="-33" width="8" height="5" rx="2" fill="#8a9aa2"/>' +
-        '<circle cx="-13" cy="-23" r="2.4" fill="#eed9a4"/>';
-    },
-    easel: function(rand,c){
-      return '<path d="M-14 2 L-4 -38 M14 2 L4 -38 M0 2 L0 -20" stroke="#b08256" stroke-width="4" stroke-linecap="round"/>' +
-        '<rect x="-19" y="-46" width="38" height="30" rx="2" fill="#ffffff"/>' +
-        '<circle cx="9" cy="-38" r="4.6" fill="#eed9a4"/>' +
-        '<polygon points="-16,-19 -5,-32 3,-24 9,-30 16,-19" fill="' + c + '"/>';
-    },
-    radio: function(rand,c){
-      return shadow(20) +
-        '<path d="M12 -30 L30 -52" stroke="#8a9aa2" stroke-width="3" stroke-linecap="round"/>' +
-        '<circle cx="30" cy="-52" r="3" fill="#8a9aa2"/>' +
-        '<rect x="-20" y="-32" width="40" height="30" rx="6" fill="' + c + '"/>' +
-        '<circle cx="-9" cy="-17" r="8" fill="#0000001c"/><circle cx="-9" cy="-17" r="4.4" fill="#ffffff" opacity=".55"/>' +
-        '<rect x="3" y="-27" width="13" height="7" rx="2" fill="#fdf8ec"/>' +
-        '<circle cx="7" cy="-12" r="3.2" fill="#fdf8ec"/><circle cx="14" cy="-12" r="3.2" fill="#fdf8ec"/>';
-    },
-    globe: function(rand,c){
-      return '<path d="M-12 0 L12 0" stroke="#96754f" stroke-width="5" stroke-linecap="round"/>' +
-        '<path d="M0 0 L0 -8" stroke="#96754f" stroke-width="4"/>' +
-        '<circle cx="0" cy="-26" r="18" fill="#a9cfe0"/>' +
-        '<path d="M-13 -32 q7 -6 12 0 q-2 7 -9 6 q-6 -2 -3 -6Z M4 -20 q8 -3 11 3 q-3 6 -10 4 q-5 -3 -1 -7Z" fill="' + c + '"/>' +
-        '<ellipse cx="0" cy="-26" rx="18" ry="7" fill="none" stroke="#ffffff" stroke-width="1.8" opacity=".6"/>';
-    },
-    telescope: function(rand,c){
-      return '<path d="M-4 -20 L-16 1 M2 -20 L4 1 M6 -20 L18 1" stroke="#8a9aa2" stroke-width="3.6" stroke-linecap="round"/>' +
-        '<g transform="rotate(-32)"><rect x="-6" y="-46" width="13" height="34" rx="5" fill="' + c + '"/>' +
-        '<rect x="-7.4" y="-50" width="15.8" height="7" rx="3" fill="#8a9aa2"/>' +
-        '<rect x="-3" y="-14" width="7" height="7" rx="2" fill="#5a6a72"/></g>';
-    },
-    paints: function(rand,c){
-      var h = shadow(20) + '<ellipse cx="-3" cy="-6" rx="19.4" ry="9.6" fill="#e8d3ae"/>' +
-        '<circle cx="-13.4" cy="-5.4" r="3.2" fill="#f4f2ee" stroke="#d9b183" stroke-width="1.8"/>';
-      [["#d6a184",-6,-10.4],["#a9c9d8",3.4,-11.4],["#bcd3ac",11.4,-8.4],[c,1.4,-2.6]].forEach(function(p){
-        h += '<circle cx="' + p[1] + '" cy="' + p[2] + '" r="4.3" fill="' + p[0] + '"/>' +
-             '<circle cx="' + (p[1]-1.3) + '" cy="' + (p[2]-1.3) + '" r="1.3" fill="#ffffff" opacity=".7"/>';
-      });
-      h += '<g transform="translate(13 -3) rotate(34)">' +
-           '<rect x="-2.7" y="-35" width="5.4" height="25" rx="2.7" fill="#cfa878"/>' +
-           '<rect x="-3.3" y="-11.4" width="6.6" height="5.4" rx="1.6" fill="#b9c6cc"/>' +
-           '<path d="M-3.6 -6.4 L3.6 -6.4 L0 3Z" fill="' + c + '"/></g>';
-      return h;
-    },
-    crystal: function(rand,c){
-      return shadow(17) +
-        '<ellipse cx="0" cy="-2" rx="17.4" ry="4.8" fill="#a7b6bd"/>' +
-        '<polygon points="-16,0 -13,-14 -6,-6 -6,0" fill="' + c + '" opacity=".55"/>' +
-        '<polygon points="8,0 12,-19 20.4,-8.4 16.4,0" fill="' + c + '" opacity=".62"/>' +
-        '<polygon points="-6,0 -10.4,-26 0,-43 8.4,-24 6,0" fill="' + c + '" opacity=".88"/>' +
-        '<polygon points="0,-43 8.4,-24 6,0 0,0" fill="#ffffff" opacity=".42"/>' +
-        '<path d="M0 -43 L0 0 M-10.4 -26 L8.4 -24" stroke="#ffffff" stroke-width="2.2" opacity=".55"/>' +
-        '<path d="M13.4 -40.4 L15 -34.8 L20.6 -33.2 L15 -31.6 L13.4 -26 L11.8 -31.6 L6.2 -33.2 L11.8 -34.8Z" fill="#ffffff" opacity=".9"/>';
-    },
-    hourglass: function(rand,c){
-      return '<rect x="-13" y="-42" width="26" height="5" rx="2.5" fill="#b08256"/>' +
-        '<rect x="-13" y="-4" width="26" height="5" rx="2.5" fill="#b08256"/>' +
-        '<path d="M-9 -37 L9 -37 L2.4 -21 L9 -5 L-9 -5 L-2.4 -21Z" fill="#e3f0f2" opacity=".85"/>' +
-        '<polygon points="-6,-34 6,-34 0,-23" fill="' + c + '"/>' +
-        '<polygon points="-6,-6 6,-6 0,-15" fill="' + c + '"/>';
-    },
-    bell: function(rand,c){
-      return shadow(14) +
-        '<circle cx="0" cy="-36" r="4.6" fill="#b5906a"/>' +
-        '<path d="M-13 -4 Q-13 -30 0 -32 Q13 -30 13 -4 Q0 1 -13 -4Z" fill="' + c + '"/>' +
-        '<ellipse cx="-4.6" cy="-20" rx="3.4" ry="7" fill="#ffffff" opacity=".55"/>' +
-        '<circle cx="0" cy="-1" r="3.6" fill="#b5906a"/>';
-    },
-    crane: function(rand,c){
-      return shadow(19) +
-        '<polygon points="-13,-3 -28,-13 -11,-10.4" fill="' + c + '"/>' +
-        '<polygon points="-25,-26 -3,-11 3,-4" fill="' + c + '" opacity=".72"/>' +
-        '<polygon points="17,-30 4,-13 1,-4" fill="#ffffff" stroke="#e0d2b2" stroke-width="1.8"/>' +
-        '<polygon points="-15,-2 15,-6 3,-14.4 -7,-12.4" fill="#fdf8ec" stroke="#e0d2b2" stroke-width="1.8"/>' +
-        '<polygon points="11,-7 23,-22 26.6,-18.4 16.4,-4" fill="#ffffff" stroke="#e0d2b2" stroke-width="1.8"/>' +
-        '<polygon points="23,-22 32,-19.4 25.6,-16" fill="#e8c98f"/>' +
-        '<circle cx="24.4" cy="-19.4" r="1.4" fill="#4a3428"/>' +
-        '<path d="M-7 -12.4 L3 -4 M3 -14.4 L15 -6" stroke="#cbb894" stroke-width="2.2" stroke-linecap="round"/>';
-    },
-    dice: function(rand,c){
-      var h = '<g transform="rotate(-8)"><rect x="-16" y="-28" width="27" height="27" rx="6" fill="#ffffff" stroke="#dde4e7" stroke-width="2"/>';
-      [[-8,-20],[3,-20],[-2.5,-14.5],[-8,-9],[3,-9]].forEach(function(p){
-        h += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2.8" fill="' + c + '"/>';
-      });
-      return h + '</g><g transform="translate(15 -4) rotate(12)"><rect x="-9" y="-15" width="18" height="18" rx="4.4" fill="#ffffff" stroke="#dde4e7" stroke-width="2"/>' +
-        '<circle cx="-3.4" cy="-9.4" r="2.1" fill="#33414e"/><circle cx="3.4" cy="-2.6" r="2.1" fill="#33414e"/></g>';
-    },
-    keyring: function(rand,c,meta){
-      return '<circle cx="0" cy="12" r="10" fill="none" stroke="#b9c6cc" stroke-width="3.4"/>' +
-        '<g transform="rotate(-14)"><circle cx="-5" cy="28" r="4.6" fill="none" stroke="' + c + '" stroke-width="3.2"/>' +
-        '<path d="M-5 32 L-5 46 M-5 42 L1 42 M-5 46 L0 46" stroke="' + c + '" stroke-width="3.2" stroke-linecap="round"/></g>' +
-        '<g transform="rotate(13)"><circle cx="6" cy="27" r="4" fill="none" stroke="#b5906a" stroke-width="3"/>' +
-        '<path d="M6 31 L6 43 M6 39 L11 39" stroke="#b5906a" stroke-width="3" stroke-linecap="round"/></g>';
+      var c = (1 - Math.abs(2*floor - 1)) * s;
+      var x = c * (1 - Math.abs((hue/60) % 2 - 1));
+      var m = floor - c/2, rgb;
+      if (hue < 60) rgb = [c,x,0]; else if (hue < 120) rgb = [x,c,0];
+      else if (hue < 180) rgb = [0,c,x]; else if (hue < 240) rgb = [0,x,c];
+      else if (hue < 300) rgb = [x,0,c]; else rgb = [c,0,x];
+      return "#" + rgb.map(function(v){
+        var n = Math.round((v + m) * 255).toString(16);
+        return n.length === 1 ? "0" + n : n;
+      }).join("");
+    });
+  }
+  function aC(x,y,r,f){ return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + f + '"/>'; }
+  function aE(x,y,rx,ry,f,rot){
+    return '<ellipse cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '" fill="' + f + '"' +
+      (rot ? ' transform="rotate(' + rot + ' ' + x + ' ' + y + ')"' : '') + '/>';
+  }
+  function aR(x,y,w,h,r,f){
+    return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + r + '" fill="' + f + '"/>';
+  }
+  function aP(points,f){ return '<polygon points="' + points + '" fill="' + f + '"/>'; }
+  function aD(d,f){ return '<path d="' + d + '" fill="' + f + '"/>'; }
+  function aL(d,stroke,w){
+    return '<path d="' + d + '" fill="none" stroke="' + stroke + '" stroke-width="' + w +
+      '" stroke-linecap="round" stroke-linejoin="round"/>';
+  }
+  function aStar(cx,cy,r,f){
+    var pts = [];
+    for (var i=0;i<10;i++){
+      var a = -Math.PI/2 + i*Math.PI/5, rr = i%2 ? r*.45 : r;
+      pts.push(f1(cx + Math.cos(a)*rr) + "," + f1(cy + Math.sin(a)*rr));
     }
+    return aP(pts.join(" "), f);
+  }
+  function aHeart(cx,cy,sc,f){
+    return '<path d="M0 11 C-15 -1 -9 -15 0 -7 C9 -15 15 -1 0 11Z" fill="' + f +
+      '" transform="translate(' + cx + ' ' + cy + ') scale(' + sc + ')"/>';
+  }
+  /* a flat rectangle lying on a wall, skewed with the wall */
+  function aWall(w,h,meta,f){
+    var dy = (meta && meta.side === "L" ? -1 : 1) * w * .5;
+    return aP((-w/2) + "," + (-dy/2) + " " + (w/2) + "," + (dy/2) + " " +
+              (w/2) + "," + (dy/2 + h) + " " + (-w/2) + "," + (-dy/2 + h), f);
+  }
+  function aPot(w,h,f){
+    return aD("M" + (-w/2) + " 0 L" + (-w/2 + 3) + " " + (-h) + " L" + (w/2 - 3) + " " + (-h) +
+              " L" + (w/2) + " 0 Q0 4 " + (-w/2) + " 0Z", f || A_POT);
+  }
+  var DRAW = {
+    plant: function(rand,c){ return aPot(26,20) +
+      aE(-11,-34,12,6,c,-38) + aE(11,-34,12,6,A_GREEN,38) + aE(0,-44,7,14,A_DGREEN); },
+    vase: function(rand,c){ return aL("M0 -18 L-11 -38 M0 -18 L0 -42 M0 -18 L11 -38", A_DGREEN, 3) +
+      aC(-12,-42,7,A_PINK) + aC(0,-47,7.4,A_WHITE) + aC(12,-42,7,A_GOLD) +
+      aD("M-10 0 Q-13 -14 -5 -20 L5 -20 Q13 -14 10 0 Q0 3 -10 0Z", c); },
+    snail: function(rand,c){ return aE(0,-5,20,6,"#e8d9b8") +
+      aC(-7,-19,14,c) + aC(-7,-19,6.4,A_WHITE) +
+      aC(16,-12,6,"#e8d9b8") + aL("M15 -17 L11 -27 M19 -17 L22 -27", "#d9c49a", 2.6) +
+      aC(11,-28,2.6,c) + aC(22,-28,2.6,c); },
+    sprout: function(rand,c){ return aPot(24,17) +
+      aL("M0 -17 L0 -34", A_DGREEN, 3.6) +
+      aE(-9,-38,10,5,c,-32) + aE(9,-41,10,5,A_GREEN,30); },
+    hanging: function(rand,c){ return aL("M0 -34 L-13 -10 M0 -34 L13 -10", A_BROWN, 2.4) +
+      aC(0,-34,3,A_BROWN) + aE(0,-12,15,8,c) +
+      aD("M-14 -10 L14 -10 L10 6 Q0 11 -10 6Z", A_POT) +
+      aC(-11,16,5,A_GREEN) + aC(0,24,5.4,c) + aC(11,15,5,A_GREEN); },
+    mushroom: function(rand,c){ return aR(-6,-18,12,18,4,A_CREAM) +
+      aD("M-19 -15 Q0 -40 19 -15 Q0 -8 -19 -15Z", A_RED) +
+      aC(-7,-22,3.2,A_WHITE) + aC(6,-26,2.6,A_WHITE); },
+    bonsai: function(rand,c){ return aPot(34,13,"#7d9bb0") +
+      aL("M0 -13 Q-3 -26 4 -36", "#96754f", 5.4) +
+      aE(-11,-38,14,7.6,c) + aE(10,-47,15,8,A_GREEN) + aE(0,-31,12,6.4,A_DGREEN); },
+    fishbowl: function(rand,c){ return aC(0,-19,19,"#cfe8ef") +
+      aE(-3,-17,8,4.4,c) + aP("4,-17 12,-22 12,-12", c) + aC(-7,-18,1.5,A_DARK) +
+      aE(0,-37,10,3,A_WHITE); },
+    wateringcan: function(rand,c){ return aL("M-11 -9 L-25 -21", c, 5.4) + aC(-27,-23,5,c) +
+      aL("M12 -22 Q24 -17 19 -5", c, 4.4) +
+      aD("M-14 -26 L14 -26 L12 0 Q0 4 -12 0Z", c); },
+    wreath: function(rand,c,meta){ return aL("M0 3 a19 19 0 1 0 .1 0", A_GREEN, 9) +
+      aC(-13,9,4.4,c) + aC(14,12,4.4,A_PINK) + aC(0,41,4.4,A_GOLD) +
+      aP("-2,40 -11,53 0,49 11,53 2,40", A_PINK); },
+    terrarium: function(rand,c){ return aE(-7,-22,8,4.4,c,-30) + aE(8,-19,7.4,4,A_GREEN,26) +
+      aL("M0 -4 L-4 -19 M0 -4 L6 -16", A_DGREEN, 3.4) +
+       '<path d="M-16 -3 L-16 -20 A16 18 0 0 1 16 -20 L16 -3Z" fill="#dcefe8" opacity=".45"/>' +
+      aR(-19,-4,38,6,3,"#cfa878"); },
+    birdhouse: function(rand,c,meta){ return aL("M0 0 L0 9", A_BROWN, 2.6) +
+      aP("-19,23 0,8 19,23", A_POT) + aR(-14,23,28,25,3,c) +
+      aC(0,34,6,"#5a4632") + aL("M-7 44 L7 44", "#96754f", 3.4); },
+    cactus: function(rand,c){ return aPot(24,16) +
+      aL("M-5 -32 Q-15 -32 -14 -42 M5 -26 Q14 -26 13 -36", A_DGREEN, 7.4) +
+      aR(-6.4,-47,12.8,32,6.4,A_GREEN) + aC(0,-50,4.2,c); },
+    tulips: function(rand,c){ return aL("M0 -16 L-11 -34 M0 -16 L0 -38 M0 -16 L11 -33", A_DGREEN, 3.2) +
+      aD("M-17 -46 L-12 -36 L-7 -46 L-7 -34 Q-12 -30 -17 -34Z", A_PINK) +
+      aD("M-5 -52 L0 -42 L5 -52 L5 -40 Q0 -36 -5 -40Z", "#f2c4ce") +
+      aD("M7 -45 L12 -35 L17 -45 L17 -33 Q12 -29 7 -33Z", A_GOLD) +
+      aD("M-11 0 Q-14 -11 -6 -17 L6 -17 Q14 -11 11 0 Q0 3 -11 0Z", c); },
+    acorn: function(rand,c){ return aE(12,-36,10,4.6,A_GREEN,-28) +
+      aD("M-13 -21 Q-13 -2 0 2 Q13 -2 13 -21Z", "#e0b184") +
+      aD("M-15 -21 Q0 -34 15 -21 Q0 -15 -15 -21Z", "#a97c50") +
+      aL("M0 -28 Q2 -35 7 -37", "#8a6f4d", 3.4); },
+    pinecone: function(rand,c){ return aE(0,-40,9,6,"#c49a6b") + aE(0,-29,13,7.4,"#b08256") +
+      aE(0,-17,15,8,"#c49a6b") + aE(0,-6,11,6.4,"#b08256") +
+      aE(16,-3,8.6,3.8,A_GREEN,-24); },
+    butterfly: function(rand,c){ return aE(-13,-30,13,9,c,-32) + aE(13,-30,13,9,c,32) +
+      aE(-10,-15,9.6,7,c,28) + aE(10,-15,9.6,7,c,-28) +
+      aE(0,-23,3.6,11,"#6b5a4a") + aC(0,-35,4,"#6b5a4a"); },
+    bee: function(rand,c){ return aE(-5,-34,10,6,A_WHITE,-26) + aE(9,-35,9,5.4,A_WHITE,24) +
+      aE(0,-18,16,12.4,A_GOLD) +
+      aE(-3,-18,4.6,11.6,"#8a6f4d") +
+      aC(11,-21,2,"#4a3428"); },
+    frog: function(rand,c){ return aE(-15,-3,8,4.6,A_DGREEN) + aE(15,-3,8,4.6,A_DGREEN) +
+      aE(0,-15,18,14.6,"#93b79b") + aE(0,-9,10.6,8,"#eef3df") +
+      aC(-9,-29,6.4,"#93b79b") + aC(9,-29,6.4,"#93b79b") +
+      aC(-9,-29.6,2.2,A_DARK) + aC(9,-29.6,2.2,A_DARK); },
+    turtle: function(rand,c){ return aE(-14,-3,7,4,A_GREEN) + aE(8,-3,7,4,A_GREEN) +
+      aD("M-20 -4 A20 17 0 0 1 16 -4Z", c) +
+      aC(-2,-14,6,A_GREEN) + aC(20,-11,6.4,"#bcd3ac") + aC(22,-12,1.6,A_DARK); },
+    owl: function(rand,c){ return aP("-13,-40 -6,-47 -4,-39", c) + aP("13,-40 6,-47 4,-39", c) +
+      aE(0,-22,16,21,c) + aE(0,-12,9,11,A_CREAM) +
+      aC(-6,-30,5.4,A_WHITE) + aC(6,-30,5.4,A_WHITE) +
+      aC(-6,-30,2.2,A_DARK) + aC(6,-30,2.2,A_DARK) +
+      aP("-3,-23 3,-23 0,-19", A_GOLD); },
+    hedgehog: function(rand,c){ return aD("M-20 -3 L-19 -13 L-13 -10 L-14 -20 L-7 -16 L-6 -26 L0 -20 L4 -29 L8 -20 L14 -24 L14 -14 L19 -15 L16 -3Z", "#b08256") +
+      aE(14,-10,8,7,"#f0dcbc") + aC(17,-11,1.8,A_DARK) + aC(21,-8,2.2,A_DARK); },
+    bootplanter: function(rand,c){ return aE(-6,-40,9,4.6,A_GREEN,-36) + aE(6,-44,9,4.6,c,30) +
+      aL("M0 -28 L0 -38", A_DGREEN, 3.4) +
+      aD("M-10 -30 L8 -30 L8 -12 Q20 -10 20 -2 L20 0 L-10 0Z", c) +
+      aR(-11,-34,20,6,3,A_WHITE); },
+    cairn: function(rand,c){ return aE(0,-6,17,7,"#a7b6bd") + aE(-2,-17,13,6.4,c) +
+      aE(1,-27,9.4,5.6,"#b9c6cc") + aE(0,-35,6,4.6,A_GREEN); },
+    rainbow: function(rand,c,meta){ return aL("M-22 44 A22 22 0 0 1 22 44", A_RED, 6) +
+      aL("M-15 44 A15 15 0 0 1 15 44", A_GOLD, 6) +
+      aL("M-8 44 A8 8 0 0 1 8 44", A_SKY, 6) +
+      aC(-22,45,7,A_WHITE) + aC(22,45,7,A_WHITE); },
+    minitree: function(rand,c){ return aPot(22,14) +
+      aP("-15,-13 15,-13 0,-34", A_DGREEN) + aP("-11,-27 11,-27 0,-47", A_GREEN) +
+      aC(0,-49,3.4,A_GOLD); },
+
+    mug: function(rand,c){ return aL("M11 -22 Q23 -20 21 -12 Q19 -4 11 -5", c, 4.4) +
+      aD("M-12 -27 L12 -27 L10 -2 Q0 2 -10 -2Z", c) + aE(0,-27,12,3.6,"#8a5a3a"); },
+    fruit: function(rand,c){ return aC(-11,-17,10.5,A_RED) + aC(11,-17,10.5,A_GOLD) + aC(0,-27,10.5,"#b5c99b") +
+      aD("M-24 -13 Q0 8 24 -13 L19 -3 Q0 5 -19 -3Z", "#cfa878"); },
+    bread: function(rand,c){ return aD("M-21 -2 L-21 -16 Q-21 -30 -7 -30 L7 -30 Q21 -30 21 -16 L21 -2 Q0 3 -21 -2Z", "#eec088"); },
+    teapot: function(rand,c){ return aL("M15 -19 Q29 -19 27 -9 Q25 -1 15 -3", c, 5) +
+      aP("-15,-17 -29,-27 -25,-11", c) + aE(0,-14,18,14.6,c) +
+      aC(0,-30,3.8,A_BROWN); },
+    cake: function(rand,c){ return aE(0,-1,21,5.4,A_WHITE) +
+      aP("-15,-3 13,-3 13,-20 -15,-12", c) + aP("-15,-12 13,-20 13,-24 -15,-16", A_WHITE) +
+      aC(6,-27,5,A_RED); },
+    jar: function(rand,c){ return aR(-13,-32,26,32,6,c) +
+      aC(0,-15,5,A_WHITE) + aR(-14,-39,28,8.4,3.4,A_POT); },
+    donut: function(rand,c){ return aE(0,-2,21,5.6,A_WHITE) + aC(0,-15,15,"#eec088") +
+      aD("M-15 -15 a15 15 0 0 1 30 0 q-4 6 -8 1 q-4 6 -7 0 q-4 5 -7 -1 q-4 5 -8 0Z", c) +
+      aC(0,-15,5,A_CREAM); },
+    icecream: function(rand,c){ return aP("-10,-18 10,-18 0,2", "#e3ba82") +
+      aC(-7,-24,9,c) + aC(7,-24,9,A_WHITE) + aC(0,-34,9.4,c) + aC(0,-43,3.6,A_RED); },
+    bento: function(rand,c){ return aE(-11,-19,11.4,6.4,A_WHITE) +
+      aC(-11,-22,2.8,A_RED) + aC(10,-21,6,A_GREEN) + aC(18,-18,5,A_GOLD) +
+      aR(-23,-16,46,16,4.6,c); },
+    milk: function(rand,c){ return aD("M-6 -34 L6 -34 L10 -23 L10 -2 Q0 2 -10 -2 L-10 -23Z", A_WHITE) +
+      aR(-10,-18,20,11,0,c) + aR(-7,-41,14,7,2.6,c); },
+    kettle: function(rand,c){ return aP("-13,-16 -26,-28 -20,-11", c) +
+      aL("M-8 -29 Q0 -43 10 -29", A_DARK, 4) +
+      aD("M-15 -28 L15 -28 L17 -4 Q0 3 -17 -4Z", c); },
+    pancake: function(rand,c){ return aE(0,-2,22,6,A_WHITE) +
+      aE(0,-9,17,6.4,"#f0d0a0") + aE(0,-16,16,6.2,"#f6dcb2") +
+      aE(0,-23,15,6,"#f0d0a0") + aR(-4.6,-32,9.2,6.4,1.6,"#ffe9a8"); },
+    onigiri: function(rand,c){ return aD("M0 -38 Q4 -38 14 -12 Q18 -2 8 -1 L-8 -1 Q-18 -2 -14 -12 Q-4 -38 0 -38Z", A_WHITE) +
+      aR(-6,-15,12,14,2,"#4a6b52"); },
+    ramen: function(rand,c){ return aL("M6 -34 L20 -46 M11 -32 L25 -42", A_BROWN, 3) +
+      aE(0,-24,19,6,"#f6dcb2") + aC(-8,-25,5,A_WHITE) + aC(-8,-25,2.4,A_GOLD) +
+      aD("M-21 -22 L21 -22 Q18 -2 0 -1 Q-18 -2 -21 -22Z", c); },
+    sushi: function(rand,c){ return aE(0,-2,23,5.6,A_WHITE) +
+      aR(-19,-17,17,13,5,A_WHITE) + aE(-10.5,-18,10,5.4,A_RED) +
+      aR(3,-17,17,13,5,A_WHITE) + aE(11.5,-18,10,5.4,A_GOLD); },
+    croissant: function(rand,c){ return aE(-15,-11,10,7,"#e2a866",32) + aE(15,-11,10,7,"#e2a866",-32) +
+      aE(0,-15,12,9.4,"#eec088"); },
+    cupcake: function(rand,c){ return aD("M-13 -18 L13 -18 L9 0 L-9 0Z", c) +
+      aC(-8,-22,7.4,A_WHITE) + aC(8,-22,7.4,A_WHITE) + aC(0,-29,8.4,A_WHITE) +
+      aC(0,-38,3.8,A_RED); },
+    cookies: function(rand,c){ return aE(0,-2,22,5.6,A_WHITE) +
+      aC(-8,-14,11,"#e0b184") + aC(9,-12,10,"#d9a05f") +
+      aC(-11,-17,1.8,"#8a5a3a") + aC(-5,-11,1.8,"#8a5a3a") +
+      aC(7,-15,1.8,"#8a5a3a") + aC(12,-9,1.8,"#8a5a3a"); },
+    pudding: function(rand,c){ return aE(0,-1,20,5.4,A_WHITE) +
+      aD("M-13 -4 L-10 -24 L10 -24 L13 -4 Q0 0 -13 -4Z", "#f6dcb2") +
+      aE(0,-24,10.4,3.6,c) + aC(0,-29,3.6,A_RED); },
+    ramune: function(rand,c){ return aD("M-5 -44 L5 -44 L8 -34 Q13 -28 13 -18 L13 -3 Q0 2 -13 -3 L-13 -18 Q-13 -28 -8 -34Z", A_SKY) +
+      aC(0,-36,4,A_WHITE) + aR(-13,-18,26,9,0,c); },
+    honeypot: function(rand,c){ return aL("M8 -30 L20 -44", A_BROWN, 3.4) + aC(21,-46,5,A_GOLD) +
+      aD("M-14 -26 L14 -26 Q18 -8 10 -2 L-10 -2 Q-18 -8 -14 -26Z", c) +
+      aE(0,-26,14,4,"#b08256"); },
+    cheese: function(rand,c){ return aP("-22,-2 20,-16 20,-2", A_GOLD) + aP("-22,-2 20,-16 12,-24 -14,-12", "#f6dcb2") +
+      aC(-2,-8,3.6,"#e3ba82") + aC(11,-7,2.8,"#e3ba82"); },
+    watermelon: function(rand,c){ return aD("M-21 -16 A21 21 0 0 0 21 -16Z", A_DGREEN) +
+      aD("M-17 -16 A17 17 0 0 0 17 -16Z", A_WHITE) +
+      aD("M-14 -16 A14 14 0 0 0 14 -16Z", A_RED) +
+      aC(-6,-10,1.6,A_DARK) + aC(5,-8,1.6,A_DARK); },
+    toaster: function(rand,c){ return aR(-10,-42,20,18,7,"#eec088") + aR(-19,-27,38,25,7,c) +
+      aC(13,-13,3,A_WHITE); },
+    friedegg: function(rand,c){ return aE(0,-6,22,9,A_WHITE) +
+      aE(-4,-9,15,8,A_WHITE) + aC(1,-9,6.4,A_GOLD); },
+    popcorn: function(rand,c){ return aC(-11,-36,7.4,A_CREAM) + aC(0,-41,8.4,A_WHITE) + aC(11,-36,7.4,A_CREAM) +
+      aD("M-15 -32 L15 -32 L11 0 L-11 0Z", c) +
+      aP("-5,-32 0,-32 -2,0 -6,0", A_WHITE) + aP("6,-32 11,-32 8,0 4,0", A_WHITE); },
+
+    shoes: function(rand,c){ return aD("M-24 -2 L-24 -12 Q-14 -16 -7 -11 Q3 -7 5 -2 Q-10 2 -24 -2Z", c) +
+      aD("M2 1 L2 -9 Q12 -13 19 -8 Q28 -4 29 1 Q15 5 2 1Z", c) +
+      aR(-25,-3,31,4.4,2.2,A_CREAM) + aR(1,0,29,4.4,2.2,A_CREAM); },
+    map: function(rand,c,meta){ return aWall(48,40,meta,"#f2e3c2") +
+      aC(-15,30,3.8,A_RED) + aC(-4,20,3,c) + aC(6,25,3,c) + aC(15,12,3.8,A_RED); },
+    postcard: function(rand,c,meta){ return aWall(38,27,meta,A_CREAM) +
+      aC(9,9,5.4,c) + aP("-15,24 -4,11 3,18 9,13 15,24", A_GREEN); },
+    bag: function(rand,c){ return aL("M-9 -29 Q-9 -45 0 -45 Q9 -45 9 -29", A_BROWN, 4) +
+      aD("M-17 -31 L17 -31 L14 0 Q0 4 -14 0Z", c) + aR(-9,-19,18,12,3,A_WHITE); },
+    pinwheel: function(rand,c){ return aR(-2,-32,4,34,2,"#9a6c44") +
+      aP("0,-36 8,-52 17,-38", c) + aP("0,-36 16,-44 14,-28", A_GOLD) +
+      aP("0,-36 8,-20 -2,-27", A_SKY) + aP("0,-36 -16,-28 -12,-44", "#bcd3ac") +
+      aC(0,-36,3.8,A_WHITE); },
+    compass: function(rand,c){ return aC(0,-36,4.6,A_BROWN) + aC(0,-16,16.4,"#e8c98f") + aC(0,-16,12.4,A_CREAM) +
+      aP("0,-26 3.8,-16 0,-13 -3.8,-16", A_RED) +
+      aP("0,-6 3.8,-16 0,-19 -3.8,-16", c); },
+    skateboard: function(rand,c){ return aR(-24,-12,48,7,3.5,c) +
+      aC(-14,-2,4.4,A_CREAM) + aC(14,-2,4.4,A_CREAM); },
+    kite: function(rand,c,meta){ return aP("0,2 17,22 0,44 -17,22", c) +
+      aP("0,2 17,22 0,22", A_WHITE) +
+      aL("M0 44 Q6 56 -2 66", "#9a8a76", 2.4) +
+      aP("-2,56 -10,52 -8,61", A_GOLD) + aP("0,65 -8,62 -5,70", A_PINK); },
+    balloon: function(rand,c){ return aL("M0 -4 Q-6 6 1 14", "#9a8a76", 2.2) +
+      aE(0,-27,16,20,c) + aP("-3.4,-7 3.4,-7 0,-2", c); },
+    umbrella: function(rand,c){ return aL("M0 -28 L0 -5 Q0 3 -7 2.6 Q-12 2 -11 -4", "#96754f", 3.6) +
+      aD("M-26 -28 A26 22 0 0 1 26 -28 Q19 -21 13 -28 Q6 -21 0 -28 Q-6 -21 -13 -28 Q-19 -21 -26 -28Z", c) +
+      aL("M0 -50 L0 -56", "#96754f", 3.2); },
+    train: function(rand,c){ return aR(-24,-22,30,15,4,c) + aR(2,-32,18,25,4,c) +
+      aR(6,-28,10,9,2,"#e8f4f8") + aR(-20,-34,7,13,2,A_DARK) +
+      aC(-15,-4,5.4,A_DARK) + aC(1,-4,5.4,A_DARK) + aC(14,-4,5.4,A_DARK); },
+    boat: function(rand,c){ return aL("M0 -46 L0 -11", "#96754f", 3.4) +
+      aP("2,-44 2,-14 24,-14", A_WHITE) + aP("-2,-40 -2,-14 -19,-14", c) +
+      aD("M-24 -11 L24 -11 L16 1 L-16 1Z", "#b08256"); },
+    backpack: function(rand,c){ return aL("M-8 -36 Q0 -46 8 -36", c, 4.4) + aR(-16,-38,32,38,11,c) +
+      aR(-10,-19,20,16,6,A_WHITE); },
+    bicycle: function(rand,c){ return aL("M-16 -12 a11 11 0 1 0 .1 0 M17 -12 a11 11 0 1 0 .1 0", A_DARK, 3.2) +
+      aL("M-16 -12 L-3 -27 L13 -27 L17 -12 L-3 -12 L-3 -27 M13 -27 L10 -34 M-3 -27 L-7 -34", c, 3.4) +
+      aL("M-12 -35 L-2 -35 M6 -35 L15 -35", A_DARK, 3.4); },
+    scooter: function(rand,c){ return aC(-17,-5,6,A_DARK) + aC(18,-5,6,A_DARK) +
+      aL("M-17 -8 L12 -8 Q18 -8 18 -14 L14 -38", c, 5) +
+      aL("M7 -40 L21 -40", A_DARK, 4); },
+    rollerskate: function(rand,c){ return aD("M-14 -34 L4 -34 L6 -16 Q20 -13 21 -5 L21 -2 L-14 -2Z", c) +
+      aR(-15,-38,20,6,3,A_WHITE) +
+      aC(-9,3,4.6,A_CREAM) + aC(3,3,4.6,A_CREAM) + aC(15,3,4.6,A_CREAM); },
+    helmet: function(rand,c){ return aD("M-20 -8 A20 18 0 0 1 20 -8 L20 -4 L-20 -4Z", c) +
+      aR(-20,-9,40,6,3,A_WHITE); },
+    suitcase: function(rand,c){ return aL("M-8 -36 L-8 -43 L8 -43 L8 -36", A_BROWN, 4) +
+      aR(-19,-36,38,36,6,c) + aR(-19,-22,38,6,0,A_WHITE); },
+    paperplane: function(rand,c){ return aP("-24,-26 24,-38 2,-6", A_WHITE) + aP("-24,-26 2,-6 -6,-2", c) +
+      aP("2,-6 24,-38 8,0", A_SKY); },
+    hotair: function(rand,c){ return aC(0,-32,19,c) +
+      aD("M-7 -50 Q-12 -32 -6 -15 L6 -15 Q12 -32 7 -50 Q0 -53 -7 -50Z", A_WHITE) +
+      aL("M-8 -16 L-6 -6 M8 -16 L6 -6", A_BROWN, 2.6) + aR(-7,-7,14,9,2,"#b08256"); },
+    rocket: function(rand,c){ return aP("-6,-8 -16,2 -6,0", A_RED) +
+      aP("6,-8 16,2 6,0", A_RED) +
+      aD("M0 -50 Q13 -34 11 -10 L-11 -10 Q-13 -34 0 -50Z", A_WHITE) +
+      aC(0,-30,6,A_SKY) + aP("-5,-9 5,-9 0,4", A_GOLD); },
+    toybus: function(rand,c){ return aR(-24,-34,48,27,7,c) +
+      aR(-19,-29,38,10,3,"#e8f4f8") +
+      aC(-14,-5,5.6,A_DARK) + aC(14,-5,5.6,A_DARK); },
+    toycar: function(rand,c){ return aD("M-13 -20 Q-8 -32 4 -32 L12 -20Z", A_SKY) +
+      aD("M-24 -6 Q-24 -20 -12 -20 L14 -20 Q24 -18 24 -8 L24 -5 L-24 -5Z", c) +
+      aC(-14,-4,6,A_DARK) + aC(14,-4,6,A_DARK); },
+    anchor: function(rand,c){ return aL("M0 -42 a6 6 0 1 0 .1 0", A_DARK, 3.6) +
+      aL("M0 -36 L0 -4 M-12 -28 L12 -28", c, 4.6) +
+      aL("M-17 -16 Q-16 -2 0 -2 Q16 -2 17 -16", c, 4.6) +
+      aP("-21,-20 -13,-19 -16,-11", c) + aP("21,-20 13,-19 16,-11", c); },
+    lifebuoy: function(rand,c,meta){ return aL("M0 4 a18 18 0 1 0 .1 0", A_WHITE, 10) +
+      '<circle cx="0" cy="22" r="18" fill="none" stroke="' + c +
+      '" stroke-width="10" stroke-dasharray="14 14.3"/>'; },
+    tent: function(rand,c){ return aP("-24,0 0,-38 24,0", c) + aP("-9,0 0,-22 9,0", "#5a4632") +
+      aP("0,-38 10,-34 0,-30", A_GOLD); },
+    binoculars: function(rand,c){ return aR(-18,-36,15,34,6,c) + aR(3,-36,15,34,6,c) +
+      aR(-5,-30,10,7,3,A_DARK) + aC(-10.5,-8,5,"#e8f4f8") + aC(10.5,-8,5,"#e8f4f8"); },
+
+    poster: function(rand,c,meta){ return aWall(46,52,meta,A_CREAM) +
+      aWall(36,42,meta,"#fdeede") + aC(8,15,6.4,A_GOLD) +
+      aP("-16,42 -5,26 3,34 9,28 16,42", A_GREEN); },
+    cushion: function(rand,c){ return aP("0,-24 26,-10 0,4 -26,-10", c) + aP("0,-31 26,-17 0,-3 -26,-17", c) +
+      aC(0,-17,3.6,A_WHITE); },
+    candle: function(rand,c){ return aE(0,-1,14,4.4,A_BROWN) +
+      aR(-8,-28,16,27,3,c) + aE(0,-35,4.4,7.4,A_GOLD); },
+    photo: function(rand,c,meta){ return aWall(32,34,meta,A_WHITE) +
+      aWall(24,22,meta,c) + aC(-4,15,4.6,"#f9e8cf") + aC(6,17,3.8,"#f9e8cf"); },
+    lamp: function(rand,c){ return aL("M0 -24 L0 -5", A_DARK, 4.2) + aE(0,-2.4,12.5,3.8,A_DARK) +
+      aP("-16,-24 16,-24 10.5,-47 -10.5,-47", c); },
+    plush: function(rand,c){ return aC(-11,-35,7,c) + aC(11,-35,7,c) + aE(0,-18,16,19,c) +
+      aE(0,-10,8.6,8.4,A_WHITE) +
+      aC(-4.4,-27,1.9,"#4a3428") + aC(4.4,-27,1.9,"#4a3428"); },
+    letter: function(rand,c){ return '<g transform="rotate(-6)">' +
+      aR(-20,-26,40,26,3,A_CREAM) +
+      aP("-20,-26 20,-26 0,-11", "#f6ecd6") + aHeart(0,-7,0.8,c) + '</g>'; },
+    musicbox: function(rand,c){ return aP("-19,-22 -25,-42 13,-42 19,-22", c) +
+      aC(0,-35,4.8,"#f9e8cf") + aP("0,-31 -9,-20 9,-20", A_PINK) +
+      aR(-20,-22,40,21,4,c); },
+    mirror: function(rand,c,meta){ return aE(0,24,17,24,"#e3f0f2") +
+      aL("M0 0 a17 24 0 1 0 .1 0", c, 5) +
+      aE(-6,26,4.4,13,A_WHITE,24) + aC(0,-3,3.4,c); },
+    dreamcatcher: function(rand,c,meta){ return aL("M0 2 a16 16 0 1 0 .1 0", "#cfa878", 3.6) +
+      aL("M-16 18 L16 18 M0 2 L0 34", "#d9c9a8", 1.8) + aC(0,18,3.2,c) +
+      aE(-11,46,4.6,9,"#f6d9e2") + aE(0,51,4.6,9,c) + aE(11,46,4.6,9,"#f6d9e2"); },
+    ribbon: function(rand,c){ return aP("-4,-8 -18,6 -7,5 -9,13 0,4", c) +
+      aP("4,-8 18,6 7,5 9,13 0,4", c) +
+      aE(-13,-16,13,8,c,-24) + aE(13,-16,13,8,c,24) + aC(0,-13,5.4,A_WHITE); },
+    heart: function(rand,c){ return aHeart(0,-19,1.7,c); },
+    catplush: function(rand,c){ return aP("-14,-34 -13,-47 -3,-39", c) + aP("14,-34 13,-47 3,-39", c) +
+      aE(0,-14,16,17,c) + aE(0,-6,8.4,7.6,A_WHITE) +
+      aC(-5,-24,1.9,"#4a3428") + aC(5,-24,1.9,"#4a3428"); },
+    snowglobe: function(rand,c){ return aC(0,-27,18,"#dcefe8") +
+      aP("-8,-17 8,-17 0,-36", A_DGREEN) + aC(0,-38,3,A_GOLD) +
+      aC(-9,-28,2.2,A_WHITE) + aC(10,-24,2.2,A_WHITE) +
+      aD("M-15 -12 L15 -12 L12 0 L-12 0Z", c); },
+    socks: function(rand,c){ return aD("M-16 -38 L-4 -38 L-4 -16 Q6 -12 5 -4 Q4 2 -4 1 L-16 0Z", c) +
+      aD("M6 -34 L17 -34 L17 -13 Q26 -9 25 -2 Q24 3 17 3 L6 2Z", A_PINK) +
+      aR(-16,-38,12,6,2,A_WHITE) + aR(6,-34,11,6,2,A_WHITE); },
+    mittens: function(rand,c){ return aR(-19,-36,16,32,8,c) + aC(-4,-16,6,c) +
+      aR(3,-32,16,30,8,A_PINK) + aC(18,-13,6,A_PINK) +
+      aR(-19,-10,16,6,2,A_WHITE) + aR(3,-8,16,6,2,A_WHITE); },
+    blanket: function(rand,c){ return aR(-23,-16,46,15,6,c) + aR(-20,-29,40,14,6,A_WHITE) +
+      aR(-20,-29,40,5,2,c); },
+    starpillow: function(rand,c){ return aStar(0,-19,22,c) +
+      aC(-5,-20,1.9,"#4a3428") + aC(5,-20,1.9,"#4a3428"); },
+    bouquet: function(rand,c){ return aC(-11,-38,8,A_PINK) + aC(0,-45,8.6,c) + aC(11,-38,8,A_GOLD) +
+      aP("-15,-32 15,-32 0,1", A_CREAM) + aR(-8,-20,16,5,2.5,A_PINK); },
+    giftbox: function(rand,c){ return aR(-16,-28,32,28,3,c) +
+      aR(-18,-35,36,9,3,c) + aR(-3,-35,6,35,0,A_WHITE) +
+      aE(-7,-39,7,4.4,A_PINK,-24) + aE(7,-39,7,4.4,A_PINK,24); },
+    garland: function(rand,c,meta){ return aL("M-24 8 Q0 26 24 8", A_BROWN, 2.4) +
+      aP("-22,10 -13,15 -19,24", A_RED) + aP("-11,16 -2,18 -8,28", A_GOLD) +
+      aP("1,18 10,16 4,28", A_GREEN) + aP("12,15 21,10 16,24", A_SKY); },
+    stringlights: function(rand,c,meta){ return aL("M-24 6 Q0 24 24 6", A_DARK, 2.2) +
+      aC(-18,14,4.4,A_GOLD) + aC(-9,19,4.4,A_PINK) + aC(0,21,4.4,A_GOLD) +
+      aC(9,19,4.4,A_SKY) + aC(18,14,4.4,A_GOLD); },
+    windchime: function(rand,c,meta){ return aL("M0 0 L0 8", A_BROWN, 2.4) +
+      aD("M-13 24 A13 13 0 0 1 13 24Z", A_SKY) +
+      aL("M0 24 L0 34", A_BROWN, 2.2) + aR(-5,34,10,22,3,c); },
+    diffuser: function(rand,c){ return aL("M0 -24 L-12 -46 M0 -24 L0 -49 M0 -24 L12 -46", A_BROWN, 2.8) +
+      aD("M-11 -24 L11 -24 L9 -2 Q0 2 -9 -2Z", c); },
+    rubberduck: function(rand,c){ return aE(-2,-11,17,11,A_GOLD) + aC(9,-25,9.4,A_GOLD) +
+      aE(18,-24,6,3.6,"#e8a05c") + aC(11,-27,1.8,A_DARK) +
+      aE(-6,-13,8,5,"#f6dcb2",-18); },
+    scarf: function(rand,c){ return aL("M-13 -30 a13 10 0 1 0 26 0 a13 10 0 1 0 -26 0", c, 8) +
+      aR(-13,-24,11,24,3,c) + aR(3,-22,11,20,3,c); },
+
+    books: function(rand,c){ return aR(-21,-10,42,10,2,"#c98f7a") + aR(-18,-20,37,10,2,"#8aa8b2") +
+      aR(-15,-30,32,10,2,c); },
+    pencils: function(rand,c){ return aL("M-8 -19 L-12 -42 M0 -19 L0 -45 M8 -19 L12 -42", A_BROWN, 5) +
+      aP("-15,-42 -9,-42 -12,-50", A_GOLD) + aP("-3,-45 3,-45 0,-53", A_PINK) +
+      aP("9,-42 15,-42 12,-50", A_SKY) +
+      aD("M-14 -20 L14 -20 L11 0 Q0 4 -11 0Z", c); },
+    toolbox: function(rand,c){ return aL("M-10 -26 Q0 -38 10 -26", "#96754f", 4.2) +
+      aR(-23,-27,46,27,4.4,c) + aR(-4.2,-20,8.4,9,2.2,A_GOLD); },
+    notebook: function(rand,c){ return aP("0,-2 -30,-10 -30,5 0,13", c) + aP("0,-2 30,-10 30,5 0,13", c) +
+      aP("0,-6 -27,-13 -27,1 0,9", A_WHITE) + aP("0,-6 27,-13 27,1 0,9", A_CREAM) +
+      aC(-14,-6,2.6,A_SKY) + aC(14,-6,2.6,A_SKY); },
+    yarn: function(rand,c){ return aC(-4,-13,14,c) +
+      aL("M6 -22 L22 -37 M10 -18 L27 -28", "#d9b183", 3); },
+    clock: function(rand,c,meta){ return aC(0,22,17,A_CREAM) +
+      aL("M0 5 a17 17 0 1 0 .1 0", c, 4.4) +
+      aL("M0 22 L0 12 M0 22 L7 26", A_BROWN, 3) + aC(0,22,2.2,A_BROWN); },
+    guitar: function(rand,c){ return '<g transform="rotate(24)">' +
+      aR(-3.4,-52,6.8,34,3,"#96754f") + aR(-5,-58,10,9,3,"#7d5f3e") +
+      aC(0,-8,14,c) + aC(0,-22,10.4,c) + aC(0,-17,5,"#5a4632") + '</g>'; },
+    camera: function(rand,c){ return aR(-19,-28,38,26,6,c) +
+      aC(0,-14,9.4,A_DARK) + aC(0,-14,5.4,A_SKY) + aR(9,-33,8,5,2,A_DARK); },
+    easel: function(rand,c){ return aL("M-14 2 L-4 -36 M14 2 L4 -36 M0 2 L0 -18", "#b08256", 4) +
+      aR(-19,-46,38,30,2,A_WHITE) + aC(9,-38,4.6,A_GOLD) +
+      aP("-16,-19 -5,-32 3,-24 9,-30 16,-19", c); },
+    radio: function(rand,c){ return aL("M12 -30 L30 -52", A_DARK, 3) + aC(30,-52,3,A_DARK) +
+      aR(-20,-32,40,30,6,c) + aC(-9,-17,8,A_WHITE) +
+      aR(3,-27,13,7,2,A_CREAM) + aC(9,-12,3.2,A_CREAM); },
+    globe: function(rand,c){ return aL("M-12 0 L12 0", "#96754f", 5) +
+      aL("M0 0 L0 -8", "#96754f", 4) + aC(0,-26,18,A_SKY) +
+      aE(-7,-31,7,5,c,-24) + aE(7,-19,6.4,4.6,c,20); },
+    telescope: function(rand,c){ return aL("M-4 -20 L-16 1 M2 -20 L4 1 M6 -20 L18 1", A_DARK, 3.6) +
+      '<g transform="rotate(-32)">' + aR(-6,-46,13,34,5,c) +
+      aR(-7.4,-50,15.8,7,3,A_DARK) + '</g>'; },
+    paints: function(rand,c){ return aE(-3,-7,19.4,9.6,"#e8d3ae") +
+      aC(-11,-10,4.4,A_RED) + aC(1,-12,4.4,A_SKY) + aC(10,-8,4.4,A_GREEN) +
+      aL("M8 -4 L24 -26", "#cfa878", 4.6) + aP("21,-29 27,-24 23,-19", c); },
+    sewingmachine: function(rand,c){ return aR(-21,-8,42,8,3,c) + aR(-21,-32,12,25,4,c) + aR(-21,-34,34,11,5,c) +
+      aL("M9 -23 L9 -10", A_DARK, 3) + aC(16,-28,5.4,A_WHITE); },
+    pincushion: function(rand,c){ return aL("M-8 -18 L-15 -36 M0 -21 L0 -40 M8 -18 L15 -35", A_DARK, 2.4) +
+      aC(-15,-37,3.6,A_RED) + aC(0,-41,3.6,A_GOLD) + aC(15,-36,3.6,A_SKY) +
+      aD("M-17 -3 A17 15 0 0 1 17 -3Z", c) + aE(0,-2,17,4,A_BROWN); },
+    typewriter: function(rand,c){ return aR(-13,-44,26,24,2,A_WHITE) + aR(-8,-37,16,4,2,A_SKY) + aR(-8,-30,11,4,2,A_SKY) +
+      aD("M-21 -20 L21 -20 L24 -2 L-24 -2Z", c) +
+      aC(-11,-11,2.6,A_WHITE) + aC(0,-11,2.6,A_WHITE) + aC(11,-11,2.6,A_WHITE); },
+    violin: function(rand,c){ return '<g transform="rotate(28)">' +
+      aR(-2.6,-52,5.2,30,2.6,"#7d5f3e") +
+      aE(0,-10,13,15,"#c98f7a") + aE(0,-26,9.4,10.4,"#c98f7a") +
+      '</g>'; },
+    drum: function(rand,c){ return aL("M-6 -30 L-20 -44 M7 -30 L21 -42", A_BROWN, 3.4) +
+      aC(-21,-45,3.4,A_CREAM) + aC(22,-43,3.4,A_CREAM) +
+      aR(-17,-28,34,25,3,c) + aE(0,-28,17,5.4,A_CREAM) +
+      aR(-17,-17,34,5,2.5,A_WHITE); },
+    trumpet: function(rand,c){ return aP("4,-30 24,-40 24,-12 4,-20", A_GOLD) +
+      aR(-22,-28,28,7,3.5,A_GOLD) + aR(-16,-21,22,6,3,"#e3ba82") +
+      aC(-8,-32,3.4,c) + aC(0,-32,3.4,c); },
+    harmonica: function(rand,c){ return aR(-23,-24,46,17,5,c) + aR(-23,-24,46,6,3,A_WHITE) +
+      aC(-14,-11,2.4,A_DARK) + aC(-5,-11,2.4,A_DARK) +
+      aC(5,-11,2.4,A_DARK) + aC(14,-11,2.4,A_DARK); },
+    filmstrip: function(rand,c,meta){
+      var sk = meta && meta.side === "L" ? -14 : 14;
+      return '<g transform="skewY(' + sk + ')">' + aR(-15,-6,30,52,3,A_DARK) +
+        aR(-9,0,18,13,2,A_SKY) + aR(-9,17,18,13,2,A_PINK) +
+        aR(-9,34,18,13,2,A_GOLD) + '</g>'; },
+    abacus: function(rand,c){ return aL("M-19 -38 L19 -38 L19 -2 L-19 -2Z", A_BROWN, 4) +
+      aL("M-19 -29 L19 -29 M-19 -20 L19 -20 M-19 -11 L19 -11", "#d9c9a8", 2.2) +
+      aC(-10,-29,4,A_RED) + aC(2,-29,4,A_GOLD) + aC(-2,-20,4,A_SKY) +
+      aC(10,-20,4,A_GREEN) + aC(-12,-11,4,c) + aC(6,-11,4,A_PINK); },
+    chessboard: function(rand,c){ return aP("0,-24 26,-11 0,2 -26,-11", A_CREAM) +
+      aP("0,-24 13,-17.5 0,-11 -13,-17.5", c) + aP("0,-11 13,-4.5 0,2 -13,-4.5", c) +
+      aC(-7,-20,4.4,A_DARK) + aR(-10,-17,6,7,2,A_DARK) +
+      aC(8,-13,4.4,A_WHITE) + aR(5,-10,6,7,2,A_WHITE); },
+    puzzlepieces: function(rand,c){ return aR(-20,-24,21,21,5,c) + aC(-9.5,-25,5.4,c) +
+      aR(1,-18,20,20,5,A_GOLD) + aC(11,-19,5.2,A_GOLD); },
+    blocks: function(rand,c){ return aR(-21,-20,20,20,3,A_SKY) + aC(-11,-10,5.4,A_WHITE) +
+      aR(1,-20,20,20,3,A_PINK) + aP("11,-16 16,-6 6,-6", A_WHITE) +
+      aR(-10,-39,20,20,3,c) + aStar(0,-29,6.4,A_WHITE); },
+    magnifier: function(rand,c){ return aL("M10 -12 L23 1", A_BROWN, 6.4) +
+      aC(-2,-24,15,"#dcefe8") + aL("M-2 -39 a15 15 0 1 0 .1 0", c, 4.6) +
+      aE(-7,-31,3.4,7,A_WHITE,32); },
+    drawingtablet: function(rand,c){ return '<g transform="rotate(-6)">' + aR(-21,-30,42,28,5,A_DARK) +
+      aR(-17,-26,34,20,3,A_SKY) + aC(4,-16,6,A_WHITE) + '</g>' +
+      aL("M14 -4 L26 -30", c, 4.4); },
+
+    sunflower: function(rand,c){ return aL("M0 -18 L0 -38", A_DGREEN, 3.6) + aE(-9,-27,7.4,3.8,A_GREEN,-32) +
+      aC(0,-48,13,A_GOLD) + aC(0,-48,7.6,"#8a6f4d") +
+      aD("M-10 0 Q-13 -11 -6 -18 L6 -18 Q13 -11 10 0 Q0 3 -10 0Z", c); },
+    top: function(rand,c){ return aP("-18,-18 18,-18 0,1", c) + aE(0,-18,18,6,c) +
+      aR(-2.7,-30,5.4,9,2.6,"#96754f") + aC(0,-32,4.2,A_BROWN); },
+    starcharm: function(rand,c,meta){ return aL("M0 -2 L0 12", A_BROWN, 2.4) +
+      aStar(0,26,16,A_GOLD); },
+    shell: function(rand,c){ return aD("M0 -1 L-19 -9 Q-21 -25 -8 -29 Q0 -32 8 -29 Q21 -25 19 -9Z", c) +
+      aC(-9,-18,2.6,A_WHITE) + aC(0,-22,2.6,A_WHITE) + aC(9,-18,2.6,A_WHITE); },
+    crystal: function(rand,c){ return aP("-15,0 -11,-20 -4,-8 -4,0", c) + aP("7,0 12,-24 19,-9 15,0", c) +
+      aP("-5,0 -9,-27 0,-44 8,-25 6,0", c) + aP("0,-44 8,-25 6,0 0,0", A_WHITE); },
+    hourglass: function(rand,c){ return aR(-13,-42,26,5,2.5,"#b08256") +
+      aR(-13,-4,26,5,2.5,"#b08256") +
+      aD("M-9 -37 L9 -37 L2.4 -21 L9 -5 L-9 -5 L-2.4 -21Z", "#e3f0f2") +
+      aP("-6,-34 6,-34 0,-23", c) + aP("-6,-6 6,-6 0,-15", c); },
+    bell: function(rand,c){ return aC(0,-36,4.6,A_BROWN) +
+      aD("M-13 -4 Q-13 -30 0 -32 Q13 -30 13 -4 Q0 1 -13 -4Z", c) +
+      aC(0,-1,3.6,A_BROWN); },
+    crane: function(rand,c){ return aP("-24,-24 -3,-11 3,-4", c) + aP("16,-28 4,-12 1,-4", A_WHITE) +
+      aP("-15,-2 15,-6 3,-14 -7,-12", A_CREAM) +
+      aP("11,-7 23,-21 27,-17 16,-4", A_WHITE) + aP("23,-21 32,-18 26,-15", A_GOLD); },
+    dice: function(rand,c){ return '<g transform="rotate(-8)">' +
+      aR(-17,-29,28,28,6,A_WHITE) +
+      aC(-9,-21,2.9,c) + aC(3,-21,2.9,c) + aC(-3,-15,2.9,c) +
+      aC(-9,-9,2.9,c) + aC(3,-9,2.9,c) + '</g>' +
+      '<g transform="translate(16 -3) rotate(12)">' + aR(-9,-15,18,18,4.4,A_WHITE) +
+      aC(-3.4,-9.4,2.1,A_DARK) + aC(3.4,-2.6,2.1,A_DARK) + '</g>'; },
+    keyring: function(rand,c,meta){ return aL("M0 2 a10 10 0 1 0 .1 0", "#b9c6cc", 3.4) +
+      aL("M-5 20 L-5 44 M-5 38 L1 38 M-5 44 L0 44", c, 3.4) +
+      aL("M6 20 L6 41 M6 35 L11 35", A_BROWN, 3.2); },
+    padlock: function(rand,c){ return aL("M-10 -26 L-10 -36 a10 10 0 0 1 20 0 L10 -26", A_DARK, 5) +
+      aR(-15,-27,30,26,6,c) + aC(0,-16,4,A_WHITE) + aR(-1.8,-14,3.6,7,1.8,A_WHITE); },
+    snowman: function(rand,c){ return aC(0,-12,14,A_WHITE) + aC(0,-33,10,A_WHITE) +
+      aR(-9,-47,18,5,2.4,A_DARK) + aR(-6,-56,12,10,2,A_DARK) +
+      aP("0,-33 11,-30 0,-28", "#e8a05c") +
+      aC(-3.6,-36,1.7,A_DARK) + aC(0,-16,2.2,c) + aC(0,-8,2.2,c); },
+    pumpkin: function(rand,c){ return aE(0,-16,19,15,"#e8a05c") +
+      aL("M0 -30 Q1 -38 6 -40", A_DGREEN, 4.4); },
+    chochin: function(rand,c){ return aE(0,-22,15,19,c) +
+      aE(0,-30,12.4,2.6,A_WHITE) + aE(0,-14,12.4,2.6,A_WHITE) +
+      aR(-6,-44,12,5,2,A_DARK) + aR(-6,-5,12,5,2,A_DARK); },
+    daruma: function(rand,c){ return aE(0,-20,17,20,A_RED) + aE(0,-25,11,10,A_CREAM) +
+      aC(-4.4,-27,2,A_DARK) + aC(4.4,-27,2,A_DARK) +
+      aE(0,-7,7,5,A_GOLD); },
+    manekineko: function(rand,c){ return aP("-12,-36 -11,-48 -2,-41", A_WHITE) + aP("12,-36 11,-48 2,-41", A_WHITE) +
+      aE(0,-13,15,14,A_WHITE) + aC(0,-32,12,A_WHITE) +
+      aE(15,-34,5,10,A_WHITE,18) +
+      aC(-4.4,-34,1.8,A_DARK) + aC(4.4,-34,1.8,A_DARK) +
+      aE(0,-12,6.4,7.4,A_GOLD); },
+    kokeshi: function(rand,c){ return aD("M-11 0 L-8 -24 L8 -24 L11 0Z", c) + aC(0,-34,11,"#f9e8cf") +
+      aD("M-11 -34 A11 11 0 0 1 11 -34 L11 -38 A11 9 0 0 0 -11 -38Z", A_DARK) +
+      aC(-3.6,-33,1.6,A_DARK) + aC(3.6,-33,1.6,A_DARK); },
+    matryoshka: function(rand,c){ return aE(0,-21,15,21,c) + aC(0,-33,8,"#f9e8cf") +
+      aD("M-8 -36 A8 8 0 0 1 8 -36 L8 -39 A8 7 0 0 0 -8 -39Z", A_PINK) +
+      aE(0,-13,8.4,9,A_WHITE) + aC(0,-13,3.4,A_PINK); },
+    snowflake: function(rand,c,meta){ return aL("M0 4 L0 44 M-17 14 L17 34 M17 14 L-17 34", A_SKY, 4) +
+      aL("M0 4 l-6 7 M0 4 l6 7 M0 44 l-6 -7 M0 44 l6 -7", A_SKY, 3) +
+      aC(0,24,3.6,A_WHITE); },
+    saturn: function(rand,c,meta){ return aC(0,24,14,c) +
+      aE(-4,20,5,3.6,A_WHITE,-20) +
+      '<ellipse cx="0" cy="24" rx="24" ry="7" fill="none" stroke="' + A_GOLD +
+      '" stroke-width="4.4" transform="rotate(-16 0 24)"/>'; },
+    moonlamp: function(rand,c){ return '<path d="M-21 -27 a19 19 0 1 0 38 0 a19 19 0 1 0 -38 0 M-6 -27 a15 15 0 1 0 30 0 a15 15 0 1 0 -30 0" fill="' + A_GOLD + '" fill-rule="evenodd"/>' +
+      aL("M-4 -6 L-4 0 M-13 0 L5 0", A_BROWN, 4); },
+    potion: function(rand,c){ return aR(-4,-46,8,12,2,A_DARK) + aR(-6,-50,12,6,2,"#cfa878") +
+      aC(0,-18,17,"#dcefe8") + aD("M-15 -14 A17 17 0 0 0 15 -14Z", c) +
+      aC(-5,-22,3,A_WHITE) + aC(6,-27,2.4,A_WHITE); },
+    treasurechest: function(rand,c){ return aD("M-20 -20 L20 -20 L20 -26 A20 12 0 0 0 -20 -26Z", "#b08256") +
+      aR(-20,-20,40,19,3,c) + aR(-4,-24,8,11,2,A_GOLD); },
+    crown: function(rand,c){ return aP("-19,-4 -19,-28 -8,-15 0,-34 8,-15 19,-28 19,-4", A_GOLD) +
+      aC(-19,-30,3.6,A_RED) + aC(0,-36,3.8,A_SKY) + aC(19,-30,3.6,A_RED) +
+      aR(-19,-9,38,5,2,c); },
+    wand: function(rand,c){ return aL("M4 1 L-9 -31", "#8a6a4e", 5.2) +
+      aStar(-13,-41,14,A_GOLD) + aStar(9,-30,6,c); },
+    yoyo: function(rand,c){ return aL("M1 -26 Q-8 -39 0 -49", "#b9a888", 2.6) +
+      aC(-6,-14,13.4,c) + aC(7,-14,13.4,c) + aC(7,-14,6,A_CREAM) +
+      aStar(7,-14,4.6,A_GOLD); },
+    /* ---- 62 more shapes, fill only like the rest ---- */
+    fern: function(rand,c){ return aPot(24,16) +
+      aE(-14,-34,16,5,c,-42) + aE(14,-34,16,5,A_GREEN,42) +
+      aE(-9,-44,14,4.6,A_DGREEN,-64) + aE(9,-44,14,4.6,c,64) +
+      aE(0,-48,5,15,A_GREEN); },
+    lavender: function(rand,c){ return aPot(24,16) +
+      aE(-10,-30,2.6,13,A_DGREEN,-14) + aE(0,-32,2.6,14,A_DGREEN) +
+      aE(10,-30,2.6,13,A_DGREEN,14) +
+      aE(-14,-45,5.4,10,"#b3a6c6",-14) + aE(0,-50,5.8,11,"#c3b6d4") +
+      aE(14,-45,5.4,10,"#b3a6c6",14); },
+    ladybug: function(rand,c){ return aE(-13,-3,7,3.6,A_DARK) + aE(9,-3,7,3.6,A_DARK) +
+      aE(-2,-14,20,14.6,A_RED) + aR(-4,-28,4,27,2,A_DARK) +
+      aC(-12,-19,3.4,A_DARK) + aC(5,-10,3,A_DARK) + aC(-11,-9,2.6,A_DARK) +
+      aC(16,-15,7.4,A_DARK) + aC(18,-17,1.8,A_WHITE); },
+    dragonfly: function(rand,c){ return aE(-16,-35,16,5.4,A_SKY,-24) +
+      aE(16,-35,16,5.4,A_SKY,24) + aE(-14,-24,13,4.6,"#cfe8ef",18) +
+      aE(14,-24,13,4.6,"#cfe8ef",-18) + aE(0,-23,4.6,19,c) +
+      aC(0,-43,6.4,c) + aC(-3.4,-45,2,A_DARK) + aC(3.4,-45,2,A_DARK); },
+    nest: function(rand,c){ return aC(-9,-25,7.4,"#cfe8ef") + aC(8,-26,7.4,"#f6d9e2") +
+      aC(0,-30,7,A_WHITE) +
+      aD("M-22 -20 Q0 -2 22 -20 L17 -8 Q0 3 -17 -8Z", "#b08256") +
+      aE(-12,-13,11,3.4,"#96754f",-16) + aE(11,-12,11,3.4,"#c49a6b",14); },
+    stump: function(rand,c){ return aE(-15,-2,9,3.6,"#b08256") + aE(15,-2,9,3.6,"#b08256") +
+      aR(-18,-30,36,30,5,"#c49a6b") + aE(0,-30,18,6.4,"#e8d3ae") +
+      aE(0,-30,11,3.8,"#d9b183") + aR(-1.8,-41,3.6,11,1.8,A_DGREEN) +
+      aE(-7,-44,8,4,A_GREEN,-34) + aE(8,-46,8,4,c,30); },
+    lotus: function(rand,c){ return aE(0,-6,23,7.4,A_DGREEN) +
+      aE(-13,-20,9,13,A_PINK,-32) + aE(13,-20,9,13,A_PINK,32) +
+      aE(0,-26,10,16,"#f2c4ce") + aC(0,-19,5,A_GOLD); },
+    chick: function(rand,c){ return aE(-6,-2,6,2.6,"#e8a05c") + aE(7,-2,6,2.6,"#e8a05c") +
+      aE(0,-16,17,15,A_GOLD) + aE(-4,-17,9,6,"#f6dcb2",-20) +
+      aC(11,-32,10,A_GOLD) + aE(9,-43,3,6,A_GOLD,-18) +
+      aP("19,-34 28,-30 19,-27", "#e8a05c") + aC(13,-34,1.8,A_DARK); },
+    starfish: function(rand,c){ return aStar(0,-18,21,"#e8a05c") +
+      aC(0,-18,3,A_CREAM) + aC(-8,-12,2.2,A_CREAM) + aC(8,-12,2.2,A_CREAM) +
+      aC(0,-30,2.2,A_CREAM); },
+    kokedama: function(rand,c){ return aE(0,-3,19,5,"#cfa878") +
+      aC(0,-22,17,A_DGREEN) + aC(-7,-28,6,A_GREEN) + aC(8,-18,5,c) +
+      aR(-1.8,-44,3.6,10,1.8,A_DGREEN) +
+      aE(-7,-46,8,4,A_GREEN,-34) + aE(8,-48,8,4,c,30); },
+
+    apple: function(rand,c){ return aC(-8,-16,13,A_RED) + aC(8,-16,13,A_RED) +
+      aE(0,-10,15,12,A_RED) + aR(-2,-38,4,10,2,"#96754f") +
+      aE(10,-36,9,4.4,A_GREEN,-28); },
+    grapes: function(rand,c){ return aR(-2,-48,4,9,2,"#96754f") +
+      aE(11,-44,10,5,A_GREEN,-26) +
+      aC(-11,-31,8,"#b3a6c6") + aC(0,-34,8.4,"#c3b6d4") + aC(11,-31,8,"#b3a6c6") +
+      aC(-16,-20,8,"#c3b6d4") + aC(-5,-21,8.4,"#b3a6c6") + aC(6,-21,8.4,"#c3b6d4") +
+      aC(16,-20,8,"#b3a6c6") + aC(-10,-9,8,"#b3a6c6") + aC(1,-10,8.4,"#c3b6d4") +
+      aC(11,-9,8,"#b3a6c6") + aC(0,-1,7.4,"#c3b6d4"); },
+    avocado: function(rand,c){ return aE(0,-20,16,21,A_DGREEN) +
+      aE(0,-19,12,17,"#d9e6a8") + aC(0,-12,6,"#a97c50"); },
+    carrot: function(rand,c){ return aE(-12,-40,5,10,A_GREEN,-24) +
+      aE(0,-44,5,11,A_DGREEN) + aE(11,-40,5,10,A_GREEN,24) +
+      aP("-17,-28 -4,-32 -11,0", "#e8a05c") + aP("2,-34 15,-30 6,1", "#eda968"); },
+    corn: function(rand,c){ return aE(0,-25,11,21,"#eec25e") +
+      aC(-4,-36,2.2,A_CREAM) + aC(4,-29,2.2,A_CREAM) + aC(-4,-21,2.2,A_CREAM) +
+      aC(4,-14,2.2,A_CREAM) +
+      aE(-13,-15,8,17,A_GREEN,-28) + aE(13,-15,8,17,A_DGREEN,28); },
+    pizza: function(rand,c){ return aP("-21,-38 21,-38 0,2", "#f6dcb2") +
+      aR(-22,-45,44,9,4.5,"#e2a866") +
+      aC(-9,-30,5,A_RED) + aC(9,-29,5,A_RED) + aC(0,-16,5,A_RED) +
+      aC(-3,-36,2.4,A_GREEN) + aC(5,-22,2.4,A_GREEN); },
+    sandwich: function(rand,c){ return aP("-23,-6 23,-6 18,0 -18,0", A_CREAM) +
+      aR(-21,-13,42,6,3,A_GREEN) + aR(-20,-18,40,5,2.5,A_RED) +
+      aD("M-23 -18 Q0 -44 23 -18Z", "#f0d0a0") +
+      aC(-9,-26,1.8,A_CREAM) + aC(2,-30,1.8,A_CREAM) + aC(11,-24,1.8,A_CREAM); },
+    dango: function(rand,c){ return aR(-1.8,-9,3.6,11,1.8,"#cfa878") +
+      aC(0,-15,9.4,A_GREEN) + aC(0,-31,9.4,A_WHITE) + aC(0,-47,9.4,A_PINK); },
+    parfait: function(rand,c){ return aP("8,-52 15,-50 10,-34 5,-36", "#e3ba82") +
+      aC(-8,-39,8,A_WHITE) + aC(8,-39,8,c) + aC(0,-48,4.6,A_RED) +
+      aD("M-15 -34 L15 -34 L7 -6 L-7 -6Z", "#dcefe8") +
+      aD("M-13 -28 L13 -28 L10 -16 L-10 -16Z", A_PINK) +
+      aD("M-10 -16 L10 -16 L7 -7 L-7 -7Z", A_CREAM) +
+      aR(-2.4,-7,4.8,6,2,"#b9c6cc") + aE(0,-1,13,3.4,"#b9c6cc"); },
+    taiyaki: function(rand,c){ return aP("13,-18 27,-30 27,-6", "#d99a58") +
+      aE(-3,-18,20,13,"#e2a866") + aE(0,-18,8,5,"#eec088",-20) +
+      aC(-14,-21,2.2,A_DARK) + aE(-19,-15,3.4,2,"#c9853e"); },
+    mochi: function(rand,c){ return aE(0,-2,22,5.4,A_WHITE) +
+      aE(0,-10,16,9,A_CREAM) + aE(0,-22,14,8.4,A_PINK) +
+      aE(0,-33,11,7.4,A_WHITE) + aC(0,-38,3.2,A_GREEN); },
+
+    helicopter: function(rand,c){ return aP("-18,-26 -30,-32 -30,-24 -18,-18", c) +
+      aE(-30,-28,3,10,A_DARK) + aE(-2,-22,19,13,c) + aE(9,-25,10,9,A_SKY) +
+      aR(-3,-40,5,7,2,A_DARK) + aE(0,-42,27,3.4,A_DARK) +
+      aR(-13,-11,4,6,2,A_DARK) + aR(7,-11,4,6,2,A_DARK) +
+      aR(-17,-5,32,4,2,A_DARK); },
+    submarine: function(rand,c){ return aE(-26,-18,4,11,A_GOLD) +
+      aE(0,-18,24,13,c) + aR(-8,-38,16,10,4,c) +
+      aR(2,-46,4,9,2,A_DARK) + aR(2,-47,10,4,2,A_DARK) +
+      aC(-11,-18,4,A_CREAM) + aC(1,-18,4,A_CREAM) + aC(13,-18,4,A_CREAM); },
+    kayak: function(rand,c){ return aP("-20,-38 -16,-40 14,-12 10,-10", "#96754f") +
+      aE(-21,-40,8,4.6,A_GOLD,-42) + aE(15,-10,8,4.6,A_GOLD,-42) +
+      aD("M-27 -10 Q0 4 27 -10 Q14 -16 0 -16 Q-14 -16 -27 -10Z", c) +
+      aE(0,-14,10,4.4,"#5a4632"); },
+    tricycle: function(rand,c){ return aC(-16,-9,9,A_DARK) + aC(17,-9,9,A_DARK) +
+      aC(-16,-9,3.6,A_CREAM) + aC(17,-9,3.6,A_CREAM) +
+      aP("-16,-9 -2,-26 3,-22 -10,-9", c) + aP("17,-9 8,-30 12,-31 20,-10", c) +
+      aR(-10,-33,16,5,2.5,A_BROWN) + aR(4,-39,15,4.4,2.2,A_DARK); },
+    wagon: function(rand,c){ return aP("18,-22 30,-34 33,-31 21,-18", "#96754f") +
+      aC(-8,-32,8,A_PINK) + aC(7,-33,8,A_GOLD) +
+      aR(-20,-28,38,18,4,c) + aC(-12,-6,6.4,A_DARK) + aC(11,-6,6.4,A_DARK) +
+      aC(-12,-6,2.6,A_CREAM) + aC(11,-6,2.6,A_CREAM); },
+    lighthouse: function(rand,c){ return aP("8,-43 27,-50 27,-36", "#f7e3ae") +
+      aP("-11,0 -7,-38 7,-38 11,0", A_WHITE) +
+      aP("-9.6,-14 9.6,-14 10.6,-4 -10.6,-4", A_RED) +
+      aP("-8.2,-28 8.2,-28 9,-19 -9,-19", A_RED) +
+      aR(-4,-12,8,12,4,A_DARK) + aR(-8,-48,16,11,3,A_GOLD) +
+      aP("-11,-48 11,-48 0,-58", A_DARK); },
+    ferriswheel: function(rand,c){ return aP("-3,-22 -18,0 -11,0 0,-18", A_DARK) +
+      aP("3,-22 18,0 11,0 0,-18", A_DARK) +
+      aC(0,-30,20,c) + aC(0,-30,14.6,A_CREAM) +
+      aP("-2,-44 2,-44 2,-16 -2,-16", c) + aP("-14,-32 14,-32 14,-28 -14,-28", c) +
+      aC(0,-50,6,A_PINK) + aC(20,-30,6,A_GOLD) + aC(0,-10,6,A_SKY) +
+      aC(-20,-30,6,A_GREEN) + aC(14,-44,5.4,A_PINK) + aC(-14,-44,5.4,A_GOLD) +
+      aC(0,-30,5,A_GOLD); },
+    carousel: function(rand,c){ return aE(0,-3,24,6,c) +
+      aR(-15,-34,4,26,2,"#cfa878") + aR(13,-34,4,26,2,"#cfa878") +
+      aR(-2.6,-40,5.2,36,2.6,A_GOLD) +
+      aE(-15,-20,10,6,A_WHITE) + aC(-23,-27,5,A_WHITE) +
+      aE(15,-24,10,6,A_PINK) + aC(23,-31,5,A_PINK) +
+      aP("-26,-38 26,-38 0,-56", A_RED) +
+      aC(-19,-38,4.4,A_CREAM) + aC(-7,-38,4.4,A_GOLD) +
+      aC(6,-38,4.4,A_CREAM) + aC(19,-38,4.4,A_GOLD); },
+    swing: function(rand,c){ return aP("-24,0 -17,-48 -13,-48 -18,0", A_DARK) +
+      aP("24,0 17,-48 13,-48 18,0", A_DARK) +
+      aR(-24,-52,48,5.4,2.7,c) +
+      aP("-11,-47 -8,-47 -8,-17 -11,-17", "#b9a888") +
+      aP("8,-47 11,-47 11,-17 8,-17", "#b9a888") +
+      aR(-12,-17,24,5.4,2.7,"#b08256") + aC(0,-24,6,A_PINK); },
+    slide: function(rand,c){ return aR(-21,-40,5,40,2.4,A_DARK) +
+      aR(-9,-40,5,40,2.4,A_DARK) +
+      aR(-21,-32,17,4.4,2.2,A_GOLD) + aR(-21,-21,17,4.4,2.2,A_GOLD) +
+      aR(-21,-10,17,4.4,2.2,A_GOLD) +
+      aR(-23,-46,20,7,3,A_GOLD) +
+      aP("-5,-39 25,-8 25,0 -13,-31", c); },
+
+    bunnyplush: function(rand,c){ return aE(-9,-46,6,14,c,-12) + aE(9,-46,6,14,c,12) +
+      aE(-9,-46,3,9,A_PINK,-12) + aE(9,-46,3,9,A_PINK,12) +
+      aE(0,-18,17,19,c) + aE(0,-11,9.4,9,A_WHITE) +
+      aC(-5,-27,2,"#4a3428") + aC(5,-27,2,"#4a3428") + aE(0,-22,3,2.2,A_PINK); },
+    penguinplush: function(rand,c){ return aE(-8,-2,7,3.2,A_GOLD) + aE(8,-2,7,3.2,A_GOLD) +
+      aE(-16,-22,5.4,12,"#4c5a62",24) + aE(16,-22,5.4,12,"#4c5a62",-24) +
+      aE(0,-22,16,22,"#a7b6bd") + aE(0,-16,10,14,A_WHITE) +
+      aE(0,-36,10,8,A_WHITE) +
+      aC(-4,-38,1.9,A_DARK) + aC(4,-38,1.9,A_DARK) +
+      aP("-3.4,-34 3.4,-34 0,-30", A_GOLD); },
+    slippers: function(rand,c){ return aE(-12,-6,15,7,c) +
+      aD("M-24 -7 A12 13 0 0 1 -2 -7Z", A_PINK) +
+      aE(13,-3,15,7,c) + aD("M1 -4 A12 13 0 0 1 23 -4Z", A_PINK) +
+      aC(-13,-14,3.4,A_WHITE) + aC(12,-11,3.4,A_WHITE); },
+    yutanpo: function(rand,c){ return aR(-16,-30,32,29,9,c) +
+      aR(-6,-38,12,10,4,c) + aC(0,-40,5,A_GOLD) + aHeart(0,-16,.9,A_WHITE); },
+    bathtub: function(rand,c){ return aR(-18,-8,5,8,2,A_DARK) + aR(13,-8,5,8,2,A_DARK) +
+      aD("M-25 -26 L25 -26 L20 -6 Q0 2 -20 -6Z", A_WHITE) +
+      aR(-27,-31,54,8,4,c) +
+      aC(-15,-36,6,A_WHITE) + aC(-4,-40,7,A_WHITE) + aC(8,-37,6,A_WHITE) +
+      aE(17,-36,7,5,A_GOLD) + aC(22,-41,4.4,A_GOLD); },
+    fireplace: function(rand,c){ return aR(-22,-44,44,44,4,"#c98f7a") +
+      aD("M-14 0 L-14 -22 A14 14 0 0 1 14 -22 L14 0Z", "#5a4632") +
+      aE(-7,-6,10,3.6,"#96754f",-14) + aE(7,-6,10,3.6,"#7d5f3f",14) +
+      aE(0,-17,7.4,12,"#e8a05c") + aE(0,-13,4.4,8,A_GOLD) +
+      aR(-26,-50,52,8,3,"#b08256") +
+      aR(-17,-58,5,9,2,A_PINK) + aR(12,-58,5,9,2,A_SKY) +
+      aE(-14.5,-61,2.6,4,A_GOLD) + aE(14.5,-61,2.6,4,A_GOLD); },
+    rockingchair: function(rand,c){ return aD("M-24 -4 Q0 4 24 -4 L24 1 Q0 8 -24 1Z", "#b08256") +
+      aP("-14,-16 -9,-16 -7,-3 -12,-3", A_DARK) + aP("9,-14 14,-14 13,-3 8,-3", A_DARK) +
+      aP("-17,-52 -6,-50 -10,-24 -21,-26", c) +
+      aP("-21,-25 15,-20 15,-14 -19,-18", c) +
+      aE(0,-22,13,5,A_PINK,-4) +
+      aP("-12,-36 8,-33 8,-28 -11,-31", c); },
+    hammock: function(rand,c){ return aE(-25,-24,4,24,"#96754f",8) +
+      aE(25,-24,4,24,"#96754f",-8) +
+      aP("-24,-42 -21,-44 -12,-33 -15,-31", "#b9a888") +
+      aP("24,-42 21,-44 12,-33 15,-31", "#b9a888") +
+      aD("M-16 -34 Q0 -14 16 -34 L16 -25 Q0 -7 -16 -25Z", c) +
+      aE(-8,-29,8,4.6,A_CREAM,-14); },
+    moonpillow: function(rand,c){ return '<path d="M-19 -24 a19 19 0 1 0 38 0 a19 19 0 1 0 -38 0 ' +
+      'M-5 -27 a15 15 0 1 0 30 0 a15 15 0 1 0 -30 0" fill="' + c + '" fill-rule="evenodd"/>' +
+      aC(-11,-27,2,"#4a3428") + aE(-8,-20,3.4,2.4,A_PINK) +
+      aStar(15,-40,7,A_GOLD); },
+    flowercrown: function(rand,c){ return aE(-17,-14,8,4,A_GREEN,-30) +
+      aE(17,-14,8,4,A_GREEN,30) + aE(0,-6,9,4.4,A_DGREEN) +
+      aC(-18,-24,7,A_PINK) + aC(-9,-33,7.4,A_WHITE) + aC(1,-36,7.4,c) +
+      aC(11,-33,7.4,A_GOLD) + aC(19,-24,7,A_PINK) +
+      aC(-18,-24,2.6,A_GOLD) + aC(1,-36,2.6,A_WHITE) + aC(19,-24,2.6,A_GOLD); },
+    tapestry: function(rand,c,meta){ return aWall(40,48,meta,c) +
+      aWall(30,38,meta,A_CREAM) + aHeart(0,20,1.1,A_PINK); },
+
+    brushjar: function(rand,c){ return aP("-9,-24 -5,-25 -10,-44 -14,-43", "#96754f") +
+      aE(-12,-46,4.4,7,A_PINK,-12) +
+      aP("-1,-25 3,-25 2,-47 -2,-47", "#b08256") + aE(0,-50,4.4,7,A_SKY) +
+      aP("7,-25 11,-24 15,-42 11,-43", "#96754f") + aE(13,-45,4.4,7,A_GOLD,12) +
+      aD("M-14 -26 L14 -26 L11 0 Q0 4 -11 0Z", c) + aR(-14,-26,28,6,3,A_WHITE); },
+    scissors: function(rand,c){ return aP("-3,-14 -16,-42 -9,-44 3,-18", "#b9c6cc") +
+      aP("3,-14 16,-42 9,-44 -3,-18", "#ccd6da") + aC(0,-16,3.4,A_GOLD) +
+      aC(-9,-6,7.4,c) + aC(-9,-6,3.6,A_CREAM) +
+      aC(9,-6,7.4,c) + aC(9,-6,3.6,A_CREAM); },
+    fountainpen: function(rand,c){ return aR(-21,-20,20,20,4,A_DARK) +
+      aR(-17,-26,12,7,2.6,"#a7b6bd") + aC(-11,-10,4,A_SKY) +
+      aP("-2,-4 16,-34 21,-31 5,-1", c) + aP("16,-34 23,-44 21,-31", A_GOLD); },
+    pottery: function(rand,c){ return aE(0,-4,20,5.4,"#8a8f96") +
+      aR(-4,-12,8,8,2,"#b9c6cc") + aE(0,-12,15,4.4,"#a7b6bd") +
+      aD("M-11 -13 Q-14 -28 -5 -33 L5 -33 Q14 -28 11 -13 Q0 -9 -11 -13Z", "#c98f7a") +
+      aE(0,-33,6.4,2.8,"#a97c6a"); },
+    loom: function(rand,c){ return aR(-20,-46,5,46,2.4,"#b08256") +
+      aR(15,-46,5,46,2.4,"#b08256") + aR(-22,-48,44,6,3,"#96754f") +
+      aR(-22,-7,44,6,3,"#96754f") +
+      aR(-11,-42,3,36,1.5,A_CREAM) + aR(-4,-42,3,36,1.5,A_CREAM) +
+      aR(3,-42,3,36,1.5,A_CREAM) + aR(10,-42,3,36,1.5,A_CREAM) +
+      aR(-15,-30,30,17,2,c) + aR(-15,-24,30,4.4,2.2,A_PINK) +
+      aE(19,-18,8,3.6,"#e3ba82",-24); },
+    embroideryhoop: function(rand,c,meta){ return aR(-4,-3,8,7,2,"#b9c6cc") +
+      aC(0,24,21,"#cfa878") + aC(0,24,17,A_CREAM) +
+      aE(0,32,2.6,9,A_DGREEN) + aE(-6,34,6,3.4,A_GREEN,-30) +
+      aC(0,15,5,A_PINK) + aC(-7,20,5,A_PINK) + aC(7,20,5,A_PINK) +
+      aC(-4,25,5,"#f2c4ce") + aC(4,25,5,"#f2c4ce") + aC(0,20,3.4,A_GOLD); },
+    modelhouse: function(rand,c){ return aE(0,-2,25,5,A_GREEN) +
+      aR(15,-22,5,18,2,"#96754f") + aC(17,-28,9,A_DGREEN) +
+      aR(-19,-27,34,25,3,A_CREAM) + aR(-16,-40,7,12,2,"#b08256") +
+      aP("-24,-27 20,-27 -2,-47", c) +
+      aR(-7,-16,10,14,4,"#96754f") +
+      aR(-16,-21,7,7,2,A_GOLD) + aR(7,-21,7,7,2,A_GOLD); },
+    sewingbasket: function(rand,c){ return aE(0,-32,18,12,"#b08256") +
+      aE(0,-32,14,8.6,A_CREAM) +
+      aC(-9,-30,7,A_PINK) + aC(8,-31,7,A_SKY) +
+      aD("M-20 -28 L20 -28 L16 -2 Q0 3 -16 -2Z", "#cfa878") +
+      aR(-18,-19,36,4.4,2.2,"#b08256") + aR(-3,-13,6,7,2,A_GOLD); },
+    spools: function(rand,c){ return aR(-21,-22,13,20,2,c) +
+      aR(-23,-26,17,5,2.4,"#e3ba82") + aR(-23,-4,17,5,2.4,"#e3ba82") +
+      aR(-6,-30,13,27,2,A_PINK) +
+      aR(-8,-34,17,5,2.4,"#e3ba82") + aR(-8,-5,17,5,2.4,"#e3ba82") +
+      aR(9,-22,13,20,2,A_SKY) +
+      aR(7,-26,17,5,2.4,"#e3ba82") + aR(7,-4,17,5,2.4,"#e3ba82"); },
+    crayons: function(rand,c){ return aR(-13,-42,7,20,2,A_RED) +
+      aP("-13,-42 -6,-42 -9.5,-50", A_RED) +
+      aR(-3,-45,7,23,2,A_GOLD) + aP("-3,-45 4,-45 .5,-53", A_GOLD) +
+      aR(7,-42,7,20,2,A_SKY) + aP("7,-42 14,-42 10.5,-50", A_SKY) +
+      aR(-18,-25,36,25,3,c) + aR(-12,-18,24,11,3,A_CREAM) +
+      aStar(0,-12.5,4.6,A_GOLD); },
+
+    torii: function(rand,c){ return aR(-19,-44,7,44,3,A_RED) +
+      aR(12,-44,7,44,3,A_RED) + aR(-3,-36,6,12,2,A_RED) +
+      aR(-21,-36,42,6,3,A_RED) + aR(-27,-52,54,8,4,A_RED); },
+    stonelantern: function(rand,c){ return aR(-13,-6,26,6,2.6,"#a7b6bd") +
+      aR(-4,-20,8,14,2,"#b9c6cc") + aE(0,-20,12,4,"#a7b6bd") +
+      aR(-11,-34,22,14,3,"#b9c6cc") + aR(-5,-31,10,8,2,A_GOLD) +
+      aP("-17,-34 17,-34 10,-44 -10,-44", "#8fa3ab") + aC(0,-47,4,"#a7b6bd"); },
+    windmill: function(rand,c){ return aP("-13,0 -8,-34 8,-34 13,0", A_CREAM) +
+      aP("-11,-34 11,-34 0,-46", c) + aR(-4.4,-13,8.8,13,4,"#96754f") +
+      aR(-4,-27,8,8,2,A_GOLD) +
+      aE(-13,-45,13,4.6,A_GOLD,-38) + aE(13,-45,13,4.6,"#f6d9e2",38) +
+      aE(-13,-25,13,4.6,"#f6d9e2",38) + aE(13,-25,13,4.6,A_GOLD,-38) +
+      aC(0,-35,4.4,"#96754f"); },
+    castle: function(rand,c){ return aR(-24,-30,13,30,2.6,A_CREAM) +
+      aR(11,-30,13,30,2.6,A_CREAM) +
+      aP("-27,-30 -8,-30 -17.5,-46", c) + aP("8,-30 27,-30 17.5,-46", c) +
+      aR(-13,-40,26,40,3,A_CREAM) +
+      aR(-13,-46,6,7,1.6,c) + aR(-3,-46,6,7,1.6,c) + aR(7,-46,6,7,1.6,c) +
+      aD("M-6 0 L-6 -13 A6 6 0 0 1 6 -13 L6 0Z", "#96754f") +
+      aR(-3,-34,6,8,2.6,A_GOLD) +
+      aP("0,-46 0,-56 10,-52 0,-49", A_PINK); },
+    igloo: function(rand,c){ return aD("M-25 0 A25 23 0 0 1 25 0Z", "#dceef2") +
+      aE(-11,-16,8,4.4,A_WHITE,-24) + aE(12,-18,8,4.4,A_WHITE,22) +
+      aD("M-10 0 L-10 -11 A10 10 0 0 1 10 -11 L10 0Z", "#cfe8ef") +
+      aD("M-5.4 0 L-5.4 -8 A5.4 5.4 0 0 1 5.4 -8 L5.4 0Z", "#5a6a72"); },
+    robot: function(rand,c){ return aR(-15,-8,7,8,2.6,A_DARK) + aR(8,-8,7,8,2.6,A_DARK) +
+      aE(-19,-24,5,11,c,18) + aE(19,-24,5,11,c,-18) +
+      aR(-14,-34,28,27,6,c) + aHeart(0,-21,.8,A_PINK) +
+      aR(-2,-52,4,8,2,A_DARK) + aC(0,-55,4.4,A_GOLD) +
+      aR(-13,-50,26,17,6,A_CREAM) +
+      aC(-5,-42,2.6,A_DARK) + aC(5,-42,2.6,A_DARK) +
+      aR(-4,-37,8,3,1.5,A_DARK); },
+    ufo: function(rand,c){ return aP("-11,-12 11,-12 19,2 -19,2", "#fdf3d8") +
+      aD("M-13 -24 A13 12 0 0 1 13 -24Z", A_SKY) + aC(0,-30,4.4,A_PINK) +
+      aE(0,-19,26,9,c) + aE(0,-14,17,5.4,"#8aa8b2") +
+      aC(-16,-20,3,A_GOLD) + aC(0,-17,3,A_PINK) + aC(16,-20,3,A_GOLD); },
+    comet: function(rand,c,meta){ return aP("-6,12 26,2 12,18", "#cfe8ef") +
+      aP("-4,24 24,34 8,28", "#f6d9e2") +
+      aC(-10,20,11,A_GOLD) + aC(-13,17,3,A_CREAM) +
+      aStar(18,8,6,A_GOLD) + aStar(24,38,5,A_PINK); },
+    magichat: function(rand,c){ return aE(-7,-44,5.4,13,A_WHITE,-14) +
+      aE(7,-44,5.4,13,A_WHITE,14) +
+      aE(-7,-44,2.6,8,A_PINK,-14) + aE(7,-44,2.6,8,A_PINK,14) +
+      aD("M-14 -8 L-10 -36 L10 -36 L14 -8Z", "#a7b6bd") +
+      aR(-12,-17,24,7,3,A_PINK) + aStar(0,-27,5,A_GOLD) +
+      aE(0,-6,23,6,"#4c5a62"); },
+    pagoda: function(rand,c){ return aR(-13,-16,26,16,2.6,A_CREAM) +
+      aR(-4,-12,8,12,3.6,"#96754f") +
+      aP("-22,-16 22,-16 14,-24 -14,-24", A_RED) +
+      aR(-10,-34,20,11,2.4,A_CREAM) +
+      aP("-18,-34 18,-34 11,-41 -11,-41", A_RED) +
+      aR(-7,-49,14,9,2.2,A_CREAM) +
+      aP("-14,-49 14,-49 8,-56 -8,-56", A_RED) +
+      aR(-1.8,-63,3.6,8,1.8,A_GOLD) + aC(0,-65,3.4,A_GOLD); }
   };
 
-  /* variant -> spot types it can sit on; repeats weight the choice */
+  /* variant -> spot types it can sit on. 220 different
+     shapes in all, 36-37 per kind; a shape listed twice
+     only gains a second kind of place, it is still one
+     shape for the no-repeat choice in renderRoom. */
   var VARIANTS = {
-    nature:   [["plant","floor"],["plant","floor"],["vase","table"],["snail","floor"],
-               ["sprout","table"],["hanging","wall"],["mushroom","floor"],["vase","table"],
-               ["bonsai","table"],["fishbowl","table"],["wateringcan","floor"],["wreath","wall"],
-               ["terrarium","table"],["birdhouse","wall"],["bonsai","floor"],["terrarium","floor"]],
-    food:     [["mug","table"],["mug","table"],["fruit","floor"],["bread","table"],
+    nature:   [["plant","floor"],["vase","table"],["snail","floor"],["sprout","table"],
+               ["hanging","wall"],["mushroom","floor"],["bonsai","table"],["bonsai","floor"],
+               ["fishbowl","table"],["wateringcan","floor"],["wreath","wall"],
+               ["terrarium","table"],["terrarium","floor"],["birdhouse","wall"],
+               ["cactus","table"],["tulips","table"],["acorn","table"],["pinecone","table"],
+               ["butterfly","floor"],["bee","floor"],["frog","floor"],["turtle","floor"],
+               ["owl","table"],["hedgehog","floor"],["bootplanter","floor"],["cairn","floor"],
+               ["rainbow","wall"],["minitree","floor"],
+               ["fern","table"],["lavender","table"],["ladybug","floor"],["dragonfly","floor"],
+               ["nest","table"],["stump","floor"],["lotus","table"],["chick","floor"],
+               ["starfish","floor"],["kokedama","table"]],
+    food:     [["mug","table"],["fruit","floor"],["fruit","table"],["bread","table"],
                ["teapot","floor"],["cake","table"],["jar","table"],["donut","table"],
                ["icecream","table"],["bento","floor"],["milk","table"],["kettle","floor"],
-               ["pancake","table"],["fruit","table"]],
+               ["pancake","table"],["onigiri","table"],["ramen","table"],["sushi","table"],
+               ["croissant","table"],["cupcake","table"],["cookies","table"],["pudding","table"],
+               ["ramune","table"],["honeypot","table"],["cheese","table"],["watermelon","table"],
+               ["toaster","table"],["friedegg","table"],["popcorn","floor"],
+               ["apple","table"],["grapes","table"],["avocado","table"],["carrot","table"],
+               ["corn","table"],["pizza","floor"],["sandwich","floor"],["dango","table"],
+               ["parfait","table"],["taiyaki","table"],["mochi","table"]],
     movement: [["shoes","floor"],["map","wall"],["postcard","wall"],["bag","floor"],
-               ["pinwheel","floor"],["compass","table"],["shoes","floor"],["skateboard","floor"],
-               ["kite","wall"],["balloon","floor"],["umbrella","floor"],["train","floor"],
-               ["boat","table"],["backpack","floor"]],
-    feelings: [["poster","wall"],["poster","wall"],["cushion","floor"],["candle","table"],
-               ["photo","wall"],["lamp","table"],["plush","floor"],["letter","table"],
-               ["musicbox","table"],["mirror","wall"],["dreamcatcher","wall"],["ribbon","table"],
-               ["heart","table"],["cushion","floor"]],
-    making:   [["books","table"],["books","table"],["pencils","table"],["toolbox","floor"],
-               ["notebook","table"],["yarn","floor"],["clock","wall"],["guitar","floor"],
-               ["camera","table"],["easel","floor"],["radio","table"],["globe","table"],
-               ["telescope","floor"],["paints","table"]],
-    other:    [["sunflower","table"],["top","table"],["starcharm","wall"],["shell","floor"],
-               ["crystal","table"],["hourglass","table"],["bell","table"],["crane","table"],
-               ["dice","table"],["keyring","wall"],["top","floor"],["crystal","floor"]]
+               ["pinwheel","floor"],["compass","table"],["skateboard","floor"],["kite","wall"],
+               ["balloon","floor"],["umbrella","floor"],["train","floor"],["boat","table"],
+               ["backpack","floor"],["bicycle","floor"],["scooter","floor"],["rollerskate","floor"],
+               ["helmet","floor"],["suitcase","floor"],["paperplane","floor"],["hotair","floor"],
+               ["rocket","floor"],["toybus","floor"],["toycar","floor"],["anchor","floor"],
+               ["lifebuoy","wall"],["tent","floor"],["binoculars","table"],
+               ["helicopter","floor"],["submarine","floor"],["kayak","floor"],["tricycle","floor"],
+               ["wagon","floor"],["lighthouse","floor"],["ferriswheel","floor"],
+               ["carousel","floor"],["swing","floor"],["slide","floor"]],
+    feelings: [["poster","wall"],["cushion","floor"],["candle","table"],["photo","wall"],
+               ["lamp","table"],["plush","floor"],["letter","table"],["musicbox","table"],
+               ["mirror","wall"],["dreamcatcher","wall"],["ribbon","table"],["heart","table"],
+               ["catplush","floor"],["snowglobe","table"],["socks","floor"],["mittens","table"],
+               ["blanket","floor"],["starpillow","floor"],["bouquet","table"],["giftbox","table"],
+               ["garland","wall"],["stringlights","wall"],["windchime","wall"],["diffuser","table"],
+               ["rubberduck","table"],["scarf","floor"],
+               ["bunnyplush","floor"],["penguinplush","floor"],["slippers","floor"],
+               ["yutanpo","table"],["bathtub","floor"],["fireplace","floor"],
+               ["rockingchair","floor"],["hammock","floor"],["moonpillow","table"],
+               ["flowercrown","table"],["tapestry","wall"]],
+    making:   [["books","table"],["pencils","table"],["toolbox","floor"],["notebook","table"],
+               ["yarn","floor"],["clock","wall"],["guitar","floor"],["camera","table"],
+               ["easel","floor"],["radio","table"],["globe","table"],["telescope","floor"],
+               ["paints","table"],["sewingmachine","table"],["pincushion","table"],
+               ["typewriter","table"],["violin","floor"],["drum","floor"],["trumpet","table"],
+               ["harmonica","table"],["filmstrip","wall"],["abacus","table"],["chessboard","table"],
+               ["puzzlepieces","table"],["blocks","floor"],["magnifier","table"],
+               ["drawingtablet","table"],
+               ["brushjar","table"],["scissors","table"],["fountainpen","table"],
+               ["pottery","floor"],["loom","floor"],["embroideryhoop","wall"],
+               ["modelhouse","floor"],["sewingbasket","floor"],["spools","table"],
+               ["crayons","table"]],
+    other:    [["sunflower","table"],["top","table"],["top","floor"],["starcharm","wall"],
+               ["shell","floor"],["crystal","table"],["crystal","floor"],["hourglass","table"],
+               ["bell","table"],["crane","table"],["dice","table"],["keyring","wall"],
+               ["padlock","table"],["snowman","floor"],["pumpkin","floor"],["chochin","table"],
+               ["daruma","table"],["manekineko","floor"],["kokeshi","table"],["matryoshka","table"],
+               ["snowflake","wall"],["saturn","wall"],["moonlamp","table"],["potion","table"],
+               ["treasurechest","floor"],["crown","table"],["wand","table"],["yoyo","table"],
+               ["torii","floor"],["stonelantern","floor"],["windmill","floor"],["castle","floor"],
+               ["igloo","floor"],["robot","table"],["ufo","table"],["comet","wall"],
+               ["magichat","table"],["pagoda","floor"]]
   };
+  /* the same list grouped by shape name, for the choice
+     that prefers shapes not yet in the room */
+  var VARIANTS_BY_KIND = {};
+  Object.keys(VARIANTS).forEach(function(kind){
+    var byName = {}, names = [];
+    VARIANTS[kind].forEach(function(v){
+      if (!byName[v[0]]){ byName[v[0]] = []; names.push(v[0]); }
+      byName[v[0]].push(v);
+    });
+    VARIANTS_BY_KIND[kind] = { names:names, byName:byName };
+  });
   /* spot type -> concrete places it may use */
   var SPOT_TYPES = {
     floor:["floor"],
@@ -1508,18 +2098,24 @@
     function add(type,x,y,scale,min,side){
       spots.push({ type:type, x:x, y:y, scale:scale, min:min||0, side:side });
     }
-    /* floor: in front of and beside the sofa, never on or
-       behind it — items draw over the furniture, so a spot
-       beside the backrest would look like it sits on the sofa.
-       Clear of the shelf, desk chair and bed. Items are drawn
-       big enough to see and grab on a phone. */
-    [[455,690],[545,695],[300,690],[640,670],[210,652],
-     [385,725],[560,715],[215,705],[700,720],[390,750]
+    /* floor: spread across the foreground in front of and
+       beside the sofa, never on or behind it — items draw
+       over the furniture, so a spot beside the backrest
+       would look like it sits on the sofa. Clear of the
+       shelf, desk chair, bed, rug and low table. Items are
+       drawn big enough to see and grab on a phone. */
+    /* right foreground is the permanent plant/tree, so no
+       floor spot goes past x=640 */
+    [[638,682],[598,798],[190,785],[110,725],[165,842],
+     [505,848],[618,848],[425,858],[255,862],[95,828]
      ].forEach(function(p){ add("floor", p[0], p[1], 1.15, 0); });
-    /* walls, clear of the windows and the shelf */
-    [[170,305],[390,200],[320,205]
+    /* walls, clear of the windows and the shelf: the left
+       wall's high spot uses the space the FIX window left,
+       the right wall's spots stay clear of the FIX pane
+       (x510-710, y-14-214) and the lower window */
+    [[170,305],[390,200],[300,165]
      ].forEach(function(p){ add("wallL", p[0], p[1], 1.1, 0, "L"); });
-    [[530,140],[700,235],[790,285],[625,300]].forEach(function(p){ add("wallR", p[0], p[1], 1.1, 0, "R"); });
+    [[765,170],[545,235],[790,285],[625,310]].forEach(function(p){ add("wallR", p[0], p[1], 1.1, 0, "R"); });
     /* on the desk top */
     [[698,490],[750,491],[702,511]].forEach(function(p){ add("desk", p[0], p[1], .85, 0); });
     /* on the empty shelf boards: four places on each of the
@@ -1531,23 +2127,30 @@
         add("shelf", p[0], p[1], .68, 0);
       });
     });
-    /* on the low table in front of the sofa */
-    [.98,1.10,1.22].forEach(function(u){
-      var p = P(u, 1.66, 26);
-      add("lowtable", p[0], p[1], .8, 0);
+    /* on the low table in front of the sofa: the table top's
+       own points carried through the same foreground shift
+       and scale the table itself is drawn with */
+    [[308,747],[338,761],[368,774]].forEach(function(p){
+      add("lowtable", p[0], p[1], .88, 0);
     });
     return spots;
   }
   var SPOTS = buildSpots();
 
   /* ---------- fit the room to the screen ----------
-     The rect is expanded to the screen's aspect so the bright
-     background always fills the frame. */
+     Like the garden, the room fills the whole frame: the
+     core rect below is the smallest view that holds all the
+     furniture (shelf to desk, windows to the floor in front
+     of the low table), and it is expanded to the screen's
+     aspect — wider screens see more wall and floor to the
+     sides, taller screens more wall above and floor in
+     front — so the room is as large as it can be without
+     cropping any furniture, and wall/floor meet every edge. */
   function mapX(x){ return x; }
   function mapY(y){ return y; }
   var currentRect = null, rectAnim = null;
   function baseRect(total){
-    return [15, 30, 870, 805, 1, 450];
+    return [50, -30, 800, 880];
   }
   function fitRoom(total, instant){
     var wrap = document.getElementById("roomWrap");
@@ -1555,12 +2158,9 @@
     if (!W || !H) return;
     var A = W / H, base = baseRect(total || 0), r = base.slice(0, 4);
     if (r[2] / r[3] < A){
-      var w = r[3] * A; r[0] -= (w - r[2]) / 2; r[2] = w;
+      var w = r[3] * A; r[0] = 450 - w / 2; r[2] = w;
     } else {
-      var minW = r[2] * base[4];
-      var cw = Math.max(minW, r[3] * A);
-      r[0] = (base[5] || (r[0] + r[2] / 2)) - cw / 2; r[2] = cw;
-      var h = r[2] / A; r[1] -= (h - r[3]) * .82; r[3] = h;
+      var h = r[2] / A; r[1] -= (h - r[3]) * .52; r[3] = h;
     }
     var svg = document.getElementById("roomSvg");
     function apply(rect){
@@ -1592,6 +2192,10 @@
     });
     var tint = memos.length ? KINDS[dominant].color : "#8fb8ad";
     var total = memos.length;
+    /* the count reflects the same memos list before any
+       drawing happens, so it can never sit at a stale 0
+       while storage and import see hundreds */
+    document.getElementById("totalCount").textContent = total;
 
     fitRoom(total);
     document.getElementById("built").innerHTML = building(tint, total);
@@ -1599,8 +2203,13 @@
     /* one small item per five memos. The group's majority kind picks
        the genre; the five memos together hash to the variant, color
        and place — same five memos, same item. Items never move
-       as the room grows, unless dragged by hand (itemPos). */
-    var occupied = {}, items = [], newPos = null;
+       as the room grows, unless dragged by hand (itemPos).
+       The variant choice prefers shapes not yet in the room:
+       within a kind, a shape only repeats once every shape of
+       that kind has appeared, and repeats then go to the
+       least-shown shapes first, so the room fills with
+       different things instead of many of the same. */
+    var occupied = {}, items = [], newPos = null, usedShapes = {};
     var itemCount = Math.floor(total / 5);
     var limit = Math.min(itemCount, MAX_RENDERED);
     for (var g=0;g<limit;g++){
@@ -1621,7 +2230,19 @@
       var seed = hashStr(seedStr);
       var itemKey = seed.toString(16);
       var rand = rng(seed);
-      var variant = VARIANTS[kind][Math.floor(rand()*VARIANTS[kind].length)];
+      var pool = VARIANTS_BY_KIND[kind];
+      var leastUsed = Infinity;
+      pool.names.forEach(function(name){
+        var n = usedShapes[name] || 0;
+        if (n < leastUsed) leastUsed = n;
+      });
+      var freshNames = pool.names.filter(function(name){
+        return (usedShapes[name] || 0) === leastUsed;
+      });
+      var shapeName = freshNames[Math.floor(rand()*freshNames.length)];
+      usedShapes[shapeName] = (usedShapes[shapeName] || 0) + 1;
+      var shapeEntries = pool.byName[shapeName];
+      var variant = shapeEntries[Math.floor(rand()*shapeEntries.length)];
       var color = pick(rand, PALETTES[kind]);
       var allowedTypes = SPOT_TYPES[variant[1]];
       var allowed = [];
@@ -1652,7 +2273,13 @@
       var scale = spot.scale * (.92 + rand()*.16) * (layer ? Math.max(.66, 1-layer*.1) : 1);
       var meta = { side: spot.side || "R" };
       var isWall = spot.type === "wallL" || spot.type === "wallR";
-      var inner = DRAW[variant[0]](rand, color, meta);
+      /* one bad drawing must never blank the whole room:
+         butterfly/bee once returned undefined (a line break
+         right after `return`), which threw here and left
+         the count at 0 with no items at all */
+      var inner = "";
+      try{ inner = softenItemColors(DRAW[variant[0]](rand, color, meta)) || ""; }
+      catch(e){ inner = ""; }
       var scaleStr = f1(scale*100)/100;
       items.push({
         depth: y - (isWall && !custom ? 200 : 0),
@@ -1741,10 +2368,11 @@
     }
     var before = memos.length;
     memos.push({ date:new Date().toISOString(), text:text, kind:detectKind(text) });
-    save();
+    var savedOk = save();
     var beforeItems = Math.floor(before / 5), afterItems = Math.floor(memos.length / 5);
     renderRoom(afterItems > beforeItems ? afterItems - 1 : -1);
-    if (afterItems > beforeItems) showToast("アイテムがひとつ増えた");
+    if (!savedOk) showToast("保存できませんでした。再読み込みで消えるかもしれません");
+    else if (afterItems > beforeItems) showToast("アイテムがひとつ増えた");
     input.focus();
   });
 
@@ -1761,7 +2389,15 @@
     return { x:p.x, y:p.y };
   }
   function clampItem(x, y){
-    return { x:Math.max(70, Math.min(830, x)), y:Math.max(110, Math.min(775, y)) };
+    /* items can be put anywhere in the visible room, including
+       the wall above and the floor in front that taller
+       screens reveal, but not so far out that they would be
+       lost on a differently shaped screen */
+    var r = currentRect || baseRect(0);
+    return {
+      x:Math.max(Math.max(56, r[0] + 36), Math.min(Math.min(844, r[0] + r[2] - 36), x)),
+      y:Math.max(Math.max(36, r[1] + 44), Math.min(Math.min(892, r[1] + r[3] - 28), y))
+    };
   }
   var drag = null;
   /* Listen on the whole room, capture the pointer on the room
@@ -1856,26 +2492,33 @@
     var url = URL.createObjectURL(new Blob([xml], { type:"image/svg+xml;charset=utf-8" }));
     var img = new Image();
     img.onload = function(){
-      var size = 1440;
+      /* full-bleed, like the garden: the room as it fills the
+         screen, with a small label pill in the corner */
+      var W = 1170, H = Math.round(W * vb[3] / vb[2]);
       var canvas = document.createElement("canvas");
-      canvas.width = size; canvas.height = size;
+      canvas.width = W; canvas.height = H;
       var ctx = canvas.getContext("2d");
-      ctx.fillStyle = "#f4f2ee";
-      ctx.fillRect(0, 0, size, size);
-      var scale = Math.min(1320 / vb[2], 1160 / vb[3]);
-      var w = vb[2] * scale, h = vb[3] * scale;
-      ctx.drawImage(img, (size - w) / 2, 96 + (1160 - h) / 2, w, h);
+      ctx.fillStyle = "#d9eaf8";
+      ctx.fillRect(0, 0, W, H);
+      ctx.drawImage(img, 0, 0, W, H);
       URL.revokeObjectURL(url);
-      ctx.fillStyle = "#33414e";
-      ctx.font = "700 46px 'Noto Sans JP','Hiragino Sans',sans-serif";
-      ctx.fillText("InsideRoom", 64, 84);
-      ctx.fillStyle = "#7d8b96";
-      ctx.font = "400 30px 'Noto Sans JP','Hiragino Sans',sans-serif";
-      ctx.fillText("メモ " + memos.length, 64, 132);
+      var sansFont = "'Noto Sans JP','Hiragino Sans',sans-serif";
       var d = new Date();
-      var date = d.getFullYear() + "." + (d.getMonth()+1) + "." + d.getDate();
-      ctx.textAlign = "right";
-      ctx.fillText(date, size - 64, size - 56);
+      var label = "InsideRoom ・ メモ " + memos.length + " ・ " +
+        d.getFullYear() + "." + (d.getMonth()+1) + "." + d.getDate();
+      ctx.font = "500 30px " + sansFont;
+      var tw = ctx.measureText(label).width;
+      ctx.fillStyle = "rgba(255,255,255,.82)";
+      var px = 28, py = H - 84, pw = tw + 44, ph = 56, pr2 = 28;
+      ctx.beginPath();
+      ctx.moveTo(px+pr2, py);
+      ctx.arcTo(px+pw, py, px+pw, py+ph, pr2);
+      ctx.arcTo(px+pw, py+ph, px, py+ph, pr2);
+      ctx.arcTo(px, py+ph, px, py, pr2);
+      ctx.arcTo(px, py, px+pw, py, pr2);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#3d4a56";
+      ctx.fillText(label, px + 22, py + 39);
       canvas.toBlob(function(blob){ done(blob); }, "image/png");
     };
     img.onerror = function(){ URL.revokeObjectURL(url); done(null); };
@@ -2015,39 +2658,87 @@
       ta.remove();
     }
   });
+  /* A real button opens the file picker: tapping a <label>
+     for a hidden input does not reliably open it inside
+     every in-app browser. The input carries no accept
+     filter either — with one, some phones grey the JSON
+     file out so it cannot be chosen at all; the parse
+     below is what checks the shape. The JSON format
+     itself is unchanged: an array of {date, text, kind},
+     or {app, memos:[{date, text, kind}]} as before. */
+  document.getElementById("importBtn").addEventListener("click", function(){
+    document.getElementById("importFile").click();
+  });
   document.getElementById("importFile").addEventListener("change", function(ev){
     var file = ev.target.files && ev.target.files[0];
     ev.target.value = "";
     if (!file) return;
-    var reader = new FileReader();
-    reader.onload = function(){
+    function fail(msg){
+      setStatus(msg);
+      showToast(msg);
+    }
+    function handleText(raw){
+      var list;
       try{
-        var data = JSON.parse(String(reader.result));
-        var list = Array.isArray(data) ? data : (data && Array.isArray(data.memos) ? data.memos : null);
+        var data = JSON.parse(String(raw).replace(/^\uFEFF/, ""));
+        list = Array.isArray(data) ? data : (data && Array.isArray(data.memos) ? data.memos : null);
         if (!list) throw new Error("format");
-        var seenKeys = {};
-        memos.forEach(function(m){ seenKeys[m.date + "|" + m.text] = true; });
-        var added = 0;
-        list.forEach(function(m){
-          if (!m || typeof m.text !== "string" || !m.text.trim()) return;
-          var date = typeof m.date === "string" && m.date ? m.date : new Date().toISOString();
-          var key = date + "|" + m.text.trim();
-          if (seenKeys[key]) return;
-          seenKeys[key] = true;
-          memos.push({
-            date: date, text: m.text.trim(),
-            kind: KINDS[m.kind] ? m.kind : detectKind(m.text)
-          });
-          added++;
-        });
-        memos.sort(function(a,b){ return String(a.date) < String(b.date) ? -1 : 1; });
-        save(); renderRoom();
-        setStatus(added ? added + "件を記録しました。" : "新しいメモはありませんでした。");
       }catch(e){
-        setStatus("読み込めませんでした。JSONの形を確認してください。");
+        fail("読み込めませんでした。JSONの形を確認してください。");
+        return;
       }
-    };
-    reader.readAsText(file);
+      memos = dedupeMemos(memos);
+      var seenKeys = {};
+      memos.forEach(function(m){ seenKeys[memoKey(m)] = true; });
+      var added = 0, duplicates = 0, valid = 0;
+      list.forEach(function(m){
+        if (!m || typeof m.text !== "string" || !m.text.trim()) return;
+        valid++;
+        var date = typeof m.date === "string" && m.date ? m.date : new Date().toISOString();
+        var key = memoKey({ date:date, text:m.text });
+        if (seenKeys[key]){ duplicates++; return; }
+        seenKeys[key] = true;
+        memos.push({
+          date: date, text: m.text.trim(),
+          kind: KINDS[m.kind] ? m.kind : detectKind(m.text)
+        });
+        added++;
+      });
+      if (!valid){
+        fail("読み込めるメモが入っていませんでした。");
+        return;
+      }
+      memos.sort(function(a,b){ return String(a.date) < String(b.date) ? -1 : 1; });
+      var savedOk = save();
+      /* re-render from the same list the message counts,
+         immediately — no silent catch hiding a stale room */
+      renderRoom();
+      var msg;
+      if (added && duplicates){
+        msg = added + "件を追加しました（" + duplicates +
+          "件は記録済みのため追加していません）。現在" + memos.length + "件です。";
+      } else if (added){
+        msg = added + "件を記録しました。現在" + memos.length + "件です。";
+      } else {
+        msg = valid + "件すべて、すでに記録済みでした。追加は0件です（現在" +
+          memos.length + "件）。";
+      }
+      if (!savedOk) msg += "ただし保存できませんでした。再読み込みで消えるかもしれません。";
+      setStatus(msg);
+      showToast(msg);
+    }
+    if (file.text){
+      file.text().then(handleText, function(){
+        fail("ファイルを読めませんでした。もう一度選んでください。");
+      });
+    } else {
+      var reader = new FileReader();
+      reader.onload = function(){ handleText(reader.result); };
+      reader.onerror = reader.onabort = function(){
+        fail("ファイルを読めませんでした。もう一度選んでください。");
+      };
+      reader.readAsText(file);
+    }
   });
 
   var clearBtn = document.getElementById("clearBtn");
@@ -2065,14 +2756,22 @@
     clearTimeout(clearTimer);
     clearArmed = false;
     clearBtn.textContent = "部屋をまっさらに";
-    memos = []; save();
-    itemPos = {}; saveItemPos();
+    memos = []; itemPos = {};
+    save(true); /* the one explicit way to empty the room */
+    saveItemPos(true);
     renderRoom();
     setStatus("部屋がまっさらになりました。");
   });
 
   fitRoom(memos.length, true);
   renderRoom();
+  /* the corner plant becomes a tree on Dec 1 and back on
+     Dec 26 even if the page stays open across midnight */
+  (function scheduleMidnight(){
+    var now = new Date();
+    var next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 5);
+    setTimeout(function(){ renderRoom(); scheduleMidnight(); }, next - now);
+  })();
   var resizeTimer = null;
   window.addEventListener("resize", function(){
     clearTimeout(resizeTimer);
