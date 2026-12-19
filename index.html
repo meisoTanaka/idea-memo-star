@@ -119,10 +119,11 @@
     80% { transform: translateY(0) scale(1.03,.96); }
     100% { transform: translateY(0) scale(1,1); }
   }
-  #meistar-breathe { transform-origin: 400px 490px; animation: breathe 3.6s ease-in-out infinite; }
+  /* idle motion: a slow, small bob and sway, like breathing */
+  #meistar-breathe { transform-origin: 400px 490px; animation: breathe 4.4s ease-in-out infinite; }
   @keyframes breathe {
-    0%,100% { transform: scale(1,1); }
-    50% { transform: scale(1.012,1.02); }
+    0%,100% { transform: translateY(0) rotate(-0.55deg) scale(1,1); }
+    50% { transform: translateY(-5px) rotate(0.55deg) scale(1.012,1.018); }
   }
   .cloud-drift { animation: drift 46s linear infinite alternate; }
   .cloud-drift.slow { animation-duration: 68s; }
@@ -132,7 +133,23 @@
     0%,100% { transform: translateY(0) rotate(-2deg); }
     50% { transform: translateY(-9px) rotate(2deg); }
   }
-  #hoshi-glow { transition: opacity .8s ease; }
+  /* the glow breathes with ほし; JS sets its base opacity, scale does the pulse */
+  #hoshi-glow {
+    transition: opacity .8s ease;
+    transform-origin: 654px 112px;
+    animation: hoshi-pulse 4.5s ease-in-out infinite;
+  }
+  @keyframes hoshi-pulse {
+    0%,100% { transform: scale(0.9); }
+    50% { transform: scale(1.1); }
+  }
+  /* rain / snow days: overcast sky, sun hidden, greyer and more clouds,
+     scenery slightly muted (sky colors are set from JS) */
+  .stage svg.scene { transition: filter .8s ease; }
+  .stage.cloudy svg.scene { filter: saturate(0.78) brightness(0.97); }
+  .stage.cloudy .base-cloud { fill: #c3cfd8; opacity: 0.97; }
+  #cloudy-clouds { display: none; }
+  .stage.cloudy #cloudy-clouds { display: block; }
   .scenery-new { animation: scenery-in .9s ease; transform-box: fill-box; transform-origin: center; }
   @keyframes scenery-in {
     0% { opacity: 0; transform: scale(.4) translateY(8px); }
@@ -147,7 +164,7 @@
     100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.15) rotate(70deg); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .cloud-drift, #hoshi, #meistar-breathe { animation: none; }
+    .cloud-drift, #hoshi, #hoshi-glow, #meistar-breathe { animation: none; }
     #meistar-hop.hopping, .bubble.pop, .burst-star.go, .scenery-new { animation-duration: .01s; }
     .reward-box button { animation: none !important; }
   }
@@ -168,6 +185,43 @@
     color: #5a4a3a;
   }
   .lead { margin: 6px 0 0; font-size: .92rem; line-height: 1.7; color: #7a6f60; }
+
+  /* rename the character */
+  .name-row {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px;
+    margin-top: 12px; font-size: .85rem; color: #a08a68;
+  }
+  .name-row[hidden] { display: none; }
+  .name-button {
+    display: inline-flex; align-items: center; gap: 7px;
+    min-height: 40px; padding: 4px 16px;
+    border: 1.5px dashed #e5c896; border-radius: 999px;
+    background: #fff8ea; color: #6b5636;
+    font-weight: 700; font-size: .98rem; letter-spacing: .04em;
+    transition: background .15s ease, transform .1s ease;
+  }
+  .name-button:hover, .name-button:focus-visible { background: #fff0d6; outline: none; }
+  .name-button:active { transform: scale(.96); }
+  .name-button .pencil { font-size: .8rem; color: #c2a06a; }
+  .name-form { display: flex; gap: 8px; margin-top: 12px; }
+  .name-form[hidden] { display: none; }
+  .name-form input {
+    flex: 1; min-width: 0; min-height: 46px;
+    border: 2px solid #f0dfc8; border-radius: 14px;
+    padding: 0 14px; font-size: 1rem; background: #fff; color: #3d3830; outline: none;
+  }
+  .name-form input:focus { border-color: #f2b879; }
+  .name-form button {
+    flex: none; min-height: 46px; padding: 0 18px;
+    border: none; border-radius: 14px;
+    background: #f6a24b; color: #fff; font-weight: 700; letter-spacing: .05em;
+    box-shadow: 0 3px 0 #dd8432;
+  }
+  .name-form button:active { transform: translateY(2px); box-shadow: 0 1px 0 #dd8432; }
+  .name-form .name-cancel {
+    background: transparent; color: #a08a68; box-shadow: none; padding: 0 10px;
+  }
+  .name-form .name-cancel:active { transform: none; box-shadow: none; }
 
   form.give { display: flex; gap: 10px; }
   form.give input {
@@ -399,8 +453,8 @@
 <body>
 <div class="layout">
 
-  <div class="stage" aria-hidden="true">
-    <svg class="scene" viewBox="0 0 700 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="晴れた草原にいるメイスターと、片隅で浮いているほし">
+  <div class="stage" id="stage" aria-hidden="true">
+    <svg class="scene" id="scene" viewBox="0 0 700 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="草原にいるメイスターと、片隅で浮いているほし">
       <defs>
         <linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="760">
           <stop id="sky-stop-1" offset="0" stop-color="#7ecbf2"/>
@@ -452,19 +506,48 @@
       </g>
 
       <!-- clouds -->
-      <g class="cloud-drift" fill="#ffffff" opacity="0.95">
+      <g class="cloud-drift base-cloud" fill="#ffffff" opacity="0.95">
         <ellipse cx="300" cy="84" rx="58" ry="24"/>
         <ellipse cx="338" cy="68" rx="42" ry="26"/>
         <ellipse cx="264" cy="70" rx="34" ry="20"/>
       </g>
-      <g class="cloud-drift slow" fill="#ffffff" opacity="0.85">
+      <g class="cloud-drift slow base-cloud" fill="#ffffff" opacity="0.85">
         <ellipse cx="560" cy="140" rx="48" ry="19"/>
         <ellipse cx="592" cy="126" rx="34" ry="21"/>
         <ellipse cx="530" cy="128" rx="27" ry="16"/>
       </g>
-      <g class="cloud-drift" fill="#ffffff" opacity="0.7">
+      <g class="cloud-drift base-cloud" fill="#ffffff" opacity="0.7">
         <ellipse cx="150" cy="205" rx="42" ry="16"/>
         <ellipse cx="178" cy="193" rx="29" ry="18"/>
+      </g>
+
+      <!-- extra grey cloud cover, only on rain / snow days -->
+      <g id="cloudy-clouds">
+        <g class="cloud-drift slow" fill="#aebcc6" opacity="0.95">
+          <ellipse cx="70" cy="52" rx="120" ry="34"/>
+          <ellipse cx="150" cy="34" rx="90" ry="32"/>
+          <ellipse cx="-10" cy="36" rx="80" ry="28"/>
+        </g>
+        <g class="cloud-drift" fill="#bcc9d2" opacity="0.95">
+          <ellipse cx="380" cy="40" rx="140" ry="36"/>
+          <ellipse cx="470" cy="22" rx="100" ry="32"/>
+          <ellipse cx="290" cy="24" rx="85" ry="28"/>
+        </g>
+        <g class="cloud-drift slow" fill="#a7b6c1" opacity="0.92">
+          <ellipse cx="700" cy="56" rx="130" ry="34"/>
+          <ellipse cx="790" cy="38" rx="90" ry="30"/>
+          <ellipse cx="615" cy="40" rx="80" ry="27"/>
+        </g>
+        <g class="cloud-drift" fill="#c6d1da" opacity="0.9">
+          <ellipse cx="215" cy="150" rx="82" ry="24"/>
+          <ellipse cx="268" cy="136" rx="56" ry="24"/>
+          <ellipse cx="165" cy="138" rx="46" ry="19"/>
+        </g>
+        <g class="cloud-drift slow" fill="#bfccd5" opacity="0.9">
+          <ellipse cx="520" cy="205" rx="76" ry="22"/>
+          <ellipse cx="568" cy="192" rx="50" ry="22"/>
+          <ellipse cx="475" cy="194" rx="42" ry="17"/>
+        </g>
       </g>
 
       <!-- scenery grown from memo words: sky (clouds / wind / small lights) -->
@@ -629,7 +712,19 @@
   <main class="panel">
     <div>
       <h1>発想メモ</h1>
-      <p class="lead">思いついたことを1行、メイスターにあげてみて。メモの言葉で景色が少しずつ変わって、3こあげるごとに、お着替えの報酬が届くよ。受け取るときに色を選べるよ。</p>
+      <p class="lead" id="lead">思いついたことを1行、メイスターにあげてみて。メモの言葉で景色が少しずつ変わって、3こあげるごとに、お着替えの報酬が届くよ。受け取るときに色を選べるよ。</p>
+      <div class="name-row" id="name-row">
+        <button type="button" class="name-button" id="name-button" aria-label="メイスターの名前を変える">
+          <span id="name-text">メイスター</span><span class="pencil" aria-hidden="true">✎</span>
+        </button>
+        <span>タップで名前を変えられるよ</span>
+      </div>
+      <form class="name-form" id="name-form" hidden>
+        <input id="name-input" type="text" maxlength="16" autocomplete="off"
+               placeholder="新しい名前" aria-label="新しい名前" />
+        <button type="submit">きめる</button>
+        <button type="button" class="name-cancel" id="name-cancel">やめる</button>
+      </form>
     </div>
 
     <form class="give" id="give-form">
@@ -680,6 +775,7 @@
 
   var STORAGE_KEY = "idea-memo-star-v1";
   var PER_ITEM = 3;
+  var DEFAULT_NAME = "メイスター";
 
   // The five colors offered when a reward is received. Only the chosen
   // one is ever kept or shown afterwards.
@@ -765,7 +861,8 @@
   function emptyScenery() {
     return { nature: 0, food: 0, move: 0, feeling: 0, make: 0, other: 0 };
   }
-  var state = { memos: [], total: 0, equipped: [], colors: {}, scenery: emptyScenery() };
+  var state = { memos: [], total: 0, equipped: [], colors: {}, scenery: emptyScenery(),
+                name: DEFAULT_NAME };
   var parsed = null;
   try {
     var raw = window.localStorage.getItem(STORAGE_KEY);
@@ -777,6 +874,9 @@
     if (typeof parsed.total === "number") state.total = parsed.total;
     if (Array.isArray(parsed.equipped)) state.equipped = parsed.equipped;
     if (parsed.colors && typeof parsed.colors === "object") state.colors = parsed.colors;
+    if (typeof parsed.name === "string" && parsed.name.trim()) {
+      state.name = parsed.name.trim().slice(0, 16);
+    }
     if (parsed.scenery && typeof parsed.scenery === "object") {
       Object.keys(state.scenery).forEach(function (k) {
         if (typeof parsed.scenery[k] === "number") state.scenery[k] = parsed.scenery[k];
@@ -863,6 +963,56 @@
   var dialogSub = document.getElementById("dialog-sub");
   var colorGrid = document.getElementById("color-grid");
   var dialogLater = document.getElementById("dialog-later");
+  var lead = document.getElementById("lead");
+  var scene = document.getElementById("scene");
+  var nameRow = document.getElementById("name-row");
+  var nameButton = document.getElementById("name-button");
+  var nameText = document.getElementById("name-text");
+  var nameForm = document.getElementById("name-form");
+  var nameInput = document.getElementById("name-input");
+  var nameCancel = document.getElementById("name-cancel");
+
+  // ----- the character's name (visitor-chosen; default メイスター) -----
+  function charName() {
+    return state.name && state.name.trim() ? state.name.trim() : DEFAULT_NAME;
+  }
+  function renderName() {
+    var name = charName();
+    nameText.textContent = name;
+    nameButton.setAttribute("aria-label", name + "の名前を変える");
+    lead.textContent = "思いついたことを1行、" + name +
+      "にあげてみて。メモの言葉で景色が少しずつ変わって、3こあげるごとに、お着替えの報酬が届くよ。受け取るときに色を選べるよ。";
+    if (scene) {
+      scene.setAttribute("aria-label", "草原にいる" + name + "と、片隅で浮いているほし");
+    }
+    var meta = document.querySelector('meta[name="description"]');
+    if (meta) meta.setAttribute("content", "思いついたことを1行メモして、" + name + "にお着替えをあげよう。");
+  }
+  function closeNameForm() {
+    nameForm.hidden = true;
+    nameRow.hidden = false;
+    nameButton.focus();
+  }
+  nameButton.addEventListener("click", function () {
+    nameInput.value = charName();
+    nameRow.hidden = true;
+    nameForm.hidden = false;
+    nameInput.focus();
+    nameInput.select();
+  });
+  nameCancel.addEventListener("click", closeNameForm);
+  nameInput.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeNameForm();
+  });
+  nameForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var next = nameInput.value.trim().slice(0, 16);
+    state.name = next || DEFAULT_NAME; // empty falls back to the default
+    save();
+    renderName();
+    closeNameForm();
+    say(charName() + "、よろしくね");
+  });
 
   // ----- small item icons, drawn in a given palette -----
   function iconSvg(id, p) {
@@ -1101,7 +1251,9 @@
   var hoshiGlowMin = 0;  // raised in the evening / at night
   function updateHoshiGlow() {
     var glow = document.getElementById("hoshi-glow");
-    if (glow) glow.setAttribute("opacity", Math.max(feelingGlow, hoshiGlowMin).toFixed(2));
+    // a faint halo is always there so the soft pulse is visible;
+    // feelings and night make it stronger
+    if (glow) glow.setAttribute("opacity", Math.max(feelingGlow, hoshiGlowMin, 0.18).toFixed(2));
   }
 
   // deterministic pseudo-random from a seed string, so the day's
@@ -1165,13 +1317,23 @@
     evening: { sky: ["#6f8fc7", "#c9a8c8", "#ffd9a8"], sun: "#ffb35c", sunOpacity: "0.95", glow: 0.4 },
     night:   { sky: ["#33507e", "#5a7396", "#93aec9"], sun: "#f2ead2", sunOpacity: "0.55", glow: 0.7 }
   };
+  // rain / snow days: grey overcast sky instead of the clear-day tint
+  var CLOUDY_TINTS = {
+    morning: { sky: ["#93a5b1", "#bcc8cf", "#dde0da"], sun: "#ffd76b", sunOpacity: "0", glow: 0.3 },
+    day:     { sky: ["#8fa3b0", "#b6c3cb", "#d8dee0"], sun: "#ffdf6b", sunOpacity: "0", glow: 0.25 },
+    evening: { sky: ["#77808f", "#a79aa4", "#cbb9a8"], sun: "#ffb35c", sunOpacity: "0", glow: 0.45 },
+    night:   { sky: ["#2e3a4a", "#46566a", "#6b7d90"], sun: "#f2ead2", sunOpacity: "0", glow: 0.7 }
+  };
   function applyTimeOfDay() {
     var now = new Date();
     var hour = now.getHours();
     var period = hour >= 5 && hour < 9 ? "morning"
                : hour >= 9 && hour < 16 ? "day"
                : hour >= 16 && hour < 19 ? "evening" : "night";
-    var tint = SKY_TINTS[period];
+    var cloudy = !!weatherFor(now);
+    var stage = document.getElementById("stage");
+    if (stage) stage.classList.toggle("cloudy", cloudy);
+    var tint = cloudy ? CLOUDY_TINTS[period] : SKY_TINTS[period];
     for (var i = 0; i < 3; i++) {
       var stop = document.getElementById("sky-stop-" + (i + 1));
       if (stop) stop.setAttribute("stop-color", tint.sky[i]);
@@ -1451,6 +1613,7 @@
   });
 
   save();
+  renderName();
   renderAll();
   applyTimeOfDay();
   window.setInterval(applyTimeOfDay, 60000);
