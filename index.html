@@ -4,1811 +4,1645 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
-<meta name="description" content="思いついたことを1行メモして、メイスターにお着替えをあげよう。" />
 <link rel="icon" href="data:," />
-<title>発想メモ</title>
+<title>InsideRoom</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
 <style>
-  * { box-sizing: border-box; }
-  html, body { margin: 0; padding: 0; }
-  body {
-    font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "M PLUS Rounded 1c",
-      "Yu Gothic UI", "Yu Gothic", Meiryo, system-ui, sans-serif;
-    background: #bfe6f7;
-    color: #3d3830;
-    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
-    -webkit-tap-highlight-color: transparent;
+  :root{
+    --bg:#f4f2ee; --ink:#3d4a56; --muted:#8494a0; --card:#ffffff;
+    --line:#dde3e6; --accent:#5f8fb4; --accent-ink:#ffffff;
+    --sans:"Noto Sans JP","Hiragino Sans","Yu Gothic UI",system-ui,sans-serif;
   }
-  button, input { font: inherit; }
-  button { min-height: 44px; cursor: pointer; }
-
-  .layout {
-    max-width: 1120px;
-    margin: 0 auto;
-    display: grid;
-    grid-template-columns: 1.25fr 0.85fr;
-    min-height: 100dvh;
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; height:100dvh; display:flex; flex-direction:column;
+    color:var(--ink); background:var(--bg);
+    font-family:var(--sans);
+    -webkit-tap-highlight-color:transparent; overflow:hidden;
   }
-
-  /* ---------- stage ---------- */
-  .stage {
-    position: relative;
-    overflow: hidden;
-    min-height: 420px;
+  .room-wrap{position:relative; flex:1; min-height:0}
+  .room{position:absolute; inset:0; width:100%; height:100%; display:block}
+  .head{position:absolute; top:16px; left:18px; z-index:3; pointer-events:none}
+  .head h1{margin:0; font-size:19px; font-weight:700; letter-spacing:.04em; line-height:1.2}
+  .head p{margin:3px 0 0; font-size:11.5px; color:var(--muted)}
+  .head .count{
+    display:flex; flex-wrap:wrap; align-items:center; gap:3px 5px;
+    margin-top:8px; max-width:min(330px,64vw);
+    font-size:11.5px; color:var(--muted); line-height:1.5;
   }
-  .stage svg.scene {
-    position: absolute; inset: 0;
-    width: 100%; height: 100%;
-    display: block;
+  .head .count b{color:var(--ink); font-size:13px}
+  .copy-icon{
+    position:absolute; top:14px; right:14px; z-index:4;
+    width:42px; height:42px; min-height:42px; padding:0; border-radius:50%;
+    background:rgba(255,255,255,.82); color:var(--ink);
+    box-shadow:0 4px 16px rgba(51,80,94,.12);
+    backdrop-filter:blur(4px);
   }
-  /* gentle snow / rain overlay; never blocks input */
-  .weather {
-    position: absolute; inset: 0;
-    overflow: hidden;
-    pointer-events: none;
+  .copy-icon svg{width:19px; height:19px; display:block}
+  .sink-chip{
+    position:absolute; left:50%; top:24%; transform:translate(-50%,0); z-index:4;
+    max-width:78%; padding:9px 18px; border-radius:999px;
+    background:var(--card); color:var(--ink); font-size:14px;
+    box-shadow:0 6px 20px rgba(51,80,94,.14);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; pointer-events:none;
   }
-  .weather span {
-    position: absolute;
-    top: -5%;
-    display: block;
-    animation: weather-fall linear infinite;
-    will-change: transform;
-  }
-  .weather.snow span {
-    border-radius: 50%;
-    background: rgba(255,255,255,.92);
-    box-shadow: 0 0 6px rgba(255,255,255,.8);
-  }
-  .weather.rain span {
-    width: 2px;
-    border-radius: 999px;
-    background: linear-gradient(to bottom, rgba(190,225,250,0), rgba(190,225,250,.9));
-    animation-name: weather-rain;
-  }
-  @keyframes weather-fall {
-    0% { transform: translate(0, -6vh); }
-    50% { transform: translate(2.2vw, 52vh); }
-    100% { transform: translate(-1vw, 112vh); }
-  }
-  @keyframes weather-rain {
-    0% { transform: translate(0, -6vh) rotate(11deg); }
-    100% { transform: translate(-7vw, 112vh) rotate(11deg); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .weather { display: none; }
-  }
-  .bubble {
-    position: absolute;
-    left: 50%; top: 18%;
-    transform: translateX(-50%);
-    background: rgba(255,255,255,.94);
-    border-radius: 999px;
-    padding: 8px 20px 10px;
-    font-size: 1.15rem;
-    font-weight: 700;
-    letter-spacing: .04em;
-    color: #5a4a3a;
-    box-shadow: 0 4px 14px rgba(90,120,140,.18);
-    white-space: nowrap;
-    max-width: 92%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    transition: opacity .25s ease;
-  }
-  .bubble::after {
-    content: "";
-    position: absolute;
-    left: 50%; bottom: -7px;
-    width: 14px; height: 14px;
-    background: inherit;
-    transform: translateX(-50%) rotate(45deg);
-    border-radius: 3px;
-  }
-  .bubble.pop { animation: bubble-pop .45s ease; }
-  @keyframes bubble-pop {
-    0% { transform: translateX(-50%) scale(.8); }
-    55% { transform: translateX(-50%) scale(1.08); }
-    100% { transform: translateX(-50%) scale(1); }
+  .toast{
+    position:absolute; left:50%; bottom:16px; transform:translateX(-50%); z-index:4;
+    padding:8px 18px; border-radius:999px;
+    background:var(--ink); color:#fff; font-size:13px;
+    box-shadow:0 6px 20px rgba(51,80,94,.2); pointer-events:none; white-space:nowrap;
   }
 
-  #meistar-hop { transform-origin: 400px 490px; }
-  #meistar-hop.hopping { animation: hop .7s ease; }
-  @keyframes hop {
-    0% { transform: translateY(0) scale(1,1); }
-    25% { transform: translateY(6px) scale(1.04,.94); }
-    55% { transform: translateY(-46px) scale(.97,1.04); }
-    80% { transform: translateY(0) scale(1.03,.96); }
-    100% { transform: translateY(0) scale(1,1); }
+  /* one neat bottom bar */
+  .bar{
+    position:relative; z-index:5;
+    padding:10px 12px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   }
-  /* idle motion: a slow, small bob and sway, like breathing */
-  #meistar-breathe { transform-origin: 400px 490px; animation: breathe 4.4s ease-in-out infinite; }
-  @keyframes breathe {
-    0%,100% { transform: translateY(0) rotate(-0.55deg) scale(1,1); }
-    50% { transform: translateY(-5px) rotate(0.55deg) scale(1.012,1.018); }
+  .bar-card{
+    max-width:860px; margin:0 auto; padding:10px 12px;
+    background:rgba(255,255,255,.94); border:1px solid var(--line); border-radius:20px;
+    box-shadow:0 8px 28px rgba(51,80,94,.08);
+    display:grid; gap:8px;
   }
-  .cloud-drift { animation: drift 46s linear infinite alternate; }
-  .cloud-drift.slow { animation-duration: 68s; }
-  @keyframes drift { from { transform: translateX(-14px); } to { transform: translateX(22px); } }
-  #hoshi { animation: floaty 4.5s ease-in-out infinite; transform-origin: 692px 104px; }
-  @keyframes floaty {
-    0%,100% { transform: translateY(0) rotate(-2deg); }
-    50% { transform: translateY(-9px) rotate(2deg); }
+  .bar-card>*{min-width:0}
+  .bar-row{display:flex; align-items:center; gap:8px; min-width:0}
+  form{display:flex; gap:8px; flex:1; min-width:0; width:100%; align-items:stretch}
+  textarea{
+    flex:1 1 auto; width:100%; min-width:0; min-height:78px; padding:14px 16px;
+    border:1.5px solid var(--line); border-radius:14px; resize:none;
+    background:#f5f9f9; color:var(--ink); font:inherit; font-size:16px; line-height:1.55; outline:none;
   }
-  /* the glow breathes with ほし; JS sets its base opacity, scale does the pulse */
-  #hoshi-glow {
-    transition: opacity .8s ease;
-    transform-origin: 654px 112px;
-    animation: hoshi-pulse 4.5s ease-in-out infinite;
+  textarea:focus{border-color:var(--accent); background:#fff}
+  textarea::placeholder{color:var(--muted)}
+  button,.file-label{
+    flex:none; min-height:46px; padding:0 26px; border:none; border-radius:14px;
+    background:var(--accent); color:var(--accent-ink);
+    font:inherit; font-size:14.5px; font-weight:500; cursor:pointer;
+    display:inline-flex; align-items:center; justify-content:center; white-space:nowrap;
   }
-  @keyframes hoshi-pulse {
-    0%,100% { transform: scale(0.9); }
-    50% { transform: scale(1.1); }
+  button:active,.file-label:active{opacity:.82}
+  .meta{
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:6px 8px;
+    font-size:11.5px; color:var(--muted);
   }
-  /* rain / snow days: overcast sky, sun hidden, greyer and more clouds,
-     scenery slightly muted (sky colors are set from JS) */
-  .stage svg.scene { transition: filter .8s ease; }
-  .stage.cloudy svg.scene { filter: saturate(0.78) brightness(0.97); }
-  .stage.cloudy .base-cloud { fill: #c3cfd8; opacity: 0.97; }
-  #cloudy-clouds { display: none; }
-  .stage.cloudy #cloudy-clouds { display: block; }
-  .scenery-new { animation: scenery-in .9s ease; transform-box: fill-box; transform-origin: center; }
-  @keyframes scenery-in {
-    0% { opacity: 0; transform: scale(.4) translateY(8px); }
-    60% { opacity: 1; transform: scale(1.12) translateY(-2px); }
-    100% { opacity: 1; transform: scale(1) translateY(0); }
+  .kinds{display:inline-flex; flex-wrap:wrap; gap:2px 8px}
+  .kinds span{display:inline-flex; align-items:center; gap:4px; white-space:nowrap}
+  .dot{width:7px; height:7px; border-radius:50%; display:inline-block}
+  .ghost-btn,summary{
+    min-height:32px; padding:0 13px; border:1.5px solid var(--line); border-radius:999px;
+    background:#fff; color:var(--ink); font-size:12px; font-weight:400;
   }
-  .burst-star { opacity: 0; transform-origin: center; transform-box: fill-box; }
-  .burst-star.go { animation: burst 1s ease-out forwards; }
-  @keyframes burst {
-    0% { opacity: 0; transform: translate(0,0) scale(.4) rotate(0deg); }
-    25% { opacity: 1; }
-    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.15) rotate(70deg); }
+  details{position:relative}
+  summary{
+    display:flex; align-items:center; cursor:pointer;
+    list-style:none; color:var(--muted);
   }
-  @media (prefers-reduced-motion: reduce) {
-    .cloud-drift, #hoshi, #hoshi-glow, #meistar-breathe { animation: none; }
-    #meistar-hop.hopping, .bubble.pop, .burst-star.go, .scenery-new { animation-duration: .01s; }
-    .reward-box button { animation: none !important; }
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"＋"; margin-left:5px; color:var(--accent)}
+  details[open] summary::after{content:"－"}
+  .json-box{
+    position:absolute; right:0; bottom:calc(100% + 10px); width:min(320px,86vw);
+    padding:14px; background:var(--card); border:1px solid var(--line); border-radius:16px;
+    box-shadow:0 12px 32px rgba(51,80,94,.14);
   }
-
-  /* ---------- panel ---------- */
-  .panel {
-    background: #fffdf6;
-    padding: 26px 24px 34px;
-    display: flex;
-    flex-direction: column;
-    gap: 22px;
-    box-shadow: -8px 0 24px rgba(90,120,140,.12);
+  .json-actions{display:flex; flex-wrap:wrap; gap:8px}
+  .json-actions button,.json-actions .file-label{
+    min-height:38px; padding:0 14px; border-radius:999px; font-size:13px;
+    background:#f2f6f6; color:var(--ink);
   }
-  h1 {
-    font-size: 1.3rem;
-    margin: 0;
-    letter-spacing: .06em;
-    color: #5a4a3a;
-  }
-  .lead { margin: 6px 0 0; font-size: .92rem; line-height: 1.7; color: #7a6f60; }
-
-  /* rename the character */
-  .name-row {
-    display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px;
-    margin-top: 12px; font-size: .85rem; color: #a08a68;
-  }
-  .name-row[hidden] { display: none; }
-  .name-button {
-    display: inline-flex; align-items: center; gap: 7px;
-    min-height: 40px; padding: 4px 16px;
-    border: 1.5px dashed #e5c896; border-radius: 999px;
-    background: #fff8ea; color: #6b5636;
-    font-weight: 700; font-size: .98rem; letter-spacing: .04em;
-    transition: background .15s ease, transform .1s ease;
-  }
-  .name-button:hover, .name-button:focus-visible { background: #fff0d6; outline: none; }
-  .name-button:active { transform: scale(.96); }
-  .name-button .pencil { font-size: .8rem; color: #c2a06a; }
-  .name-form { display: flex; gap: 8px; margin-top: 12px; }
-  .name-form[hidden] { display: none; }
-  .name-form input {
-    flex: 1; min-width: 0; min-height: 46px;
-    border: 2px solid #f0dfc8; border-radius: 14px;
-    padding: 0 14px; font-size: 1rem; background: #fff; color: #3d3830; outline: none;
-  }
-  .name-form input:focus { border-color: #f2b879; }
-  .name-form button {
-    flex: none; min-height: 46px; padding: 0 18px;
-    border: none; border-radius: 14px;
-    background: #f6a24b; color: #fff; font-weight: 700; letter-spacing: .05em;
-    box-shadow: 0 3px 0 #dd8432;
-  }
-  .name-form button:active { transform: translateY(2px); box-shadow: 0 1px 0 #dd8432; }
-  .name-form .name-cancel {
-    background: transparent; color: #a08a68; box-shadow: none; padding: 0 10px;
-  }
-  .name-form .name-cancel:active { transform: none; box-shadow: none; }
-
-  form.give { display: flex; gap: 10px; }
-  form.give input {
-    flex: 1; min-width: 0;
-    min-height: 52px;
-    border: 2px solid #f0dfc8;
-    border-radius: 16px;
-    padding: 0 16px;
-    font-size: 1rem;
-    background: #fff;
-    color: #3d3830;
-    outline: none;
-  }
-  form.give input:focus { border-color: #f2b879; }
-  form.give input::placeholder { color: #b8ab97; }
-  form.give button {
-    flex: none;
-    min-height: 52px;
-    padding: 0 22px;
-    border: none;
-    border-radius: 16px;
-    background: #f6a24b;
-    color: #fff;
-    font-weight: 700;
-    font-size: 1rem;
-    letter-spacing: .05em;
-    box-shadow: 0 4px 0 #dd8432;
-    transition: transform .08s ease, box-shadow .08s ease;
-  }
-  form.give button:active { transform: translateY(3px); box-shadow: 0 1px 0 #dd8432; }
-
-  .progress {
-    background: #fdf3e0;
-    border-radius: 18px;
-    padding: 14px 18px;
-  }
-  .progress .line {
-    display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
-    font-size: .95rem; font-weight: 700; color: #6b5636;
-  }
-  .progress .total { font-size: .82rem; font-weight: 400; color: #a08a68; white-space: nowrap; }
-  .dots { display: flex; gap: 8px; margin-top: 10px; }
-  .dots span {
-    width: 26px; height: 12px; border-radius: 999px;
-    background: #f3e2c4;
-  }
-  .dots span.on { background: #f6a24b; }
-
-  /* ---------- pending reward ---------- */
-  .reward-box {
-    display: none;
-    background: #fff0d6;
-    border: 2px dashed #f2b879;
-    border-radius: 18px;
-    padding: 16px 18px;
-    text-align: center;
-  }
-  .reward-box.show { display: block; }
-  .reward-box p {
-    margin: 0 0 12px;
-    font-weight: 700;
-    color: #6b5636;
-    line-height: 1.6;
-  }
-  .reward-box p .sub {
-    display: block;
-    font-size: .82rem;
-    font-weight: 400;
-    color: #a08a68;
-    margin-top: 2px;
-  }
-  .reward-box button {
-    min-height: 52px;
-    padding: 0 28px;
-    border: none;
-    border-radius: 999px;
-    background: #f6a24b;
-    color: #fff;
-    font-weight: 700;
-    font-size: 1.02rem;
-    letter-spacing: .05em;
-    box-shadow: 0 4px 0 #dd8432;
-    animation: reward-pulse 1.8s ease-in-out infinite;
-  }
-  .reward-box button:active { transform: translateY(3px); box-shadow: 0 1px 0 #dd8432; }
-  @keyframes reward-pulse {
-    0%, 100% { box-shadow: 0 4px 0 #dd8432, 0 0 0 0 rgba(246, 162, 75, .45); }
-    50% { box-shadow: 0 4px 0 #dd8432, 0 0 0 10px rgba(246, 162, 75, 0); }
+  .json-actions .danger{color:#c2504a}
+  input[type="file"]{position:absolute; width:1px; height:1px; opacity:0; overflow:hidden}
+  .status{margin:10px 2px 0; font-size:12.5px; color:var(--muted); min-height:1.3em}
+  @media (min-width:561px){ .meta{flex-wrap:nowrap} .kinds{flex-wrap:nowrap} }
+  @media (max-width:560px){
+    .head{top:12px; left:14px}
+    .copy-icon{top:10px; right:10px}
+    form{flex-direction:column}
+    textarea{min-height:84px}
+    form button[type="submit"]{width:100%; min-height:50px}
+    .meta{flex-direction:column; align-items:stretch; gap:8px}
+    .meta details{width:100%}
+    .meta summary{width:100%; min-height:44px; justify-content:center; padding:0 11px}
+    .json-box{left:0; right:0; width:100%}
   }
 
-  section h2 {
-    font-size: 1rem; margin: 0 0 12px; letter-spacing: .06em; color: #5a4a3a;
-  }
-  .items {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-  }
-  .item {
-    border: 2px solid #f0e4cf;
-    background: #fff;
-    border-radius: 16px;
-    padding: 10px 4px 8px;
-    display: flex; flex-direction: column; align-items: center; gap: 2px;
-    color: #5a4a3a;
-    transition: border-color .15s ease, background .15s ease, transform .1s ease;
-  }
-  .item svg { width: 44px; height: 36px; display: block; }
-  .item .name { font-size: .82rem; font-weight: 700; line-height: 1.3; }
-  .item .state { font-size: .72rem; color: #b09a76; line-height: 1.3; }
-  .item.equipped { border-color: #f6a24b; background: #fff4e2; }
-  .item.equipped .state { color: #dd8432; font-weight: 700; }
-  .item:active { transform: scale(.96); }
-  .item.just-unlocked { animation: unlock-pop .8s ease; }
-  @keyframes unlock-pop {
-    0% { transform: scale(1); }
-    40% { transform: scale(1.14) rotate(-2deg); }
-    100% { transform: scale(1); }
-  }
-  .items-empty {
-    color: #b8ab97; font-size: .9rem; line-height: 1.7;
-    border: 1.5px dashed #ecdfc8; border-radius: 14px;
-    padding: 14px 16px; text-align: center; margin: 0;
-  }
-
-  .memos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-  .memos li {
-    display: flex; align-items: center; gap: 10px;
-    background: #fff;
-    border: 1.5px solid #f3e9d6;
-    border-radius: 14px;
-    padding: 10px 8px 10px 16px;
-  }
-  .memos .text { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.55; font-size: .96rem; }
-  .memos .meta { display: flex; align-items: center; gap: 8px; margin-top: 3px; }
-  .memos .date { font-size: .72rem; color: #b8ab97; }
-  .memos .kind {
-    font-size: .68rem; line-height: 1.5;
-    color: #8a7452; background: #fdf3e0;
-    border-radius: 999px; padding: 0 8px;
-    white-space: nowrap;
-  }
-  .memos .del {
-    flex: none;
-    border: none; background: transparent;
-    color: #c2b096; font-size: .82rem;
-    padding: 0 10px; min-height: 40px; border-radius: 10px;
-  }
-  .memos .del.confirm { color: #fff; background: #e2704e; font-weight: 700; }
-  .empty {
-    color: #b8ab97; font-size: .92rem; line-height: 1.7;
-    border: 1.5px dashed #ecdfc8; border-radius: 14px;
-    padding: 16px; text-align: center; margin: 0;
-  }
-  .note { font-size: .78rem; color: #b8ab97; line-height: 1.7; margin: 0; }
-
-  /* ---------- collapsible dress-up ---------- */
-  .fold-toggle {
-    display: flex; align-items: center; gap: 8px;
-    width: 100%; min-height: 48px;
-    padding: 6px 4px; margin: 0 0 4px;
-    border: none; background: transparent; text-align: left;
-    font-size: 1rem; font-weight: 700; letter-spacing: .06em; color: #5a4a3a;
-    border-radius: 12px;
-  }
-  .fold-toggle:hover, .fold-toggle:focus-visible { background: #fdf3e0; outline: none; }
-  .fold-toggle .fold-count { font-size: .8rem; font-weight: 400; color: #b09a76; letter-spacing: 0; }
-  .fold-toggle .chevron {
-    margin-left: auto; flex: none;
-    width: 30px; height: 30px; border-radius: 50%;
-    display: grid; place-items: center;
-    background: #fdf3e0; color: #a08a68; font-size: .85rem;
-    transition: transform .25s ease;
-  }
-  .fold-toggle[aria-expanded="true"] .chevron { transform: rotate(180deg); }
-  .fold-body[hidden] { display: none; }
-
-  /* ---------- JSON export / import ---------- */
-  .json-row { display: flex; flex-wrap: wrap; gap: 8px; }
-  .json-row button {
-    flex: 1 1 auto; min-height: 46px; padding: 0 16px;
-    border: 1.5px solid #ecdfc8; border-radius: 999px;
-    background: #fff; color: #6b5636;
-    font-size: .88rem; font-weight: 700; letter-spacing: .03em;
-    transition: background .15s ease, transform .1s ease;
-  }
-  .json-row button:hover, .json-row button:focus-visible { background: #fff4e2; outline: none; }
-  .json-row button:active { transform: scale(.97); }
-  .json-status { font-size: .82rem; color: #8a7452; line-height: 1.6; margin: 10px 0 0; min-height: 1.6em; }
-  .json-status:empty { min-height: 0; margin-top: 0; }
-
-  /* ---------- color choice dialog ---------- */
-  .overlay {
-    display: none;
-    position: fixed; inset: 0;
-    background: rgba(74, 60, 44, .45);
-    z-index: 20;
-    align-items: center;
-    justify-content: center;
-    padding: 18px;
-    padding-bottom: max(18px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
-  }
-  .overlay.show { display: flex; }
-  .dialog {
-    background: #fffdf6;
-    border-radius: 24px;
-    padding: 24px 22px 20px;
-    width: 100%;
-    max-width: 520px;
-    max-height: 92dvh;
-    overflow-y: auto;
-    box-shadow: 0 18px 48px rgba(74, 60, 44, .35);
-    text-align: center;
-    animation: dialog-in .3s ease;
-  }
-  @keyframes dialog-in {
-    from { opacity: 0; transform: translateY(14px) scale(.97); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
-  }
-  .dialog h2 { margin: 0; font-size: 1.18rem; letter-spacing: .05em; color: #5a4a3a; }
-  .dialog .dialog-sub { margin: 8px 0 18px; font-size: .88rem; line-height: 1.7; color: #7a6f60; }
-  .color-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(86px, 1fr));
-    gap: 10px;
-  }
-  .color-choice {
-    border: 2px solid #f0e4cf;
-    background: #fff;
-    border-radius: 16px;
-    padding: 12px 4px 10px;
-    min-height: 96px;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-    color: #5a4a3a;
-    transition: border-color .15s ease, transform .1s ease;
-  }
-  .color-choice svg { width: 52px; height: 40px; display: block; }
-  .color-choice .swatch {
-    width: 26px; height: 26px; border-radius: 50%;
-    border: 2px solid rgba(90, 74, 58, .22);
-    box-shadow: inset 0 0 0 2px #fff;
-  }
-  .color-choice .cname { font-size: .85rem; font-weight: 700; }
-  .color-choice:hover, .color-choice:focus-visible { border-color: #f2b879; outline: none; }
-  .color-choice:active { transform: scale(.95); }
-  .dialog .later {
-    margin-top: 16px;
-    border: none; background: transparent;
-    color: #a08a68; font-size: .9rem;
-    padding: 6px 18px; border-radius: 999px;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .dialog { animation-duration: .01s; }
-  }
-
-  @media (max-width: 760px) {
-    .layout { grid-template-columns: 1fr; min-height: 0; }
-    .stage { min-height: 0; height: 56dvh; max-height: 520px; }
-    .panel { box-shadow: 0 -8px 24px rgba(90,120,140,.12); padding: 22px 18px 30px; }
-    .bubble { font-size: 1.05rem; }
+  .hoshi{animation:bob 5.5s ease-in-out infinite; transform-box:fill-box; transform-origin:center}
+  .hoshi .glow{animation:pulse 3.6s ease-in-out infinite; transform-box:fill-box; transform-origin:center}
+  .meister-bob{animation:meisterBob 3.2s ease-in-out infinite}
+  @keyframes meisterBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
+  @keyframes pulse{0%,100%{opacity:.4; transform:scale(1)}50%{opacity:.8; transform:scale(1.18)}}
+  .cloud{animation:drift 40s ease-in-out infinite alternate}
+  @keyframes drift{from{transform:translateX(-7px)}to{transform:translateX(9px)}}
+  .curtain{animation:sway 7s ease-in-out infinite alternate; transform-box:fill-box; transform-origin:top center}
+  @keyframes sway{from{transform:skewX(-1.1deg)}to{transform:skewX(1.3deg)}}
+  .drop{animation:fall 1.1s linear infinite}
+  .flake{animation:fall 3.2s linear infinite}
+  @keyframes fall{0%{transform:translateY(-6px); opacity:0}25%{opacity:.9}100%{transform:translateY(20px); opacity:0}}
+  .obj-new,.built-new{animation:pop .7s cubic-bezier(.2,1.4,.4,1) .42s both; transform-box:fill-box; transform-origin:50% 92%}
+  @keyframes pop{0%{transform:scale(.2); opacity:0}60%{opacity:1}100%{transform:scale(1); opacity:1}}
+  .ripple-ring{animation:ring 1.1s ease-out .42s both; transform-box:fill-box; transform-origin:center}
+  @keyframes ring{0%{transform:scale(.25); opacity:.75}100%{transform:scale(1.9); opacity:0}}
+  .orb-glow{animation:pulse 4.2s ease-in-out infinite; transform-box:fill-box; transform-origin:center}
+  .lamp-glow{animation:pulse 5s ease-in-out infinite; transform-box:fill-box; transform-origin:center}
+  @media (prefers-reduced-motion: reduce){
+    .hoshi,.hoshi .glow,.meister-bob,.cloud,.curtain,.drop,.flake,
+    .obj-new,.built-new,.ripple-ring,.orb-glow,.lamp-glow{animation:none}
   }
 </style>
 </head>
 <body>
-<div class="layout">
-
-  <div class="stage" id="stage" aria-hidden="true">
-    <svg class="scene" id="scene" viewBox="0 0 700 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="草原にいるメイスターと、片隅で浮いているほし">
+  <div class="room-wrap" id="roomWrap">
+    <svg class="room" id="roomSvg" viewBox="15 30 870 805" preserveAspectRatio="xMidYMid meet" role="img"
+         aria-label="天井の高い淡い青い壁の広い部屋。左右の壁に窓があり、白いシーツのベッドにメイスターが座っています。ほしが小さく光っています。メモが増えるたびに小物と家具が増えていきます">
       <defs>
-        <linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="760">
-          <stop id="sky-stop-1" offset="0" stop-color="#7ecbf2"/>
-          <stop id="sky-stop-2" offset="0.55" stop-color="#b8e6fa"/>
-          <stop id="sky-stop-3" offset="1" stop-color="#e3f6fd"/>
+        <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#faf8f4"/><stop offset="1" stop-color="#eceee9"/>
         </linearGradient>
-        <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#a8dc8a"/>
-          <stop offset="1" stop-color="#7cc464"/>
+        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop id="skyTop" offset="0" stop-color="#a5d8f2"/>
+          <stop id="skyBottom" offset="1" stop-color="#e2f4fc"/>
         </linearGradient>
-        <linearGradient id="body" x1="0.2" y1="1" x2="0.85" y2="0">
+        <radialGradient id="lampGrad"><stop offset="0" stop-color="#ffd970" stop-opacity=".55"/><stop offset="1" stop-color="#ffd970" stop-opacity="0"/></radialGradient>
+        <clipPath id="winClipL1"><polygon points="254,265.8 182,298.9 182,407.7 254,374.6"/></clipPath>
+        <clipPath id="winClipL2"><polygon points="146,315.4 74,348.6 74,457.4 146,424.2"/></clipPath>
+        <clipPath id="winClip1"><polygon points="646,265.8 718,298.9 718,407.7 646,374.6"/></clipPath>
+        <clipPath id="winClip2"><polygon points="754,315.4 826,348.6 826,457.4 754,424.2"/></clipPath>
+        <linearGradient id="meisterGrad" x1="0.2" y1="1" x2="0.85" y2="0">
           <stop offset="0" stop-color="#FFE6CC"/>
           <stop offset="0.6" stop-color="#FFE0C6"/>
           <stop offset="1" stop-color="#FFD0B4"/>
         </linearGradient>
-        <radialGradient id="hoshi-body" cx="0.42" cy="0.38" r="0.85">
-          <stop offset="0" stop-color="#fff3b0"/>
-          <stop offset="0.65" stop-color="#ffe37e"/>
-          <stop offset="1" stop-color="#ffd84d"/>
-        </radialGradient>
-        <radialGradient id="sun-glow" cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stop-color="#fff7c4" stop-opacity="0.95"/>
-          <stop offset="0.55" stop-color="#ffedb0" stop-opacity="0.55"/>
-          <stop offset="1" stop-color="#ffedb0" stop-opacity="0"/>
-        </radialGradient>
-        <radialGradient id="hoshi-glow-grad" cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stop-color="#fff3b0" stop-opacity="0.95"/>
-          <stop offset="0.55" stop-color="#ffe37e" stop-opacity="0.5"/>
-          <stop offset="1" stop-color="#ffe37e" stop-opacity="0"/>
-        </radialGradient>
       </defs>
+      <rect x="-1600" y="-1600" width="4200" height="4200" fill="url(#bgGrad)"/>
+      <g id="roomGeo"><g id="built"></g></g>
+      <g id="objects"></g>
+      <g id="ripples"></g>
 
-      <rect x="0" y="0" width="700" height="900" fill="url(#sky)"/>
-      <rect x="0" y="845" width="700" height="55" fill="#7cc464"/>
-      <g fill="#ffffff" opacity="0.85">
-        <circle cx="110" cy="812" r="5"/><circle cx="124" cy="804" r="4"/>
-        <circle cx="590" cy="838" r="5"/><circle cx="604" cy="830" r="4"/>
-      </g>
-      <g fill="#ffd1e3">
-        <circle cx="200" cy="856" r="5"/><circle cx="510" cy="800" r="4"/>
-      </g>
-      <g transform="translate(-50,150)">
-
-      <!-- sun -->
-      <g id="sun" transform="translate(28,0)">
-        <circle cx="108" cy="96" r="92" fill="url(#sun-glow)"/>
-        <circle id="sun-core" cx="108" cy="96" r="42" fill="#ffdf6b"/>
-        <circle id="sun-ring" cx="108" cy="96" r="42" fill="none" stroke="#ffd84d" stroke-width="6" stroke-opacity="0.5"/>
-      </g>
-
-      <!-- clouds -->
-      <g class="cloud-drift base-cloud" fill="#ffffff" opacity="0.95">
-        <ellipse cx="300" cy="84" rx="58" ry="24"/>
-        <ellipse cx="338" cy="68" rx="42" ry="26"/>
-        <ellipse cx="264" cy="70" rx="34" ry="20"/>
-      </g>
-      <g class="cloud-drift slow base-cloud" fill="#ffffff" opacity="0.85">
-        <ellipse cx="560" cy="140" rx="48" ry="19"/>
-        <ellipse cx="592" cy="126" rx="34" ry="21"/>
-        <ellipse cx="530" cy="128" rx="27" ry="16"/>
-      </g>
-      <g class="cloud-drift base-cloud" fill="#ffffff" opacity="0.7">
-        <ellipse cx="150" cy="205" rx="42" ry="16"/>
-        <ellipse cx="178" cy="193" rx="29" ry="18"/>
-      </g>
-
-      <!-- extra grey cloud cover, only on rain / snow days -->
-      <g id="cloudy-clouds">
-        <g class="cloud-drift slow" fill="#aebcc6" opacity="0.95">
-          <ellipse cx="70" cy="52" rx="120" ry="34"/>
-          <ellipse cx="150" cy="34" rx="90" ry="32"/>
-          <ellipse cx="-10" cy="36" rx="80" ry="28"/>
-        </g>
-        <g class="cloud-drift" fill="#bcc9d2" opacity="0.95">
-          <ellipse cx="380" cy="40" rx="140" ry="36"/>
-          <ellipse cx="470" cy="22" rx="100" ry="32"/>
-          <ellipse cx="290" cy="24" rx="85" ry="28"/>
-        </g>
-        <g class="cloud-drift slow" fill="#a7b6c1" opacity="0.92">
-          <ellipse cx="700" cy="56" rx="130" ry="34"/>
-          <ellipse cx="790" cy="38" rx="90" ry="30"/>
-          <ellipse cx="615" cy="40" rx="80" ry="27"/>
-        </g>
-        <g class="cloud-drift" fill="#c6d1da" opacity="0.9">
-          <ellipse cx="215" cy="150" rx="82" ry="24"/>
-          <ellipse cx="268" cy="136" rx="56" ry="24"/>
-          <ellipse cx="165" cy="138" rx="46" ry="19"/>
-        </g>
-        <g class="cloud-drift slow" fill="#bfccd5" opacity="0.9">
-          <ellipse cx="520" cy="205" rx="76" ry="22"/>
-          <ellipse cx="568" cy="192" rx="50" ry="22"/>
-          <ellipse cx="475" cy="194" rx="42" ry="17"/>
-        </g>
-      </g>
-
-      <!-- scenery grown from memo words: sky (clouds / wind / small lights) -->
-      <g id="scenery-sky"></g>
-
-      <!-- hoshi: small, far away in the corner -->
-      <circle id="hoshi-glow" cx="654" cy="112" r="86" fill="url(#hoshi-glow-grad)" opacity="0"/>
-      <g transform="translate(-38,0)">
-      <g id="hoshi">
-        <path fill="url(#hoshi-body)" d="M692 62
-          C697 80 704 90 716 94
-          C728 98 738 100 740 106
-          C742 112 732 118 724 126
-          C717 133 715 142 718 154
-          C719 161 713 163 707 158
-          C699 151 685 151 677 158
-          C671 163 665 161 666 154
-          C669 142 667 133 660 126
-          C652 118 642 112 644 106
-          C646 100 656 98 668 94
-          C680 90 687 80 692 62 Z"/>
-        <g fill="none" stroke="#8a6d2f" stroke-linecap="round" stroke-width="2.4">
-          <path d="M683 112 L683 118"/>
-          <path d="M701 112 L701 118"/>
-          <path d="M686 126 Q692 132 698 126"/>
-        </g>
-      </g>
-      </g>
-
-      <!-- distant hills and trees -->
-      <path d="M0 408 C120 356 240 352 360 388 C480 424 600 356 800 392 L800 600 L0 600 Z" fill="#b9e3a2"/>
-      <g>
-        <rect x="86" y="392" width="9" height="34" rx="4" fill="#a97c50"/>
-        <circle cx="90" cy="376" r="34" fill="#7fbf6a"/>
-        <circle cx="66" cy="392" r="22" fill="#8fca77"/>
-        <circle cx="114" cy="392" r="22" fill="#8fca77"/>
-      </g>
-      <g>
-        <rect x="676" y="384" width="10" height="40" rx="4" fill="#a97c50"/>
-        <circle cx="681" cy="364" r="40" fill="#7fbf6a"/>
-        <circle cx="652" cy="384" r="25" fill="#8fca77"/>
-        <circle cx="710" cy="384" r="25" fill="#8fca77"/>
-      </g>
-      <g>
-        <rect x="596" y="404" width="7" height="26" rx="3" fill="#a97c50"/>
-        <circle cx="600" cy="392" r="25" fill="#8fca77"/>
-      </g>
-
-      <!-- grassland -->
-      <path d="M0 452 C180 424 340 440 520 436 C640 434 730 444 800 438 L800 700 L0 700 Z" fill="url(#grass)"/>
-      <ellipse cx="400" cy="512" rx="168" ry="26" fill="#8fca77" opacity="0.65"/>
-      <g fill="#ffffff" opacity="0.9">
-        <circle cx="120" cy="520" r="5"/><circle cx="132" cy="512" r="4"/>
-        <circle cx="660" cy="536" r="5"/><circle cx="674" cy="528" r="4"/>
-        <circle cx="210" cy="562" r="4"/><circle cx="588" cy="574" r="4"/>
-      </g>
-      <g fill="#ffd1e3">
-        <circle cx="160" cy="548" r="5"/><circle cx="706" cy="500" r="5"/>
-        <circle cx="96" cy="478" r="4"/><circle cx="640" cy="486" r="4"/>
-      </g>
-      <g fill="#fff3b0">
-        <circle cx="252" cy="522" r="4"/><circle cx="552" cy="548" r="5"/>
-        <circle cx="726" cy="562" r="4"/>
-      </g>
-
-      <!-- scenery grown from memo words: ground (flowers / trees / path) -->
-      <g id="scenery-ground"></g>
-
-      <!-- meistar -->
-      <g id="meistar-hop">
-        <g id="meistar-breathe">
-          <g transform="translate(214,-499) scale(0.52)">
-            <path fill="url(#body)" stroke="url(#body)" stroke-width="16" stroke-linejoin="round"
-              d="M300 1235
-                 C322 1238 335 1300 362 1368
-                 C395 1385 430 1385 462 1378
-                 C500 1330 528 1280 548 1262
-                 C566 1262 560 1300 553 1340
-                 C550 1390 552 1440 555 1480
-                 C560 1510 572 1520 580 1540
-                 C610 1568 650 1590 655 1600
-                 C655 1612 600 1625 545 1645
-                 C528 1690 520 1740 520 1790
-                 C520 1840 518 1880 512 1902
-                 C500 1912 470 1880 440 1850
-                 C420 1820 405 1800 380 1795
-                 C340 1790 290 1790 262 1792
-                 C220 1800 170 1815 140 1822
-                 C125 1826 128 1815 140 1790
-                 C150 1750 162 1710 163 1670
-                 C164 1630 164 1590 163 1568
-                 C130 1560 80 1562 52 1562
-                 C40 1555 48 1545 70 1535
-                 C120 1510 170 1475 205 1425
-                 C230 1385 255 1330 275 1275
-                 C282 1250 290 1236 300 1235 Z"/>
-            <g fill="none" stroke="#2A2A2A" stroke-linecap="round" stroke-linejoin="round" stroke-width="34">
-              <path d="M297 1492 L294 1520"/>
-              <path d="M437 1498 L430 1530"/>
-              <path d="M340 1566 L340 1592 Q344 1610 376 1608"/>
-            </g>
-          </g>
-
-          <!-- dress-up items (scene coordinates); colors set from the chosen variant -->
-          <g id="wear-muffler" style="display:none">
-            <path class="c-main" d="M300 372 C350 396 452 396 502 370 L508 404 C452 432 348 432 294 406 Z" fill="#e2704e"/>
-            <path class="c-main" d="M452 398 L492 398 L486 478 L446 472 Z" fill="#e2704e"/>
-            <path class="c-light" d="M450 428 L490 430 L489 448 L448 446 Z" fill="#f6c453"/>
-            <path class="c-light" d="M447 460 L487 464 L486 478 L446 472 Z" fill="#f6c453"/>
-            <path class="c-dark" opacity="0.28" d="M300 372 C350 396 452 396 502 370 L504 384 C450 410 350 410 297 386 Z" fill="#c95536"/>
-          </g>
-
-          <g id="wear-ribbon" style="display:none">
-            <ellipse class="c-main" cx="462" cy="152" rx="34" ry="19" fill="#f78fb3" transform="rotate(-28 462 152)"/>
-            <ellipse class="c-main" cx="522" cy="138" rx="34" ry="19" fill="#f78fb3" transform="rotate(24 522 138)"/>
-            <path class="c-dark" d="M486 168 L472 202 L492 196 L500 210 L502 172 Z" fill="#f06a97"/>
-            <circle class="c-dark" cx="493" cy="156" r="13" fill="#f06a97"/>
-            <circle class="c-light" cx="493" cy="156" r="6" fill="#ffc2d6"/>
-          </g>
-
-          <g id="wear-straw" style="display:none">
-            <path d="M330 196 C336 138 378 112 418 114 C458 116 486 146 490 196 Z" fill="#f2d38a"/>
-            <ellipse cx="410" cy="200" rx="128" ry="26" fill="#f7e0a3"/>
-            <ellipse cx="410" cy="196" rx="128" ry="24" fill="#f9e7b8"/>
-            <!-- colored ribbon band drawn over the brim so the chosen color shows -->
-            <path class="c-main" d="M331 194 C380 212 448 212 489 194 L487 166 C446 183 380 183 333 166 Z" fill="#e2704e"/>
-            <path class="c-dark" opacity="0.35" d="M333 166 C380 183 446 183 487 166 L486 176 C446 192 380 192 334 176 Z" fill="#c95536"/>
-          </g>
-
-          <g id="wear-flower" style="display:none">
-            <path d="M318 214 C360 172 462 168 506 208" fill="none" stroke="#7fbf6a" stroke-width="9" stroke-linecap="round"/>
-            <g id="flower-crown-flowers"></g>
-          </g>
-
-          <g id="wear-santa" style="display:none">
-            <path class="c-main" d="M332 206 C340 140 398 104 452 112 C510 120 540 158 528 196 C560 176 596 190 592 222 C588 250 548 256 530 234 C524 214 516 204 504 198 Z" fill="#e24b4b"/>
-            <circle cx="590" cy="228" r="21" fill="#ffffff"/>
-            <rect x="318" y="192" width="202" height="36" rx="18" fill="#ffffff" transform="rotate(-3 419 210)"/>
-          </g>
-
-          <g id="wear-sunglasses" style="display:none">
-            <path class="c-dark-stroke" d="M306 272 L248 252 M492 274 L548 254" stroke="#3d3830" stroke-width="9" stroke-linecap="round"/>
-            <rect class="c-main" x="312" y="258" width="96" height="58" rx="26" fill="#3d3830"/>
-            <rect class="c-main" x="424" y="258" width="96" height="58" rx="26" fill="#3d3830"/>
-            <path class="c-dark-stroke" d="M406 276 Q415 266 426 276" fill="none" stroke="#3d3830" stroke-width="10" stroke-linecap="round"/>
-            <path d="M330 272 L362 272 M442 272 L474 272" stroke="#ffffff" stroke-opacity="0.35" stroke-width="9" stroke-linecap="round"/>
+      <!-- メイスター, sitting on the bed (her own SVG shape) -->
+      <g id="meisterPos" transform="translate(452 448) scale(.13) translate(-353 -1902)">
+        <ellipse cx="353" cy="1896" rx="190" ry="26" fill="#33505e" opacity=".13"/>
+        <g class="meister-bob">
+          <path fill="url(#meisterGrad)" stroke="url(#meisterGrad)" stroke-width="16" stroke-linejoin="round"
+            d="M300 1235
+               C322 1238 335 1300 362 1368
+               C395 1385 430 1385 462 1378
+               C500 1330 528 1280 548 1262
+               C566 1262 560 1300 553 1340
+               C550 1390 552 1440 555 1480
+               C560 1510 572 1520 580 1540
+               C610 1568 650 1590 655 1600
+               C655 1612 600 1625 545 1645
+               C528 1690 520 1740 520 1790
+               C520 1840 518 1880 512 1902
+               C500 1912 470 1880 440 1850
+               C420 1820 405 1800 380 1795
+               C340 1790 290 1790 262 1792
+               C220 1800 170 1815 140 1822
+               C125 1826 128 1815 140 1790
+               C150 1750 162 1710 163 1670
+               C164 1630 164 1590 163 1568
+               C130 1560 80 1562 52 1562
+               C40 1555 48 1545 70 1535
+               C120 1510 170 1475 205 1425
+               C230 1385 255 1330 275 1275
+               C282 1250 290 1236 300 1235 Z"/>
+          <g fill="none" stroke="#2A2A2A" stroke-linecap="round" stroke-linejoin="round" stroke-width="34">
+            <path d="M297 1492 L294 1520"/>
+            <path d="M437 1498 L430 1530"/>
+            <path d="M340 1566 L340 1592 Q344 1610 376 1608"/>
           </g>
         </g>
       </g>
 
-      <!-- scenery grown from memo words: front (books / tools by meistar's feet) -->
-      <g id="scenery-front"></g>
-
-      <!-- unlock burst -->
-      <g id="burst" fill="#ffd84d"></g>
-      </g>
+      <!-- ほし, small and glowing by the window -->
+      <g id="hoshiPos" transform="translate(585 205) scale(.55)"><g class="hoshi">
+        <circle class="glow" cx="0" cy="0" r="20" fill="#ffe98a" opacity=".5"/>
+        <path d="M0 -17 L5.5 -4.5 L19 -3.5 L8.5 4.5 L12 17.5 L0 10 L-12 17.5 L-8.5 4.5 L-19 -3.5 L-5.5 -4.5 Z" fill="#ffd94d"/>
+        <path d="M-5.5 1 q2 2 4 0 M2 1 q2 2 4 0" stroke="#8a6d1f" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        <path d="M-2.5 6 q2.5 2 5 0" stroke="#8a6d1f" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      </g></g>
     </svg>
-    <div class="weather" id="weather" aria-hidden="true"></div>
-    <div class="bubble" id="bubble" role="status" aria-live="polite">あそぼ</div>
+
+    <div class="head">
+      <h1>InsideRoom</h1>
+      <p>メモが部屋に反映されます。</p>
+      <div class="count">沈んだメモ <b id="totalCount">0</b><span class="kinds" id="kindCounts" aria-label="種類ごとの数"></span></div>
+    </div>
+    <button type="button" id="pngCopyBtn" class="copy-icon" aria-label="画像をコピー" title="画像をコピー">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4.5A2.5 2.5 0 0 1 2 12.5v-8A2.5 2.5 0 0 1 4.5 2h8A2.5 2.5 0 0 1 15 4.5V5"/></svg>
+    </button>
   </div>
 
-  <main class="panel">
-    <div>
-      <h1>発想メモ</h1>
-      <p class="lead" id="lead">思いついたことを1行、メイスターにあげてみて。メモの言葉で景色が少しずつ変わって、3こあげるごとに、お着替えの報酬が届くよ。受け取るときに色を選べるよ。</p>
-      <div class="name-row" id="name-row">
-        <button type="button" class="name-button" id="name-button" aria-label="メイスターの名前を変える">
-          <span id="name-text">メイスター</span><span class="pencil" aria-hidden="true">✎</span>
-        </button>
-        <span>タップで名前を変えられるよ</span>
+  <div class="bar">
+    <div class="bar-card">
+      <div class="bar-row">
+        <form id="memoForm" autocomplete="off">
+          <textarea id="memoInput" maxlength="140" rows="3" placeholder="思い付きをひとつ" aria-label="発想メモ"></textarea>
+          <button type="submit">沈める</button>
+        </form>
       </div>
-      <form class="name-form" id="name-form" hidden>
-        <input id="name-input" type="text" maxlength="16" autocomplete="off"
-               placeholder="新しい名前" aria-label="新しい名前" />
-        <button type="submit">きめる</button>
-        <button type="button" class="name-cancel" id="name-cancel">やめる</button>
-      </form>
+      <div class="meta">
+        <details>
+          <summary>掘り返す（JSON）</summary>
+          <div class="json-box">
+            <div class="json-actions">
+              <button type="button" id="downloadBtn">JSONをダウンロード</button>
+              <button type="button" id="copyBtn">JSONをコピー</button>
+              <label class="file-label" for="importFile">JSONを読み込む</label>
+              <input type="file" id="importFile" accept=".json,application/json" />
+              <button type="button" id="clearBtn" class="danger">部屋をまっさらに</button>
+            </div>
+            <p class="status" id="status" role="status"></p>
+          </div>
+        </details>
+      </div>
     </div>
-
-    <form class="give" id="give-form">
-      <input id="memo-input" type="text" placeholder="思いついたことを1行" maxlength="200"
-             autocomplete="off" aria-label="発想メモ" />
-      <button type="submit">あげる</button>
-    </form>
-
-    <div class="progress" aria-live="polite">
-      <div class="line">
-        <span id="progress-text">つぎの報酬まで あと3こ</span>
-        <span class="total" id="total-text">これまで 0こ</span>
-      </div>
-      <div class="dots" id="progress-dots"><span></span><span></span><span></span></div>
-    </div>
-
-    <div class="reward-box" id="reward-box">
-      <p id="reward-text">お着替えの報酬が届いてるよ</p>
-      <button type="button" id="reward-button">報酬をもらう</button>
-    </div>
-
-    <section aria-labelledby="dress-heading">
-      <h2 id="dress-heading" style="margin:0">
-        <button type="button" class="fold-toggle" id="dress-toggle"
-                aria-expanded="false" aria-controls="dress-body">
-          お着替え<span class="fold-count" id="dress-count"></span>
-          <span class="chevron" aria-hidden="true">▾</span>
-        </button>
-      </h2>
-      <div class="fold-body" id="dress-body" hidden>
-        <div class="items" id="items"></div>
-      </div>
-    </section>
-
-    <section aria-labelledby="memos-heading">
-      <h2 id="memos-heading">あげたメモ</h2>
-      <div id="memo-area"></div>
-    </section>
-
-    <section aria-labelledby="json-heading">
-      <h2 id="json-heading">メモを持ち出す・移す</h2>
-      <div class="json-row">
-        <button type="button" id="json-download">JSONをダウンロード</button>
-        <button type="button" id="json-copy">JSONをコピー</button>
-        <button type="button" id="json-import">JSONを読み込む</button>
-      </div>
-      <input type="file" id="json-file" accept=".json,application/json" hidden />
-      <p class="json-status" id="json-status" role="status" aria-live="polite"></p>
-    </section>
-
-    <p class="note">メモとお着替えと景色は、このブラウザの中にだけ残ります。</p>
-  </main>
-</div>
-
-<div class="overlay" id="overlay">
-  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
-    <h2 id="dialog-title">色をえらんでね</h2>
-    <p class="dialog-sub" id="dialog-sub">選んだ色だけが残るよ。あとから色は変えられないよ。</p>
-    <div class="color-grid" id="color-grid"></div>
-    <button type="button" class="later" id="dialog-later">あとでもらう</button>
   </div>
-</div>
 
 <script>
-(function () {
+(function(){
   "use strict";
+  var STORAGE_KEY = "hakoniwa-memo-v1";
+  var MAX_RENDERED = 180;
 
-  var STORAGE_KEY = "idea-memo-star-v1";
-  var PER_ITEM = 3;
-  var DEFAULT_NAME = "メイスター";
+  var KINDS = {
+    nature:   { label:"自然",     color:"#6fae7d" },
+    food:     { label:"たべもの", color:"#e09a5a" },
+    movement: { label:"動き",     color:"#6aa8c4" },
+    feelings: { label:"気持ち",   color:"#e3a0bc" },
+    making:   { label:"つくる",   color:"#a48cc4" },
+    other:    { label:"その他",   color:"#aebbb2" }
+  };
+  var PALETTES = {
+    nature:["#5da866","#6fb877","#4e9a5f","#8fbf6f","#3f8f7a"],
+    food:["#e07a5f","#e8933c","#f2c14e","#d94f5f","#e8a9c6"],
+    movement:["#4d9ec4","#5d8a9a","#7cc3d8","#e07a5f","#f2c14e"],
+    feelings:["#e58bb1","#f6b8c9","#ffb59a","#c3a6e8","#f2d492"],
+    making:["#9a7bc8","#c96a5a","#5d8a9a","#e0a458","#7fae8b"],
+    other:["#d9c9a8","#b9cdc2","#e0b8c4","#f2d492","#a8c4d4"]
+  };
 
-  // The five colors offered when a reward is received. Only the chosen
-  // one is ever kept or shown afterwards.
-  var COLORS = [
-    { id: "pink",   name: "ピンク",   main: "#f78fb3", dark: "#f06a97", light: "#ffc2d6" },
-    { id: "red",    name: "あか",     main: "#e85d5d", dark: "#cf4444", light: "#ffb3ab" },
-    { id: "blue",   name: "みずいろ", main: "#6db9e8", dark: "#4a9fd8", light: "#bde3f7" },
-    { id: "yellow", name: "きいろ",   main: "#f6c453", dark: "#e09a2b", light: "#ffe3a3" },
-    { id: "purple", name: "むらさき", main: "#b39ddb", dark: "#9575cd", light: "#ddd0f2" }
-  ];
+  var KEYWORDS = {
+    nature:["海","山","森","木","花","草","空","星","月","太陽","雨","雪","風","川","湖","島","鳥","猫","犬","虫","葉","桜","春","夏","秋","冬","雲","虹","土","石","砂","庭","自然","植物","緑","夕焼け","朝日","夜空","星座","惑星","宇宙","地球","水","火","光","影","池","滝","岬","浜","丘","谷","芽","根","枝","実り","蛍","蝶","貝","波","潮","霧","霜","氷"],
+    food:["パン","ごはん","おにぎり","寿司","ラーメン","カレー","ケーキ","お菓子","チョコ","アイス","果物","りんご","みかん","いちご","桃","ぶどう","野菜","トマト","卵","牛乳","お茶","コーヒー","ジュース","味","食べ","料理","弁当","スープ","サラダ","肉","ピザ","うどん","そば","餅","団子","プリン","クッキー","きのこ","蜂蜜","はちみつ","ジャム","チーズ","バター","砂糖","塩","醤油","味噌","鍋","焼き","蒸し","甘い","辛い","酸っぱい"],
+    movement:["走る","歩く","飛ぶ","跳ぶ","泳ぐ","踊る","回る","揺れる","流れる","進む","旅","電車","自転車","船","飛行機","散歩","登る","降りる","渡る","駆ける","漂う","浮かぶ","沈む","動き","巡る","出かける","帰る","転がる","滑る","跳ねる","駆け","泳ぎ","歩き","走り","飛び","風車","ブランコ","滑り台","階段","坂道","道","橋","港","駅","駆け抜け"],
+    feelings:["嬉しい","楽しい","悲しい","寂しい","さみしい","怖い","不安","安心","ほっと","好き","愛","恋","優しい","やさしい","温かい","あたたかい","冷たい","眠い","疲れ","怒り","笑う","泣く","気持ち","心","夢","願い","希望","懐かしい","恥ずかしい","どきどき","わくわく","静か","穏やか","おだやか","幸せ","しあわせ","切ない","ほほえみ","微笑","涙","笑顔","ときめき","あこがれ","憧れ","安らぎ","くつろ"],
+    making:["作る","描く","書く","絵","物語","小説","歌","音楽","写真","映画","ゲーム","アプリ","家","部屋","椅子","机","本","手紙","服","編む","縫う","組み立て","建てる","デザイン","工作","粘土","木工","彫る","塗る","色","形","言葉","詩","漫画","アニメ","楽器","ピアノ","ギター","舞台","人形","模型","箱","棚","窓","扉","屋根","灯台","城","塔","工房","アトリエ"]
+  };
 
-  var ITEMS = [
-    { id: "ribbon",     name: "リボン",
-      def: { main: "#f78fb3", dark: "#f06a97", light: "#ffc2d6" } },
-    { id: "straw",      name: "麦わら帽子",
-      def: { main: "#e2704e", dark: "#c95536", light: "#f6c453" } },
-    { id: "flower",     name: "花かんむり",
-      def: { main: "#f78fb3", dark: "#b39ddb", light: "#ffd84d" } },
-    { id: "santa",      name: "サンタ帽子",
-      def: { main: "#e24b4b", dark: "#c93a3a", light: "#ffffff" } },
-    { id: "muffler",    name: "マフラー",
-      def: { main: "#e2704e", dark: "#c95536", light: "#f6c453" } },
-    { id: "sunglasses", name: "サングラス",
-      def: { main: "#3d3830", dark: "#3d3830", light: "#ffffff" } }
-  ];
-
-  var WORDS = ["たべた", "もらった", "うれしい", "ありがと", "ぽん", "わーい", "だいじにする", "もぐもぐ"];
-
-  // ----- memo kinds: keywords decide how the scenery grows -----
-  var KINDS = [
-    { id: "nature", label: "自然・生き物", say: "はな、さいた",
-      words: ["木", "花", "雨", "海", "猫", "犬", "鳥", "魚", "空", "雲", "星", "月", "太陽",
-              "山", "川", "森", "葉", "草", "雪", "風", "春", "夏", "秋", "冬", "虫", "蝶",
-              "うさぎ", "くま", "動物", "自然", "庭", "種", "芽", "虹", "朝日", "夕日", "ねこ",
-              "いぬ", "とり", "さかな", "はな", "そら", "くも", "ほし", "つき", "ゆき", "かぜ"] },
-    { id: "food", label: "食べもの", say: "あまいにおい",
-      words: ["パン", "甘い", "あまい", "おいしい", "美味しい", "ケーキ", "ごはん", "ご飯",
-              "食べ", "たべ", "お菓子", "チョコ", "果物", "りんご", "みかん", "いちご",
-              "コーヒー", "お茶", "ジュース", "肉", "スープ", "カレー", "ラーメン", "寿司",
-              "ピザ", "クッキー", "アイス", "プリン", "味", "料理", "弁当", "野菜", "たまご",
-              "卵", "牛乳", "チーズ", "はちみつ", "蜂蜜", "砂糖", "おにぎり", "うどん", "そば"] },
-    { id: "move", label: "動く・行く", say: "かぜがふいた",
-      words: ["走る", "走", "旅", "電車", "遠く", "行く", "歩く", "散歩", "自転車", "飛行機",
-              "船", "道", "駅", "旅行", "出かける", "帰る", "泳ぐ", "踊る", "ダンス", "運動",
-              "登る", "飛ぶ", "ジャンプ", "バス", "地図", "冒険", "引っ越し", "移動", "急ぐ",
-              "まわる", "あるく", "はしる", "たび", "でんしゃ", "とおく", "さんぽ"] },
-    { id: "feeling", label: "人・気持ち", say: "ほしがひかった",
-      words: ["好き", "すき", "悲しい", "かなしい", "友達", "友だち", "笑う", "笑", "嬉しい",
-              "うれしい", "楽しい", "たのしい", "泣く", "涙", "恋", "愛", "ありがとう",
-              "ごめん", "怒る", "怖い", "こわい", "不安", "心配", "安心", "寂しい", "さみしい",
-              "優しい", "やさしい", "家族", "子ども", "子供", "娘", "息子", "気持ち", "心",
-              "夢", "幸せ", "しあわせ", "ドキドキ", "ワクワク", "疲れ", "眠い", "元気", "人"] },
-    { id: "make", label: "作る・考える", say: "ほんがふえた",
-      words: ["作る", "つくる", "作り", "言葉", "ことば", "本", "仕事", "書く", "描く", "絵",
-              "音楽", "歌", "勉強", "学ぶ", "考える", "発明", "アイデア", "企画", "デザイン",
-              "プログラミング", "コード", "アプリ", "道具", "編む", "縫う", "建てる", "直す",
-              "修理", "読む", "小説", "詩", "手紙", "研究", "実験", "計算", "計画", "制作",
-              "創る", "かく", "えがく", "うた", "しごと"] }
-  ];
-  var OTHER_KIND = { id: "other", label: "草原の花", say: null };
-
-  function classify(text) {
-    var t = String(text || "").replace(/本当/g, "").replace(/木曜日/g, "");
-    var best = null;
-    KINDS.forEach(function (kind) {
-      var hits = 0, first = Infinity;
-      kind.words.forEach(function (w) {
-        var i = t.indexOf(w);
-        if (i !== -1) { hits += 1; if (i < first) first = i; }
-      });
-      if (hits > 0 && (!best || hits > best.hits || (hits === best.hits && first < best.first))) {
-        best = { kind: kind, hits: hits, first: first };
+  function detectKind(text){
+    var best = "other", bestScore = 0;
+    var order = ["nature","food","movement","feelings","making"];
+    for (var i=0;i<order.length;i++){
+      var kind = order[i], words = KEYWORDS[kind], score = 0;
+      for (var j=0;j<words.length;j++){
+        if (text.indexOf(words[j]) !== -1) score += words[j].length;
       }
-    });
-    return best ? best.kind : OTHER_KIND;
-  }
-  function kindById(id) {
-    for (var i = 0; i < KINDS.length; i++) if (KINDS[i].id === id) return KINDS[i];
-    return OTHER_KIND;
-  }
-
-  // ----- state (this visitor's browser only) -----
-  function emptyScenery() {
-    return { nature: 0, food: 0, move: 0, feeling: 0, make: 0, other: 0 };
-  }
-  var state = { memos: [], total: 0, equipped: [], colors: {}, scenery: emptyScenery(),
-                name: DEFAULT_NAME };
-  var parsed = null;
-  try {
-    var raw = window.localStorage.getItem(STORAGE_KEY);
-    if (raw) parsed = JSON.parse(raw);
-  } catch (e) { /* storage unavailable: keep in-memory state */ }
-
-  if (parsed) {
-    if (Array.isArray(parsed.memos)) state.memos = parsed.memos;
-    if (typeof parsed.total === "number") state.total = parsed.total;
-    if (Array.isArray(parsed.equipped)) state.equipped = parsed.equipped;
-    if (parsed.colors && typeof parsed.colors === "object") state.colors = parsed.colors;
-    if (typeof parsed.name === "string" && parsed.name.trim()) {
-      state.name = parsed.name.trim().slice(0, 16);
+      if (score > bestScore){ bestScore = score; best = kind; }
     }
-    if (parsed.scenery && typeof parsed.scenery === "object") {
-      Object.keys(state.scenery).forEach(function (k) {
-        if (typeof parsed.scenery[k] === "number") state.scenery[k] = parsed.scenery[k];
-      });
-    }
+    return best;
   }
 
-  function earnedCount() {
-    return Math.min(ITEMS.length, Math.floor(state.total / PER_ITEM));
-  }
-
-  // Visitors from before color choice existed: items already earned keep
-  // their current color, no choice is forced, and the scenery is grown
-  // once from the memos they already gave.
-  if (parsed && !parsed.colors) {
-    for (var li = 0; li < earnedCount(); li++) state.colors[ITEMS[li].id] = "default";
-  }
-  if (parsed && !parsed.scenery) {
-    state.memos.forEach(function (memo) {
-      if (!memo.kind) memo.kind = classify(memo.text).id;
-      state.scenery[memo.kind] = (state.scenery[memo.kind] || 0) + 1;
-    });
-  }
-
-  // sanitize chosen colors
-  Object.keys(state.colors).forEach(function (id) {
-    var ok = state.colors[id] === "default" ||
-      COLORS.some(function (c) { return c.id === state.colors[id]; });
-    var known = ITEMS.some(function (it) { return it.id === id; });
-    if (!ok || !known) delete state.colors[id];
-  });
-
-  function isClaimed(id) { return Object.prototype.hasOwnProperty.call(state.colors, id); }
-  function isEquipped(id) { return state.equipped.indexOf(id) !== -1; }
-  // rewards earned by memo count but not yet received
-  function pendingItems() {
-    var pending = [];
-    for (var i = 0; i < earnedCount(); i++) {
-      if (!isClaimed(ITEMS[i].id)) pending.push(ITEMS[i]);
-    }
-    return pending;
-  }
-  state.equipped = state.equipped.filter(function (id) { return isClaimed(id); });
-
-  function save() {
-    try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
-  }
-
-  function paletteFor(item) {
-    var chosen = state.colors[item.id];
-    if (chosen && chosen !== "default") {
-      for (var i = 0; i < COLORS.length; i++) {
-        if (COLORS[i].id === chosen) return COLORS[i];
-      }
-    }
-    return item.def;
-  }
-  function colorNameFor(item) {
-    var chosen = state.colors[item.id];
-    if (chosen && chosen !== "default") {
-      for (var i = 0; i < COLORS.length; i++) {
-        if (COLORS[i].id === chosen) return COLORS[i].name;
-      }
-    }
-    return null;
-  }
-
-  // ----- element refs -----
-  var bubble = document.getElementById("bubble");
-  var hop = document.getElementById("meistar-hop");
-  var form = document.getElementById("give-form");
-  var input = document.getElementById("memo-input");
-  var progressText = document.getElementById("progress-text");
-  var totalText = document.getElementById("total-text");
-  var dots = document.getElementById("progress-dots").children;
-  var rewardBox = document.getElementById("reward-box");
-  var rewardText = document.getElementById("reward-text");
-  var rewardButton = document.getElementById("reward-button");
-  var itemsEl = document.getElementById("items");
-  var memoArea = document.getElementById("memo-area");
-  var burst = document.getElementById("burst");
-  var overlay = document.getElementById("overlay");
-  var dialogTitle = document.getElementById("dialog-title");
-  var dialogSub = document.getElementById("dialog-sub");
-  var colorGrid = document.getElementById("color-grid");
-  var dialogLater = document.getElementById("dialog-later");
-  var lead = document.getElementById("lead");
-  var scene = document.getElementById("scene");
-  var nameRow = document.getElementById("name-row");
-  var nameButton = document.getElementById("name-button");
-  var nameText = document.getElementById("name-text");
-  var nameForm = document.getElementById("name-form");
-  var nameInput = document.getElementById("name-input");
-  var nameCancel = document.getElementById("name-cancel");
-  var dressToggle = document.getElementById("dress-toggle");
-  var dressBody = document.getElementById("dress-body");
-  var dressCount = document.getElementById("dress-count");
-
-  // ----- dress-up fold (closed by default; the reward box stays outside) -----
-  function setDressOpen(open) {
-    dressToggle.setAttribute("aria-expanded", open ? "true" : "false");
-    dressBody.hidden = !open;
-  }
-  dressToggle.addEventListener("click", function () {
-    setDressOpen(dressBody.hidden);
-  });
-
-  // ----- the character's name (visitor-chosen; default メイスター) -----
-  function charName() {
-    return state.name && state.name.trim() ? state.name.trim() : DEFAULT_NAME;
-  }
-  function renderName() {
-    var name = charName();
-    nameText.textContent = name;
-    nameButton.setAttribute("aria-label", name + "の名前を変える");
-    lead.textContent = "思いついたことを1行、" + name +
-      "にあげてみて。メモの言葉で景色が少しずつ変わって、3こあげるごとに、お着替えの報酬が届くよ。受け取るときに色を選べるよ。";
-    if (scene) {
-      scene.setAttribute("aria-label", "草原にいる" + name + "と、片隅で浮いているほし");
-    }
-    var meta = document.querySelector('meta[name="description"]');
-    if (meta) meta.setAttribute("content", "思いついたことを1行メモして、" + name + "にお着替えをあげよう。");
-  }
-  function closeNameForm() {
-    nameForm.hidden = true;
-    nameRow.hidden = false;
-    nameButton.focus();
-  }
-  nameButton.addEventListener("click", function () {
-    nameInput.value = charName();
-    nameRow.hidden = true;
-    nameForm.hidden = false;
-    nameInput.focus();
-    nameInput.select();
-  });
-  nameCancel.addEventListener("click", closeNameForm);
-  nameInput.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") closeNameForm();
-  });
-  nameForm.addEventListener("submit", function (e) {
-    e.preventDefault();
-    var next = nameInput.value.trim().slice(0, 16);
-    state.name = next || DEFAULT_NAME; // empty falls back to the default
-    save();
-    renderName();
-    closeNameForm();
-    say(charName() + "、よろしくね");
-  });
-
-  // ----- small item icons, drawn in a given palette -----
-  function iconSvg(id, p) {
-    var inner = "";
-    if (id === "ribbon") {
-      inner = '<ellipse cx="16" cy="16" rx="13" ry="8" fill="' + p.main + '" transform="rotate(-28 16 16)"/>' +
-              '<ellipse cx="40" cy="16" rx="13" ry="8" fill="' + p.main + '" transform="rotate(28 40 16)"/>' +
-              '<circle cx="28" cy="17" r="6" fill="' + p.dark + '"/>';
-    } else if (id === "straw") {
-      // brim first, then the colored band over it, so the color is not hidden
-      inner = '<path d="M15 22 C17 9 39 9 41 22 Z" fill="#f2d38a"/>' +
-              '<ellipse cx="28" cy="24" rx="24" ry="6" fill="#f9e7b8"/>' +
-              '<path d="M14.8 21.5 C23 26 33 26 41.2 21.5 L40.6 14.5 C32.5 18.5 23.5 18.5 15.4 14.5 Z" fill="' + p.main + '"/>' +
-              '<circle cx="41" cy="17" r="3.4" fill="' + p.dark + '"/>';
-    } else if (id === "flower") {
-      inner = '<path d="M6 26 C16 12 40 12 50 26" fill="none" stroke="#7fbf6a" stroke-width="4" stroke-linecap="round"/>' +
-              flower(13, 19, p.dark) + flower(28, 13, p.main) + flower(43, 19, p.dark);
-    } else if (id === "santa") {
-      inner = '<path d="M12 26 C14 10 34 4 44 12 C50 17 48 22 44 24 Z" fill="' + p.main + '"/>' +
-              '<circle cx="46" cy="24" r="6" fill="#fff" stroke="#eee" stroke-width="1"/>' +
-              '<rect x="8" y="23" width="36" height="9" rx="4.5" fill="#fff" stroke="#eee" stroke-width="1"/>';
-    } else if (id === "muffler") {
-      inner = '<path d="M8 12 C20 18 36 18 48 12 L48 22 C36 28 20 28 8 22 Z" fill="' + p.main + '"/>' +
-              '<path d="M36 22 L46 22 L45 34 L35 33 Z" fill="' + p.main + '"/>' +
-              '<path d="M35.5 28 L45.5 28.5 L45.2 32 L35.2 31.5 Z" fill="' + p.light + '"/>';
-    } else if (id === "sunglasses") {
-      inner = '<rect x="4" y="12" width="21" height="14" rx="7" fill="' + p.main + '"/>' +
-              '<rect x="31" y="12" width="21" height="14" rx="7" fill="' + p.main + '"/>' +
-              '<path d="M24 16 Q28 12 32 16" fill="none" stroke="' + p.dark + '" stroke-width="3.5" stroke-linecap="round"/>';
-    }
-    return '<svg viewBox="0 0 56 38" aria-hidden="true">' + inner + "</svg>";
-  }
-  function flower(cx, cy, color) {
-    var s = "";
-    for (var i = 0; i < 5; i++) {
-      var a = (Math.PI * 2 * i) / 5 - Math.PI / 2;
-      s += '<circle cx="' + (cx + Math.cos(a) * 5).toFixed(1) + '" cy="' + (cy + Math.sin(a) * 5).toFixed(1) +
-           '" r="4.2" fill="' + color + '"/>';
-    }
-    s += '<circle cx="' + cx + '" cy="' + cy + '" r="3" fill="#fff3b0"/>';
-    return s;
-  }
-
-  // flower crown on meistar, in the chosen palette
-  function buildCrown(p) {
-    var g = document.getElementById("flower-crown-flowers");
-    var spots = [
-      [326, 204, p.main], [360, 184, p.dark], [398, 176, p.main],
-      [436, 178, p.dark], [470, 190, p.main], [498, 206, p.dark]
-    ];
-    var html = "";
-    spots.forEach(function (s) {
-      for (var i = 0; i < 5; i++) {
-        var a = (Math.PI * 2 * i) / 5 - Math.PI / 2;
-        html += '<circle cx="' + (s[0] + Math.cos(a) * 11).toFixed(1) + '" cy="' + (s[1] + Math.sin(a) * 11).toFixed(1) +
-                '" r="9.5" fill="' + s[2] + '"/>';
-      }
-      html += '<circle cx="' + s[0] + '" cy="' + s[1] + '" r="6.5" fill="#fff3b0"/>';
-    });
-    g.innerHTML = html;
-  }
-
-  function applyWearColors(item) {
-    var wear = document.getElementById("wear-" + item.id);
-    if (!wear) return;
-    var p = paletteFor(item);
-    wear.querySelectorAll(".c-main").forEach(function (el) { el.setAttribute("fill", p.main); });
-    wear.querySelectorAll(".c-dark").forEach(function (el) { el.setAttribute("fill", p.dark); });
-    wear.querySelectorAll(".c-light").forEach(function (el) { el.setAttribute("fill", p.light); });
-    wear.querySelectorAll(".c-dark-stroke").forEach(function (el) { el.setAttribute("stroke", p.dark); });
-    if (item.id === "flower") buildCrown(p);
-  }
-
-  // ----- scenery grown from memo kinds -----
-  function sceneFlower(x, y, r, color, cls) {
-    var s = '<g class="' + (cls || "") + '"><path d="M' + x + " " + (y + r * 2.2) + " L" + x + " " + y +
-            '" stroke="#6db35c" stroke-width="3" stroke-linecap="round"/>';
-    for (var i = 0; i < 5; i++) {
-      var a = (Math.PI * 2 * i) / 5 - Math.PI / 2;
-      s += '<circle cx="' + (x + Math.cos(a) * r).toFixed(1) + '" cy="' + (y + Math.sin(a) * r).toFixed(1) +
-           '" r="' + (r * 0.82).toFixed(1) + '" fill="' + color + '"/>';
-    }
-    s += '<circle cx="' + x + '" cy="' + y + '" r="' + (r * 0.55).toFixed(1) + '" fill="#fff3b0"/></g>';
-    return s;
-  }
-  function sceneTree(x, y, s, fruits, cls) {
-    var html = '<g class="' + (cls || "") + '">' +
-      '<rect x="' + (x - 4 * s) + '" y="' + (y - 26 * s) + '" width="' + 8 * s + '" height="' + 28 * s +
-        '" rx="' + 3 * s + '" fill="#a97c50"/>' +
-      '<circle cx="' + x + '" cy="' + (y - 52 * s) + '" r="' + 30 * s + '" fill="#7fbf6a"/>' +
-      '<circle cx="' + (x - 22 * s) + '" cy="' + (y - 36 * s) + '" r="' + 19 * s + '" fill="#8fca77"/>' +
-      '<circle cx="' + (x + 22 * s) + '" cy="' + (y - 36 * s) + '" r="' + 19 * s + '" fill="#8fca77"/>';
-    if (fruits) {
-      var spots = [[-16, -58], [10, -68], [20, -42], [-4, -40], [-24, -38], [4, -52]];
-      spots.forEach(function (f, i) {
-        html += '<circle cx="' + (x + f[0] * s) + '" cy="' + (y + f[1] * s) + '" r="' + 5.5 * s +
-                '" fill="' + fruits[i % fruits.length] + '"/>';
-      });
-    }
-    return html + "</g>";
-  }
-  function sparkle(x, y, r, cls) {
-    return '<path class="' + (cls || "") + '" transform="translate(' + x + " " + y + ')" fill="#ffe37e" d="M0 ' +
-      (-r) + " L" + (r * 0.28) + " " + (-r * 0.28) + " L" + r + " 0 L" + (r * 0.28) + " " + (r * 0.28) +
-      " L0 " + r + " L" + (-r * 0.28) + " " + (r * 0.28) + " L" + (-r) + " 0 L" + (-r * 0.28) + " " +
-      (-r * 0.28) + ' Z"/>';
-  }
-  function sceneCloud(x, y, s, cls) {
-    return '<g class="' + (cls || "") + '" fill="#ffffff" opacity="0.9">' +
-      '<ellipse cx="' + x + '" cy="' + y + '" rx="' + 44 * s + '" ry="' + 17 * s + '"/>' +
-      '<ellipse cx="' + (x + 26 * s) + '" cy="' + (y - 12 * s) + '" rx="' + 30 * s + '" ry="' + 19 * s + '"/>' +
-      '<ellipse cx="' + (x - 28 * s) + '" cy="' + (y - 9 * s) + '" rx="' + 24 * s + '" ry="' + 14 * s + '"/></g>';
-  }
-  function windLine(x, y, len, cls) {
-    return '<path class="' + (cls || "") + '" d="M' + x + " " + y + " C" + (x + len * 0.4) + " " + (y - 14) +
-      " " + (x + len * 0.7) + " " + (y + 10) + " " + (x + len) + " " + (y - 4) +
-      '" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="5" stroke-linecap="round"/>';
-  }
-  function sceneBook(x, y, w, h, color, rot, cls) {
-    return '<g class="' + (cls || "") + '" transform="rotate(' + rot + " " + x + " " + y + ')">' +
-      '<rect x="' + (x - w / 2) + '" y="' + (y - h) + '" width="' + w + '" height="' + h + '" rx="3" fill="' + color + '"/>' +
-      '<rect x="' + (x - w / 2 + 5) + '" y="' + (y - h + 4) + '" width="' + (w - 10) + '" height="' + (h - 8) +
-        '" rx="2" fill="#fffdf6" opacity="0.85"/></g>';
-  }
-
-  var NATURE_FLOWERS = [[128, 496], [196, 528], [646, 500], [584, 540], [262, 566], [540, 578],
-                        [104, 556], [692, 548], [330, 592], [468, 596]];
-  var NATURE_TREES = [[168, 470, 0.85], [636, 466, 0.95], [248, 452, 0.65], [556, 450, 0.7]];
-  var FOOD_TREES = [[210, 478, 0.8], [600, 482, 0.85], [118, 500, 0.7], [690, 506, 0.72],
-                    [292, 462, 0.55], [512, 460, 0.58]];
-  var FOOD_BUSHES = [[160, 548], [648, 556], [238, 584], [566, 590], [96, 592], [716, 584]];
-  var MOVE_STONES = [[118, 618], [168, 596], [216, 576], [262, 556], [304, 538],
-                     [684, 620], [636, 598], [590, 578], [546, 558], [508, 540]];
-  var MOVE_CLOUDS = [[196, 128, 0.8], [452, 96, 0.65], [118, 286, 0.7], [520, 238, 0.6]];
-  var MOVE_WIND = [[150, 330, 120], [470, 300, 130], [240, 262, 100], [560, 348, 110]];
-  var FEELING_LIGHTS = [[596, 66], [716, 84], [572, 140], [728, 168], [620, 196], [540, 92],
-                        [688, 232], [500, 168], [452, 120], [356, 150], [268, 108], [180, 158]];
-  var MAKE_BOOKS = [
-    [262, 552, 54, 15, "#e85d5d", -4], [540, 554, 54, 15, "#6db9e8", 3],
-    [264, 537, 48, 14, "#f6c453", 3], [538, 539, 48, 14, "#b39ddb", -3],
-    [262, 523, 42, 13, "#7fbf6a", -2], [540, 525, 42, 13, "#f78fb3", 2],
-    [264, 510, 36, 12, "#6db9e8", 4], [538, 512, 36, 12, "#e85d5d", -4]
-  ];
-  var OTHER_FLOWERS = [[152, 576], [660, 584], [222, 600], [596, 606], [322, 614], [478, 616],
-                       [92, 524], [714, 528]];
-
-  function renderScenery(newKind) {
-    var sky = "", ground = "", front = "";
-    var sc = state.scenery;
-    var i, n;
-
-    // 動く・行く: stepping-stone path, extra clouds, wind
-    n = Math.min(sc.move, MOVE_STONES.length);
-    for (i = 0; i < n; i++) {
-      ground += '<ellipse class="' + (newKind === "move" && i === n - 1 ? "scenery-new" : "") +
-        '" cx="' + MOVE_STONES[i][0] + '" cy="' + MOVE_STONES[i][1] + '" rx="26" ry="10" fill="#e8dcc4"/>' +
-        '<ellipse cx="' + MOVE_STONES[i][0] + '" cy="' + (MOVE_STONES[i][1] - 3) + '" rx="21" ry="7" fill="#f4ecd9"/>';
-    }
-    n = Math.min(Math.floor(sc.move / 2), MOVE_CLOUDS.length);
-    for (i = 0; i < n; i++) sky += sceneCloud(MOVE_CLOUDS[i][0], MOVE_CLOUDS[i][1], MOVE_CLOUDS[i][2]);
-    n = Math.min(Math.floor(sc.move / 3), MOVE_WIND.length);
-    for (i = 0; i < n; i++) sky += windLine(MOVE_WIND[i][0], MOVE_WIND[i][1], MOVE_WIND[i][2]);
-
-    // 自然・生き物: flowers, then trees
-    var flowerColors = ["#f78fb3", "#ffffff", "#ffd84d", "#b39ddb"];
-    n = Math.min(sc.nature, NATURE_FLOWERS.length);
-    for (i = 0; i < n; i++) {
-      ground += sceneFlower(NATURE_FLOWERS[i][0], NATURE_FLOWERS[i][1], 8,
-        flowerColors[i % flowerColors.length],
-        newKind === "nature" && i === n - 1 ? "scenery-new" : "");
-    }
-    n = Math.min(Math.floor(sc.nature / 3), NATURE_TREES.length);
-    for (i = 0; i < n; i++) ground += sceneTree(NATURE_TREES[i][0], NATURE_TREES[i][1], NATURE_TREES[i][2], null);
-
-    // 食べもの: fruit trees and sweet-colored bushes
-    n = Math.min(sc.food, FOOD_TREES.length);
-    for (i = 0; i < n; i++) {
-      ground += sceneTree(FOOD_TREES[i][0], FOOD_TREES[i][1], FOOD_TREES[i][2],
-        ["#e85d5d", "#f6a24b", "#f78fb3"],
-        newKind === "food" && i === n - 1 ? "scenery-new" : "");
-    }
-    n = Math.min(Math.max(0, sc.food - 2), FOOD_BUSHES.length);
-    for (i = 0; i < n; i++) {
-      var b = FOOD_BUSHES[i];
-      ground += '<g><circle cx="' + b[0] + '" cy="' + b[1] + '" r="17" fill="#8fca77"/>' +
-        '<circle cx="' + (b[0] - 14) + '" cy="' + (b[1] + 6) + '" r="12" fill="#7fbf6a"/>' +
-        '<circle cx="' + (b[0] + 14) + '" cy="' + (b[1] + 6) + '" r="12" fill="#7fbf6a"/>' +
-        '<circle cx="' + (b[0] - 6) + '" cy="' + (b[1] - 6) + '" r="4.5" fill="#f78fb3"/>' +
-        '<circle cx="' + (b[0] + 8) + '" cy="' + (b[1] - 2) + '" r="4.5" fill="#ffd84d"/>' +
-        '<circle cx="' + b[0] + '" cy="' + (b[1] + 8) + '" r="4.5" fill="#e85d5d"/></g>';
-    }
-
-    // その他: one small white flower each
-    n = Math.min(sc.other, OTHER_FLOWERS.length);
-    for (i = 0; i < n; i++) {
-      ground += sceneFlower(OTHER_FLOWERS[i][0], OTHER_FLOWERS[i][1], 6.5, "#ffffff",
-        newKind === "other" && i === n - 1 ? "scenery-new" : "");
-    }
-
-    // 人・気持ち: ほし glows, small lights gather
-    feelingGlow = sc.feeling > 0 ? Math.min(0.35 + sc.feeling * 0.1, 0.95) : 0;
-    updateHoshiGlow();
-    n = Math.min(sc.feeling, FEELING_LIGHTS.length);
-    for (i = 0; i < n; i++) {
-      sky += sparkle(FEELING_LIGHTS[i][0], FEELING_LIGHTS[i][1], 11 - (i % 3) * 2,
-        newKind === "feeling" && i === n - 1 ? "scenery-new" : "");
-    }
-
-    // 作る・考える: books stack by meistar's feet, a pencil appears
-    n = Math.min(sc.make, MAKE_BOOKS.length);
-    for (i = 0; i < n; i++) {
-      var bk = MAKE_BOOKS[i];
-      front += sceneBook(bk[0], bk[1], bk[2], bk[3], bk[4], bk[5],
-        newKind === "make" && i === n - 1 ? "scenery-new" : "");
-    }
-    if (sc.make >= 3) {
-      front += '<g transform="rotate(24 306 540)">' +
-        '<rect x="300" y="486" width="11" height="52" rx="3" fill="#f6c453"/>' +
-        '<path d="M300 486 L305.5 468 L311 486 Z" fill="#f4e3c2"/>' +
-        '<path d="M303.4 475 L305.5 468 L307.6 475 Z" fill="#3d3830"/>' +
-        '<rect x="300" y="532" width="11" height="7" fill="#f78fb3"/></g>';
-    }
-    if (sc.make >= 6) {
-      front += '<g><path d="M486 522 L516 522 L512 552 L490 552 Z" fill="#6db9e8"/>' +
-        '<path d="M516 528 C530 528 530 544 514 544" fill="none" stroke="#4a9fd8" stroke-width="6"/>' +
-        '<ellipse cx="501" cy="522" rx="15" ry="4.5" fill="#bde3f7"/></g>';
-    }
-
-    document.getElementById("scenery-sky").innerHTML = sky;
-    document.getElementById("scenery-ground").innerHTML = ground;
-    document.getElementById("scenery-front").innerHTML = front;
-  }
-
-  // ----- weather and time of day (visitor's local clock; not stored) -----
-  var feelingGlow = 0;   // from 人・気持ち memos
-  var hoshiGlowMin = 0;  // raised in the evening / at night
-  function updateHoshiGlow() {
-    var glow = document.getElementById("hoshi-glow");
-    // a faint halo is always there so the soft pulse is visible;
-    // feelings and night make it stronger
-    if (glow) glow.setAttribute("opacity", Math.max(feelingGlow, hoshiGlowMin, 0.18).toFixed(2));
-  }
-
-  // deterministic pseudo-random from a seed string, so the day's
-  // weather is stable within the day and differs across days
-  function seededRandom(seed) {
+  function hashStr(s){
     var h = 2166136261;
-    for (var i = 0; i < seed.length; i++) {
-      h ^= seed.charCodeAt(i);
-      h = Math.imul(h, 16777619);
-    }
-    return function () {
-      h = Math.imul(h ^ (h >>> 15), 2246822519);
-      h ^= h >>> 13;
-      h = Math.imul(h, 3266489917);
-      h ^= h >>> 16;
-      return (h >>> 0) / 4294967296;
+    for (var i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function rng(seed){
+    var a = seed >>> 0;
+    return function(){
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
     };
   }
+  function pick(rand, arr){ return arr[Math.floor(rand()*arr.length)]; }
+  function f1(n){ return Math.round(n*10)/10; }
 
-  // roughly 1 day in 3: snow in winter (Dec-Feb), rain otherwise
-  function weatherFor(date) {
-    var key = date.getFullYear() + "-" + (date.getMonth() + 1) + "-" + date.getDate();
-    if (seededRandom("weather:" + key)() >= 1 / 3) return null;
-    var month = date.getMonth() + 1;
-    return (month === 12 || month <= 2) ? "snow" : "rain";
-  }
-
-  var weatherShownKey = null;
-  function buildWeather(date) {
-    var kind = weatherFor(date);
-    var key = date.getFullYear() + "-" + (date.getMonth() + 1) + "-" + date.getDate() + ":" + kind;
-    if (key === weatherShownKey) return;
-    weatherShownKey = key;
-    var box = document.getElementById("weather");
-    box.className = "weather" + (kind ? " " + kind : "");
-    box.innerHTML = "";
-    if (!kind) return;
-    var rng = seededRandom("particles:" + key);
-    var count = kind === "snow" ? 70 : 90;
-    for (var i = 0; i < count; i++) {
-      var p = document.createElement("span");
-      var size = kind === "snow" ? 3 + rng() * 5 : 13 + rng() * 12;
-      var duration = kind === "snow" ? 7 + rng() * 7 : 0.9 + rng() * 0.6;
-      p.style.left = (rng() * 104 - 2).toFixed(1) + "%";
-      if (kind === "snow") {
-        p.style.width = size.toFixed(1) + "px";
-        p.style.height = size.toFixed(1) + "px";
-      } else {
-        p.style.height = size.toFixed(1) + "px";
-      }
-      p.style.opacity = (kind === "snow" ? 0.5 + rng() * 0.45 : 0.35 + rng() * 0.4).toFixed(2);
-      p.style.animationDuration = duration.toFixed(2) + "s";
-      p.style.animationDelay = (-rng() * duration).toFixed(2) + "s";
-      box.appendChild(p);
+  /* ---------- storage: same key, existing memos carry over ---------- */
+  var memos = [];
+  try{
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if (raw){
+      var parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) memos = parsed.filter(function(m){ return m && typeof m.text === "string" && m.text.trim(); });
     }
+  }catch(e){ memos = []; }
+  function save(){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(memos)); }catch(e){}
   }
-
-  var SKY_TINTS = {
-    morning: { sky: ["#7fb8e8", "#c9e6f5", "#ffe9c9"], sun: "#ffd76b", sunOpacity: "1", glow: 0.25 },
-    day:     { sky: ["#7ecbf2", "#b8e6fa", "#e3f6fd"], sun: "#ffdf6b", sunOpacity: "1", glow: 0 },
-    evening: { sky: ["#6f8fc7", "#c9a8c8", "#ffd9a8"], sun: "#ffb35c", sunOpacity: "0.95", glow: 0.4 },
-    night:   { sky: ["#33507e", "#5a7396", "#93aec9"], sun: "#f2ead2", sunOpacity: "0.55", glow: 0.7 }
-  };
-  // rain / snow days: grey overcast sky instead of the clear-day tint
-  var CLOUDY_TINTS = {
-    morning: { sky: ["#93a5b1", "#bcc8cf", "#dde0da"], sun: "#ffd76b", sunOpacity: "0", glow: 0.3 },
-    day:     { sky: ["#8fa3b0", "#b6c3cb", "#d8dee0"], sun: "#ffdf6b", sunOpacity: "0", glow: 0.25 },
-    evening: { sky: ["#77808f", "#a79aa4", "#cbb9a8"], sun: "#ffb35c", sunOpacity: "0", glow: 0.45 },
-    night:   { sky: ["#2e3a4a", "#46566a", "#6b7d90"], sun: "#f2ead2", sunOpacity: "0", glow: 0.7 }
-  };
-  function applyTimeOfDay() {
-    var now = new Date();
-    var hour = now.getHours();
-    var period = hour >= 5 && hour < 9 ? "morning"
-               : hour >= 9 && hour < 16 ? "day"
-               : hour >= 16 && hour < 19 ? "evening" : "night";
-    var cloudy = !!weatherFor(now);
-    var stage = document.getElementById("stage");
-    if (stage) stage.classList.toggle("cloudy", cloudy);
-    var tint = cloudy ? CLOUDY_TINTS[period] : SKY_TINTS[period];
-    for (var i = 0; i < 3; i++) {
-      var stop = document.getElementById("sky-stop-" + (i + 1));
-      if (stop) stop.setAttribute("stop-color", tint.sky[i]);
-    }
-    var sun = document.getElementById("sun");
-    if (sun) sun.setAttribute("opacity", tint.sunOpacity);
-    var core = document.getElementById("sun-core");
-    if (core) core.setAttribute("fill", tint.sun);
-    var ring = document.getElementById("sun-ring");
-    if (ring) ring.setAttribute("stroke", tint.sun);
-    hoshiGlowMin = tint.glow;
-    updateHoshiGlow();
-    buildWeather(now);
-  }
-
-  // ----- rendering -----
-  function renderProgress() {
-    var pending = pendingItems();
-    totalText.textContent = "これまで " + state.total + "こ";
-    if (pending.length > 0) {
-      progressText.textContent = "報酬が届いてるよ";
-    } else if (earnedCount() >= ITEMS.length) {
-      progressText.textContent = "お着替え、ぜんぶそろった";
-    } else {
-      var into = state.total % PER_ITEM;
-      progressText.textContent = "つぎの報酬まで あと" + (PER_ITEM - into) + "こ";
-    }
-    if (earnedCount() >= ITEMS.length && pending.length === 0) {
-      for (var i = 0; i < dots.length; i++) dots[i].className = "on";
-    } else {
-      var intoDots = state.total % PER_ITEM;
-      for (var j = 0; j < dots.length; j++) dots[j].className = j < intoDots ? "on" : "";
-    }
-  }
-
-  function renderReward() {
-    var pending = pendingItems();
-    if (pending.length === 0) {
-      rewardBox.classList.remove("show");
-      return;
-    }
-    rewardBox.classList.add("show");
-    var html = pending[0].name + "の報酬が届いてるよ";
-    if (pending.length > 1) html += "（あと" + pending.length + "こ）";
-    html += '<span class="sub">もらうときに、色を5色から選べるよ</span>';
-    rewardText.innerHTML = html;
-  }
-
-  function renderItems(justClaimedId) {
-    itemsEl.innerHTML = "";
-    var claimed = ITEMS.filter(function (item) { return isClaimed(item.id); });
-    dressCount.textContent = claimed.length > 0 ? claimed.length + "こ" : "";
-    if (claimed.length === 0) {
-      var p = document.createElement("p");
-      p.className = "items-empty";
-      p.textContent = "まだお着替えはないよ。メモを3こあげると報酬が届くよ。";
-      p.style.gridColumn = "1 / -1";
-      itemsEl.appendChild(p);
-    }
-    claimed.forEach(function (item) {
-      var equipped = isEquipped(item.id);
-      var cname = colorNameFor(item);
-      var displayName = cname ? cname + "の" + item.name : item.name;
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "item" + (equipped ? " equipped" : "") +
-                      (item.id === justClaimedId ? " just-unlocked" : "");
-      btn.setAttribute("aria-pressed", equipped ? "true" : "false");
-      btn.innerHTML = iconSvg(item.id, paletteFor(item)) +
-        '<span class="name">' + displayName + "</span>" +
-        '<span class="state">' + (equipped ? "きてる" : "タップで着る") + "</span>";
-      btn.setAttribute("aria-label", displayName + (equipped ? "（着てる）" : ""));
-      btn.addEventListener("click", function () { toggleItem(item.id); });
-      itemsEl.appendChild(btn);
-    });
-    ITEMS.forEach(function (item) {
-      var wear = document.getElementById("wear-" + item.id);
-      if (wear) {
-        wear.style.display = isClaimed(item.id) && isEquipped(item.id) ? "" : "none";
-        applyWearColors(item);
-      }
-    });
-  }
-
-  function formatDate(ts) {
-    var d = new Date(ts);
-    return d.getFullYear() + "/" + (d.getMonth() + 1) + "/" + d.getDate();
-  }
-
-  function renderMemos() {
-    memoArea.innerHTML = "";
-    if (state.memos.length === 0) {
-      var p = document.createElement("p");
-      p.className = "empty";
-      p.textContent = "まだメモはないよ。思いついたら1行あげてみて。";
-      memoArea.appendChild(p);
-      return;
-    }
-    var ul = document.createElement("ul");
-    ul.className = "memos";
-    state.memos.slice().reverse().forEach(function (memo) {
-      var li = document.createElement("li");
-      var span = document.createElement("span");
-      span.className = "text";
-      span.textContent = memo.text;
-      var meta = document.createElement("span");
-      meta.className = "meta";
-      var date = document.createElement("span");
-      date.className = "date";
-      date.textContent = formatDate(memo.ts);
-      meta.appendChild(date);
-      if (memo.kind) {
-        var chip = document.createElement("span");
-        chip.className = "kind";
-        chip.textContent = kindById(memo.kind).label;
-        meta.appendChild(chip);
-      }
-      span.appendChild(meta);
-
-      var del = document.createElement("button");
-      del.type = "button";
-      del.className = "del";
-      del.textContent = "けす";
-      del.setAttribute("aria-label", "メモ「" + memo.text + "」を消す");
-      var armed = false, timer = null;
-      del.addEventListener("click", function () {
-        if (!armed) {
-          armed = true;
-          del.textContent = "ほんとにけす？";
-          del.classList.add("confirm");
-          timer = setTimeout(function () {
-            armed = false;
-            del.textContent = "けす";
-            del.classList.remove("confirm");
-          }, 3000);
-          return;
-        }
-        clearTimeout(timer);
-        state.memos = state.memos.filter(function (m) { return m.id !== memo.id; });
-        save();
-        renderMemos();
+  /* Migration from the previous public app (key idea-memo-star-v1):
+     copy its memos in, merging and deduping by date+text.
+     The old key is never modified or deleted. */
+  try{
+    var oldRaw = localStorage.getItem("idea-memo-star-v1");
+    if (oldRaw){
+      var oldParsed = JSON.parse(oldRaw);
+      var oldMemos = (oldParsed && Array.isArray(oldParsed.memos)) ? oldParsed.memos : [];
+      var kindMap = { move:"movement", feeling:"feelings", make:"making" };
+      var seen = {};
+      memos.forEach(function(m){ seen[(m.date||"")+"\n"+m.text]=true; });
+      var added = 0;
+      oldMemos.forEach(function(m){
+        if (!m || typeof m.text !== "string" || !m.text.trim()) return;
+        var date = m.date || (m.ts ? new Date(m.ts).toISOString() : new Date(0).toISOString());
+        var key = date+"\n"+m.text;
+        if (seen[key]) return;
+        seen[key]=true;
+        var kind = kindMap[m.kind] || m.kind;
+        memos.push({ date:date, text:m.text, kind: KINDS[kind] ? kind : detectKind(m.text) });
+        added++;
       });
-
-      li.appendChild(span);
-      li.appendChild(del);
-      ul.appendChild(li);
-    });
-    memoArea.appendChild(ul);
-  }
-
-  function renderAll(justClaimedId, newKind) {
-    renderProgress();
-    renderReward();
-    renderItems(justClaimedId);
-    renderMemos();
-    renderScenery(newKind);
-  }
-
-  // ----- actions -----
-  function say(text) {
-    bubble.textContent = text;
-    bubble.classList.remove("pop");
-    void bubble.offsetWidth;
-    bubble.classList.add("pop");
-  }
-
-  function doHop() {
-    hop.classList.remove("hopping");
-    void hop.getBBox;
-    hop.classList.add("hopping");
-  }
-  hop.addEventListener("animationend", function () { hop.classList.remove("hopping"); });
-
-  function starBurst() {
-    var html = "";
-    var dirs = [[-120,-70],[-70,-120],[0,-140],[70,-120],[120,-70],[-140,-10],[140,-10],[-90,30],[90,30]];
-    dirs.forEach(function (d) {
-      html += '<path class="burst-star" style="--dx:' + d[0] + 'px;--dy:' + d[1] + 'px" ' +
-        'transform="translate(400 300)" d="M0 -16 L4.5 -5 L16 -5 L7 3 L10 15 L0 8 L-10 15 L-7 3 L-16 -5 L-4.5 -5 Z"/>';
-    });
-    burst.innerHTML = html;
-    requestAnimationFrame(function () {
-      var stars = burst.querySelectorAll(".burst-star");
-      stars.forEach(function (s) { s.classList.add("go"); });
-    });
-  }
-
-  function toggleItem(id) {
-    if (isEquipped(id)) {
-      state.equipped = state.equipped.filter(function (x) { return x !== id; });
-    } else {
-      state.equipped.push(id);
-      doHop();
+      if (added){
+        memos.sort(function(a,b){ return String(a.date).localeCompare(String(b.date)); });
+        save();
+      }
     }
-    save();
-    renderItems();
+  }catch(e){}
+
+  /* ---------- expansion stages ---------- */
+  var STAGES = [
+    { n:3,  id:"ruglamp",  label:"ラグとランプ" },
+    { n:6,  id:"desk",     label:"机と椅子" },
+    { n:10, id:"sofa",     label:"ソファ" },
+    { n:15, id:"arch",     label:"窓辺のグリーン" },
+    { n:25, id:"second",   label:"読書コーナー" },
+    { n:40, id:"terrace",  label:"テラス" },
+    { n:60, id:"garland",  label:"ライトのガーランド" }
+  ];
+  function hasStage(id, count){
+    for (var i=0;i<STAGES.length;i++) if (STAGES[i].id === id) return count >= STAGES[i].n;
+    return false;
   }
 
-  // ----- receiving a reward: choose its color, once -----
-  var choosingItem = null;
-  function openReward() {
-    var pending = pendingItems();
-    if (pending.length === 0) return;
-    choosingItem = pending[0];
-    dialogTitle.textContent = choosingItem.name + "、どの色にする？";
-    dialogSub.textContent = "選んだ色だけが残るよ。あとから色は変えられないよ。";
-    colorGrid.innerHTML = "";
-    COLORS.forEach(function (color) {
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "color-choice";
-      btn.innerHTML = iconSvg(choosingItem.id, color) +
-        '<span class="swatch" style="background:' + color.main + '" aria-hidden="true"></span>' +
-        '<span class="cname">' + color.name + "</span>";
-      btn.setAttribute("aria-label", color.name + "の" + choosingItem.name + "をもらう");
-      btn.addEventListener("click", function () { chooseColor(color); });
-      colorGrid.appendChild(btn);
+  /* iso floor point: u toward the right wall, v toward the left wall,
+     h = height of the level. Back corner P(0,0), right P(2,0),
+     left P(0,2), front P(2,2). */
+  function P(u, v, h){ return [450 + 200*(u-v), 400 + 92*(u+v) - (h||0)]; }
+  function pts(list){ return list.map(function(p){ return f1(p[0]) + "," + f1(p[1]); }).join(" "); }
+  function polyP(list, fill, extra){ return poly(pts(list), fill, extra); }
+
+  /* ---------- the room: one wide, flat floor, high ceiling ----------
+     Pale blue walls, light wood floor, 4-pane windows on both the
+     left and right walls, white-sheet bed along the left wall.
+     No stairs, no loft, no bookshelf. Memos add furnishings on the
+     same floor: rug/lamp, desk, sofa, window greens, a reading
+     corner, a terrace edge, garland lights. */
+  var INK = "#b9cdd8", WOOD = "#f0dcbc", WOOD2 = "#e6c99e";
+  function rect(x,y,w,h,fill,rx,extra){
+    return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (rx||0) +
+      '" fill="' + fill + '"' + (extra||"") + '/>';
+  }
+  function poly(points,fill,extra){
+    return '<polygon points="' + points + '" fill="' + fill + '"' + (extra||"") + '/>';
+  }
+  function line(x1,y1,x2,y2,stroke,w,extra){
+    return '<path d="M' + x1 + ' ' + y1 + ' L' + x2 + ' ' + y2 + '" stroke="' + stroke +
+      '" stroke-width="' + w + '" stroke-linecap="round" fill="none"' + (extra||"") + '/>';
+  }
+  function weather(){
+    var now = new Date(), month = now.getMonth() + 1;
+    var dateKey = now.getFullYear() + "-" + month + "-" + now.getDate();
+    var r = hashStr(dateKey) % 9;
+    var precip = r < 2, cloudy = r === 2;
+    var snowy = month === 12 || month === 1 || month === 2;
+    var skyTop = document.getElementById("skyTop"), skyBottom = document.getElementById("skyBottom");
+    if (skyTop && skyBottom){
+      skyTop.setAttribute("stop-color", precip ? "#9fb4c0" : cloudy ? "#b8c8d2" : "#a5d8f2");
+      skyBottom.setAttribute("stop-color", precip ? "#c9d8df" : cloudy ? "#dfe9ed" : "#e2f4fc");
+    }
+    return { precip:precip, cloudy:cloudy, snowy:snowy, dateKey:dateKey };
+  }
+  function skyScene(wx, x, y, w, h, clipId){
+    var out = '<g clip-path="url(#' + clipId + ')">' + rect(x, y, w, h, "url(#skyGrad)");
+    if (!wx.precip && !wx.cloudy){
+      out += '<circle cx="' + (x+w*.7) + '" cy="' + (y+h*.26) + '" r="' + (w*.2) + '" fill="#ffd970" opacity=".35"/>' +
+             '<circle cx="' + (x+w*.7) + '" cy="' + (y+h*.26) + '" r="' + (w*.12) + '" fill="#ffd970"/>';
+    }
+    out += '<g class="cloud" fill="' + (wx.precip || wx.cloudy ? "#e4ecee" : "#ffffff") + '" opacity=".95">' +
+      '<ellipse cx="' + (x+w*.42) + '" cy="' + (y+h*.4) + '" rx="' + (w*.3) + '" ry="' + (h*.06) + '"/>' +
+      '<ellipse cx="' + (x+w*.62) + '" cy="' + (y+h*.34) + '" rx="' + (w*.22) + '" ry="' + (h*.05) + '"/></g>';
+    if (wx.precip){
+      var pr = rng(hashStr(wx.dateKey + "precip" + x));
+      for (var k=0;k<18;k++){
+        var px = x + 6 + pr()*(w-12), py = y + 8 + pr()*(h-30), d = f1(pr()*1.6);
+        if (wx.snowy){
+          out += '<circle class="flake" cx="' + f1(px) + '" cy="' + f1(py) + '" r="' + f1(1.8 + pr()*2) +
+                 '" fill="#ffffff" opacity=".9" style="animation-delay:-' + d + 's"/>';
+        } else {
+          out += '<line class="drop" x1="' + f1(px) + '" y1="' + f1(py) + '" x2="' + f1(px-4) + '" y2="' + f1(py+13) +
+                 '" stroke="#6fa8c8" stroke-width="2.4" stroke-linecap="round" opacity=".8" style="animation-delay:-' + d + 's"/>';
+        }
+      }
+    }
+    return out + '</g>';
+  }
+
+  /* 4-pane windows on both walls: two left, two right */
+  var WINDOWS = [
+    { side:"L", a0:.98, a1:1.34, clip:"winClipL1" },
+    { side:"L", a0:1.52, a1:1.88, clip:"winClipL2" },
+    { side:"R", a0:.98, a1:1.34, clip:"winClip1" },
+    { side:"R", a0:1.52, a1:1.88, clip:"winClip2" }
+  ];
+  function wallPt(side, a, t){
+    return side === "L" ? [450 - 200*a, 60 + 92*a + 340*t]
+                        : [450 + 200*a, 60 + 92*a + 340*t];
+  }
+  function windowShape(w){
+    return [wallPt(w.side,w.a0,.34), wallPt(w.side,w.a1,.34),
+            wallPt(w.side,w.a1,.66), wallPt(w.side,w.a0,.66)];
+  }
+  function drawWindow(w, tint, wx, curtains){
+    var s = windowShape(w), am = (w.a0 + w.a1) / 2;
+    var xs = s.map(function(p){ return p[0]; }), ys = s.map(function(p){ return p[1]; });
+    var h = skyScene(wx, Math.min.apply(null,xs), Math.min.apply(null,ys),
+                     Math.max.apply(null,xs)-Math.min.apply(null,xs),
+                     Math.max.apply(null,ys)-Math.min.apply(null,ys), w.clip);
+    var a = wallPt(w.side,am,.34), b = wallPt(w.side,am,.66);
+    var c = wallPt(w.side,w.a0,.50), d = wallPt(w.side,w.a1,.50);
+    h += line(a[0],a[1],b[0],b[1],"#f3e3c2",5) + line(c[0],c[1],d[0],d[1],"#f3e3c2",5);
+    h += polyP(s, "none", ' stroke="#f3e3c2" stroke-width="7" stroke-linejoin="round"');
+    if (curtains){
+      var l1 = wallPt(w.side,w.a0,.32), l2 = wallPt(w.side,w.a0+.09,.32);
+      var l3 = wallPt(w.side,w.a0+.07,.68), l4 = wallPt(w.side,w.a0,.68);
+      var r1 = wallPt(w.side,w.a1-.09,.32), r2 = wallPt(w.side,w.a1,.32);
+      var r3 = wallPt(w.side,w.a1,.68), r4 = wallPt(w.side,w.a1-.07,.68);
+      h += '<g class="curtain">' + polyP([l1,l2,l3,l4], tint, ' opacity=".5"') + '</g>' +
+           '<g class="curtain">' + polyP([r1,r2,r3,r4], tint, ' opacity=".5"') + '</g>';
+    }
+    return h;
+  }
+
+  function planks(u0,u1,v0,v1,h,clipId){
+    var out = '<g clip-path="url(#' + clipId + ')">';
+    for (var v=v0+.18; v<v1; v+=.18){
+      var a = P(u0,v,h), b = P(u1,v,h);
+      out += line(f1(a[0]),f1(a[1]),f1(b[0]),f1(b[1]),"#dec79c",2,' opacity=".55"');
+    }
+    for (var u=u0+.36; u<u1; u+=.36){
+      var c = P(u,v0,h), d = P(u,v1,h);
+      out += line(f1(c[0]),f1(c[1]),f1(d[0]),f1(d[1]),"#e4d0a8",1.6,' opacity=".4"');
+    }
+    return out + '</g>';
+  }
+  /* one flat light-wood floor */
+  function floorOnly(){
+    var h = "";
+    h += polyP([P(0,2,0),P(2,2,0),[450,794],[50,610]], "#d9bd8f");
+    h += polyP([P(2,2,0),P(2,0,0),[850,610],[450,794]], "#cbb086");
+    h += polyP([P(0,0,0),P(2,0,0),P(2,2,0),P(0,2,0)], "#ecd9b4");
+    h += planks(0,2,0,2,0,"lvlC");
+    return h;
+  }
+
+  /* bed with white sheets along the left wall; メイスター sits on it */
+  function bed(tint){
+    var h = "";
+    var A = P(.10,.12,38), B = P(.62,.12,38), Cc = P(.62,1.02,38), D = P(.10,1.02,38);
+    h += polyP([A,B,[B[0],B[1]-54],[A[0],A[1]-54]], "#e3cda6");            /* headboard */
+    h += polyP([[A[0],A[1]-54],[B[0],B[1]-54],[B[0],B[1]-60],[A[0],A[1]-60]], "#eed9b4");
+    h += polyP([D,Cc,[Cc[0],Cc[1]+34],[D[0],D[1]+34]], "#e8eef2");         /* mattress front */
+    h += polyP([B,Cc,[Cc[0],Cc[1]+34],[B[0],B[1]+34]], "#dfe8ee");         /* mattress side */
+    h += polyP([[D[0],D[1]+22],[Cc[0],Cc[1]+22],[Cc[0],Cc[1]+34],[D[0],D[1]+34]], "#d9bd8f");
+    h += polyP([[B[0],B[1]+22],[Cc[0],Cc[1]+22],[Cc[0],Cc[1]+34],[B[0],B[1]+34]], "#cbb086");
+    h += polyP([A,B,Cc,D], "#ffffff");                                      /* white sheets */
+    var s1 = P(.12,.55,39), s2 = P(.60,.55,39), s3 = P(.12,.68,39), s4 = P(.60,.68,39);
+    h += line(s1[0],s1[1],s2[0],s2[1],"#e4efec",3.4) + line(s3[0],s3[1],s4[0],s4[1],"#eef5f2",3.4);
+    h += polyP([P(.12,.78,40),P(.60,.78,40),P(.60,1.0,40),P(.12,1.0,40)], tint, ' opacity=".45"');
+    h += polyP([P(.16,.16,45),P(.56,.16,45),P(.56,.36,45),P(.16,.36,45)], "#ffffff",
+               ' stroke="#dfe9e6" stroke-width="2"');                       /* pillow */
+    h += polyP([P(.20,.20,46),P(.52,.20,46),P(.52,.32,46),P(.20,.32,46)], "#f2f8f6");
+    return h;
+  }
+
+  function rugLamp(tint){
+    var h = polyP([P(.75,.85,2),P(1.45,.85,2),P(1.45,1.55,2),P(.75,1.55,2)], tint, ' opacity=".32"');
+    h += polyP([P(.85,.95,3),P(1.35,.95,3),P(1.35,1.45,3),P(.85,1.45,3)], "#ffffff", ' opacity=".35"');
+    h += '<circle class="lamp-glow" cx="585" cy="572" r="58" fill="url(#lampGrad)"/>' +
+         '<ellipse cx="585" cy="660" rx="17" ry="5" fill="#9db8b2"/>' +
+         line(585,656,585,588,"#9db8b2",5) +
+         poly("564,588 606,588 596,550 574,550","#f0bd72") +
+         poly("564,588 606,588 602,576 568,576","#f6cf8a") +
+         '<ellipse cx="585" cy="591" rx="12" ry="4" fill="#ffe2a0"/>';
+    return h;
+  }
+
+  function deskChair(tint){
+    var h = "";
+    var t1 = P(1.32,.06,40), t2 = P(1.92,.06,40), t3 = P(1.92,.44,40), t4 = P(1.32,.44,40);
+    h += polyP([t4,t3,[t3[0],t3[1]+40],[t4[0],t4[1]+40]], "#e0c69c");
+    h += polyP([t2,t3,[t3[0],t3[1]+40],[t2[0],t2[1]+40]], "#d2b285");
+    h += polyP([t1,t2,t3,t4], "#f0dfba");
+    var d1 = P(1.40,.44,28), d2 = P(1.62,.44,28);
+    h += polyP([d1,d2,[d2[0],d2[1]+16],[d1[0],d1[1]+16]], "#ffffff", ' stroke="' + INK + '" stroke-width="1.8"');
+    /* chair in front of the desk */
+    var c1 = P(1.48,.58,24), c2 = P(1.82,.58,24), c3 = P(1.82,.88,24), c4 = P(1.48,.88,24);
+    h += polyP([c1,c2,[c2[0],c2[1]-34],[c1[0],c1[1]-34]], tint, ' opacity=".8"');
+    h += polyP([c1,c2,c3,c4], tint, ' opacity=".65"');
+    h += polyP([c4,c3,[c3[0],c3[1]+24],[c4[0],c4[1]+24]], tint, ' opacity=".5"');
+    return h;
+  }
+
+  function sofa(tint){
+    var h = "";
+    var b1 = P(.85,.92,52), b2 = P(1.35,.92,52);
+    h += polyP([b1,b2,[b2[0],b2[1]+30],[b1[0],b1[1]+30]], tint, ' opacity=".85"');
+    var s1 = P(.85,.92,30), s2 = P(1.35,.92,30), s3 = P(1.35,1.22,30), s4 = P(.85,1.22,30);
+    h += polyP([s4,s3,[s3[0],s3[1]+26],[s4[0],s4[1]+26]], tint, ' opacity=".7"');
+    h += polyP([s1,s2,s3,s4], tint, ' opacity=".55"');
+    h += polyP([P(.85,.92,44),P(.85,1.22,44),P(.85,1.22,18),P(.85,.92,18)], tint, ' opacity=".8"');
+    h += polyP([P(1.35,.92,44),P(1.35,1.22,44),P(1.35,1.22,18),P(1.35,.92,18)], tint, ' opacity=".65"');
+    var m1 = P(1.10,.94,31), m2 = P(1.10,1.20,31);
+    h += line(m1[0],m1[1],m2[0],m2[1],"#ffffff",3,' opacity=".5"');
+    h += polyP([P(.92,.98,33),P(1.06,.98,33),P(1.06,1.14,33),P(.92,1.14,33)], "#ffffff", ' opacity=".55"');
+    return h;
+  }
+
+  function windowGreens(tint){
+    var h = '<ellipse cx="580" cy="514" rx="20" ry="6" fill="#000000" opacity=".12"/>' +
+      '<path d="M564 512 L568 480 L592 480 L596 512 Q580 518 564 512Z" fill="#c96a5a"/>' +
+      '<rect x="566" y="474" width="28" height="8" rx="3.4" fill="#b55747"/>';
+    var leaves = [[-34,-78],[-16,-104],[4,-116],[24,-96],[38,-66],[-44,-44],[46,-38]];
+    leaves.forEach(function(l, i){
+      var ex = 580 + l[0], ey = 474 + l[1];
+      h += '<path d="M580 476 Q' + (580+l[0]*.4) + ' ' + (474+l[1]*.6) + ' ' + ex + ' ' + ey +
+           '" stroke="#4e9a5f" stroke-width="3.6" fill="none" stroke-linecap="round"/>' +
+           '<ellipse cx="' + ex + '" cy="' + ey + '" rx="15" ry="7.4" fill="' +
+           (i % 2 ? "#6fb877" : tint) + '" transform="rotate(' + (l[0]*1.1) + ' ' + ex + ' ' + ey + ')"/>';
     });
-    overlay.classList.add("show");
-    var first = colorGrid.querySelector(".color-choice");
-    if (first) first.focus();
+    return h;
   }
-  function closeReward() {
-    overlay.classList.remove("show");
-    choosingItem = null;
-    rewardButton.focus();
-  }
-  function chooseColor(color) {
-    if (!choosingItem) return;
-    var item = choosingItem;
-    state.colors[item.id] = color.id;
-    if (!isEquipped(item.id)) state.equipped.push(item.id);
-    save();
-    overlay.classList.remove("show");
-    choosingItem = null;
-    doHop();
-    starBurst();
-    say(color.name + "の" + item.name + "、もらった！");
-    setDressOpen(true); // show the item just received
-    renderAll(item.id);
-  }
-  rewardButton.addEventListener("click", openReward);
-  dialogLater.addEventListener("click", closeReward);
-  overlay.addEventListener("click", function (e) {
-    if (e.target === overlay) closeReward();
-  });
-  document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && overlay.classList.contains("show")) closeReward();
-  });
 
-  form.addEventListener("submit", function (e) {
-    e.preventDefault();
+  function readingCorner(tint){
+    var h = '<g transform="translate(15 18)">' + armchair(tint) + '</g>';
+    /* small side table with a stack of books */
+    h += '<ellipse cx="250" cy="634" rx="20" ry="5" fill="#000000" opacity=".12"/>' +
+         line(250,604,250,632,"#b5906a",5) +
+         '<ellipse cx="250" cy="602" rx="29" ry="9" fill="#e0c69c"/>' +
+         '<ellipse cx="250" cy="599" rx="29" ry="9" fill="#f0dfba"/>' +
+         rect(222,588,30,7,"#c96a5a",2) + rect(225,581,26,7,"#5d8a9a",2) +
+         rect(228,574,21,7,tint,2);
+    return h;
+  }
+  function armchair(tint){
+    var h = '<ellipse cx="145" cy="625" rx="46" ry="9" fill="#000000" opacity=".12"/>' +
+      rect(105,533,80,66,tint,20,' opacity=".75"') +
+      rect(95,569,26,52,tint,12,' opacity=".9"') +
+      rect(169,569,26,52,tint,12,' opacity=".9"') +
+      rect(117,577,56,34,"#ffffff",12,' opacity=".55"') +
+      rect(121,549,48,34,"#ffffff",12,' opacity=".4"');
+    return h;
+  }
+
+  function terrace(tint){
+    var h = polyP([[38,612],[450,802],[450,768],[50,584]], "#e8d3ae");
+    h += polyP([[38,612],[450,802],[450,820],[38,630]], "#d9bd8f");
+    var rail = [[70,620],[210,685],[350,750],[445,795]];
+    var top = rail.map(function(p){ return [p[0], p[1]-40]; });
+    for (var i=0;i<rail.length-1;i++){
+      h += line(top[i][0],top[i][1],top[i+1][0],top[i+1][1],"#c9a877",5);
+    }
+    rail.forEach(function(p){ h += line(p[0],p[1],p[0],p[1]-40,"#c9a877",4.4); });
+    [[290,730],[405,782]].forEach(function(p){
+      h += poly((p[0]-26)+","+(p[1]+16)+" "+(p[0]+26)+","+(p[1]+16)+" "+(p[0]+19)+","+(p[1]-6)+" "+(p[0]-19)+","+(p[1]-6),
+                tint, ' opacity=".65"') +
+           '<ellipse cx="' + p[0] + '" cy="' + (p[1]-14) + '" rx="27" ry="13" fill="#7fbc8d"/>' +
+           '<circle cx="' + (p[0]-12) + '" cy="' + (p[1]-21) + '" r="4.6" fill="#f6b8c9"/>' +
+           '<circle cx="' + (p[0]+11) + '" cy="' + (p[1]-24) + '" r="4.6" fill="#ffd970"/>';
+    });
+    return h;
+  }
+
+  function garlandLights(){
+    var h = "", cols = ["#ffd970","#f6b8c9","#7cc3d8","#a5d18d","#ffb59a"];
+    function swag(x1,y1,x2,y2,sag,n,seed){
+      var out = '<path d="M' + x1 + ' ' + y1 + ' Q' + ((x1+x2)/2) + ' ' + (Math.max(y1,y2)+sag) + ' ' + x2 + ' ' + y2 +
+                '" stroke="#9a8a76" stroke-width="2.6" fill="none"/>';
+      for (var i=1;i<n;i++){
+        var t = i/n;
+        var x = (1-t)*(1-t)*x1 + 2*(1-t)*t*((x1+x2)/2) + t*t*x2;
+        var y = (1-t)*(1-t)*y1 + 2*(1-t)*t*(Math.max(y1,y2)+sag) + t*t*y2;
+        out += '<circle class="orb-glow" cx="' + f1(x) + '" cy="' + f1(y+7) + '" r="9" fill="' + cols[(i+seed)%5] + '" opacity=".35"/>' +
+               '<circle cx="' + f1(x) + '" cy="' + f1(y+7) + '" r="4.2" fill="' + cols[(i+seed)%5] + '"/>';
+      }
+      return out;
+    }
+    h += swag(110,300,280,205,36,7,0) + swag(280,205,448,120,36,7,2);
+    h += swag(452,120,620,205,36,7,1) + swag(620,205,790,300,36,7,3);
+    return h;
+  }
+
+  function building(tint, total, builtId){
+    var wx = weather();
+    function wrap(id, svg){
+      return id === builtId ? '<g class="built-new">' + svg + '</g>' : svg;
+    }
+    var h = '<defs>' +
+      '<clipPath id="lvlC"><polygon points="' + pts([P(0,0,0),P(2,0,0),P(2,2,0),P(0,2,0)]) + '"/></clipPath>' +
+      '</defs>';
+    h += '<ellipse cx="450" cy="' + (total >= 40 ? 845 : 822) + '" rx="430" ry="26" fill="#e3e7e2"/>';
+    /* tall walls: left lighter, right slightly deeper */
+    h += poly("50,244 38,251 38,591 50,584", "#c4dcf2");
+    h += poly("850,244 862,251 862,591 850,584", "#a8c6e8");
+    h += poly("50,244 450,60 450,400 50,584", "#d9eaf8");
+    h += poly("450,60 850,244 850,584 450,400", "#b9d4f0");
+    h += line(50,244,450,60,"#ffffff",6) + line(450,60,850,244,"#ffffff",6);
+    h += line(450,62,450,400,"#ffffff",3,' opacity=".55"');
+    if (total) h += line(56,250,450,70,tint,5,' opacity=".3"') + line(450,70,844,250,tint,5,' opacity=".3"');
+    var curtains = hasStage("arch", total);
+    WINDOWS.forEach(function(w){ h += drawWindow(w, tint, wx, curtains); });
+    h += floorOnly();
+    if (hasStage("terrace", total)) h += wrap("terrace", terrace(tint));
+    if (hasStage("ruglamp", total)) h += wrap("ruglamp", rugLamp(tint));
+    h += bed(tint);
+    if (hasStage("arch", total)) h += wrap("arch", windowGreens(tint));
+    if (hasStage("desk", total)) h += wrap("desk", deskChair(tint));
+    if (hasStage("sofa", total)) h += wrap("sofa", sofa(tint));
+    if (hasStage("second", total)) h += wrap("second", readingCorner(tint));
+    if (hasStage("garland", total)) h += wrap("garland", garlandLights());
+    return h;
+  }
+
+/* ---------- small items: the memo decides ---------- */
+  function shadow(rx){ return '<ellipse cx="0" cy="2" rx="' + rx + '" ry="4.4" fill="#000000" opacity=".18"/>'; }
+
+  var DRAW = {
+    plant: function(rand,c){
+      var h = shadow(17) + '<path d="M-13 0 L-10 -21 L10 -21 L13 0 Q0 4 -13 0Z" fill="#c96a5a"/>' +
+        '<rect x="-12" y="-26" width="24" height="6.4" rx="3" fill="#b55747"/>';
+      for (var i=0;i<6;i++){
+        var a = -Math.PI/2 + (i-2.5)*.42 + (rand()-.5)*.2, len = 30 + rand()*26;
+        var ex = Math.cos(a)*len, ey = -24 + Math.sin(a)*len;
+        h += '<path d="M0 -24 Q' + f1(ex*.4) + ' ' + f1(-24+(ey+24)*.6) + ' ' + f1(ex) + ' ' + f1(ey) +
+             '" stroke="#4e9a5f" stroke-width="3.4" fill="none" stroke-linecap="round"/>' +
+             '<ellipse cx="' + f1(ex) + '" cy="' + f1(ey) + '" rx="11" ry="5.8" fill="' + c +
+             '" transform="rotate(' + Math.round(a*180/Math.PI) + ' ' + f1(ex) + ' ' + f1(ey) + ')"/>';
+      }
+      return h;
+    },
+    vase: function(rand,c){
+      var h = '<path d="M-8 0 Q-12 -14 -5 -22 L5 -22 Q12 -14 8 0 Q0 3 -8 0Z" fill="' + c + '"/>' +
+        '<path d="M0 -22 Q-3 -36 -9 -44 M0 -22 Q3 -38 9 -46" stroke="#4e9a5f" stroke-width="2.8" fill="none" stroke-linecap="round"/>';
+      [[-11,-48],[11,-50]].forEach(function(p){
+        for (var i=0;i<5;i++){
+          var a = i/5*Math.PI*2 - Math.PI/2;
+          h += '<circle cx="' + f1(p[0]+Math.cos(a)*6) + '" cy="' + f1(p[1]+Math.sin(a)*6) + '" r="5" fill="#ffffff"/>';
+        }
+        h += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="3.4" fill="#f2c14e"/>';
+      });
+      return h;
+    },
+    stone: function(rand,c){
+      return shadow(18) +
+        '<ellipse cx="-7" cy="-8" rx="14" ry="10" fill="#8d99a4"/>' +
+        '<ellipse cx="10" cy="-6" rx="11" ry="8" fill="#77848f"/>' +
+        '<ellipse cx="1" cy="-19" rx="10" ry="7.4" fill="#a5b1ba"/>' +
+        '<circle cx="-3" cy="-24" r="3" fill="' + c + '"/>';
+    },
+    sprout: function(rand,c){
+      return '<path d="M-9 0 L-7 -13 L7 -13 L9 0 Q0 3 -9 0Z" fill="#d9b183"/>' +
+        '<path d="M0 -13 Q0 -24 -2 -30" stroke="#4e9a5f" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+        '<ellipse cx="-7" cy="-31" rx="7.5" ry="4" fill="' + c + '" transform="rotate(-30 -7 -31)"/>' +
+        '<ellipse cx="5" cy="-34" rx="7.5" ry="4" fill="#5da866" transform="rotate(24 5 -34)"/>';
+    },
+    hanging: function(rand,c){
+      var h = '<path d="M0 -30 L0 -8" stroke="#b5906a" stroke-width="2.6"/>' +
+        '<path d="M-14 -8 L14 -8 L10 8 Q0 13 -10 8Z" fill="#d98a5f"/>';
+      for (var i=0;i<5;i++){
+        var x = -12 + i*6, len = 24 + rand()*28;
+        h += '<path d="M' + x + ' 4 Q' + f1(x+(rand()-.5)*10) + ' ' + f1(4+len*.6) + ' ' + f1(x+(rand()-.5)*8) +
+             ' ' + f1(4+len) + '" stroke="#4e9a5f" stroke-width="2.8" fill="none" stroke-linecap="round"/>';
+        for (var j=1;j<=3;j++){
+          h += '<circle cx="' + f1(x+(rand()-.5)*7) + '" cy="' + f1(4+len*j/3.4) + '" r="' + f1(3.6+rand()*1.8) + '" fill="' + c + '"/>';
+        }
+      }
+      return h + '<ellipse cx="0" cy="-12" rx="15" ry="8" fill="' + c + '"/>';
+    },
+    mushroom: function(rand,c){
+      return shadow(14) +
+        '<path d="M-6 0 L-4 -16 L4 -16 L6 0Z" fill="#f4ecd9"/>' +
+        '<path d="M-17 -14 Q0 -36 17 -14 Q0 -7 -17 -14Z" fill="' + c + '"/>' +
+        '<circle cx="-7" cy="-20" r="3" fill="#ffffff" opacity=".8"/><circle cx="6" cy="-24" r="2.4" fill="#ffffff" opacity=".8"/>' +
+        '<path d="M10 0 L11 -9 L15 -9 L16 0Z" fill="#f4ecd9"/>' +
+        '<path d="M5 -8 Q13 -20 21 -8 Q13 -4 5 -8Z" fill="' + c + '" opacity=".8"/>';
+    },
+
+    mug: function(rand,c){
+      return shadow(14) +
+        '<path d="M-4 -32 Q-8 -40 -4 -46 M5 -32 Q1 -40 5 -46" stroke="#ffffff" stroke-width="2.8" fill="none" stroke-linecap="round" opacity=".7"/>' +
+        '<path d="M11 -23 Q23 -21 21 -12 Q19 -4 11 -5" fill="none" stroke="' + c + '" stroke-width="4.4"/>' +
+        '<path d="M-12 -27 L12 -27 L10 -2 Q0 2 -10 -2Z" fill="' + c + '"/>' +
+        '<ellipse cx="0" cy="-27" rx="12" ry="3.6" fill="#8a5a3a"/>' +
+        '<circle cx="0" cy="-14" r="4.4" fill="#ffffff" opacity=".55"/>';
+    },
+    fruit: function(rand,c){
+      var cols = ["#e85d5d","#f08a3c","#f2c14e","#a5c86b"], h = shadow(21);
+      [[-11,-14],[11,-14],[0,-24]].forEach(function(p){
+        h += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="10.5" fill="' + pick(rand,cols) + '"/>' +
+             '<path d="M' + p[0] + ' ' + (p[1]-10) + ' q2 -5 6 -6" stroke="#a8895f" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
+             '<ellipse cx="' + (p[0]-3.5) + '" cy="' + (p[1]-3.5) + '" rx="3.4" ry="2.2" fill="#ffffff" opacity=".5"/>';
+      });
+      return h + '<path d="M-24 -12 Q0 8 24 -12 L19 -2 Q0 6 -19 -2Z" fill="#cfa878"/>';
+    },
+    bread: function(rand,c){
+      return shadow(19) +
+        '<ellipse cx="0" cy="-13" rx="21" ry="14" fill="#e0a458"/>' +
+        '<ellipse cx="0" cy="-17" rx="18" ry="11" fill="#f0bc76"/>' +
+        '<path d="M-12 -22 Q-6 -16 -1 -21 M1 -24 Q7 -18 12 -22" stroke="#c9853e" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+        '<circle cx="14" cy="-4" r="6.4" fill="' + c + '"/>';
+    },
+    teapot: function(rand,c){
+      return shadow(19) +
+        '<path d="M16 -18 Q30 -20 28 -8 Q26 0 15 -2" fill="none" stroke="' + c + '" stroke-width="5"/>' +
+        '<path d="M-17 -16 L-30 -26 L-26 -12 Q-21 -8 -16 -9Z" fill="' + c + '"/>' +
+        '<ellipse cx="0" cy="-14" rx="19" ry="15" fill="' + c + '"/>' +
+        '<ellipse cx="0" cy="-28" rx="9" ry="3.6" fill="' + c + '"/>' +
+        '<circle cx="0" cy="-32" r="3.6" fill="#b5906a"/>' +
+        '<ellipse cx="-6" cy="-19" rx="6" ry="3.6" fill="#ffffff" opacity=".45"/>';
+    },
+    cake: function(rand,c){
+      return '<ellipse cx="0" cy="0" rx="21" ry="5.4" fill="#ffffff"/>' +
+        '<path d="M-15 -3 L13 -3 L13 -20 L-15 -12Z" fill="' + c + '"/>' +
+        '<path d="M-15 -12 L13 -20 L13 -24 L-15 -16Z" fill="#ffffff"/>' +
+        '<path d="M-15 -8 L13 -8" stroke="#ffffff" stroke-width="3.4" opacity=".8"/>' +
+        '<circle cx="6" cy="-27" r="5" fill="#d94f5f"/>' +
+        '<path d="M6 -31 q3 -5 7 -5" stroke="#4e9a5f" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+    },
+    jar: function(rand,c){
+      var h = '<rect x="-12" y="-34" width="24" height="34" rx="5" fill="#cfe4e2" opacity=".85"/>';
+      for (var i=0;i<7;i++){
+        h += '<circle cx="' + f1(-7+rand()*14) + '" cy="' + f1(-6-rand()*18) + '" r="4" fill="' + pick(rand,["#e85d5d","#f2c14e","#7cc3d8",c]) + '"/>';
+      }
+      return h + '<rect x="-13" y="-40" width="26" height="7" rx="3" fill="' + c + '"/>';
+    },
+
+    shoes: function(rand,c){
+      var h = "";
+      [-15,13].forEach(function(x,i){
+        h += '<g transform="translate(' + x + ' ' + (i?3:-3) + ') rotate(' + (i?7:-6) + ')">' +
+          '<path d="M-13 0 L-13 -9 Q-4 -13 3 -8 Q13 -4 15 0 Q0 4 -13 0Z" fill="' + c + '"/>' +
+          '<rect x="-14" y="-1" width="30" height="4.6" rx="2.3" fill="#fdf8ec"/>' +
+          '<path d="M-6 -9 L2 -6 M-3 -11 L5 -8" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/></g>';
+      });
+      return h;
+    },
+    map: function(rand,c,meta){
+      var dy = meta.side === "L" ? -24 : 24;
+      return '<polygon points="-24,' + (-dy/2) + ' 24,' + (dy/2) + ' 24,' + (dy/2+40) + ' -24,' + (-dy/2+40) + '" fill="#f2e3c2"/>' +
+        '<path d="M-16 ' + (-dy/2+30) + ' Q-4 ' + (dy/4+8) + ' 4 ' + (dy/4+22) + ' T16 ' + (dy/2+10) +
+        '" stroke="' + c + '" stroke-width="3" fill="none" stroke-dasharray="5 4" stroke-linecap="round"/>' +
+        '<circle cx="-16" cy="' + (-dy/2+30) + '" r="3.6" fill="#d94f5f"/>' +
+        '<path d="M13 ' + (dy/2+4) + ' l6 6 M19 ' + (dy/2+4) + ' l-6 6" stroke="#d94f5f" stroke-width="2.8" stroke-linecap="round"/>';
+    },
+    postcard: function(rand,c,meta){
+      var dy = meta.side === "L" ? -15 : 15;
+      return '<polygon points="-19,' + (-dy/2) + ' 19,' + (dy/2) + ' 19,' + (dy/2+27) + ' -19,' + (-dy/2+27) + '" fill="#fdf8ec"/>' +
+        '<circle cx="9" cy="' + (dy/4+8) + '" r="5" fill="' + c + '"/>' +
+        '<polygon points="-15,' + (-dy/2+23) + ' -4,' + (dy/4+9) + ' 3,' + (dy/4+17) + ' 9,' + (dy/4+11) + ' 15,' + (dy/2+23) + '" fill="#7fae8b"/>';
+    },
+    bag: function(rand,c){
+      return shadow(18) +
+        '<path d="M-9 -29 Q-9 -45 0 -45 Q9 -45 9 -29" fill="none" stroke="#b5906a" stroke-width="3.6"/>' +
+        '<path d="M-17 -31 L17 -31 L14 0 Q0 4 -14 0Z" fill="' + c + '"/>' +
+        '<circle cx="0" cy="-15" r="6.4" fill="#ffffff" opacity=".6"/>' +
+        '<path d="M-17 -31 L17 -31 L16 -24 L-16 -24Z" fill="#000000" opacity=".08"/>';
+    },
+    pinwheel: function(rand,c){
+      var cols = [c,"#ffd970","#7cc3d8","#a5d18d"], h = '<rect x="-2" y="-30" width="4" height="32" rx="2" fill="#9a6c44"/>';
+      for (var i=0;i<4;i++){
+        h += '<path d="M0 -34 L7 -48 L16 -36 Q7 -32 0 -34Z" fill="' + cols[i] + '" transform="rotate(' + (i*90) + ' 0 -34)"/>';
+      }
+      return h + '<circle cx="0" cy="-34" r="3.6" fill="#ffffff"/>';
+    },
+    compass: function(rand,c){
+      return shadow(15) +
+        '<circle cx="0" cy="-15" r="15" fill="#f2d492"/>' +
+        '<circle cx="0" cy="-15" r="11.5" fill="#fdf8ec"/>' +
+        '<polygon points="0,-25 3.4,-15 0,-12 -3.4,-15" fill="#d94f5f"/>' +
+        '<polygon points="0,-5 3.4,-15 0,-18 -3.4,-15" fill="' + c + '"/>' +
+        '<circle cx="0" cy="-15" r="2.2" fill="#b5906a"/>';
+    },
+
+    poster: function(rand,c,meta){
+      var dy = meta.side === "L" ? -24 : 24, motif = Math.floor(rand()*3), inner = "";
+      if (motif === 0){
+        inner = '<circle cx="9" cy="' + (dy/4-6) + '" r="6.4" fill="#ffd970"/>' +
+          '<polygon points="-17,' + (-dy/2+24) + ' -5,' + (dy/4+2) + ' 4,' + (dy/4+13) + ' 17,' + (dy/2+24) + '" fill="#7fae8b"/>';
+      } else if (motif === 1){
+        inner = '<circle cx="0" cy="' + (dy/4-2) + '" r="8.6" fill="' + c + '"/>' +
+          '<circle cx="0" cy="' + (dy/4-2) + '" r="3.4" fill="#f2c14e"/>' +
+          '<path d="M0 ' + (dy/4+7) + ' Q-2 ' + (dy/4+16) + ' 0 ' + (dy/4+24) + '" stroke="#5da866" stroke-width="3" fill="none"/>';
+      } else {
+        inner = '<path d="M9 ' + (dy/4-14) + ' a10.5 10.5 0 1 0 5.6 19 a12.4 12.4 0 1 1 -5.6 -19Z" fill="' + c + '"/>' +
+          '<circle cx="-11" cy="' + (-dy/4-8) + '" r="2" fill="#e8a13c"/>' +
+          '<circle cx="-7" cy="' + (-dy/4+13) + '" r="1.7" fill="#e8a13c"/>';
+      }
+      return '<polygon points="-23,' + (-dy/2) + ' 23,' + (dy/2) + ' 23,' + (dy/2+52) + ' -23,' + (-dy/2+52) + '" fill="#fdf8ec"/>' +
+        '<polygon points="-18,' + (-dy/2+5) + ' 18,' + (dy/2+5) + ' 18,' + (dy/2+47) + ' -18,' + (-dy/2+47) + '" fill="#fdeede"/>' +
+        '<g transform="translate(0 22)">' + inner + '</g>' +
+        '<circle cx="-20" cy="' + (-dy/2+2) + '" r="2.8" fill="#f2d492"/>' +
+        '<circle cx="20" cy="' + (dy/2+2) + '" r="2.8" fill="#f2d492"/>';
+    },
+    cushion: function(rand,c){
+      return '<g transform="rotate(' + Math.round(-8+rand()*16) + ')">' +
+        '<rect x="-23" y="-16" width="46" height="32" rx="12" fill="' + c + '"/>' +
+        '<rect x="-23" y="-16" width="46" height="32" rx="12" fill="none" stroke="#00000018" stroke-width="3"/>' +
+        '<circle cx="0" cy="0" r="3.2" fill="#ffffff" opacity=".65"/></g>';
+    },
+    candle: function(rand,c){
+      return '<circle class="orb-glow" cx="0" cy="-34" r="19" fill="#ffd970" opacity=".32"/>' +
+        '<ellipse cx="0" cy="0" rx="14" ry="4.4" fill="#b5906a"/>' +
+        '<rect x="-8" y="-28" width="16" height="27" rx="3" fill="' + c + '"/>' +
+        '<path d="M-8 -24 Q-4 -19 0 -24 Q4 -19 8 -24 L8 -28 L-8 -28Z" fill="#ffffff" opacity=".65"/>' +
+        '<ellipse cx="0" cy="-35" rx="4" ry="7" fill="#ffd970"/>' +
+        '<ellipse cx="0" cy="-33" rx="1.9" ry="3.8" fill="#fff3c4"/>';
+    },
+    photo: function(rand,c,meta){
+      var dy = meta.side === "L" ? -13 : 13;
+      return '<polygon points="-16,' + (-dy/2) + ' 16,' + (dy/2) + ' 16,' + (dy/2+34) + ' -16,' + (-dy/2+34) + '" fill="#ffffff"/>' +
+        '<polygon points="-12,' + (-dy/2+4) + ' 12,' + (dy/2+4) + ' 12,' + (dy/2+25) + ' -12,' + (-dy/2+25) + '" fill="' + c + '" opacity=".55"/>' +
+        '<circle cx="-4" cy="' + (dy/4+13) + '" r="4.6" fill="#f9e8cf"/>' +
+        '<circle cx="6" cy="' + (dy/4+15) + '" r="3.8" fill="#f9e8cf"/>' +
+        '<path d="M-9 ' + (dy/4+24) + ' Q-4 ' + (dy/4+17) + ' 1 ' + (dy/4+24) + ' M2 ' + (dy/4+25) + ' Q6 ' + (dy/4+19) + ' 10 ' + (dy/4+25) + '" stroke="#b5906a" stroke-width="2.6" fill="none"/>';
+    },
+    orb: function(rand,c){
+      return '<path d="M0 -34 L0 -15" stroke="#b5906a" stroke-width="2.4"/>' +
+        '<circle class="orb-glow" cx="0" cy="0" r="22" fill="' + c + '" opacity=".34"/>' +
+        '<circle cx="0" cy="0" r="10.5" fill="' + c + '"/>' +
+        '<circle cx="-3.4" cy="-3.4" r="3.4" fill="#ffffff" opacity=".85"/>';
+    },
+    plush: function(rand,c){
+      return shadow(16) +
+        '<circle cx="-11" cy="-34" r="7" fill="' + c + '"/><circle cx="11" cy="-34" r="7" fill="' + c + '"/>' +
+        '<circle cx="-11" cy="-34" r="3.2" fill="#ffffff" opacity=".6"/><circle cx="11" cy="-34" r="3.2" fill="#ffffff" opacity=".6"/>' +
+        '<ellipse cx="0" cy="-13" rx="16" ry="15" fill="' + c + '"/>' +
+        '<circle cx="0" cy="-30" r="12" fill="' + c + '"/>' +
+        '<ellipse cx="0" cy="-11" rx="8.6" ry="8" fill="#ffffff" opacity=".65"/>' +
+        '<circle cx="-4.4" cy="-32" r="1.9" fill="#4a3428"/><circle cx="4.4" cy="-32" r="1.9" fill="#4a3428"/>' +
+        '<path d="M-2.4 -26 q2.4 2.2 4.8 0" stroke="#4a3428" stroke-width="1.9" fill="none" stroke-linecap="round"/>';
+    },
+
+    books: function(rand,c){
+      var h = shadow(23), cols = ["#c96a5a","#5d8a9a","#7fae8b","#e0a458","#9a7bc8","#d98cb3",c];
+      for (var i=0;i<3;i++){
+        var w = 44 - i*6, y = -9 - i*10, dx = (rand()-.5)*8;
+        h += '<g transform="translate(' + f1(dx) + ' ' + y + ') rotate(' + f1((rand()-.5)*7) + ')">' +
+          '<rect x="' + (-w/2) + '" y="-8" width="' + w + '" height="10" rx="2.6" fill="' + pick(rand,cols) + '"/>' +
+          '<rect x="' + (-w/2+3) + '" y="-5.6" width="' + (w-6) + '" height="3" fill="#ffffff" opacity=".55"/></g>';
+      }
+      return h;
+    },
+    pencils: function(rand,c){
+      var h = "", cols = ["#c96a5a","#5d8a9a","#e0a458","#7fae8b",c];
+      for (var i=0;i<4;i++){
+        var x = -9 + i*6, tilt = -12 + i*8;
+        h += '<g transform="rotate(' + tilt + ' ' + x + ' -16)">' +
+          '<rect x="' + (x-2) + '" y="-43" width="4.4" height="29" rx="2" fill="' + pick(rand,cols) + '"/>' +
+          '<polygon points="' + (x-2) + ',-43 ' + (x+2.4) + ',-43 ' + x + ',-50" fill="#f2d492"/></g>';
+      }
+      return h + '<path d="M-14 -20 L14 -20 L11 0 Q0 4 -11 0Z" fill="' + c + '"/>' +
+        '<circle cx="0" cy="-10" r="4.4" fill="#ffffff" opacity=".55"/>';
+    },
+    toolbox: function(rand,c){
+      return shadow(25) +
+        '<path d="M-8 -24 L-14 -44" stroke="#c96a5a" stroke-width="5" stroke-linecap="round"/>' +
+        '<path d="M4 -24 L6 -46" stroke="#5d8a9a" stroke-width="5" stroke-linecap="round"/>' +
+        '<circle cx="13" cy="-38" r="6" fill="none" stroke="' + c + '" stroke-width="3.6"/>' +
+        '<polygon points="-24,-24 24,-24 19,0 -19,0" fill="#b98d5c"/>' +
+        '<path d="M-22 -15 L22 -15 M-20 -7 L20 -7" stroke="#c49a68" stroke-width="3.4"/>' +
+        '<rect x="-24" y="-28" width="48" height="6" rx="3" fill="#cfa878"/>';
+    },
+    notebook: function(rand,c){
+      return '<polygon points="0,-4 -29,-12 -29,2 0,10" fill="#fdf8ec"/>' +
+        '<polygon points="0,-4 29,-12 29,2 0,10" fill="#ffffff"/>' +
+        '<path d="M0 -4 L0 10" stroke="#d9c9a8" stroke-width="2.6"/>' +
+        '<path d="M-23 -6 Q-13 -12 -6 -5 M6 -6 Q14 -11 22 -6" stroke="' + c + '" stroke-width="2.8" fill="none" stroke-linecap="round" opacity=".8"/>' +
+        '<circle cx="14" cy="-1" r="3.4" fill="' + c + '" opacity=".7"/>';
+    },
+    yarn: function(rand,c){
+      return shadow(16) +
+        '<circle cx="-4" cy="-13" r="14" fill="' + c + '"/>' +
+        '<path d="M-17 -19 Q-4 -10 9 -19 M-18 -10 Q-4 -2 8 -9 M-12 -25 Q-2 -13 -8 -1 M3 -26 Q6 -13 0 -1" stroke="#00000026" stroke-width="2.6" fill="none"/>' +
+        '<path d="M8 -4 Q20 2 26 -3" stroke="' + c + '" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+        '<path d="M6 -22 L22 -36 M10 -18 L27 -28" stroke="#d9b183" stroke-width="3" stroke-linecap="round"/>';
+    },
+    clock: function(rand,c,meta){
+      return '<circle cx="0" cy="0" r="17" fill="#fdf8ec" stroke="' + c + '" stroke-width="4.4"/>' +
+        '<path d="M0 0 L0 -10 M0 0 L7 4" stroke="#a8895f" stroke-width="3" stroke-linecap="round"/>' +
+        '<circle cx="0" cy="0" r="2.2" fill="#a8895f"/>';
+    },
+
+    whiteflower: function(rand,c){
+      var h = '<path d="M-8 0 Q-11 -15 -5 -21 L5 -21 Q11 -15 8 0 Q0 3 -8 0Z" fill="#e8d9b8"/>' +
+        '<path d="M0 -21 Q0 -34 -2 -42" stroke="#4e9a5f" stroke-width="2.8" fill="none" stroke-linecap="round"/>';
+      for (var i=0;i<6;i++){
+        var a = i/6*Math.PI*2 - Math.PI/2;
+        h += '<circle cx="' + f1(-2+Math.cos(a)*7) + '" cy="' + f1(-47+Math.sin(a)*7) + '" r="5.6" fill="#ffffff"/>';
+      }
+      return h + '<circle cx="-2" cy="-47" r="3.8" fill="#f2c14e"/>';
+    },
+    marble: function(rand,c){
+      return shadow(13) +
+        '<circle cx="0" cy="-11" r="12" fill="' + c + '"/>' +
+        '<path d="M-10 -16 Q0 -8 10 -17 M-9 -6 Q0 -13 9 -5" stroke="#ffffff" stroke-width="2.8" fill="none" opacity=".65"/>' +
+        '<ellipse cx="-4" cy="-17" rx="4" ry="2.6" fill="#ffffff" opacity=".8"/>';
+    },
+    starcharm: function(rand,c){
+      return '<path d="M0 -26 L0 -12" stroke="#b5906a" stroke-width="2.4"/>' +
+        '<circle class="orb-glow" cx="0" cy="2" r="17" fill="#ffe98a" opacity=".4"/>' +
+        '<path d="M0 -13 L4.4 -3.4 L15 -2.6 L6.8 3.8 L9.6 14 L0 8.4 L-9.6 14 L-6.8 3.8 L-15 -2.6 L-4.4 -3.4 Z" fill="#ffd94d"/>';
+    },
+    shell: function(rand,c){
+      return shadow(16) +
+        '<path d="M-17 0 Q-19 -20 0 -24 Q19 -20 17 0 Q0 5 -17 0Z" fill="' + c + '"/>' +
+        '<path d="M0 -23 L0 -1 M-9 -20 Q-7 -9 -8 -1 M9 -20 Q7 -9 8 -1 M-15 -13 Q-12 -6 -13 -1 M15 -13 Q12 -6 13 -1" stroke="#00000022" stroke-width="2.6" fill="none"/>';
+    },
+    bonsai: function(rand,c){
+      var h = shadow(19) +
+        '<path d="M-17 0 L-13 -13 L13 -13 L17 0 Q0 4 -17 0Z" fill="#7d9bb0"/>' +
+        '<path d="M0 -13 Q-4 -26 3 -34 Q8 -40 6 -46" stroke="#96754f" stroke-width="5.4" fill="none" stroke-linecap="round"/>';
+      [[-11,-40,14],[9,-50,16],[0,-34,12]].forEach(function(p){
+        h += '<ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="' + p[2] + '" ry="' + (p[2]*.55) + '" fill="' + c + '"/>';
+      });
+      return h;
+    },
+    fishbowl: function(rand,c){
+      return '<circle cx="0" cy="-19" r="19" fill="#cfe8ef" opacity=".8"/>' +
+        '<path d="M-18 -24 Q0 -17 18 -24 L18 -19 A19 19 0 0 1 -18 -19Z" fill="#9fd0e2" opacity=".75"/>' +
+        '<ellipse cx="-3" cy="-17" rx="7.4" ry="4.2" fill="' + c + '"/>' +
+        '<polygon points="4,-17 11,-21 11,-13" fill="' + c + '"/>' +
+        '<circle cx="-6.6" cy="-18" r="1.3" fill="#33414e"/>' +
+        '<path d="M-13 -4 Q0 1 13 -4" stroke="#e0cda6" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+        '<ellipse cx="0" cy="-37" rx="10" ry="3" fill="#ffffff" opacity=".7"/>';
+    },
+    wateringcan: function(rand,c){
+      return shadow(18) +
+        '<path d="M-12 -8 L-26 -20" stroke="' + c + '" stroke-width="5" stroke-linecap="round"/>' +
+        '<circle cx="-28" cy="-22" r="5" fill="' + c + '"/>' +
+        '<path d="M12 -22 Q24 -18 20 -6" fill="none" stroke="' + c + '" stroke-width="4.4"/>' +
+        '<path d="M-14 -26 L14 -26 L12 0 Q0 4 -12 0Z" fill="' + c + '"/>' +
+        '<ellipse cx="0" cy="-26" rx="9" ry="3" fill="#00000018"/>' +
+        '<circle cx="-4" cy="-13" r="3.4" fill="#ffffff" opacity=".55"/>';
+    },
+    wreath: function(rand,c,meta){
+      var h = '<circle cx="0" cy="22" r="19" fill="none" stroke="#6fae7d" stroke-width="9"/>';
+      for (var i=0;i<10;i++){
+        var a = i/10*Math.PI*2;
+        h += '<circle cx="' + f1(Math.cos(a)*19) + '" cy="' + f1(22+Math.sin(a)*19) + '" r="4.6" fill="' + (i%3 ? "#7fbc8d" : c) + '"/>';
+      }
+      return h + '<polygon points="-3,42 -11,54 -2,52 0,46 2,52 11,54 3,42" fill="#e3a0bc"/>';
+    },
+    terrarium: function(rand,c){
+      return '<path d="M-17 0 L-17 -22 A17 19 0 0 1 17 -22 L17 0Z" fill="#dcefe8" opacity=".65"/>' +
+        '<path d="M0 -3 Q0 -15 -3 -21 M0 -3 Q3 -14 7 -18" stroke="#5da866" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+        '<ellipse cx="-6" cy="-23" rx="6.4" ry="3.6" fill="' + c + '" transform="rotate(-28 -6 -23)"/>' +
+        '<ellipse cx="9" cy="-20" rx="6" ry="3.4" fill="#7fbc8d" transform="rotate(24 9 -20)"/>' +
+        '<ellipse cx="-8" cy="-4" rx="6" ry="3.6" fill="#b9c6cc"/><ellipse cx="8" cy="-3" rx="5" ry="3" fill="#a7b6bd"/>' +
+        '<rect x="-19" y="-2" width="38" height="5" rx="2.5" fill="#cfa878"/>';
+    },
+    birdhouse: function(rand,c,meta){
+      return '<path d="M0 0 L0 8" stroke="#b5906a" stroke-width="2.6"/>' +
+        '<polygon points="-19,22 0,7 19,22" fill="#c96a5a"/>' +
+        '<rect x="-14" y="22" width="28" height="26" rx="3" fill="' + c + '"/>' +
+        '<circle cx="0" cy="33" r="6" fill="#5a4632"/>' +
+        '<path d="M-7 44 L7 44" stroke="#96754f" stroke-width="3.4" stroke-linecap="round"/>';
+    },
+    donut: function(rand,c){
+      var h = '<ellipse cx="0" cy="-3" rx="21" ry="6" fill="#ffffff"/>' +
+        '<circle cx="0" cy="-14" r="15" fill="#eec088"/>' +
+        '<path d="M-15 -14 a15 15 0 0 1 30 0 q-4 6 -8 1 q-4 6 -7 0 q-4 5 -7 -1 q-4 5 -8 0Z" fill="' + c + '"/>' +
+        '<circle cx="0" cy="-14" r="5" fill="#f7f3ea"/>';
+      for (var i=0;i<8;i++){
+        var a = rand()*Math.PI*2, r = 8+rand()*5;
+        h += '<circle cx="' + f1(Math.cos(a)*r) + '" cy="' + f1(-16+Math.sin(a)*r*.8) + '" r="1.5" fill="#ffffff" opacity=".85"/>';
+      }
+      return h;
+    },
+    icecream: function(rand,c){
+      return '<polygon points="-10,-18 10,-18 0,2" fill="#e3ba82"/>' +
+        '<path d="M-7 -12 L5 -4 M7 -12 L-4 -5" stroke="#c99a5e" stroke-width="2" stroke-linecap="round"/>' +
+        '<circle cx="-7" cy="-24" r="9" fill="' + c + '"/><circle cx="7" cy="-24" r="9" fill="#ffffff"/>' +
+        '<circle cx="0" cy="-34" r="9.4" fill="' + c + '" opacity=".75"/>' +
+        '<circle cx="0" cy="-43" r="3.6" fill="#d94f5f"/>';
+    },
+    bento: function(rand,c){
+      return shadow(22) +
+        '<rect x="-22" y="-17" width="44" height="17" rx="5" fill="' + c + '"/>' +
+        '<rect x="-19" y="-15" width="38" height="5" rx="2.5" fill="#ffffff" opacity=".5"/>' +
+        '<circle cx="-11" cy="-21" r="7" fill="#ffffff"/><circle cx="3" cy="-22" r="6.4" fill="#f6b8c9"/>' +
+        '<circle cx="14" cy="-20" r="5.4" fill="#7fbc8d"/>' +
+        '<circle cx="-11" cy="-24" r="2" fill="#33414e" opacity=".55"/>';
+    },
+    milk: function(rand,c){
+      return shadow(12) +
+        '<path d="M-6 -34 L6 -34 L9 -24 L9 -2 Q0 2 -9 -2 L-9 -24Z" fill="#ffffff"/>' +
+        '<rect x="-9" y="-19" width="18" height="11" fill="' + c + '"/>' +
+        '<circle cx="0" cy="-13.5" r="3.2" fill="#ffffff" opacity=".8"/>' +
+        '<rect x="-6.4" y="-40" width="12.8" height="6.4" rx="2.4" fill="' + c + '"/>';
+    },
+    kettle: function(rand,c){
+      return shadow(18) +
+        '<path d="M-13 -16 L-26 -28 L-21 -12 Q-17 -8 -13 -9Z" fill="' + c + '"/>' +
+        '<path d="M-8 -30 Q0 -44 10 -30" fill="none" stroke="#8a9aa2" stroke-width="4"/>' +
+        '<path d="M-15 -28 L15 -28 L17 -4 Q0 3 -17 -4Z" fill="' + c + '"/>' +
+        '<ellipse cx="0" cy="-28" rx="15" ry="3.6" fill="#00000014"/>' +
+        '<circle cx="0" cy="-32" r="3.4" fill="#8a9aa2"/>';
+    },
+    pancake: function(rand,c){
+      return '<ellipse cx="0" cy="-2" rx="22" ry="6" fill="#ffffff"/>' +
+        '<ellipse cx="0" cy="-9" rx="17" ry="6.4" fill="#f0d0a0"/>' +
+        '<ellipse cx="0" cy="-16" rx="16" ry="6.2" fill="#f6dcb2"/>' +
+        '<ellipse cx="0" cy="-23" rx="15" ry="6" fill="#f0d0a0"/>' +
+        '<path d="M-15 -24 a15 6 0 0 1 30 0 q-3 7 -8 2 q-4 6 -8 0 q-5 5 -8 -1 q-4 4 -6 -1Z" fill="' + c + '"/>' +
+        '<rect x="-4.6" y="-33" width="9.2" height="6.4" rx="1.6" fill="#ffe9a8" transform="rotate(-8)"/>';
+    },
+    skateboard: function(rand,c){
+      return '<g transform="rotate(-6)"><rect x="-24" y="-11" width="48" height="7" rx="3.5" fill="' + c + '"/>' +
+        '<rect x="-24" y="-11" width="48" height="3" rx="1.5" fill="#ffffff" opacity=".45"/></g>' +
+        '<circle cx="-14" cy="-2" r="4.4" fill="#fdf8ec" stroke="#b9c6cc" stroke-width="1.6"/>' +
+        '<circle cx="14" cy="-5" r="4.4" fill="#fdf8ec" stroke="#b9c6cc" stroke-width="1.6"/>';
+    },
+    kite: function(rand,c,meta){
+      return '<polygon points="0,2 17,22 0,44 -17,22" fill="' + c + '"/>' +
+        '<polygon points="0,2 17,22 0,22" fill="#ffffff" opacity=".55"/>' +
+        '<polygon points="0,44 -17,22 0,22" fill="#000000" opacity=".08"/>' +
+        '<path d="M0 44 Q6 56 -2 66" stroke="#9a8a76" stroke-width="2.4" fill="none"/>' +
+        '<polygon points="-2,58 -9,54 -8,63" fill="#f2c14e"/><polygon points="1,66 -6,63 -4,71" fill="#e3a0bc"/>';
+    },
+    balloon: function(rand,c){
+      return '<path d="M0 -4 Q-6 6 1 14" stroke="#9a8a76" stroke-width="2.2" fill="none"/>' +
+        '<ellipse cx="0" cy="-27" rx="16" ry="20" fill="' + c + '"/>' +
+        '<ellipse cx="-5.4" cy="-35" rx="4.6" ry="7" fill="#ffffff" opacity=".55"/>' +
+        '<polygon points="-3.4,-7 3.4,-7 0,-2" fill="' + c + '"/>';
+    },
+    umbrella: function(rand,c){
+      return shadow(13) +
+        '<path d="M-11 0 L11 0 L9 -16 L-9 -16Z" fill="#a9c0cc"/>' +
+        '<path d="M0 -16 Q-9 -30 -6 -48 Q0 -56 6 -48 Q9 -30 0 -16Z" fill="' + c + '"/>' +
+        '<path d="M0 -52 Q8 -56 8 -48" fill="none" stroke="#96754f" stroke-width="3.2" stroke-linecap="round"/>';
+    },
+    train: function(rand,c){
+      return shadow(24) +
+        '<rect x="-24" y="-22" width="30" height="15" rx="4" fill="' + c + '"/>' +
+        '<rect x="2" y="-32" width="18" height="25" rx="4" fill="' + c + '" opacity=".82"/>' +
+        '<rect x="6" y="-28" width="10" height="9" rx="2" fill="#e8f4f8"/>' +
+        '<rect x="-20" y="-34" width="7" height="13" rx="2" fill="#8a9aa2"/>' +
+        '<circle cx="-16" cy="-4" r="5.4" fill="#5a6a72"/><circle cx="0" cy="-4" r="5.4" fill="#5a6a72"/>' +
+        '<circle cx="14" cy="-4" r="5.4" fill="#5a6a72"/>' +
+        '<circle cx="-16.5" cy="-38" r="4" fill="#ffffff" opacity=".8"/><circle cx="-11" cy="-44" r="5" fill="#ffffff" opacity=".6"/>';
+    },
+    boat: function(rand,c){
+      return '<path d="M0 -46 L0 -12" stroke="#96754f" stroke-width="3.4" stroke-linecap="round"/>' +
+        '<polygon points="2,-44 2,-14 24,-14" fill="#ffffff"/>' +
+        '<polygon points="-2,-40 -2,-14 -19,-14" fill="' + c + '"/>' +
+        '<path d="M-24 -11 L24 -11 L16 1 L-16 1Z" fill="#b08256"/>' +
+        '<path d="M-24 -11 L24 -11 L21 -5 L-21 -5Z" fill="' + c + '" opacity=".65"/>';
+    },
+    backpack: function(rand,c){
+      return shadow(17) +
+        '<path d="M-8 -36 Q0 -46 8 -36" fill="none" stroke="' + c + '" stroke-width="4.4"/>' +
+        '<rect x="-16" y="-38" width="32" height="38" rx="11" fill="' + c + '"/>' +
+        '<rect x="-10" y="-19" width="20" height="16" rx="6" fill="#ffffff" opacity=".5"/>' +
+        '<path d="M-16 -27 L16 -27" stroke="#0000001c" stroke-width="3"/>' +
+        '<circle cx="0" cy="-31" r="3" fill="#f2d492"/>';
+    },
+    letter: function(rand,c){
+      return '<g transform="rotate(-6)"><rect x="-20" y="-26" width="40" height="26" rx="3" fill="#fdf8ec"/>' +
+        '<path d="M-20 -26 L0 -11 L20 -26" fill="none" stroke="#e0d2b2" stroke-width="3"/>' +
+        '<path d="M0 -6 c-5 -6 -13 -1 -8 5 l8 6 8 -6 c5 -6 -3 -11 -8 -5Z" fill="' + c + '"/></g>';
+    },
+    musicbox: function(rand,c){
+      return shadow(19) +
+        '<polygon points="-18,-20 -24,-38 14,-38 18,-20" fill="' + c + '" opacity=".65"/>' +
+        '<rect x="-19" y="-20" width="38" height="19" rx="4" fill="' + c + '"/>' +
+        '<circle cx="0" cy="-30" r="4.4" fill="#f9e8cf"/>' +
+        '<polygon points="0,-26 -7,-14 7,-14" fill="#f6b8c9"/>' +
+        '<circle cx="15" cy="-34" r="2.6" fill="#8a9aa2"/><path d="M17.4 -34 L17.4 -42" stroke="#8a9aa2" stroke-width="2"/>' +
+        '<circle cx="-14" cy="-10" r="3" fill="#f2d492"/>';
+    },
+    mirror: function(rand,c,meta){
+      return '<ellipse cx="0" cy="24" rx="17" ry="24" fill="#e3f0f2" stroke="' + c + '" stroke-width="5"/>' +
+        '<path d="M-8 38 L5 12" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity=".8"/>' +
+        '<circle cx="0" cy="-3" r="3.4" fill="' + c + '"/>';
+    },
+    dreamcatcher: function(rand,c,meta){
+      var h = '<circle cx="0" cy="18" r="16" fill="none" stroke="#cfa878" stroke-width="3.6"/>' +
+        '<path d="M-16 18 L16 18 M0 2 L0 34 M-11 7 L11 29 M11 7 L-11 29" stroke="#d9c9a8" stroke-width="1.8"/>' +
+        '<circle cx="0" cy="18" r="3" fill="' + c + '"/>';
+      [-11,0,11].forEach(function(x,i){
+        h += '<path d="M' + x + ' 32 L' + x + ' 42" stroke="#cfa878" stroke-width="2"/>' +
+             '<ellipse cx="' + x + '" cy="' + (50+(i===1?5:0)) + '" rx="4.6" ry="9" fill="' + (i===1 ? c : "#f6d9e2") + '"/>';
+      });
+      return h;
+    },
+    ribbon: function(rand,c){
+      return '<polygon points="-4,-8 -18,4 -7,4 -10,12 0,4" fill="' + c + '" opacity=".8"/>' +
+        '<polygon points="4,-8 18,4 7,4 10,12 0,4" fill="' + c + '" opacity=".8"/>' +
+        '<ellipse cx="-13" cy="-16" rx="13" ry="8" fill="' + c + '" transform="rotate(-24 -13 -16)"/>' +
+        '<ellipse cx="13" cy="-16" rx="13" ry="8" fill="' + c + '" transform="rotate(24 13 -16)"/>' +
+        '<circle cx="0" cy="-13" r="5.4" fill="#ffffff" opacity=".65"/>';
+    },
+    heart: function(rand,c){
+      return '<circle class="orb-glow" cx="0" cy="-18" r="24" fill="' + c + '" opacity=".3"/>' +
+        '<path d="M0 -6 c-3 -12 -20 -14 -20 -3 c0 9 11 14 20 21 c9 -7 20 -12 20 -21 c0 -11 -17 -9 -20 3Z" fill="' + c + '" transform="translate(0 -14)"/>' +
+        '<ellipse cx="-8" cy="-24" rx="4.6" ry="3" fill="#ffffff" opacity=".6" transform="rotate(-24 -8 -24)"/>';
+    },
+    guitar: function(rand,c){
+      return '<g transform="rotate(24)">' +
+        '<rect x="-3.4" y="-52" width="6.8" height="34" rx="3" fill="#96754f"/>' +
+        '<rect x="-5" y="-58" width="10" height="9" rx="3" fill="#7d5f3e"/>' +
+        '<circle cx="0" cy="-8" r="14" fill="' + c + '"/><circle cx="0" cy="-22" r="10.4" fill="' + c + '"/>' +
+        '<circle cx="0" cy="-17" r="5" fill="#5a4632"/>' +
+        '<path d="M0 -52 L0 -12" stroke="#f2e3c2" stroke-width="1.6"/></g>';
+    },
+    camera: function(rand,c){
+      return shadow(19) +
+        '<rect x="-19" y="-28" width="38" height="26" rx="6" fill="' + c + '"/>' +
+        '<rect x="-19" y="-28" width="38" height="8" rx="4" fill="#00000014"/>' +
+        '<circle cx="0" cy="-14" r="9.4" fill="#5a6a72"/><circle cx="0" cy="-14" r="5.6" fill="#a9cfe0"/>' +
+        '<circle cx="-2" cy="-16" r="2" fill="#ffffff"/>' +
+        '<rect x="9" y="-33" width="8" height="5" rx="2" fill="#8a9aa2"/>' +
+        '<circle cx="-13" cy="-23" r="2.4" fill="#ffd970"/>';
+    },
+    easel: function(rand,c){
+      return '<path d="M-14 2 L-4 -38 M14 2 L4 -38 M0 2 L0 -20" stroke="#b08256" stroke-width="4" stroke-linecap="round"/>' +
+        '<rect x="-19" y="-46" width="38" height="30" rx="2" fill="#ffffff"/>' +
+        '<circle cx="9" cy="-38" r="4.6" fill="#ffd970"/>' +
+        '<polygon points="-16,-19 -5,-32 3,-24 9,-30 16,-19" fill="' + c + '"/>';
+    },
+    radio: function(rand,c){
+      return shadow(20) +
+        '<path d="M12 -30 L30 -52" stroke="#8a9aa2" stroke-width="3" stroke-linecap="round"/>' +
+        '<circle cx="30" cy="-52" r="3" fill="#8a9aa2"/>' +
+        '<rect x="-20" y="-32" width="40" height="30" rx="6" fill="' + c + '"/>' +
+        '<circle cx="-9" cy="-17" r="8" fill="#0000001c"/><circle cx="-9" cy="-17" r="4.4" fill="#ffffff" opacity=".55"/>' +
+        '<rect x="3" y="-27" width="13" height="7" rx="2" fill="#fdf8ec"/>' +
+        '<circle cx="7" cy="-12" r="3.2" fill="#fdf8ec"/><circle cx="14" cy="-12" r="3.2" fill="#fdf8ec"/>';
+    },
+    globe: function(rand,c){
+      return '<path d="M-12 0 L12 0" stroke="#96754f" stroke-width="5" stroke-linecap="round"/>' +
+        '<path d="M0 0 L0 -8" stroke="#96754f" stroke-width="4"/>' +
+        '<circle cx="0" cy="-26" r="18" fill="#a9cfe0"/>' +
+        '<path d="M-13 -32 q7 -6 12 0 q-2 7 -9 6 q-6 -2 -3 -6Z M4 -20 q8 -3 11 3 q-3 6 -10 4 q-5 -3 -1 -7Z" fill="' + c + '"/>' +
+        '<ellipse cx="0" cy="-26" rx="18" ry="7" fill="none" stroke="#ffffff" stroke-width="1.8" opacity=".6"/>';
+    },
+    telescope: function(rand,c){
+      return '<path d="M-4 -20 L-16 1 M2 -20 L4 1 M6 -20 L18 1" stroke="#8a9aa2" stroke-width="3.6" stroke-linecap="round"/>' +
+        '<g transform="rotate(-32)"><rect x="-6" y="-46" width="13" height="34" rx="5" fill="' + c + '"/>' +
+        '<rect x="-7.4" y="-50" width="15.8" height="7" rx="3" fill="#8a9aa2"/>' +
+        '<rect x="-3" y="-14" width="7" height="7" rx="2" fill="#5a6a72"/></g>';
+    },
+    paints: function(rand,c){
+      var h = '<ellipse cx="2" cy="-6" rx="19" ry="9" fill="#e8d3ae"/>';
+      [["#e07a5f",-8],["#7cc3d8",2],["#a5d18d",11],[c,5]].forEach(function(p,i){
+        h += '<circle cx="' + p[1] + '" cy="' + (-9+(i%2)*5) + '" r="3.6" fill="' + p[0] + '"/>';
+      });
+      h += '<g transform="rotate(38)"><rect x="-2.4" y="-38" width="4.8" height="24" rx="2.4" fill="#cfa878"/>' +
+           '<path d="M-3.4 -38 L3.4 -38 L0 -47Z" fill="' + c + '"/></g>';
+      return h;
+    },
+    crystal: function(rand,c){
+      return shadow(16) +
+        '<polygon points="-6,0 -10,-26 0,-42 8,-24 6,0" fill="' + c + '" opacity=".85"/>' +
+        '<polygon points="0,-42 8,-24 6,0 0,0" fill="#ffffff" opacity=".4"/>' +
+        '<polygon points="8,0 12,-18 20,-8 16,0" fill="' + c + '" opacity=".6"/>' +
+        '<polygon points="-16,0 -13,-13 -6,-6 -6,0" fill="' + c + '" opacity=".55"/>';
+    },
+    hourglass: function(rand,c){
+      return '<rect x="-13" y="-42" width="26" height="5" rx="2.5" fill="#b08256"/>' +
+        '<rect x="-13" y="-4" width="26" height="5" rx="2.5" fill="#b08256"/>' +
+        '<path d="M-9 -37 L9 -37 L2.4 -21 L9 -5 L-9 -5 L-2.4 -21Z" fill="#e3f0f2" opacity=".85"/>' +
+        '<polygon points="-6,-34 6,-34 0,-23" fill="' + c + '"/>' +
+        '<polygon points="-6,-6 6,-6 0,-15" fill="' + c + '"/>';
+    },
+    bell: function(rand,c){
+      return shadow(14) +
+        '<circle cx="0" cy="-36" r="4.6" fill="#b5906a"/>' +
+        '<path d="M-13 -4 Q-13 -30 0 -32 Q13 -30 13 -4 Q0 1 -13 -4Z" fill="' + c + '"/>' +
+        '<ellipse cx="-4.6" cy="-20" rx="3.4" ry="7" fill="#ffffff" opacity=".55"/>' +
+        '<circle cx="0" cy="-1" r="3.6" fill="#b5906a"/>';
+    },
+    crane: function(rand,c){
+      return '<polygon points="-22,-6 0,-16 4,-4" fill="#ffffff"/>' +
+        '<polygon points="22,-20 2,-14 6,-4" fill="' + c + '" opacity=".7"/>' +
+        '<polygon points="-4,-14 6,-30 10,-13" fill="#ffffff"/>' +
+        '<polygon points="10,-13 22,-16 12,-9" fill="#f2e3c2"/>' +
+        '<path d="M-22 -6 L-28 -13" stroke="#d9c9a8" stroke-width="2.6" stroke-linecap="round"/>';
+    },
+    dice: function(rand,c){
+      var h = '<g transform="rotate(-8)"><rect x="-16" y="-28" width="27" height="27" rx="6" fill="#ffffff" stroke="#dde4e7" stroke-width="2"/>';
+      [[-8,-20],[3,-20],[-2.5,-14.5],[-8,-9],[3,-9]].forEach(function(p){
+        h += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2.8" fill="' + c + '"/>';
+      });
+      return h + '</g><g transform="translate(15 -4) rotate(12)"><rect x="-9" y="-15" width="18" height="18" rx="4.4" fill="#ffffff" stroke="#dde4e7" stroke-width="2"/>' +
+        '<circle cx="-3.4" cy="-9.4" r="2.1" fill="#33414e"/><circle cx="3.4" cy="-2.6" r="2.1" fill="#33414e"/></g>';
+    },
+    keyring: function(rand,c,meta){
+      return '<circle cx="0" cy="12" r="10" fill="none" stroke="#b9c6cc" stroke-width="3.4"/>' +
+        '<g transform="rotate(-14)"><circle cx="-5" cy="28" r="4.6" fill="none" stroke="' + c + '" stroke-width="3.2"/>' +
+        '<path d="M-5 32 L-5 46 M-5 42 L1 42 M-5 46 L0 46" stroke="' + c + '" stroke-width="3.2" stroke-linecap="round"/></g>' +
+        '<g transform="rotate(13)"><circle cx="6" cy="27" r="4" fill="none" stroke="#b5906a" stroke-width="3"/>' +
+        '<path d="M6 31 L6 43 M6 39 L11 39" stroke="#b5906a" stroke-width="3" stroke-linecap="round"/></g>';
+    }
+  };
+
+  /* variant -> spot types it can sit on; repeats weight the choice */
+  var VARIANTS = {
+    nature:   [["plant","floor"],["plant","floor"],["vase","table"],["stone","floor"],
+               ["sprout","table"],["hanging","wall"],["mushroom","floor"],["vase","table"],
+               ["bonsai","table"],["fishbowl","table"],["wateringcan","floor"],["wreath","wall"],
+               ["terrarium","table"],["birdhouse","wall"],["bonsai","floor"],["terrarium","floor"]],
+    food:     [["mug","table"],["mug","table"],["fruit","floor"],["bread","table"],
+               ["teapot","floor"],["cake","table"],["jar","table"],["donut","table"],
+               ["icecream","table"],["bento","floor"],["milk","table"],["kettle","floor"],
+               ["pancake","table"],["fruit","table"]],
+    movement: [["shoes","floor"],["map","wall"],["postcard","wall"],["bag","floor"],
+               ["pinwheel","floor"],["compass","table"],["shoes","floor"],["skateboard","floor"],
+               ["kite","wall"],["balloon","floor"],["umbrella","floor"],["train","floor"],
+               ["boat","table"],["backpack","floor"]],
+    feelings: [["poster","wall"],["poster","wall"],["cushion","floor"],["candle","table"],
+               ["photo","wall"],["orb","wall"],["plush","floor"],["letter","table"],
+               ["musicbox","table"],["mirror","wall"],["dreamcatcher","wall"],["ribbon","table"],
+               ["heart","table"],["cushion","floor"]],
+    making:   [["books","table"],["books","table"],["pencils","table"],["toolbox","floor"],
+               ["notebook","table"],["yarn","floor"],["clock","wall"],["guitar","floor"],
+               ["camera","table"],["easel","floor"],["radio","table"],["globe","table"],
+               ["telescope","floor"],["paints","table"]],
+    other:    [["whiteflower","table"],["marble","table"],["starcharm","wall"],["shell","floor"],
+               ["crystal","table"],["hourglass","table"],["bell","table"],["crane","table"],
+               ["dice","table"],["keyring","wall"],["marble","floor"],["crystal","floor"]]
+  };
+  /* spot type -> concrete places it may use */
+  var SPOT_TYPES = {
+    floor:["floor","terrace"],
+    table:["floor","desk","sill","side"],
+    wall:["wallL","wallR"]
+  };
+
+  /* ---------- places an item can go ---------- */
+  function buildSpots(){
+    var spots = [];
+    function add(type,x,y,scale,min,side){
+      spots.push({ type:type, x:x, y:y, scale:scale, min:min||0, side:side });
+    }
+    /* floor: in front of the sofa, around the rug, front strip */
+    [[430,652],[500,668],[360,668],[275,625],[300,705],[520,705],
+     [640,695],[415,580],[655,640]
+     ].forEach(function(p){ add("floor", p[0], p[1], .85, 0); });
+    /* window sills, both walls */
+    [[218,392],[110,442],[682,388],[790,438]].forEach(function(p){ add("sill", p[0], p[1], .5, 0); });
+    /* walls, clear of the windows */
+    [[330,215],[345,305],[120,520]
+     ].forEach(function(p){ add("wallL", p[0], p[1], .85, 0, "L"); });
+    [[510,165],[560,225],[605,290]].forEach(function(p){ add("wallR", p[0], p[1], .85, 0, "R"); });
+    /* desk top (6) */
+    [[715,518],[772,545]].forEach(function(p){ add("desk", p[0], p[1], .55, 6); });
+    /* reading side table (25) */
+    add("side", 264, 600, .5, 25);
+    /* terrace deck (40) */
+    [[180,682],[335,750],[438,792]].forEach(function(p){ add("terrace", p[0], p[1], .8, 40); });
+    return spots;
+  }
+  var SPOTS = buildSpots();
+
+  /* ---------- fit the building to the screen ----------
+     The view starts close on the first room and pulls back as the
+     building grows; the rect is expanded to the screen's aspect so
+     the bright background always fills the frame. */
+  function mapX(x){ return x; }
+  function mapY(y){ return y; }
+  var currentRect = null, rectAnim = null;
+  function baseRect(total){
+    if (total >= 40) return [10, 25, 880, 835, 1, 450];
+    return [15, 30, 870, 805, 1, 450];
+  }
+  function fitRoom(total, instant){
+    var wrap = document.getElementById("roomWrap");
+    var W = wrap.clientWidth, H = wrap.clientHeight;
+    if (!W || !H) return;
+    var A = W / H, base = baseRect(total || 0), r = base.slice(0, 4);
+    if (r[2] / r[3] < A){
+      var w = r[3] * A; r[0] -= (w - r[2]) / 2; r[2] = w;
+    } else {
+      var minW = r[2] * base[4];
+      var cw = Math.max(minW, r[3] * A);
+      r[0] = (base[5] || (r[0] + r[2] / 2)) - cw / 2; r[2] = cw;
+      var h = r[2] / A; r[1] -= (h - r[3]) * .82; r[3] = h;
+    }
+    var svg = document.getElementById("roomSvg");
+    function apply(rect){
+      svg.setAttribute("viewBox", rect.map(function(n){ return f1(n); }).join(" "));
+    }
+    if (!currentRect || instant || window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+      currentRect = r; apply(r); return;
+    }
+    var from = currentRect.slice(), to = r, start = null;
+    if (rectAnim) cancelAnimationFrame(rectAnim);
+    function step(ts){
+      if (!start) start = ts;
+      var t = Math.min(1, (ts - start) / 750);
+      var e = 1 - Math.pow(1 - t, 3);
+      currentRect = from.map(function(v, i){ return v + (to[i] - v) * e; });
+      apply(currentRect);
+      if (t < 1) rectAnim = requestAnimationFrame(step);
+    }
+    rectAnim = requestAnimationFrame(step);
+  }
+
+  /* ---------- render ---------- */
+  function renderRoom(newIndex, builtId){
+    var counts = { nature:0, food:0, movement:0, feelings:0, making:0, other:0 };
+    memos.forEach(function(m){ counts[KINDS[m.kind] ? m.kind : "other"]++; });
+    var dominant = "other", best = -1;
+    Object.keys(KINDS).forEach(function(k){
+      if (k !== "other" && counts[k] > best){ best = counts[k]; dominant = k; }
+    });
+    var tint = memos.length ? KINDS[dominant].color : "#8fb8ad";
+    var total = memos.length;
+
+    fitRoom(total);
+    document.getElementById("built").innerHTML = building(tint, total, builtId);
+
+    /* one small item per memo; kind picks the genre, the memo's own
+       hash picks the variant, color and place — same memo, same item.
+       Places unlock with the stage that existed when the memo sank,
+       so items never move as the room grows. */
+    var occupied = {}, items = [], newPos = null;
+    var limit = Math.min(memos.length, MAX_RENDERED);
+    for (var i=0;i<limit;i++){
+      var memo = memos[i];
+      var kind = KINDS[memo.kind] ? memo.kind : "other";
+      var seed = hashStr(memo.date + "|" + memo.text);
+      var rand = rng(seed);
+      var variant = VARIANTS[kind][Math.floor(rand()*VARIANTS[kind].length)];
+      var color = pick(rand, PALETTES[kind]);
+      var allowedTypes = SPOT_TYPES[variant[1]];
+      var allowed = [];
+      for (var s=0;s<SPOTS.length;s++){
+        if (allowedTypes.indexOf(SPOTS[s].type) !== -1 && SPOTS[s].min <= i+1) allowed.push(s);
+      }
+      var start = allowed.length ? (seed >>> 8) % allowed.length : 0;
+      var chosen = -1, layer = 0;
+      for (var probe=0; probe<allowed.length; probe++){
+        var idx = allowed[(start+probe) % allowed.length];
+        if (!occupied[idx]){ chosen = idx; break; }
+      }
+      if (chosen === -1 && allowed.length){
+        chosen = allowed[start];
+        layer = 1 + (occupied[chosen] || 1);
+      }
+      if (chosen === -1) continue;
+      occupied[chosen] = (occupied[chosen] || 0) + 1;
+      var spot = SPOTS[chosen];
+      var jx = (rand()-.5)*10 + (layer ? ((layer%3)-1)*16 : 0);
+      var jy = (rand()-.5)*6 + (layer ? Math.floor(layer/3)*10 - (layer%2)*5 : 0);
+      var x = spot.x + jx, y = spot.y + jy;
+      var scale = spot.scale * (.9 + rand()*.22) * (layer ? Math.max(.66, 1-layer*.1) : 1);
+      if (total > 70) scale *= .92;
+      var meta = { side: spot.side || "R" };
+      var isWall = spot.type === "wallL" || spot.type === "wallR";
+      var inner = DRAW[variant[0]](rand, color, meta);
+      items.push({
+        depth: y - (isWall ? 200 : 0),
+        svg: '<g transform="translate(' + f1(mapX(x)) + ' ' + f1(mapY(y)) + ') scale(' + f1(scale*100)/100 + ')">' +
+             (i === newIndex ? '<g class="obj-new">' + inner + '</g>' : inner) + '</g>'
+      });
+      if (i === newIndex) newPos = { x:x, y:y };
+    }
+    items.sort(function(a,b){ return a.depth - b.depth; });
+    document.getElementById("objects").innerHTML = items.map(function(it){ return it.svg; }).join("");
+
+    if (newPos){
+      document.getElementById("ripples").innerHTML =
+        '<ellipse class="ripple-ring" cx="' + f1(mapX(newPos.x)) + '" cy="' + f1(mapY(newPos.y)-8) +
+        '" rx="28" ry="12" fill="none" stroke="#ffffff" stroke-width="3.5"/>';
+      setTimeout(function(){ document.getElementById("ripples").innerHTML = ""; }, 2200);
+    }
+
+    document.getElementById("totalCount").textContent = total;
+    var kh = "";
+    Object.keys(KINDS).forEach(function(kind){
+      if (counts[kind] > 0){
+        kh += '<span><i class="dot" style="background:' + KINDS[kind].color + '"></i>' +
+              KINDS[kind].label + ' ' + counts[kind] + '</span>';
+      }
+    });
+    document.getElementById("kindCounts").innerHTML = kh;
+  }
+
+  /* ---------- sinking ---------- */
+  var form = document.getElementById("memoForm");
+  var input = document.getElementById("memoInput");
+  var wrapEl = document.getElementById("roomWrap");
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function showToast(text){
+    var toast = document.createElement("div");
+    toast.className = "toast";
+    toast.textContent = text;
+    wrapEl.appendChild(toast);
+    if (!reduced){
+      toast.animate([
+        { opacity:0, transform:"translateX(-50%) translateY(8px)" },
+        { opacity:1, transform:"translateX(-50%) translateY(0)", offset:.18 },
+        { opacity:1, transform:"translateX(-50%) translateY(0)", offset:.82 },
+        { opacity:0, transform:"translateX(-50%) translateY(-6px)" }
+      ], { duration:2800, easing:"ease-out" });
+    }
+    setTimeout(function(){ if (toast.parentNode) toast.remove(); }, 2900);
+  }
+
+  input.addEventListener("keydown", function(ev){
+    if (ev.key === "Enter" && !ev.shiftKey && !ev.isComposing){
+      ev.preventDefault();
+      if (form.requestSubmit) form.requestSubmit();
+      else form.dispatchEvent(new Event("submit", { cancelable:true }));
+    }
+  });
+  form.addEventListener("submit", function(ev){
+    ev.preventDefault();
     var text = input.value.trim();
-    if (!text) { input.focus(); return; }
-
-    var pendingBefore = pendingItems().length;
-    var kind = classify(text);
-    state.memos.push({
-      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
-      text: text,
-      ts: Date.now(),
-      kind: kind.id
-    });
-    state.total += 1;
-    state.scenery[kind.id] = (state.scenery[kind.id] || 0) + 1;
+    if (!text) return;
     input.value = "";
-    save();
-
-    doHop();
-    if (pendingItems().length > pendingBefore) {
-      say("ほうしゅう、とどいた！");
-    } else if (kind.say) {
-      say(kind.say);
-    } else {
-      say(WORDS[Math.floor(Math.random() * WORDS.length)]);
+    if (!reduced){
+      var chip = document.createElement("div");
+      chip.className = "sink-chip";
+      chip.textContent = text;
+      wrapEl.appendChild(chip);
+      var anim = chip.animate([
+        { transform:"translate(-50%,0) scale(1)", opacity:1, filter:"blur(0px)" },
+        { transform:"translate(-50%,46px) scale(.97)", opacity:.92, filter:"blur(0px)", offset:.45 },
+        { transform:"translate(-50%,118px) scale(.9)", opacity:0, filter:"blur(4px)" }
+      ], { duration:950, easing:"cubic-bezier(.4,.0,.6,1)" });
+      anim.onfinish = function(){ chip.remove(); };
+      setTimeout(function(){ if (chip.parentNode) chip.remove(); }, 1400);
     }
-    renderAll(null, kind.id);
+    var before = memos.length;
+    memos.push({ date:new Date().toISOString(), text:text, kind:detectKind(text) });
+    save();
+    var builtStage = null;
+    STAGES.forEach(function(st){
+      if (before < st.n && memos.length >= st.n) builtStage = st;
+    });
+    renderRoom(memos.length - 1, builtStage ? builtStage.id : null);
+    if (builtStage) showToast("増築：" + builtStage.label + "が来た");
     input.focus();
   });
 
-  // ----- JSON export / import (date + text, plus kind) -----
-  var jsonStatus = document.getElementById("json-status");
-  var jsonFile = document.getElementById("json-file");
 
-  function memoJson() {
-    var memos = state.memos.slice()
-      .sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); })
-      .map(function (memo) {
-        var entry = { date: new Date(memo.ts).toISOString(), text: memo.text };
-        if (memo.kind) entry.kind = memo.kind;
-        return entry;
-      });
-    return JSON.stringify({
-      app: "idea-memo-star",
-      exportedAt: new Date().toISOString(),
-      memos: memos
-    }, null, 2);
+  /* ---------- room as a PNG, for sharing ---------- */
+  function roomPngBlob(done){
+    var svg = document.getElementById("roomSvg");
+    var clone = svg.cloneNode(true);
+    var vb = (svg.getAttribute("viewBox") || "0 0 800 680").split(/\s+/).map(Number);
+    clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    clone.setAttribute("width", Math.round(vb[2] * 2));
+    clone.setAttribute("height", Math.round(vb[3] * 2));
+    var xml = new XMLSerializer().serializeToString(clone);
+    var url = URL.createObjectURL(new Blob([xml], { type:"image/svg+xml;charset=utf-8" }));
+    var img = new Image();
+    img.onload = function(){
+      var size = 1440;
+      var canvas = document.createElement("canvas");
+      canvas.width = size; canvas.height = size;
+      var ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#f4f2ee";
+      ctx.fillRect(0, 0, size, size);
+      var scale = Math.min(1320 / vb[2], 1160 / vb[3]);
+      var w = vb[2] * scale, h = vb[3] * scale;
+      ctx.drawImage(img, (size - w) / 2, 96 + (1160 - h) / 2, w, h);
+      URL.revokeObjectURL(url);
+      ctx.fillStyle = "#33414e";
+      ctx.font = "700 46px 'Noto Sans JP','Hiragino Sans',sans-serif";
+      ctx.fillText("InsideRoom", 64, 84);
+      ctx.fillStyle = "#7d8b96";
+      ctx.font = "400 30px 'Noto Sans JP','Hiragino Sans',sans-serif";
+      ctx.fillText("沈んだメモ " + memos.length, 64, 132);
+      var d = new Date();
+      var date = d.getFullYear() + "." + (d.getMonth()+1) + "." + d.getDate();
+      ctx.textAlign = "right";
+      ctx.fillText(date, size - 64, size - 56);
+      canvas.toBlob(function(blob){ done(blob); }, "image/png");
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); done(null); };
+    img.src = url;
   }
-  function jsonSay(text) { jsonStatus.textContent = text; }
-  function noMemosYet() {
-    if (state.memos.length > 0) return false;
-    jsonSay("まだメモがないよ。あげてから持ち出せるよ。");
-    return true;
-  }
+  document.getElementById("pngCopyBtn").addEventListener("click", function(){
+    if (!navigator.clipboard || !window.ClipboardItem){
+      showToast("この環境ではコピーできません");
+      return;
+    }
+    roomPngBlob(function(blob){
+      if (!blob){ showToast("画像を作れませんでした"); return; }
+      navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]).then(
+        function(){ showToast("部屋の画像をコピーしました"); },
+        function(){ showToast("コピーできませんでした"); }
+      );
+    });
+  });
 
-  document.getElementById("json-download").addEventListener("click", function () {
-    if (noMemosYet()) return;
-    var now = new Date();
-    var pad = function (n) { return (n < 10 ? "0" : "") + n; };
-    var name = "idea-memo-" + now.getFullYear() + "-" + pad(now.getMonth() + 1) +
-               "-" + pad(now.getDate()) + ".json";
-    var blob = new Blob([memoJson()], { type: "application/json" });
+  /* ---------- JSON: dig the memos back up ---------- */
+  var statusEl = document.getElementById("status");
+  function setStatus(msg){ statusEl.textContent = msg; }
+  function exportData(){
+    return memos.map(function(m){
+      return { date:m.date, text:m.text, kind:KINDS[m.kind] ? m.kind : "other" };
+    });
+  }
+  document.getElementById("downloadBtn").addEventListener("click", function(){
+    var blob = new Blob([JSON.stringify(exportData(), null, 2)], { type:"application/json" });
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
+    var d = new Date();
     a.href = url;
-    a.download = name;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-    jsonSay(state.memos.length + "このメモをJSONでダウンロードしたよ。");
+    a.download = "inside-room-" + d.getFullYear() + "-" +
+      String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0") + ".json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 800);
+    setStatus(memos.length + "件を書き出しました。");
   });
-
-  document.getElementById("json-copy").addEventListener("click", function () {
-    if (noMemosYet()) return;
-    var text = memoJson();
-    function done() { jsonSay(state.memos.length + "このメモをJSONでコピーしたよ。"); }
-    function fallback() {
+  document.getElementById("copyBtn").addEventListener("click", function(){
+    var text = JSON.stringify(exportData(), null, 2);
+    function done(){ setStatus(memos.length + "件をコピーしました。"); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+    } else fallback();
+    function fallback(){
       var ta = document.createElement("textarea");
-      ta.value = text;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      var ok = false;
-      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); done(); }
+      catch(e){ setStatus("コピーできませんでした。ダウンロードを使ってください。"); }
       ta.remove();
-      if (ok) done();
-      else jsonSay("コピーできなかったよ。ダウンロードの方を使ってみて。");
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done, fallback);
-    } else {
-      fallback();
     }
   });
-
-  document.getElementById("json-import").addEventListener("click", function () {
-    jsonFile.click();
-  });
-  jsonFile.addEventListener("change", function () {
-    var file = jsonFile.files && jsonFile.files[0];
-    jsonFile.value = "";
+  document.getElementById("importFile").addEventListener("change", function(ev){
+    var file = ev.target.files && ev.target.files[0];
+    ev.target.value = "";
     if (!file) return;
     var reader = new FileReader();
-    reader.onerror = function () { jsonSay("ファイルを読めなかったよ。"); };
-    reader.onload = function () {
-      var data;
-      try { data = JSON.parse(String(reader.result)); }
-      catch (e) { jsonSay("JSONとして読めなかったよ。"); return; }
-      var list = Array.isArray(data) ? data
-               : (data && Array.isArray(data.memos) ? data.memos : null);
-      if (!list) { jsonSay("メモのJSONが見つからなかったよ。"); return; }
-
-      var seen = {};
-      state.memos.forEach(function (m) { seen[(m.ts || 0) + "\n" + m.text] = true; });
-      var added = 0, skipped = 0;
-      list.forEach(function (entry) {
-        if (!entry || typeof entry !== "object") { skipped += 1; return; }
-        var text = typeof entry.text === "string" ? entry.text.trim()
-                 : (typeof entry.content === "string" ? entry.content.trim() : "");
-        var ts = typeof entry.ts === "number" ? entry.ts
-               : Date.parse(String(entry.date || "").replace(/\//g, "-"));
-        if (!text || !isFinite(ts)) { skipped += 1; return; }
-        var key = ts + "\n" + text;
-        if (seen[key]) { skipped += 1; return; }
-        seen[key] = true;
-        var kindId = kindById(entry.kind).id === entry.kind ? entry.kind
-                   : classify(text).id;
-        state.memos.push({
-          id: ts.toString(36) + Math.random().toString(36).slice(2, 7),
-          text: text.slice(0, 200),
-          ts: ts,
-          kind: kindId
+    reader.onload = function(){
+      try{
+        var data = JSON.parse(String(reader.result));
+        var list = Array.isArray(data) ? data : (data && Array.isArray(data.memos) ? data.memos : null);
+        if (!list) throw new Error("format");
+        var seenKeys = {};
+        memos.forEach(function(m){ seenKeys[m.date + "|" + m.text] = true; });
+        var added = 0;
+        list.forEach(function(m){
+          if (!m || typeof m.text !== "string" || !m.text.trim()) return;
+          var date = typeof m.date === "string" && m.date ? m.date : new Date().toISOString();
+          var key = date + "|" + m.text.trim();
+          if (seenKeys[key]) return;
+          seenKeys[key] = true;
+          memos.push({
+            date: date, text: m.text.trim(),
+            kind: KINDS[m.kind] ? m.kind : detectKind(m.text)
+          });
+          added++;
         });
-        state.total += 1;
-        state.scenery[kindId] = (state.scenery[kindId] || 0) + 1;
-        added += 1;
-      });
-      if (added > 0) {
-        state.memos.sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); });
-        save();
-        renderAll();
-        doHop();
-        say("メモ、うけとった！");
+        memos.sort(function(a,b){ return String(a.date) < String(b.date) ? -1 : 1; });
+        save(); renderRoom();
+        setStatus(added ? added + "件が部屋に沈みました。" : "新しいメモはありませんでした。");
+      }catch(e){
+        setStatus("読み込めませんでした。JSONの形を確認してください。");
       }
-      jsonSay(added > 0
-        ? added + "このメモを読み込んだよ" +
-          (skipped > 0 ? "（" + skipped + "こは重複などで飛ばしたよ）" : "。")
-        : "新しいメモはなかったよ（" + skipped + "こは重複などで飛ばしたよ）。");
     };
     reader.readAsText(file);
   });
 
-  save();
-  renderName();
-  renderAll();
-  applyTimeOfDay();
-  window.setInterval(applyTimeOfDay, 60000);
+  var clearBtn = document.getElementById("clearBtn");
+  var clearArmed = false, clearTimer = null;
+  clearBtn.addEventListener("click", function(){
+    if (!clearArmed){
+      clearArmed = true;
+      clearBtn.textContent = "ほんとうに消す";
+      setStatus("部屋と、沈んだメモがすべて消えます。もう一度押すと消えます。");
+      clearTimer = setTimeout(function(){
+        clearArmed = false; clearBtn.textContent = "部屋をまっさらに";
+      }, 4000);
+      return;
+    }
+    clearTimeout(clearTimer);
+    clearArmed = false;
+    clearBtn.textContent = "部屋をまっさらに";
+    memos = []; save(); renderRoom();
+    setStatus("部屋がまっさらになりました。");
+  });
+
+  fitRoom(memos.length, true);
+  renderRoom();
+  var resizeTimer = null;
+  window.addEventListener("resize", function(){
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function(){ fitRoom(memos.length, true); renderRoom(); }, 150);
+  });
 })();
 </script>
 </body>
