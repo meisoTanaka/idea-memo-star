@@ -129,6 +129,9 @@
     .json-box{left:0; right:0; width:100%}
   }
 
+  .drag-item{cursor:grab; touch-action:none; outline:none}
+  .drag-item.dragging{cursor:grabbing}
+  .drag-item:hover,.drag-item:focus-visible{filter:drop-shadow(0 3px 5px rgba(51,80,94,.35))}
   .hoshi{animation:bob 5.5s ease-in-out infinite; transform-box:fill-box; transform-origin:center}
   .hoshi .glow{animation:pulse 3.6s ease-in-out infinite; transform-box:fill-box; transform-origin:center}
   .meister-bob{animation:meisterBob 3.2s ease-in-out infinite}
@@ -157,7 +160,7 @@
 <body>
   <div class="room-wrap" id="roomWrap">
     <svg class="room" id="roomSvg" viewBox="15 30 870 805" preserveAspectRatio="xMidYMid meet" role="img"
-         aria-label="天井の高い淡い青い壁の広い部屋。左右の壁に窓があり、白いシーツのベッドにメイスターが座っています。ほしが小さく光っています。メモが増えるたびに小物と家具が増えていきます">
+         aria-label="天井の高い淡い青い壁の広い部屋。左右の壁に窓があり、白いシーツのベッドにメイスターが座っています。右の壁に棚と机があり、ほしが小さく光っています。メモ5つごとに小物がひとつ増え、小物はドラッグで動かせます">
       <defs>
         <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stop-color="#faf8f4"/><stop offset="1" stop-color="#eceee9"/>
@@ -169,7 +172,6 @@
         <radialGradient id="lampGrad"><stop offset="0" stop-color="#ffd970" stop-opacity=".55"/><stop offset="1" stop-color="#ffd970" stop-opacity="0"/></radialGradient>
         <clipPath id="winClipL1"><polygon points="254,265.8 182,298.9 182,407.7 254,374.6"/></clipPath>
         <clipPath id="winClipL2"><polygon points="146,315.4 74,348.6 74,457.4 146,424.2"/></clipPath>
-        <clipPath id="winClip1"><polygon points="646,265.8 718,298.9 718,407.7 646,374.6"/></clipPath>
         <clipPath id="winClip2"><polygon points="754,315.4 826,348.6 826,457.4 754,424.2"/></clipPath>
         <linearGradient id="meisterGrad" x1="0.2" y1="1" x2="0.85" y2="0">
           <stop offset="0" stop-color="#FFE6CC"/>
@@ -336,6 +338,7 @@
   function save(){
     try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(memos)); }catch(e){}
   }
+  /* dragged item positions, keyed by the item's 5-memo group */
   /* Migration from the previous public app (key idea-memo-star-v1):
      copy its memos in, merging and deduping by date+text.
      The old key is never modified or deleted. */
@@ -365,11 +368,29 @@
     }
   }catch(e){}
 
+  var POS_KEY = STORAGE_KEY + "-item-pos";
+  var itemPos = {};
+  try{
+    var rawPos = localStorage.getItem(POS_KEY);
+    if (rawPos){
+      var parsedPos = JSON.parse(rawPos);
+      if (parsedPos && typeof parsedPos === "object"){
+        Object.keys(parsedPos).forEach(function(k){
+          var p = parsedPos[k];
+          if (p && isFinite(p.x) && isFinite(p.y)) itemPos[k] = { x:p.x, y:p.y };
+        });
+      }
+    }
+  }catch(e){ itemPos = {}; }
+  function saveItemPos(){
+    try{ localStorage.setItem(POS_KEY, JSON.stringify(itemPos)); }catch(e){}
+  }
+
   /* ---------- expansion stages ---------- */
   var STAGES = [
     { n:3,  id:"ruglamp",  label:"ラグとランプ" },
     { n:10, id:"sofa",     label:"ソファ" },
-    { n:15, id:"arch",     label:"窓辺のグリーン" },
+    { n:15, id:"arch",     label:"グリーン" },
     { n:25, id:"second",   label:"読書コーナー" },
     { n:40, id:"terrace",  label:"テラス" },
     { n:60, id:"garland",  label:"ライトのガーランド" }
@@ -387,11 +408,14 @@
   function polyP(list, fill, extra){ return poly(pts(list), fill, extra); }
 
   /* ---------- the room: one wide, flat floor, high ceiling ----------
-     Pale blue walls, light wood floor, 4-pane windows on both the
-     left and right walls, white-sheet bed along the left wall.
-     No stairs, no loft, no bookshelf. Memos add furnishings on the
-     same floor: rug/lamp, sofa, window greens, a reading
-     corner, a terrace edge, garland lights. */
+     Pale blue walls, light wood floor, 4-pane windows on the
+     left wall and one on the right wall above the desk,
+     white-sheet bed along the left wall. No stairs, no loft.
+     An empty shelf unit and a desk stand along the right wall
+     from the start, the shelf clear of the bed. Memos add
+     furnishings on the same floor: rug/lamp, sofa, a plant on
+     top of the shelf, a reading corner, a terrace edge,
+     garland lights. */
   var INK = "#b9cdd8", WOOD = "#f0dcbc", WOOD2 = "#e6c99e";
   function rect(x,y,w,h,fill,rx,extra){
     return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (rx||0) +
@@ -442,11 +466,12 @@
     return out + '</g>';
   }
 
-  /* 4-pane windows on both walls: two left, two right */
+  /* 4-pane windows: two on the left wall (the single sun is in one
+     of them), one on the right wall above the desk — the stretch of
+     right wall where the shelf stands has no window */
   var WINDOWS = [
     { side:"L", a0:.98, a1:1.34, clip:"winClipL1", sun:true },
     { side:"L", a0:1.52, a1:1.88, clip:"winClipL2" },
-    { side:"R", a0:.98, a1:1.34, clip:"winClip1" },
     { side:"R", a0:1.52, a1:1.88, clip:"winClip2" }
   ];
   function wallPt(side, a, t){
@@ -520,15 +545,79 @@
     return h;
   }
 
+  /* empty shelf unit against the right wall, clear of the bed
+     (bed ends at u=.62, shelf starts at u=.93) and clear of the
+     desk (starts at u=1.36). Three wide open rows, nothing on
+     them: light flat boards with a clear front edge, so earned
+     items can be placed on any row. */
+  function shelfUnit(tint){
+    var u0 = .93, u1 = 1.31, vb = .04, vf = .34, top = 164, cap = 174;
+    var h = "";
+    /* back panel and inner left side, kept pale so the empty
+       rows read as open space */
+    h += polyP([P(u0,vb,8),P(u1,vb,8),P(u1,vb,top),P(u0,vb,top)], "#f6ecd6");
+    h += polyP([P(u0,vf,8),P(u0,vb,8),P(u0,vb,top),P(u0,vf,top)], "#e7d3ab");
+    /* soft shadow each board casts on the back panel */
+    [60,112,top].forEach(function(bh){
+      h += polyP([P(u0,vb,bh-11),P(u1,vb,bh-11),P(u1,vb,bh),P(u0,vb,bh)],
+                 "#8a6f4d", ' opacity=".10"');
+    });
+    /* the flat boards themselves: pale top surface you can put
+       things on, with a slightly deeper front edge */
+    [8,60,112].forEach(function(bh){
+      h += polyP([P(u0,vb,bh),P(u1,vb,bh),P(u1,vf,bh),P(u0,vf,bh)], "#f2dcb2");
+      h += polyP([P(u0,vf,bh-7),P(u1,vf,bh-7),P(u1,vf,bh),P(u0,vf,bh)], "#d9b98c");
+    });
+    var frame = "#d9b98c";
+    h += polyP([P(u0-.04,vf,0),P(u0,vf,0),P(u0,vf,top),P(u0-.04,vf,top)], frame);
+    h += polyP([P(u1,vf,0),P(u1+.04,vf,0),P(u1+.04,vf,top),P(u1,vf,top)], frame);
+    h += polyP([P(u0-.04,vf,0),P(u1+.04,vf,0),P(u1+.04,vf,8),P(u0-.04,vf,8)], frame);
+    h += polyP([P(u0-.04,vf,top),P(u1+.04,vf,top),P(u1+.04,vf,cap),P(u0-.04,vf,cap)], frame);
+    h += polyP([P(u1+.04,vf,0),P(u1+.04,vb,0),P(u1+.04,vb,cap),P(u1+.04,vf,cap)], "#cda87a");
+    h += polyP([P(u0-.04,vf,cap),P(u1+.04,vf,cap),P(u1+.04,vb,cap),P(u0-.04,vb,cap)], "#ecd3a8");
+    return h;
+  }
+
+  /* desk with legs and a drawer unit under the right windows,
+     stool tucked in front */
+  function deskUnit(tint){
+    var h = "";
+    function leg(u,v,top){
+      var a = P(u,v,top), b = P(u,v,0);
+      return line(f1(a[0]),f1(a[1]),f1(b[0]),f1(b[1]),"#c9a877",9);
+    }
+    h += leg(1.42,.10,54) + leg(1.86,.10,54) + leg(1.42,.38,54) + leg(1.86,.38,54);
+    h += polyP([P(1.88,.40,52),P(1.88,.10,52),P(1.88,.10,16),P(1.88,.40,16)], "#d8ba8e");
+    h += polyP([P(1.60,.40,52),P(1.88,.40,52),P(1.88,.40,16),P(1.60,.40,16)], "#e6cda2");
+    var d1 = P(1.60,.40,34), d2 = P(1.88,.40,34);
+    h += line(f1(d1[0]),f1(d1[1]),f1(d2[0]),f1(d2[1]),"#c9a877",3);
+    [43,25].forEach(function(kh){
+      var k = P(1.74,.40,kh);
+      h += '<circle cx="' + f1(k[0]) + '" cy="' + f1(k[1]) + '" r="3.4" fill="#b5906a"/>';
+    });
+    h += polyP([P(1.92,.44,52),P(1.92,.04,52),P(1.92,.04,62),P(1.92,.44,62)], "#d3af7d");
+    h += polyP([P(1.36,.44,52),P(1.92,.44,52),P(1.92,.44,62),P(1.36,.44,62)], "#dcbd8f");
+    h += polyP([P(1.36,.04,62),P(1.92,.04,62),P(1.92,.44,62),P(1.36,.44,62)], "#f0d9ae");
+    function stoolLeg(u,v){
+      var a = P(u,v,28), b = P(u,v,0);
+      return line(f1(a[0]),f1(a[1]),f1(b[0]),f1(b[1]),"#c9a877",7);
+    }
+    h += stoolLeg(1.57,.57) + stoolLeg(1.76,.57) + stoolLeg(1.57,.73) + stoolLeg(1.76,.73);
+    h += polyP([P(1.79,.76,24),P(1.79,.54,24),P(1.79,.54,32),P(1.79,.76,32)], tint, ' opacity=".65"');
+    h += polyP([P(1.54,.76,24),P(1.79,.76,24),P(1.79,.76,32),P(1.54,.76,32)], tint, ' opacity=".8"');
+    h += polyP([P(1.54,.54,32),P(1.79,.54,32),P(1.79,.76,32),P(1.54,.76,32)], tint, ' opacity=".5"');
+    return h;
+  }
+
   function rugLamp(tint){
     var h = polyP([P(.75,.85,2),P(1.45,.85,2),P(1.45,1.55,2),P(.75,1.55,2)], tint, ' opacity=".32"');
     h += polyP([P(.85,.95,3),P(1.35,.95,3),P(1.35,1.45,3),P(.85,1.45,3)], "#ffffff", ' opacity=".35"');
-    h += '<circle class="lamp-glow" cx="585" cy="572" r="58" fill="url(#lampGrad)"/>' +
-         '<ellipse cx="585" cy="660" rx="17" ry="5" fill="#9db8b2"/>' +
-         line(585,656,585,588,"#9db8b2",5) +
-         poly("564,588 606,588 596,550 574,550","#f0bd72") +
-         poly("564,588 606,588 602,576 568,576","#f6cf8a") +
-         '<ellipse cx="585" cy="591" rx="12" ry="4" fill="#ffe2a0"/>';
+    h += '<circle class="lamp-glow" cx="568" cy="572" r="58" fill="url(#lampGrad)"/>' +
+         '<ellipse cx="568" cy="660" rx="17" ry="5" fill="#9db8b2"/>' +
+         line(568,656,568,588,"#9db8b2",5) +
+         poly("547,588 589,588 579,550 557,550","#f0bd72") +
+         poly("547,588 589,588 585,576 551,576","#f6cf8a") +
+         '<ellipse cx="568" cy="591" rx="12" ry="4" fill="#ffe2a0"/>';
     return h;
   }
 
@@ -559,7 +648,8 @@
            '<ellipse cx="' + ex + '" cy="' + ey + '" rx="15" ry="7.4" fill="' +
            (i % 2 ? "#6fb877" : tint) + '" transform="rotate(' + (l[0]*1.1) + ' ' + ex + ' ' + ey + ')"/>';
     });
-    return h;
+    /* the plant sits on top of the shelf, rows stay empty */
+    return '<g transform="translate(636 350) scale(.62) translate(-580 -518)">' + h + '</g>';
   }
 
   function readingCorner(tint){
@@ -643,6 +733,8 @@
     h += floorOnly();
     if (hasStage("terrace", total)) h += wrap("terrace", terrace(tint));
     if (hasStage("ruglamp", total)) h += wrap("ruglamp", rugLamp(tint));
+    h += shelfUnit(tint);
+    h += deskUnit(tint);
     h += bed(tint);
     if (hasStage("arch", total)) h += wrap("arch", windowGreens(tint));
     if (hasStage("sofa", total)) h += wrap("sofa", sofa(tint));
@@ -1263,7 +1355,7 @@
   /* spot type -> concrete places it may use */
   var SPOT_TYPES = {
     floor:["floor","terrace"],
-    table:["floor","rightfloor","sill","side"],
+    table:["desk","shelf","sill","side"],
     wall:["wallL","wallR"]
   };
 
@@ -1277,14 +1369,18 @@
     [[430,652],[500,668],[360,668],[275,625],[300,705],[520,705],
      [640,695],[415,580],[655,640]
      ].forEach(function(p){ add("floor", p[0], p[1], .85, 0); });
-    /* window sills, both walls */
-    [[218,392],[110,442],[682,388],[790,438]].forEach(function(p){ add("sill", p[0], p[1], .5, 0); });
-    /* walls, clear of the windows */
+    /* window sills: two left, one right above the desk */
+    [[218,392],[110,442],[790,438]].forEach(function(p){ add("sill", p[0], p[1], .5, 0); });
+    /* walls, clear of the windows and the shelf */
     [[330,215],[345,305],[120,520]
      ].forEach(function(p){ add("wallL", p[0], p[1], .85, 0, "L"); });
-    [[510,165],[560,225],[605,290]].forEach(function(p){ add("wallR", p[0], p[1], .85, 0, "R"); });
-    /* flat floor on the right, where the desk block used to be (6) */
-    [[715,560],[772,588]].forEach(function(p){ add("rightfloor", p[0], p[1], .72, 6); });
+    [[530,140],[700,235],[790,285]].forEach(function(p){ add("wallR", p[0], p[1], .85, 0, "R"); });
+    /* on the desk top */
+    [[698,490],[750,491],[702,511]].forEach(function(p){ add("desk", p[0], p[1], .6, 0); });
+    /* on the empty shelf boards: two places on each of the
+       three rows, bases resting on the board surfaces */
+    [[602,510],[634,525],[602,458],[634,473],[602,406],[634,421]
+     ].forEach(function(p){ add("shelf", p[0], p[1], .55, 0); });
     /* reading side table (25) */
     add("side", 264, 600, .5, 25);
     /* terrace deck (40) */
@@ -1351,23 +1447,38 @@
     fitRoom(total);
     document.getElementById("built").innerHTML = building(tint, total, builtId);
 
-    /* one small item per memo; kind picks the genre, the memo's own
-       hash picks the variant, color and place — same memo, same item.
-       Places unlock with the stage that existed when the memo sank,
-       so items never move as the room grows. */
+    /* one small item per five memos. The group's majority kind picks
+       the genre; the five memos together hash to the variant, color
+       and place — same five memos, same item. Places unlock with the
+       stage that existed when the item was earned, so items never
+       move as the room grows, unless dragged by hand (itemPos). */
     var occupied = {}, items = [], newPos = null;
-    var limit = Math.min(memos.length, MAX_RENDERED);
-    for (var i=0;i<limit;i++){
-      var memo = memos[i];
-      var kind = KINDS[memo.kind] ? memo.kind : "other";
-      var seed = hashStr(memo.date + "|" + memo.text);
+    var itemCount = Math.floor(total / 5);
+    var limit = Math.min(itemCount, MAX_RENDERED);
+    for (var g=0;g<limit;g++){
+      var group = memos.slice(g*5, g*5 + 5);
+      var gCounts = {}, gLast = {};
+      group.forEach(function(m, gi){
+        var k = KINDS[m.kind] ? m.kind : "other";
+        gCounts[k] = (gCounts[k] || 0) + 1;
+        gLast[k] = gi;
+      });
+      var kind = "other", kindBest = -1, kindLast = -1;
+      Object.keys(gCounts).forEach(function(k){
+        if (gCounts[k] > kindBest || (gCounts[k] === kindBest && gLast[k] > kindLast)){
+          kind = k; kindBest = gCounts[k]; kindLast = gLast[k];
+        }
+      });
+      var seedStr = group.map(function(m){ return m.date + "|" + m.text; }).join("||");
+      var seed = hashStr(seedStr);
+      var itemKey = seed.toString(16);
       var rand = rng(seed);
       var variant = VARIANTS[kind][Math.floor(rand()*VARIANTS[kind].length)];
       var color = pick(rand, PALETTES[kind]);
       var allowedTypes = SPOT_TYPES[variant[1]];
       var allowed = [];
       for (var s=0;s<SPOTS.length;s++){
-        if (allowedTypes.indexOf(SPOTS[s].type) !== -1 && SPOTS[s].min <= i+1) allowed.push(s);
+        if (allowedTypes.indexOf(SPOTS[s].type) !== -1 && SPOTS[s].min <= (g+1)*5) allowed.push(s);
       }
       var start = allowed.length ? (seed >>> 8) % allowed.length : 0;
       var chosen = -1, layer = 0;
@@ -1382,20 +1493,29 @@
       if (chosen === -1) continue;
       occupied[chosen] = (occupied[chosen] || 0) + 1;
       var spot = SPOTS[chosen];
+      var onFurniture = spot.type === "desk" || spot.type === "shelf" ||
+                        spot.type === "sill" || spot.type === "side";
       var jx = (rand()-.5)*10 + (layer ? ((layer%3)-1)*16 : 0);
       var jy = (rand()-.5)*6 + (layer ? Math.floor(layer/3)*10 - (layer%2)*5 : 0);
+      if (onFurniture && !layer){ jx *= .35; jy *= .35; }
       var x = spot.x + jx, y = spot.y + jy;
-      var scale = spot.scale * (.9 + rand()*.22) * (layer ? Math.max(.66, 1-layer*.1) : 1);
-      if (total > 70) scale *= .92;
+      var custom = itemPos[itemKey];
+      if (custom){ x = custom.x; y = custom.y; }
+      var scale = spot.scale * (.92 + rand()*.16) * (layer ? Math.max(.66, 1-layer*.1) : 1);
       var meta = { side: spot.side || "R" };
       var isWall = spot.type === "wallL" || spot.type === "wallR";
       var inner = DRAW[variant[0]](rand, color, meta);
+      var scaleStr = f1(scale*100)/100;
       items.push({
-        depth: y - (isWall ? 200 : 0),
-        svg: '<g transform="translate(' + f1(mapX(x)) + ' ' + f1(mapY(y)) + ') scale(' + f1(scale*100)/100 + ')">' +
-             (i === newIndex ? '<g class="obj-new">' + inner + '</g>' : inner) + '</g>'
+        depth: y - (isWall && !custom ? 200 : 0),
+        svg: '<g class="drag-item" tabindex="0" role="button" aria-label="アイテム。ドラッグで移動できます"' +
+             ' data-key="' + itemKey + '" data-x="' + f1(x) + '" data-y="' + f1(y) +
+             '" data-scale="' + scaleStr + '"' +
+             ' transform="translate(' + f1(mapX(x)) + ' ' + f1(mapY(y)) + ') scale(' + scaleStr + ')">' +
+             '<circle cx="0" cy="-18" r="48" fill="#ffffff" opacity="0"/>' +
+             (g === newIndex ? '<g class="obj-new">' + inner + '</g>' : inner) + '</g>'
       });
-      if (i === newIndex) newPos = { x:x, y:y };
+      if (g === newIndex) newPos = { x:x, y:y };
     }
     items.sort(function(a,b){ return a.depth - b.depth; });
     document.getElementById("objects").innerHTML = items.map(function(it){ return it.svg; }).join("");
@@ -1472,11 +1592,89 @@
     STAGES.forEach(function(st){
       if (before < st.n && memos.length >= st.n) builtStage = st;
     });
-    renderRoom(memos.length - 1, builtStage ? builtStage.id : null);
+    var beforeItems = Math.floor(before / 5), afterItems = Math.floor(memos.length / 5);
+    renderRoom(afterItems > beforeItems ? afterItems - 1 : -1,
+               builtStage ? builtStage.id : null);
     if (builtStage) showToast("増築：" + builtStage.label + "が来た");
+    else if (afterItems > beforeItems) showToast("アイテムがひとつ増えた");
     input.focus();
   });
 
+
+  /* ---------- drag earned items by hand ---------- */
+  var svgEl = document.getElementById("roomSvg");
+  var objectsEl = document.getElementById("objects");
+  function svgPoint(ev){
+    var pt = svgEl.createSVGPoint();
+    pt.x = ev.clientX; pt.y = ev.clientY;
+    var m = svgEl.getScreenCTM();
+    if (!m) return { x:0, y:0 };
+    var p = pt.matrixTransform(m.inverse());
+    return { x:p.x, y:p.y };
+  }
+  function clampItem(x, y){
+    return { x:Math.max(70, Math.min(830, x)), y:Math.max(110, Math.min(775, y)) };
+  }
+  var drag = null;
+  objectsEl.addEventListener("pointerdown", function(ev){
+    var g = ev.target.closest ? ev.target.closest(".drag-item") : null;
+    if (!g) return;
+    ev.preventDefault();
+    var p = svgPoint(ev);
+    drag = {
+      g:g, key:g.getAttribute("data-key"),
+      scale:g.getAttribute("data-scale"),
+      x:parseFloat(g.getAttribute("data-x")), y:parseFloat(g.getAttribute("data-y")),
+      startX:p.x, startY:p.y, nx:null, ny:null, moved:false, pointerId:ev.pointerId
+    };
+    objectsEl.appendChild(g);
+    g.classList.add("dragging");
+    if (g.setPointerCapture){
+      try{ g.setPointerCapture(ev.pointerId); }catch(e){}
+    }
+  });
+  svgEl.addEventListener("pointermove", function(ev){
+    if (!drag || ev.pointerId !== drag.pointerId) return;
+    ev.preventDefault();
+    var p = svgPoint(ev);
+    var pos = clampItem(drag.x + p.x - drag.startX, drag.y + p.y - drag.startY);
+    if (Math.abs(pos.x - drag.x) + Math.abs(pos.y - drag.y) > 2) drag.moved = true;
+    drag.nx = pos.x; drag.ny = pos.y;
+    drag.g.setAttribute("transform",
+      "translate(" + f1(pos.x) + " " + f1(pos.y) + ") scale(" + drag.scale + ")");
+    drag.g.setAttribute("data-x", f1(pos.x));
+    drag.g.setAttribute("data-y", f1(pos.y));
+  });
+  function endDrag(ev){
+    if (!drag || ev.pointerId !== drag.pointerId) return;
+    if (drag.moved && drag.nx !== null){
+      itemPos[drag.key] = { x:Math.round(drag.nx), y:Math.round(drag.ny) };
+      saveItemPos();
+    }
+    drag = null;
+    renderRoom();
+  }
+  svgEl.addEventListener("pointerup", endDrag);
+  svgEl.addEventListener("pointercancel", endDrag);
+  objectsEl.addEventListener("keydown", function(ev){
+    var g = ev.target.closest ? ev.target.closest(".drag-item") : null;
+    if (!g) return;
+    var step = ev.shiftKey ? 24 : 8, dx = 0, dy = 0;
+    if (ev.key === "ArrowLeft") dx = -step;
+    else if (ev.key === "ArrowRight") dx = step;
+    else if (ev.key === "ArrowUp") dy = -step;
+    else if (ev.key === "ArrowDown") dy = step;
+    else return;
+    ev.preventDefault();
+    var pos = clampItem(parseFloat(g.getAttribute("data-x")) + dx,
+                        parseFloat(g.getAttribute("data-y")) + dy);
+    var key = g.getAttribute("data-key");
+    itemPos[key] = { x:Math.round(pos.x), y:Math.round(pos.y) };
+    saveItemPos();
+    renderRoom();
+    var again = objectsEl.querySelector('[data-key="' + key + '"]');
+    if (again && again.focus) again.focus();
+  });
 
   /* ---------- room as a PNG, for sharing ---------- */
   function roomPngBlob(done){
@@ -1614,7 +1812,9 @@
     clearTimeout(clearTimer);
     clearArmed = false;
     clearBtn.textContent = "部屋をまっさらに";
-    memos = []; save(); renderRoom();
+    memos = []; save();
+    itemPos = {}; saveItemPos();
+    renderRoom();
     setStatus("部屋がまっさらになりました。");
   });
 
