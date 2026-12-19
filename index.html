@@ -96,6 +96,13 @@
     0%,100% { transform: translateY(0) rotate(-2deg); }
     50% { transform: translateY(-9px) rotate(2deg); }
   }
+  #hoshi-glow { transition: opacity .8s ease; }
+  .scenery-new { animation: scenery-in .9s ease; transform-box: fill-box; transform-origin: center; }
+  @keyframes scenery-in {
+    0% { opacity: 0; transform: scale(.4) translateY(8px); }
+    60% { opacity: 1; transform: scale(1.12) translateY(-2px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
   .burst-star { opacity: 0; transform-origin: center; transform-box: fill-box; }
   .burst-star.go { animation: burst 1s ease-out forwards; }
   @keyframes burst {
@@ -105,7 +112,8 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .cloud-drift, #hoshi, #meistar-breathe { animation: none; }
-    #meistar-hop.hopping, .bubble.pop, .burst-star.go { animation-duration: .01s; }
+    #meistar-hop.hopping, .bubble.pop, .burst-star.go, .scenery-new { animation-duration: .01s; }
+    .reward-box button { animation: none !important; }
   }
 
   /* ---------- panel ---------- */
@@ -172,6 +180,48 @@
   }
   .dots span.on { background: #f6a24b; }
 
+  /* ---------- pending reward ---------- */
+  .reward-box {
+    display: none;
+    background: #fff0d6;
+    border: 2px dashed #f2b879;
+    border-radius: 18px;
+    padding: 16px 18px;
+    text-align: center;
+  }
+  .reward-box.show { display: block; }
+  .reward-box p {
+    margin: 0 0 12px;
+    font-weight: 700;
+    color: #6b5636;
+    line-height: 1.6;
+  }
+  .reward-box p .sub {
+    display: block;
+    font-size: .82rem;
+    font-weight: 400;
+    color: #a08a68;
+    margin-top: 2px;
+  }
+  .reward-box button {
+    min-height: 52px;
+    padding: 0 28px;
+    border: none;
+    border-radius: 999px;
+    background: #f6a24b;
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.02rem;
+    letter-spacing: .05em;
+    box-shadow: 0 4px 0 #dd8432;
+    animation: reward-pulse 1.8s ease-in-out infinite;
+  }
+  .reward-box button:active { transform: translateY(3px); box-shadow: 0 1px 0 #dd8432; }
+  @keyframes reward-pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.045); }
+  }
+
   section h2 {
     font-size: 1rem; margin: 0 0 12px; letter-spacing: .06em; color: #5a4a3a;
   }
@@ -192,16 +242,19 @@
   .item svg { width: 44px; height: 36px; display: block; }
   .item .name { font-size: .82rem; font-weight: 700; line-height: 1.3; }
   .item .state { font-size: .72rem; color: #b09a76; line-height: 1.3; }
-  .item.locked { opacity: .55; cursor: default; }
-  .item.locked svg { filter: grayscale(.85); }
   .item.equipped { border-color: #f6a24b; background: #fff4e2; }
   .item.equipped .state { color: #dd8432; font-weight: 700; }
-  .item:not(.locked):active { transform: scale(.96); }
+  .item:active { transform: scale(.96); }
   .item.just-unlocked { animation: unlock-pop .8s ease; }
   @keyframes unlock-pop {
     0% { transform: scale(1); }
     40% { transform: scale(1.14) rotate(-2deg); }
     100% { transform: scale(1); }
+  }
+  .items-empty {
+    color: #b8ab97; font-size: .9rem; line-height: 1.7;
+    border: 1.5px dashed #ecdfc8; border-radius: 14px;
+    padding: 14px 16px; text-align: center; margin: 0;
   }
 
   .memos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -213,7 +266,14 @@
     padding: 10px 8px 10px 16px;
   }
   .memos .text { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.55; font-size: .96rem; }
-  .memos .date { display: block; font-size: .72rem; color: #b8ab97; margin-top: 2px; }
+  .memos .meta { display: flex; align-items: center; gap: 8px; margin-top: 3px; }
+  .memos .date { font-size: .72rem; color: #b8ab97; }
+  .memos .kind {
+    font-size: .68rem; line-height: 1.5;
+    color: #8a7452; background: #fdf3e0;
+    border-radius: 999px; padding: 0 8px;
+    white-space: nowrap;
+  }
   .memos .del {
     flex: none;
     border: none; background: transparent;
@@ -227,6 +287,65 @@
     padding: 16px; text-align: center; margin: 0;
   }
   .note { font-size: .78rem; color: #b8ab97; line-height: 1.7; margin: 0; }
+
+  /* ---------- color choice dialog ---------- */
+  .overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(74, 60, 44, .45);
+    z-index: 20;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    padding-bottom: max(18px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  .overlay.show { display: flex; }
+  .dialog {
+    background: #fffdf6;
+    border-radius: 24px;
+    padding: 24px 22px 20px;
+    width: 100%;
+    max-width: 520px;
+    max-height: 92dvh;
+    overflow-y: auto;
+    box-shadow: 0 18px 48px rgba(74, 60, 44, .35);
+    text-align: center;
+    animation: dialog-in .3s ease;
+  }
+  @keyframes dialog-in {
+    from { opacity: 0; transform: translateY(14px) scale(.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .dialog h2 { margin: 0; font-size: 1.18rem; letter-spacing: .05em; color: #5a4a3a; }
+  .dialog .dialog-sub { margin: 8px 0 18px; font-size: .88rem; line-height: 1.7; color: #7a6f60; }
+  .color-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(86px, 1fr));
+    gap: 10px;
+  }
+  .color-choice {
+    border: 2px solid #f0e4cf;
+    background: #fff;
+    border-radius: 16px;
+    padding: 12px 4px 10px;
+    min-height: 96px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    color: #5a4a3a;
+    transition: border-color .15s ease, transform .1s ease;
+  }
+  .color-choice svg { width: 52px; height: 40px; display: block; }
+  .color-choice .cname { font-size: .85rem; font-weight: 700; }
+  .color-choice:hover, .color-choice:focus-visible { border-color: #f2b879; outline: none; }
+  .color-choice:active { transform: scale(.95); }
+  .dialog .later {
+    margin-top: 16px;
+    border: none; background: transparent;
+    color: #a08a68; font-size: .9rem;
+    padding: 6px 18px; border-radius: 999px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dialog { animation-duration: .01s; }
+  }
 
   @media (max-width: 760px) {
     .layout { grid-template-columns: 1fr; min-height: 0; }
@@ -266,6 +385,11 @@
           <stop offset="0.55" stop-color="#ffedb0" stop-opacity="0.55"/>
           <stop offset="1" stop-color="#ffedb0" stop-opacity="0"/>
         </radialGradient>
+        <radialGradient id="hoshi-glow-grad" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stop-color="#fff3b0" stop-opacity="0.95"/>
+          <stop offset="0.55" stop-color="#ffe37e" stop-opacity="0.5"/>
+          <stop offset="1" stop-color="#ffe37e" stop-opacity="0"/>
+        </radialGradient>
       </defs>
 
       <rect x="0" y="0" width="700" height="900" fill="url(#sky)"/>
@@ -302,7 +426,11 @@
         <ellipse cx="178" cy="193" rx="29" ry="18"/>
       </g>
 
+      <!-- scenery grown from memo words: sky (clouds / wind / small lights) -->
+      <g id="scenery-sky"></g>
+
       <!-- hoshi: small, far away in the corner -->
+      <circle id="hoshi-glow" cx="654" cy="112" r="86" fill="url(#hoshi-glow-grad)" opacity="0"/>
       <g transform="translate(-38,0)">
       <g id="hoshi">
         <path fill="url(#hoshi-body)" d="M692 62
@@ -361,6 +489,9 @@
         <circle cx="726" cy="562" r="4"/>
       </g>
 
+      <!-- scenery grown from memo words: ground (flowers / trees / path) -->
+      <g id="scenery-ground"></g>
+
       <!-- meistar -->
       <g id="meistar-hop">
         <g id="meistar-breathe">
@@ -396,26 +527,26 @@
             </g>
           </g>
 
-          <!-- dress-up items (scene coordinates) -->
+          <!-- dress-up items (scene coordinates); colors set from the chosen variant -->
           <g id="wear-muffler" style="display:none">
-            <path d="M300 372 C350 396 452 396 502 370 L508 404 C452 432 348 432 294 406 Z" fill="#e2704e"/>
-            <path d="M452 398 L492 398 L486 478 L446 472 Z" fill="#e2704e"/>
-            <path d="M450 428 L490 430 L489 448 L448 446 Z" fill="#f6c453"/>
-            <path d="M447 460 L487 464 L486 478 L446 472 Z" fill="#f6c453"/>
-            <path d="M300 372 C350 396 452 396 502 370 L504 384 C450 410 350 410 297 386 Z" fill="#ef8560"/>
+            <path class="c-main" d="M300 372 C350 396 452 396 502 370 L508 404 C452 432 348 432 294 406 Z" fill="#e2704e"/>
+            <path class="c-main" d="M452 398 L492 398 L486 478 L446 472 Z" fill="#e2704e"/>
+            <path class="c-light" d="M450 428 L490 430 L489 448 L448 446 Z" fill="#f6c453"/>
+            <path class="c-light" d="M447 460 L487 464 L486 478 L446 472 Z" fill="#f6c453"/>
+            <path class="c-dark" opacity="0.28" d="M300 372 C350 396 452 396 502 370 L504 384 C450 410 350 410 297 386 Z" fill="#c95536"/>
           </g>
 
           <g id="wear-ribbon" style="display:none">
-            <ellipse cx="462" cy="152" rx="34" ry="19" fill="#f78fb3" transform="rotate(-28 462 152)"/>
-            <ellipse cx="522" cy="138" rx="34" ry="19" fill="#f78fb3" transform="rotate(24 522 138)"/>
-            <path d="M486 168 L472 202 L492 196 L500 210 L502 172 Z" fill="#f06a97"/>
-            <circle cx="493" cy="156" r="13" fill="#f06a97"/>
-            <circle cx="493" cy="156" r="6" fill="#ffc2d6"/>
+            <ellipse class="c-main" cx="462" cy="152" rx="34" ry="19" fill="#f78fb3" transform="rotate(-28 462 152)"/>
+            <ellipse class="c-main" cx="522" cy="138" rx="34" ry="19" fill="#f78fb3" transform="rotate(24 522 138)"/>
+            <path class="c-dark" d="M486 168 L472 202 L492 196 L500 210 L502 172 Z" fill="#f06a97"/>
+            <circle class="c-dark" cx="493" cy="156" r="13" fill="#f06a97"/>
+            <circle class="c-light" cx="493" cy="156" r="6" fill="#ffc2d6"/>
           </g>
 
           <g id="wear-straw" style="display:none">
             <path d="M330 196 C336 138 378 112 418 114 C458 116 486 146 490 196 Z" fill="#f2d38a"/>
-            <path d="M332 182 C380 198 448 198 488 182 L490 196 C446 214 378 214 330 196 Z" fill="#e2704e"/>
+            <path class="c-main" d="M332 182 C380 198 448 198 488 182 L490 196 C446 214 378 214 330 196 Z" fill="#e2704e"/>
             <ellipse cx="410" cy="200" rx="128" ry="26" fill="#f7e0a3"/>
             <ellipse cx="410" cy="196" rx="128" ry="24" fill="#f9e7b8"/>
           </g>
@@ -426,20 +557,23 @@
           </g>
 
           <g id="wear-santa" style="display:none">
-            <path d="M332 206 C340 140 398 104 452 112 C510 120 540 158 528 196 C560 176 596 190 592 222 C588 250 548 256 530 234 C524 214 516 204 504 198 Z" fill="#e24b4b"/>
+            <path class="c-main" d="M332 206 C340 140 398 104 452 112 C510 120 540 158 528 196 C560 176 596 190 592 222 C588 250 548 256 530 234 C524 214 516 204 504 198 Z" fill="#e24b4b"/>
             <circle cx="590" cy="228" r="21" fill="#ffffff"/>
             <rect x="318" y="192" width="202" height="36" rx="18" fill="#ffffff" transform="rotate(-3 419 210)"/>
           </g>
 
           <g id="wear-sunglasses" style="display:none">
-            <path d="M306 272 L248 252 M492 274 L548 254" stroke="#3d3830" stroke-width="9" stroke-linecap="round"/>
-            <rect x="312" y="258" width="96" height="58" rx="26" fill="#3d3830"/>
-            <rect x="424" y="258" width="96" height="58" rx="26" fill="#3d3830"/>
-            <path d="M406 276 Q415 266 426 276" fill="none" stroke="#3d3830" stroke-width="10" stroke-linecap="round"/>
+            <path class="c-dark-stroke" d="M306 272 L248 252 M492 274 L548 254" stroke="#3d3830" stroke-width="9" stroke-linecap="round"/>
+            <rect class="c-dark" x="312" y="258" width="96" height="58" rx="26" fill="#3d3830"/>
+            <rect class="c-dark" x="424" y="258" width="96" height="58" rx="26" fill="#3d3830"/>
+            <path class="c-dark-stroke" d="M406 276 Q415 266 426 276" fill="none" stroke="#3d3830" stroke-width="10" stroke-linecap="round"/>
             <path d="M330 272 L362 272 M442 272 L474 272" stroke="#ffffff" stroke-opacity="0.35" stroke-width="9" stroke-linecap="round"/>
           </g>
         </g>
       </g>
+
+      <!-- scenery grown from memo words: front (books / tools by meistar's feet) -->
+      <g id="scenery-front"></g>
 
       <!-- unlock burst -->
       <g id="burst" fill="#ffd84d"></g>
@@ -451,7 +585,7 @@
   <main class="panel">
     <div>
       <h1>発想メモ</h1>
-      <p class="lead">思いついたことを1行、メイスターにあげてみて。メモを3こあげるごとに、お着替えが1つ増えるよ。</p>
+      <p class="lead">思いついたことを1行、メイスターにあげてみて。メモの言葉で景色が少しずつ変わって、3こあげるごとに、お着替えの報酬が届くよ。受け取るときに色を選べるよ。</p>
     </div>
 
     <form class="give" id="give-form">
@@ -462,10 +596,15 @@
 
     <div class="progress" aria-live="polite">
       <div class="line">
-        <span id="progress-text">つぎのお着替えまで あと3こ</span>
+        <span id="progress-text">つぎの報酬まで あと3こ</span>
         <span class="total" id="total-text">これまで 0こ</span>
       </div>
       <div class="dots" id="progress-dots"><span></span><span></span><span></span></div>
+    </div>
+
+    <div class="reward-box" id="reward-box">
+      <p id="reward-text">お着替えの報酬が届いてるよ</p>
+      <button type="button" id="reward-button">報酬をもらう</button>
     </div>
 
     <section aria-labelledby="dress-heading">
@@ -478,8 +617,17 @@
       <div id="memo-area"></div>
     </section>
 
-    <p class="note">メモとお着替えは、このブラウザの中にだけ残ります。</p>
+    <p class="note">メモとお着替えと景色は、このブラウザの中にだけ残ります。</p>
   </main>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title">
+    <h2 id="dialog-title">色をえらんでね</h2>
+    <p class="dialog-sub" id="dialog-sub">選んだ色だけが残るよ。あとから色は変えられないよ。</p>
+    <div class="color-grid" id="color-grid"></div>
+    <button type="button" class="later" id="dialog-later">あとでもらう</button>
+  </div>
 </div>
 
 <script>
@@ -489,46 +637,168 @@
   var STORAGE_KEY = "idea-memo-star-v1";
   var PER_ITEM = 3;
 
+  // The five colors offered when a reward is received. Only the chosen
+  // one is ever kept or shown afterwards.
+  var COLORS = [
+    { id: "pink",   name: "ピンク",   main: "#f78fb3", dark: "#f06a97", light: "#ffc2d6" },
+    { id: "red",    name: "あか",     main: "#e85d5d", dark: "#cf4444", light: "#ffb3ab" },
+    { id: "blue",   name: "みずいろ", main: "#6db9e8", dark: "#4a9fd8", light: "#bde3f7" },
+    { id: "yellow", name: "きいろ",   main: "#f6c453", dark: "#e09a2b", light: "#ffe3a3" },
+    { id: "purple", name: "むらさき", main: "#b39ddb", dark: "#9575cd", light: "#ddd0f2" }
+  ];
+
   var ITEMS = [
-    { id: "ribbon",     name: "リボン" },
-    { id: "straw",      name: "麦わら帽子" },
-    { id: "flower",     name: "花かんむり" },
-    { id: "santa",      name: "サンタ帽子" },
-    { id: "muffler",    name: "マフラー" },
-    { id: "sunglasses", name: "サングラス" }
+    { id: "ribbon",     name: "リボン",
+      def: { main: "#f78fb3", dark: "#f06a97", light: "#ffc2d6" } },
+    { id: "straw",      name: "麦わら帽子",
+      def: { main: "#e2704e", dark: "#c95536", light: "#f6c453" } },
+    { id: "flower",     name: "花かんむり",
+      def: { main: "#f78fb3", dark: "#b39ddb", light: "#ffd84d" } },
+    { id: "santa",      name: "サンタ帽子",
+      def: { main: "#e24b4b", dark: "#c93a3a", light: "#ffffff" } },
+    { id: "muffler",    name: "マフラー",
+      def: { main: "#e2704e", dark: "#c95536", light: "#f6c453" } },
+    { id: "sunglasses", name: "サングラス",
+      def: { main: "#3d3830", dark: "#3d3830", light: "#ffffff" } }
   ];
 
   var WORDS = ["たべた", "もらった", "うれしい", "ありがと", "ぽん", "わーい", "だいじにする", "もぐもぐ"];
 
+  // ----- memo kinds: keywords decide how the scenery grows -----
+  var KINDS = [
+    { id: "nature", label: "自然・生き物", say: "はな、さいた",
+      words: ["木", "花", "雨", "海", "猫", "犬", "鳥", "魚", "空", "雲", "星", "月", "太陽",
+              "山", "川", "森", "葉", "草", "雪", "風", "春", "夏", "秋", "冬", "虫", "蝶",
+              "うさぎ", "くま", "動物", "自然", "庭", "種", "芽", "虹", "朝日", "夕日", "ねこ",
+              "いぬ", "とり", "さかな", "はな", "そら", "くも", "ほし", "つき", "ゆき", "かぜ"] },
+    { id: "food", label: "食べもの", say: "あまいにおい",
+      words: ["パン", "甘い", "あまい", "おいしい", "美味しい", "ケーキ", "ごはん", "ご飯",
+              "食べ", "たべ", "お菓子", "チョコ", "果物", "りんご", "みかん", "いちご",
+              "コーヒー", "お茶", "ジュース", "肉", "スープ", "カレー", "ラーメン", "寿司",
+              "ピザ", "クッキー", "アイス", "プリン", "味", "料理", "弁当", "野菜", "たまご",
+              "卵", "牛乳", "チーズ", "はちみつ", "蜂蜜", "砂糖", "おにぎり", "うどん", "そば"] },
+    { id: "move", label: "動く・行く", say: "かぜがふいた",
+      words: ["走る", "走", "旅", "電車", "遠く", "行く", "歩く", "散歩", "自転車", "飛行機",
+              "船", "道", "駅", "旅行", "出かける", "帰る", "泳ぐ", "踊る", "ダンス", "運動",
+              "登る", "飛ぶ", "ジャンプ", "バス", "地図", "冒険", "引っ越し", "移動", "急ぐ",
+              "まわる", "あるく", "はしる", "たび", "でんしゃ", "とおく", "さんぽ"] },
+    { id: "feeling", label: "人・気持ち", say: "ほしがひかった",
+      words: ["好き", "すき", "悲しい", "かなしい", "友達", "友だち", "笑う", "笑", "嬉しい",
+              "うれしい", "楽しい", "たのしい", "泣く", "涙", "恋", "愛", "ありがとう",
+              "ごめん", "怒る", "怖い", "こわい", "不安", "心配", "安心", "寂しい", "さみしい",
+              "優しい", "やさしい", "家族", "子ども", "子供", "娘", "息子", "気持ち", "心",
+              "夢", "幸せ", "しあわせ", "ドキドキ", "ワクワク", "疲れ", "眠い", "元気", "人"] },
+    { id: "make", label: "作る・考える", say: "ほんがふえた",
+      words: ["作る", "つくる", "作り", "言葉", "ことば", "本", "仕事", "書く", "描く", "絵",
+              "音楽", "歌", "勉強", "学ぶ", "考える", "発明", "アイデア", "企画", "デザイン",
+              "プログラミング", "コード", "アプリ", "道具", "編む", "縫う", "建てる", "直す",
+              "修理", "読む", "小説", "詩", "手紙", "研究", "実験", "計算", "計画", "制作",
+              "創る", "かく", "えがく", "うた", "しごと"] }
+  ];
+  var OTHER_KIND = { id: "other", label: "草原の花", say: null };
+
+  function classify(text) {
+    var t = String(text || "").replace(/本当/g, "").replace(/木曜日/g, "");
+    var best = null;
+    KINDS.forEach(function (kind) {
+      var hits = 0, first = Infinity;
+      kind.words.forEach(function (w) {
+        var i = t.indexOf(w);
+        if (i !== -1) { hits += 1; if (i < first) first = i; }
+      });
+      if (hits > 0 && (!best || hits > best.hits || (hits === best.hits && first < best.first))) {
+        best = { kind: kind, hits: hits, first: first };
+      }
+    });
+    return best ? best.kind : OTHER_KIND;
+  }
+  function kindById(id) {
+    for (var i = 0; i < KINDS.length; i++) if (KINDS[i].id === id) return KINDS[i];
+    return OTHER_KIND;
+  }
+
   // ----- state (this visitor's browser only) -----
-  var state = { memos: [], total: 0, equipped: [] };
+  function emptyScenery() {
+    return { nature: 0, food: 0, move: 0, feeling: 0, make: 0, other: 0 };
+  }
+  var state = { memos: [], total: 0, equipped: [], colors: {}, scenery: emptyScenery() };
+  var parsed = null;
   try {
     var raw = window.localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      var parsed = JSON.parse(raw);
-      if (parsed && Array.isArray(parsed.memos)) state.memos = parsed.memos;
-      if (parsed && typeof parsed.total === "number") state.total = parsed.total;
-      if (parsed && Array.isArray(parsed.equipped)) state.equipped = parsed.equipped;
-    }
+    if (raw) parsed = JSON.parse(raw);
   } catch (e) { /* storage unavailable: keep in-memory state */ }
+
+  if (parsed) {
+    if (Array.isArray(parsed.memos)) state.memos = parsed.memos;
+    if (typeof parsed.total === "number") state.total = parsed.total;
+    if (Array.isArray(parsed.equipped)) state.equipped = parsed.equipped;
+    if (parsed.colors && typeof parsed.colors === "object") state.colors = parsed.colors;
+    if (parsed.scenery && typeof parsed.scenery === "object") {
+      Object.keys(state.scenery).forEach(function (k) {
+        if (typeof parsed.scenery[k] === "number") state.scenery[k] = parsed.scenery[k];
+      });
+    }
+  }
+
+  function earnedCount() {
+    return Math.min(ITEMS.length, Math.floor(state.total / PER_ITEM));
+  }
+
+  // Visitors from before color choice existed: items already earned keep
+  // their current color, no choice is forced, and the scenery is grown
+  // once from the memos they already gave.
+  if (parsed && !parsed.colors) {
+    for (var li = 0; li < earnedCount(); li++) state.colors[ITEMS[li].id] = "default";
+  }
+  if (parsed && !parsed.scenery) {
+    state.memos.forEach(function (memo) {
+      if (!memo.kind) memo.kind = classify(memo.text).id;
+      state.scenery[memo.kind] = (state.scenery[memo.kind] || 0) + 1;
+    });
+  }
+
+  // sanitize chosen colors
+  Object.keys(state.colors).forEach(function (id) {
+    var ok = state.colors[id] === "default" ||
+      COLORS.some(function (c) { return c.id === state.colors[id]; });
+    var known = ITEMS.some(function (it) { return it.id === id; });
+    if (!ok || !known) delete state.colors[id];
+  });
+
+  function isClaimed(id) { return Object.prototype.hasOwnProperty.call(state.colors, id); }
+  function isEquipped(id) { return state.equipped.indexOf(id) !== -1; }
+  // rewards earned by memo count but not yet received
+  function pendingItems() {
+    var pending = [];
+    for (var i = 0; i < earnedCount(); i++) {
+      if (!isClaimed(ITEMS[i].id)) pending.push(ITEMS[i]);
+    }
+    return pending;
+  }
+  state.equipped = state.equipped.filter(function (id) { return isClaimed(id); });
 
   function save() {
     try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
   }
 
-  function unlockedCount() {
-    return Math.min(ITEMS.length, Math.floor(state.total / PER_ITEM));
-  }
-  function isUnlocked(index) { return index < unlockedCount(); }
-  function isEquipped(id) { return state.equipped.indexOf(id) !== -1; }
-
-  // drop equipped entries that are not unlocked (e.g. hand-edited storage)
-  state.equipped = state.equipped.filter(function (id) {
-    for (var i = 0; i < ITEMS.length; i++) {
-      if (ITEMS[i].id === id) return isUnlocked(i);
+  function paletteFor(item) {
+    var chosen = state.colors[item.id];
+    if (chosen && chosen !== "default") {
+      for (var i = 0; i < COLORS.length; i++) {
+        if (COLORS[i].id === chosen) return COLORS[i];
+      }
     }
-    return false;
-  });
+    return item.def;
+  }
+  function colorNameFor(item) {
+    var chosen = state.colors[item.id];
+    if (chosen && chosen !== "default") {
+      for (var i = 0; i < COLORS.length; i++) {
+        if (COLORS[i].id === chosen) return COLORS[i].name;
+      }
+    }
+    return null;
+  }
 
   // ----- element refs -----
   var bubble = document.getElementById("bubble");
@@ -538,36 +808,44 @@
   var progressText = document.getElementById("progress-text");
   var totalText = document.getElementById("total-text");
   var dots = document.getElementById("progress-dots").children;
+  var rewardBox = document.getElementById("reward-box");
+  var rewardText = document.getElementById("reward-text");
+  var rewardButton = document.getElementById("reward-button");
   var itemsEl = document.getElementById("items");
   var memoArea = document.getElementById("memo-area");
   var burst = document.getElementById("burst");
+  var overlay = document.getElementById("overlay");
+  var dialogTitle = document.getElementById("dialog-title");
+  var dialogSub = document.getElementById("dialog-sub");
+  var colorGrid = document.getElementById("color-grid");
+  var dialogLater = document.getElementById("dialog-later");
 
-  // ----- small item icons -----
-  function iconSvg(id) {
+  // ----- small item icons, drawn in a given palette -----
+  function iconSvg(id, p) {
     var inner = "";
     if (id === "ribbon") {
-      inner = '<ellipse cx="16" cy="16" rx="13" ry="8" fill="#f78fb3" transform="rotate(-28 16 16)"/>' +
-              '<ellipse cx="40" cy="16" rx="13" ry="8" fill="#f78fb3" transform="rotate(28 40 16)"/>' +
-              '<circle cx="28" cy="17" r="6" fill="#f06a97"/>';
+      inner = '<ellipse cx="16" cy="16" rx="13" ry="8" fill="' + p.main + '" transform="rotate(-28 16 16)"/>' +
+              '<ellipse cx="40" cy="16" rx="13" ry="8" fill="' + p.main + '" transform="rotate(28 40 16)"/>' +
+              '<circle cx="28" cy="17" r="6" fill="' + p.dark + '"/>';
     } else if (id === "straw") {
       inner = '<path d="M15 22 C17 10 39 10 41 22 Z" fill="#f2d38a"/>' +
-              '<path d="M15 19 C24 23 32 23 41 19 L41 22 C32 26 24 26 15 22 Z" fill="#e2704e"/>' +
+              '<path d="M15 19 C24 23 32 23 41 19 L41 22 C32 26 24 26 15 22 Z" fill="' + p.main + '"/>' +
               '<ellipse cx="28" cy="24" rx="24" ry="6" fill="#f9e7b8"/>';
     } else if (id === "flower") {
       inner = '<path d="M6 26 C16 12 40 12 50 26" fill="none" stroke="#7fbf6a" stroke-width="4" stroke-linecap="round"/>' +
-              flower(13, 19, "#f78fb3") + flower(28, 13, "#ffd84d") + flower(43, 19, "#b39ddb");
+              flower(13, 19, p.main) + flower(28, 13, p.light) + flower(43, 19, p.dark);
     } else if (id === "santa") {
-      inner = '<path d="M12 26 C14 10 34 4 44 12 C50 17 48 22 44 24 Z" fill="#e24b4b"/>' +
+      inner = '<path d="M12 26 C14 10 34 4 44 12 C50 17 48 22 44 24 Z" fill="' + p.main + '"/>' +
               '<circle cx="46" cy="24" r="6" fill="#fff" stroke="#eee" stroke-width="1"/>' +
               '<rect x="8" y="23" width="36" height="9" rx="4.5" fill="#fff" stroke="#eee" stroke-width="1"/>';
     } else if (id === "muffler") {
-      inner = '<path d="M8 12 C20 18 36 18 48 12 L48 22 C36 28 20 28 8 22 Z" fill="#e2704e"/>' +
-              '<path d="M36 22 L46 22 L45 34 L35 33 Z" fill="#e2704e"/>' +
-              '<path d="M35.5 28 L45.5 28.5 L45.2 32 L35.2 31.5 Z" fill="#f6c453"/>';
+      inner = '<path d="M8 12 C20 18 36 18 48 12 L48 22 C36 28 20 28 8 22 Z" fill="' + p.main + '"/>' +
+              '<path d="M36 22 L46 22 L45 34 L35 33 Z" fill="' + p.main + '"/>' +
+              '<path d="M35.5 28 L45.5 28.5 L45.2 32 L35.2 31.5 Z" fill="' + p.light + '"/>';
     } else if (id === "sunglasses") {
-      inner = '<rect x="4" y="12" width="21" height="14" rx="7" fill="#3d3830"/>' +
-              '<rect x="31" y="12" width="21" height="14" rx="7" fill="#3d3830"/>' +
-              '<path d="M24 16 Q28 12 32 16" fill="none" stroke="#3d3830" stroke-width="3.5" stroke-linecap="round"/>';
+      inner = '<rect x="4" y="12" width="21" height="14" rx="7" fill="' + p.dark + '"/>' +
+              '<rect x="31" y="12" width="21" height="14" rx="7" fill="' + p.dark + '"/>' +
+              '<path d="M24 16 Q28 12 32 16" fill="none" stroke="' + p.dark + '" stroke-width="3.5" stroke-linecap="round"/>';
     }
     return '<svg viewBox="0 0 56 38" aria-hidden="true">' + inner + "</svg>";
   }
@@ -582,12 +860,12 @@
     return s;
   }
 
-  // flower crown on meistar
-  (function buildCrown() {
+  // flower crown on meistar, in the chosen palette
+  function buildCrown(p) {
     var g = document.getElementById("flower-crown-flowers");
     var spots = [
-      [326, 204, "#f78fb3"], [360, 184, "#ffd84d"], [398, 176, "#f78fb3"],
-      [436, 178, "#b39ddb"], [470, 190, "#ffd84d"], [498, 206, "#f78fb3"]
+      [326, 204, p.main], [360, 184, p.light], [398, 176, p.main],
+      [436, 178, p.dark], [470, 190, p.light], [498, 206, p.main]
     ];
     var html = "";
     spots.forEach(function (s) {
@@ -599,45 +877,244 @@
       html += '<circle cx="' + s[0] + '" cy="' + s[1] + '" r="6.5" fill="#fff3b0"/>';
     });
     g.innerHTML = html;
-  })();
+  }
+
+  function applyWearColors(item) {
+    var wear = document.getElementById("wear-" + item.id);
+    if (!wear) return;
+    var p = paletteFor(item);
+    wear.querySelectorAll(".c-main").forEach(function (el) { el.setAttribute("fill", p.main); });
+    wear.querySelectorAll(".c-dark").forEach(function (el) { el.setAttribute("fill", p.dark); });
+    wear.querySelectorAll(".c-light").forEach(function (el) { el.setAttribute("fill", p.light); });
+    wear.querySelectorAll(".c-dark-stroke").forEach(function (el) { el.setAttribute("stroke", p.dark); });
+    if (item.id === "flower") buildCrown(p);
+  }
+
+  // ----- scenery grown from memo kinds -----
+  function sceneFlower(x, y, r, color, cls) {
+    var s = '<g class="' + (cls || "") + '"><path d="M' + x + " " + (y + r * 2.2) + " L" + x + " " + y +
+            '" stroke="#6db35c" stroke-width="3" stroke-linecap="round"/>';
+    for (var i = 0; i < 5; i++) {
+      var a = (Math.PI * 2 * i) / 5 - Math.PI / 2;
+      s += '<circle cx="' + (x + Math.cos(a) * r).toFixed(1) + '" cy="' + (y + Math.sin(a) * r).toFixed(1) +
+           '" r="' + (r * 0.82).toFixed(1) + '" fill="' + color + '"/>';
+    }
+    s += '<circle cx="' + x + '" cy="' + y + '" r="' + (r * 0.55).toFixed(1) + '" fill="#fff3b0"/></g>';
+    return s;
+  }
+  function sceneTree(x, y, s, fruits, cls) {
+    var html = '<g class="' + (cls || "") + '">' +
+      '<rect x="' + (x - 4 * s) + '" y="' + (y - 26 * s) + '" width="' + 8 * s + '" height="' + 28 * s +
+        '" rx="' + 3 * s + '" fill="#a97c50"/>' +
+      '<circle cx="' + x + '" cy="' + (y - 52 * s) + '" r="' + 30 * s + '" fill="#7fbf6a"/>' +
+      '<circle cx="' + (x - 22 * s) + '" cy="' + (y - 36 * s) + '" r="' + 19 * s + '" fill="#8fca77"/>' +
+      '<circle cx="' + (x + 22 * s) + '" cy="' + (y - 36 * s) + '" r="' + 19 * s + '" fill="#8fca77"/>';
+    if (fruits) {
+      var spots = [[-16, -58], [10, -68], [20, -42], [-4, -40], [-24, -38], [4, -52]];
+      spots.forEach(function (f, i) {
+        html += '<circle cx="' + (x + f[0] * s) + '" cy="' + (y + f[1] * s) + '" r="' + 5.5 * s +
+                '" fill="' + fruits[i % fruits.length] + '"/>';
+      });
+    }
+    return html + "</g>";
+  }
+  function sparkle(x, y, r, cls) {
+    return '<path class="' + (cls || "") + '" transform="translate(' + x + " " + y + ')" fill="#ffe37e" d="M0 ' +
+      (-r) + " L" + (r * 0.28) + " " + (-r * 0.28) + " L" + r + " 0 L" + (r * 0.28) + " " + (r * 0.28) +
+      " L0 " + r + " L" + (-r * 0.28) + " " + (r * 0.28) + " L" + (-r) + " 0 L" + (-r * 0.28) + " " +
+      (-r * 0.28) + ' Z"/>';
+  }
+  function sceneCloud(x, y, s, cls) {
+    return '<g class="' + (cls || "") + '" fill="#ffffff" opacity="0.9">' +
+      '<ellipse cx="' + x + '" cy="' + y + '" rx="' + 44 * s + '" ry="' + 17 * s + '"/>' +
+      '<ellipse cx="' + (x + 26 * s) + '" cy="' + (y - 12 * s) + '" rx="' + 30 * s + '" ry="' + 19 * s + '"/>' +
+      '<ellipse cx="' + (x - 28 * s) + '" cy="' + (y - 9 * s) + '" rx="' + 24 * s + '" ry="' + 14 * s + '"/></g>';
+  }
+  function windLine(x, y, len, cls) {
+    return '<path class="' + (cls || "") + '" d="M' + x + " " + y + " C" + (x + len * 0.4) + " " + (y - 14) +
+      " " + (x + len * 0.7) + " " + (y + 10) + " " + (x + len) + " " + (y - 4) +
+      '" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="5" stroke-linecap="round"/>';
+  }
+  function sceneBook(x, y, w, h, color, rot, cls) {
+    return '<g class="' + (cls || "") + '" transform="rotate(' + rot + " " + x + " " + y + ')">' +
+      '<rect x="' + (x - w / 2) + '" y="' + (y - h) + '" width="' + w + '" height="' + h + '" rx="3" fill="' + color + '"/>' +
+      '<rect x="' + (x - w / 2 + 5) + '" y="' + (y - h + 4) + '" width="' + (w - 10) + '" height="' + (h - 8) +
+        '" rx="2" fill="#fffdf6" opacity="0.85"/></g>';
+  }
+
+  var NATURE_FLOWERS = [[128, 496], [196, 528], [646, 500], [584, 540], [262, 566], [540, 578],
+                        [104, 556], [692, 548], [330, 592], [468, 596]];
+  var NATURE_TREES = [[168, 470, 0.85], [636, 466, 0.95], [248, 452, 0.65], [556, 450, 0.7]];
+  var FOOD_TREES = [[210, 478, 0.8], [600, 482, 0.85], [118, 500, 0.7], [690, 506, 0.72],
+                    [292, 462, 0.55], [512, 460, 0.58]];
+  var FOOD_BUSHES = [[160, 548], [648, 556], [238, 584], [566, 590], [96, 592], [716, 584]];
+  var MOVE_STONES = [[118, 618], [168, 596], [216, 576], [262, 556], [304, 538],
+                     [684, 620], [636, 598], [590, 578], [546, 558], [508, 540]];
+  var MOVE_CLOUDS = [[196, 128, 0.8], [452, 96, 0.65], [118, 286, 0.7], [520, 238, 0.6]];
+  var MOVE_WIND = [[150, 330, 120], [470, 300, 130], [240, 262, 100], [560, 348, 110]];
+  var FEELING_LIGHTS = [[596, 66], [716, 84], [572, 140], [728, 168], [620, 196], [540, 92],
+                        [688, 232], [500, 168], [452, 120], [356, 150], [268, 108], [180, 158]];
+  var MAKE_BOOKS = [
+    [262, 552, 54, 15, "#e85d5d", -4], [540, 554, 54, 15, "#6db9e8", 3],
+    [264, 537, 48, 14, "#f6c453", 3], [538, 539, 48, 14, "#b39ddb", -3],
+    [262, 523, 42, 13, "#7fbf6a", -2], [540, 525, 42, 13, "#f78fb3", 2],
+    [264, 510, 36, 12, "#6db9e8", 4], [538, 512, 36, 12, "#e85d5d", -4]
+  ];
+  var OTHER_FLOWERS = [[152, 576], [660, 584], [222, 600], [596, 606], [322, 614], [478, 616],
+                       [92, 524], [714, 528]];
+
+  function renderScenery(newKind) {
+    var sky = "", ground = "", front = "";
+    var sc = state.scenery;
+    var i, n;
+
+    // 動く・行く: stepping-stone path, extra clouds, wind
+    n = Math.min(sc.move, MOVE_STONES.length);
+    for (i = 0; i < n; i++) {
+      ground += '<ellipse class="' + (newKind === "move" && i === n - 1 ? "scenery-new" : "") +
+        '" cx="' + MOVE_STONES[i][0] + '" cy="' + MOVE_STONES[i][1] + '" rx="26" ry="10" fill="#e8dcc4"/>' +
+        '<ellipse cx="' + MOVE_STONES[i][0] + '" cy="' + (MOVE_STONES[i][1] - 3) + '" rx="21" ry="7" fill="#f4ecd9"/>';
+    }
+    n = Math.min(Math.floor(sc.move / 2), MOVE_CLOUDS.length);
+    for (i = 0; i < n; i++) sky += sceneCloud(MOVE_CLOUDS[i][0], MOVE_CLOUDS[i][1], MOVE_CLOUDS[i][2]);
+    n = Math.min(Math.floor(sc.move / 3), MOVE_WIND.length);
+    for (i = 0; i < n; i++) sky += windLine(MOVE_WIND[i][0], MOVE_WIND[i][1], MOVE_WIND[i][2]);
+
+    // 自然・生き物: flowers, then trees
+    var flowerColors = ["#f78fb3", "#ffffff", "#ffd84d", "#b39ddb"];
+    n = Math.min(sc.nature, NATURE_FLOWERS.length);
+    for (i = 0; i < n; i++) {
+      ground += sceneFlower(NATURE_FLOWERS[i][0], NATURE_FLOWERS[i][1], 8,
+        flowerColors[i % flowerColors.length],
+        newKind === "nature" && i === n - 1 ? "scenery-new" : "");
+    }
+    n = Math.min(Math.floor(sc.nature / 3), NATURE_TREES.length);
+    for (i = 0; i < n; i++) ground += sceneTree(NATURE_TREES[i][0], NATURE_TREES[i][1], NATURE_TREES[i][2], null);
+
+    // 食べもの: fruit trees and sweet-colored bushes
+    n = Math.min(sc.food, FOOD_TREES.length);
+    for (i = 0; i < n; i++) {
+      ground += sceneTree(FOOD_TREES[i][0], FOOD_TREES[i][1], FOOD_TREES[i][2],
+        ["#e85d5d", "#f6a24b", "#f78fb3"],
+        newKind === "food" && i === n - 1 ? "scenery-new" : "");
+    }
+    n = Math.min(Math.max(0, sc.food - 2), FOOD_BUSHES.length);
+    for (i = 0; i < n; i++) {
+      var b = FOOD_BUSHES[i];
+      ground += '<g><circle cx="' + b[0] + '" cy="' + b[1] + '" r="17" fill="#8fca77"/>' +
+        '<circle cx="' + (b[0] - 14) + '" cy="' + (b[1] + 6) + '" r="12" fill="#7fbf6a"/>' +
+        '<circle cx="' + (b[0] + 14) + '" cy="' + (b[1] + 6) + '" r="12" fill="#7fbf6a"/>' +
+        '<circle cx="' + (b[0] - 6) + '" cy="' + (b[1] - 6) + '" r="4.5" fill="#f78fb3"/>' +
+        '<circle cx="' + (b[0] + 8) + '" cy="' + (b[1] - 2) + '" r="4.5" fill="#ffd84d"/>' +
+        '<circle cx="' + b[0] + '" cy="' + (b[1] + 8) + '" r="4.5" fill="#e85d5d"/></g>';
+    }
+
+    // その他: one small white flower each
+    n = Math.min(sc.other, OTHER_FLOWERS.length);
+    for (i = 0; i < n; i++) {
+      ground += sceneFlower(OTHER_FLOWERS[i][0], OTHER_FLOWERS[i][1], 6.5, "#ffffff",
+        newKind === "other" && i === n - 1 ? "scenery-new" : "");
+    }
+
+    // 人・気持ち: ほし glows, small lights gather
+    var glow = document.getElementById("hoshi-glow");
+    glow.setAttribute("opacity", sc.feeling > 0 ? Math.min(0.35 + sc.feeling * 0.1, 0.95).toFixed(2) : "0");
+    n = Math.min(sc.feeling, FEELING_LIGHTS.length);
+    for (i = 0; i < n; i++) {
+      sky += sparkle(FEELING_LIGHTS[i][0], FEELING_LIGHTS[i][1], 11 - (i % 3) * 2,
+        newKind === "feeling" && i === n - 1 ? "scenery-new" : "");
+    }
+
+    // 作る・考える: books stack by meistar's feet, a pencil appears
+    n = Math.min(sc.make, MAKE_BOOKS.length);
+    for (i = 0; i < n; i++) {
+      var bk = MAKE_BOOKS[i];
+      front += sceneBook(bk[0], bk[1], bk[2], bk[3], bk[4], bk[5],
+        newKind === "make" && i === n - 1 ? "scenery-new" : "");
+    }
+    if (sc.make >= 3) {
+      front += '<g transform="rotate(24 306 540)">' +
+        '<rect x="300" y="486" width="11" height="52" rx="3" fill="#f6c453"/>' +
+        '<path d="M300 486 L305.5 468 L311 486 Z" fill="#f4e3c2"/>' +
+        '<path d="M303.4 475 L305.5 468 L307.6 475 Z" fill="#3d3830"/>' +
+        '<rect x="300" y="532" width="11" height="7" fill="#f78fb3"/></g>';
+    }
+    if (sc.make >= 6) {
+      front += '<g><path d="M486 522 L516 522 L512 552 L490 552 Z" fill="#6db9e8"/>' +
+        '<path d="M516 528 C530 528 530 544 514 544" fill="none" stroke="#4a9fd8" stroke-width="6"/>' +
+        '<ellipse cx="501" cy="522" rx="15" ry="4.5" fill="#bde3f7"/></g>';
+    }
+
+    document.getElementById("scenery-sky").innerHTML = sky;
+    document.getElementById("scenery-ground").innerHTML = ground;
+    document.getElementById("scenery-front").innerHTML = front;
+  }
 
   // ----- rendering -----
   function renderProgress() {
-    var unlocked = unlockedCount();
+    var pending = pendingItems();
     totalText.textContent = "これまで " + state.total + "こ";
-    if (unlocked >= ITEMS.length) {
+    if (pending.length > 0) {
+      progressText.textContent = "報酬が届いてるよ";
+    } else if (earnedCount() >= ITEMS.length) {
       progressText.textContent = "お着替え、ぜんぶそろった";
-      for (var i = 0; i < dots.length; i++) dots[i].className = "on";
     } else {
       var into = state.total % PER_ITEM;
-      progressText.textContent = "つぎのお着替えまで あと" + (PER_ITEM - into) + "こ";
-      for (var j = 0; j < dots.length; j++) dots[j].className = j < into ? "on" : "";
+      progressText.textContent = "つぎの報酬まで あと" + (PER_ITEM - into) + "こ";
+    }
+    if (earnedCount() >= ITEMS.length && pending.length === 0) {
+      for (var i = 0; i < dots.length; i++) dots[i].className = "on";
+    } else {
+      var intoDots = state.total % PER_ITEM;
+      for (var j = 0; j < dots.length; j++) dots[j].className = j < intoDots ? "on" : "";
     }
   }
 
-  function renderItems(justUnlockedId) {
+  function renderReward() {
+    var pending = pendingItems();
+    if (pending.length === 0) {
+      rewardBox.classList.remove("show");
+      return;
+    }
+    rewardBox.classList.add("show");
+    var html = pending[0].name + "の報酬が届いてるよ";
+    if (pending.length > 1) html += "（あと" + pending.length + "こ）";
+    html += '<span class="sub">もらうときに、色を5色から選べるよ</span>';
+    rewardText.innerHTML = html;
+  }
+
+  function renderItems(justClaimedId) {
     itemsEl.innerHTML = "";
-    ITEMS.forEach(function (item, index) {
-      var unlocked = isUnlocked(index);
-      var equipped = unlocked && isEquipped(item.id);
+    var claimed = ITEMS.filter(function (item) { return isClaimed(item.id); });
+    if (claimed.length === 0) {
+      var p = document.createElement("p");
+      p.className = "items-empty";
+      p.textContent = "まだお着替えはないよ。メモを3こあげると報酬が届くよ。";
+      p.style.gridColumn = "1 / -1";
+      itemsEl.appendChild(p);
+    }
+    claimed.forEach(function (item) {
+      var equipped = isEquipped(item.id);
+      var cname = colorNameFor(item);
+      var displayName = cname ? cname + "の" + item.name : item.name;
       var btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "item" + (unlocked ? "" : " locked") + (equipped ? " equipped" : "") +
-                      (item.id === justUnlockedId ? " just-unlocked" : "");
+      btn.className = "item" + (equipped ? " equipped" : "") +
+                      (item.id === justClaimedId ? " just-unlocked" : "");
       btn.setAttribute("aria-pressed", equipped ? "true" : "false");
-      if (!unlocked) btn.disabled = true;
-      var stateLabel = !unlocked
-        ? "メモ" + ((index + 1) * PER_ITEM) + "こで"
-        : equipped ? "きてる" : "タップで着る";
-      btn.innerHTML = iconSvg(item.id) +
-        '<span class="name">' + item.name + "</span>" +
-        '<span class="state">' + stateLabel + "</span>";
-      btn.setAttribute("aria-label", item.name + (unlocked ? (equipped ? "（着てる）" : "") : "（メモ" + ((index + 1) * PER_ITEM) + "こで開く）"));
+      btn.innerHTML = iconSvg(item.id, paletteFor(item)) +
+        '<span class="name">' + displayName + "</span>" +
+        '<span class="state">' + (equipped ? "きてる" : "タップで着る") + "</span>";
+      btn.setAttribute("aria-label", displayName + (equipped ? "（着てる）" : ""));
       btn.addEventListener("click", function () { toggleItem(item.id); });
       itemsEl.appendChild(btn);
-
+    });
+    ITEMS.forEach(function (item) {
       var wear = document.getElementById("wear-" + item.id);
-      if (wear) wear.style.display = equipped ? "" : "none";
+      if (wear) {
+        wear.style.display = isClaimed(item.id) && isEquipped(item.id) ? "" : "none";
+        applyWearColors(item);
+      }
     });
   }
 
@@ -662,10 +1139,19 @@
       var span = document.createElement("span");
       span.className = "text";
       span.textContent = memo.text;
+      var meta = document.createElement("span");
+      meta.className = "meta";
       var date = document.createElement("span");
       date.className = "date";
       date.textContent = formatDate(memo.ts);
-      span.appendChild(date);
+      meta.appendChild(date);
+      if (memo.kind) {
+        var chip = document.createElement("span");
+        chip.className = "kind";
+        chip.textContent = kindById(memo.kind).label;
+        meta.appendChild(chip);
+      }
+      span.appendChild(meta);
 
       var del = document.createElement("button");
       del.type = "button";
@@ -698,10 +1184,12 @@
     memoArea.appendChild(ul);
   }
 
-  function renderAll(justUnlockedId) {
+  function renderAll(justClaimedId, newKind) {
     renderProgress();
-    renderItems(justUnlockedId);
+    renderReward();
+    renderItems(justClaimedId);
     renderMemos();
+    renderScenery(newKind);
   }
 
   // ----- actions -----
@@ -744,37 +1232,87 @@
     renderItems();
   }
 
+  // ----- receiving a reward: choose its color, once -----
+  var choosingItem = null;
+  function openReward() {
+    var pending = pendingItems();
+    if (pending.length === 0) return;
+    choosingItem = pending[0];
+    dialogTitle.textContent = choosingItem.name + "、どの色にする？";
+    dialogSub.textContent = "選んだ色だけが残るよ。あとから色は変えられないよ。";
+    colorGrid.innerHTML = "";
+    COLORS.forEach(function (color) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "color-choice";
+      btn.innerHTML = iconSvg(choosingItem.id, color) +
+        '<span class="cname">' + color.name + "</span>";
+      btn.setAttribute("aria-label", color.name + "の" + choosingItem.name + "をもらう");
+      btn.addEventListener("click", function () { chooseColor(color); });
+      colorGrid.appendChild(btn);
+    });
+    overlay.classList.add("show");
+    var first = colorGrid.querySelector(".color-choice");
+    if (first) first.focus();
+  }
+  function closeReward() {
+    overlay.classList.remove("show");
+    choosingItem = null;
+    rewardButton.focus();
+  }
+  function chooseColor(color) {
+    if (!choosingItem) return;
+    var item = choosingItem;
+    state.colors[item.id] = color.id;
+    if (!isEquipped(item.id)) state.equipped.push(item.id);
+    save();
+    overlay.classList.remove("show");
+    choosingItem = null;
+    doHop();
+    starBurst();
+    say(color.name + "の" + item.name + "、もらった！");
+    renderAll(item.id);
+  }
+  rewardButton.addEventListener("click", openReward);
+  dialogLater.addEventListener("click", closeReward);
+  overlay.addEventListener("click", function (e) {
+    if (e.target === overlay) closeReward();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && overlay.classList.contains("show")) closeReward();
+  });
+
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     var text = input.value.trim();
     if (!text) { input.focus(); return; }
 
-    var before = unlockedCount();
+    var pendingBefore = pendingItems().length;
+    var kind = classify(text);
     state.memos.push({
       id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
       text: text,
-      ts: Date.now()
+      ts: Date.now(),
+      kind: kind.id
     });
     state.total += 1;
-    var after = unlockedCount();
+    state.scenery[kind.id] = (state.scenery[kind.id] || 0) + 1;
     input.value = "";
+    save();
 
     doHop();
-    if (after > before) {
-      var item = ITEMS[after - 1];
-      if (!isEquipped(item.id)) state.equipped.push(item.id);
-      say(item.name + "、もらった！");
-      starBurst();
-      save();
-      renderAll(item.id);
+    if (pendingItems().length > pendingBefore) {
+      say("ほうしゅう、とどいた！");
+    } else if (kind.say) {
+      say(kind.say);
     } else {
       say(WORDS[Math.floor(Math.random() * WORDS.length)]);
-      save();
-      renderAll();
     }
+    renderAll(null, kind.id);
     input.focus();
   });
 
+  save();
   renderAll();
 })();
 </script>
