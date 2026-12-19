@@ -2004,10 +2004,301 @@
       aR(-1.8,-63,3.6,8,1.8,A_GOLD) + aC(0,-65,3.4,A_GOLD); }
   };
 
-  /* variant -> spot types it can sit on. 220 different
-     shapes in all, 36-37 per kind; a shape listed twice
-     only gains a second kind of place, it is still one
-     shape for the no-repeat choice in renderRoom. */
+  /* ---------- generated abstract items ----------
+     Similar memos keep landing in the same kind, so each
+     kind needs far more shapes than the hand-drawn set:
+     14 kind-specific motifs x 10 layouts (plinth, pot,
+     bowl, pair, stack, arch frame, ring frame, steps,
+     stand, canopy) = 140 more shapes per kind, 840 in
+     all. A shape's identity is its motif + layout +
+     secondary motif, never its colour: the same variant
+     always draws the same silhouette, and every
+     combination differs visibly in outline. Fill only,
+     no outline, no shadow, same pale palette. */
+  function gAt(fn,x,y,s,c,c2,rot){
+    return '<g transform="translate(' + x + ' ' + y + ')' +
+      (rot ? ' rotate(' + rot + ')' : '') + ' scale(' + s + ')">' + fn(c,c2) + '</g>';
+  }
+  function gPetals(c,c2,n,dist,pr,cr){
+    var s = "";
+    for (var i=0;i<n;i++){
+      var a = -Math.PI/2 + i*2*Math.PI/n;
+      s += aC(f1(Math.cos(a)*dist), f1(Math.sin(a)*dist), pr, c);
+    }
+    return s + aC(0,0,cr,c2);
+  }
+  function gRing(c,r,w){
+    return '<circle cx="0" cy="0" r="' + r + '" fill="none" stroke="' + c +
+      '" stroke-width="' + w + '"/>';
+  }
+  var GEN_GLYPHS = {
+    nature: [
+      function(c,c2){ return aE(0,0,15,7,c,-35) + aE(3,-3,9.4,4.2,c2,-35) + aP("-13,13 -5,5 -2,8 -10,15",c2); },
+      function(c,c2){ return gPetals(c,c2,5,8.4,6.6,5); },
+      function(c,c2){ return aR(-2,-2,4,16,2,c2) + aE(-8,-7,9,4.6,c,-34) + aE(8,-11,9,4.6,c2,32); },
+      function(c,c2){ return aR(-2.4,6,4.8,9,2,"#a8895f") + aP("-14,8 14,8 0,-8",c2) + aP("-11,-2 11,-2 0,-17",c); },
+      function(c,c2){ return aD("M-16,-8 Q-8,-18 0,-8 Q8,2 16,-8 L16,-1 Q8,9 0,-1 Q-8,-11 -16,-1Z",c2) +
+        aD("M-16,5 Q-8,-5 0,5 Q8,15 16,5 L16,12 Q8,22 0,12 Q-8,2 -16,12Z",c); },
+      function(c,c2){ var s=""; for (var i=0;i<8;i++){ var a=i*Math.PI/4;
+          s += aE(f1(Math.cos(a)*11.6), f1(Math.sin(a)*11.6), 4.8, 2.4, c2, Math.round(a*180/Math.PI)); }
+        return s + aC(0,0,8.6,c); },
+      function(c,c2){ return '<path d="M-14 0 a14 14 0 1 0 28 0 a14 14 0 1 0 -28 0 ' +
+        'M-3 -3 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0" fill="' + c + '" fill-rule="evenodd"/>' +
+        aStar(11,-11,5,c2); },
+      function(c,c2){ return aD("M0 -16 Q13 2 10 9 Q6 16 0 16 Q-6 16 -10 9 Q-13 2 0 -16Z",c) +
+        aE(-4,6,3,5,A_WHITE,18); },
+      function(c,c2){ return aC(11,-11,4.4,c2) + aP("-16,14 -4,-13 4,2 9,-6 16,14",c) +
+        aP("-8,-4 -4,-13 0,-4 -4,-1",A_WHITE); },
+      function(c,c2){ return aD("M0 15 L-15 -2 Q-16 -14 -6 -15 Q0 -16 6 -15 Q16 -14 15 -2Z",c) +
+        aC(-8,-7,2.6,c2) + aC(0,-10,2.6,A_WHITE) + aC(8,-7,2.6,c2); },
+      function(c,c2){ return aE(6,-13,8,4,c2,-26) + aC(-8,-5,7,c) + aC(7,-6,7,c2) +
+        aC(-1,4,7.6,c) + aC(-10,8,6,c2) + aC(9,8,6,c); },
+      function(c,c2){ return aE(-11,1,3.4,13,c,-18) + aE(-5,-2,3.4,14,c2,-7) +
+        aE(1,-3,3.4,15,c,2) + aE(7,-2,3.4,14,c2,10) + aE(12,1,3.4,12,c,20) +
+        aE(0,13,14,3.6,c2); },
+      function(c,c2){ return aE(9,-13,8,4,c2,-28) +
+        aD("M-12 -4 Q-12 12 0 15 Q12 12 12 -4Z",c) +
+        aD("M-14 -4 Q0 -17 14 -4 Q0 2 -14 -4Z",c2); },
+      function(c,c2){ return aE(-9,-7,10,6.4,c,-32) + aE(9,-7,10,6.4,c,32) +
+        aE(-7,5,7.4,5.4,c2,28) + aE(7,5,7.4,5.4,c2,-28) +
+        aE(0,-1,3,10,"#a8895f") + aC(0,-12,3.6,"#a8895f"); }
+    ],
+    food: [
+      function(c,c2){ return aC(-7,2,9.6,c) + aC(7,2,9.6,c) + aE(0,6,11,9,c) +
+        aR(-1.8,-14,3.6,8,1.8,"#a8895f") + aE(7,-13,7.6,3.8,c2,-28); },
+      function(c,c2){ return aD("M-15 13 L-15 -3 Q-15 -15 0 -15 Q15 -15 15 -3 L15 13Z",c) +
+        aE(-7,-6,4.4,2.2,c2,-24) + aE(2,-9,4.4,2.2,c2,-24) + aE(9,-4,4,2,c2,-24); },
+      function(c,c2){ return '<circle cx="11" cy="0" r="6.4" fill="none" stroke="' + c +
+        '" stroke-width="4"/>' + aD("M-13 -11 L11 -11 L9 12 Q-2 15 -11 12Z",c) +
+        aE(-1,-11,12,3.4,c2); },
+      function(c,c2){ return aC(0,0,14.6,c2) + aD("M-14.6 0 a14.6 14.6 0 0 1 29.2 0 q-3.6 5.4 -7.2 .8 q-3.6 5.4 -7.2 0 q-3.6 4.6 -7.2 -.8 q-3.6 4.6 -7.6 0Z",c) +
+        aC(0,0,5,A_CREAM) + aC(-8,-8,1.8,A_WHITE) + aC(7,-9,1.8,A_WHITE); },
+      function(c,c2){ return aE(0,0,11.6,14.6,A_WHITE) + aC(0,3,6.4,c2) + aC(-2,1,2.4,A_CREAM); },
+      function(c,c2){ return aP("-16,10 15,-6 15,10",c2) + aP("-16,10 15,-6 7,-14 -10,-1",c) +
+        aC(-3,4,3.4,c) + aC(8,5,2.6,c); },
+      function(c,c2){ return aD("M-5 -13 L5 -13 L9 -5 L9 13 Q0 16 -9 13 L-9 -5Z",A_WHITE) +
+        aR(-9,-3,18,10,0,c) + aR(-6,-17,12,5,2,c2); },
+      function(c,c2){ return aR(-11,-9,22,23,5,c) + aC(0,2,4.6,A_WHITE) + aR(-12,-16,24,7.6,3,c2); },
+      function(c,c2){ return aR(-15,1,30,12,3,c) + aR(-11,-10,22,11,3,A_WHITE) +
+        aR(-11,-10,22,4.6,2.3,c2) + aC(0,-14,4.4,A_RED); },
+      function(c,c2){ return aD("M0 -15 Q4 -15 12 6 Q15 14 7 14 L-7 14 Q-15 14 -12 6 Q-4 -15 0 -15Z",A_WHITE) +
+        aR(-5,2,10,12,2,c2); },
+      function(c,c2){ return aE(-8,-11,4,8.6,c2,-22) + aE(0,-13,4,9.4,c2) + aE(8,-11,4,8.6,c2,22) +
+        aP("-13,-4 0,-7 -5,16",c) + aP("3,-7 14,-4 7,15",c); },
+      function(c,c2){ return aE(8,-13,8,4,c2,-26) + aC(-8,-6,6.6,c) + aC(4,-8,6.6,c2) +
+        aC(-13,3,6.6,c2) + aC(-2,2,7,c) + aC(10,2,6.6,c) + aC(3,11,6.2,c2); },
+      function(c,c2){ return aP("-9,-1 9,-1 0,16",c2) + aC(-6,-6,7.4,c) + aC(6,-6,7.4,A_WHITE) +
+        aC(0,-12,7.8,c) + aC(0,-19,3.2,A_RED); },
+      function(c,c2){ return aE(-11,3,8.6,6,c,32) + aE(11,3,8.6,6,c,-32) + aE(0,-2,10.6,8.4,c2); }
+    ],
+    movement: [
+      function(c,c2){ return aR(-2,-14,4,28,2,c2) + aR(-14,-2,28,4,2,c2) + gRing(c,13,5.4) + aC(0,0,4.6,c2); },
+      function(c,c2){ return '<g transform="rotate(-24)">' + aR(-16,-4,22,8,4,c) +
+        aP("4,-12 18,0 4,12",c2) + '</g>'; },
+      function(c,c2){ return aR(-1.8,-16,3.6,26,1.8,"#a8895f") + aP("2,-15 2,4 15,4",A_WHITE) +
+        aP("-2,-12 -2,4 -13,4",c) + aD("M-16 7 L16 7 L11 15 L-11 15Z",c2); },
+      function(c,c2){ return aE(-4,-8,15,5.4,c,-30) + aE(-2,1,13,5,c2,-24) + aE(1,9,10,4.4,c,-16); },
+      function(c,c2){ return aR(-13,-16,4,32,2,"#a8895f") +
+        aD("M-9 -15 Q2 -19 14 -13 Q6 -7 14 -1 Q2 3 -9 -2Z",c) + aC(-11,-17,3.4,c2); },
+      function(c,c2){ return aP("-2.6,9 2.6,9 0,14",c) + aE(0,-4,12.6,15,c) +
+        aE(-4,-9,4.4,7,A_WHITE,16); },
+      function(c,c2){ return aP("0,-16 13,-2 0,13 -13,-2",c) + aP("0,-16 13,-2 0,-2",A_WHITE) +
+        aC(3,16,2.6,c2) + aC(-2,20,2.6,c2); },
+      function(c,c2){ return aR(4,-13,5,10,2,c2) + aR(-9,-8,16,9,3,A_WHITE) +
+        aD("M-17 2 L17 2 L12 13 L-12 13Z",c) + aC(-6,-3.4,2.4,c2) + aC(2,-3.4,2.4,c2); },
+      function(c,c2){ return gRing(c,13.6,4.6) +
+        '<circle cx="1" cy="1" r="8.4" fill="none" stroke="' + c2 + '" stroke-width="4"/>' +
+        aC(2,2,3.4,c); },
+      function(c,c2){ return aP("0,0 4,-15 14,-8",c) + aP("0,0 15,-4 10,8",c2) +
+        aP("0,0 -3,15 -13,7",c) + aP("0,0 -15,3 -9,-9",c2) + aC(0,0,3.6,A_WHITE); },
+      function(c,c2){ return aR(-17,-9,34,6,3,c) + aR(-15,-3,5,16,2,c2) + aR(10,-3,5,16,2,c2) +
+        aD("M-10 13 A10 10 0 0 1 10 13Z",A_CREAM); },
+      function(c,c2){ return aR(-1.8,-6,3.6,16,1.8,"#a8895f") +
+        aD("M-17 -5 A17 15 0 0 1 17 -5 Q12 0 8.4 -5 Q4 0 0 -5 Q-4 0 -8.4 -5 Q-12 0 -17 -5Z",c) +
+        aE(-4,12,4.6,3.4,"#a8895f"); },
+      function(c,c2){ return gRing(c2,14,4.4) + aP("0,-13 3.6,-3.6 13,0 3.6,3.6 0,13 -3.6,3.6 -13,0 -3.6,-3.6",c) +
+        aC(0,0,3,A_WHITE); },
+      function(c,c2){ return aD("M-16 12 L-16 -4 Q-6 -8 0 -3 Q9 1 13 5 Q17 8 16 12Z",c) +
+        aR(-17,11,34,4.6,2.3,A_CREAM) + aE(-6,-5,6,3,c2,-14); }
+    ],
+    feelings: [
+      function(c,c2){ return aHeart(0,-1,1.2,c) + aC(-4,-6,2.2,A_WHITE); },
+      function(c,c2){ return aStar(0,0,15.6,c) + aC(0,0,3.6,c2); },
+      function(c,c2){ return aD("M0 -17 Q10 -4 8 4 Q6 12 0 12 Q-6 12 -8 4 Q-10 -4 0 -17Z",c2) +
+        aD("M0 -8 Q5.4 0 4 5 Q2.6 9 0 9 Q-2.6 9 -4 5 Q-5.4 0 0 -8Z",A_GOLD) +
+        aR(-8,12,16,4.6,2.3,c); },
+      function(c,c2){ return aP("-3,4 -14,15 -6,13 -7,18 0,9",c2) + aP("3,4 14,15 6,13 7,18 0,9",c2) +
+        aE(-10,-4,11,6.6,c,-24) + aE(10,-4,11,6.6,c,24) + aC(0,-2,4.6,A_WHITE); },
+      function(c,c2){ return aR(-16,-11,32,22,3,A_CREAM) + aP("-16,-11 16,-11 0,2",c) +
+        aHeart(0,6,.66,c2); },
+      function(c,c2){ return aR(-13,-4,26,18,3,c) + aR(-15,-11,30,8,3,c) +
+        aR(-2.6,-11,5.2,25,0,A_WHITE) + aE(-6,-15,6,3.8,c2,-24) + aE(6,-15,6,3.8,c2,24); },
+      function(c,c2){ return aC(-9,4,8,c) + aC(1,-3,10,c) + aC(10,4,7.6,c) +
+        aR(-14,2,27,9,4.5,c) + aC(-3,-6,2.4,A_WHITE); },
+      function(c,c2){ return aL("M-15 11 A15 15 0 0 1 15 11",A_RED,4.6) +
+        aL("M-10 11 A10 10 0 0 1 10 11",A_GOLD,4.6) +
+        aL("M-5 11 A5 5 0 0 1 5 11",c,4.6) +
+        aC(-15,12,5.4,A_WHITE) + aC(15,12,5.4,A_WHITE); },
+      function(c,c2){ return aC(0,-14,3.8,c2) +
+        aD("M-12 9 Q-12 -12 0 -13 Q12 -12 12 9 Q0 13 -12 9Z",c) + aC(0,12,3.4,c2); },
+      function(c,c2){ return gRing(c,7.6,4.2) +
+        '<g transform="translate(0 -8)">' + gRing(c,7.6,4.2) + '</g>' +
+        aR(-2.2,5,4.4,13,2.2,c2) + aR(2,12,6,3.6,1.8,c2) + aR(2,17,5,3.4,1.7,c2); },
+      function(c,c2){ return aP("0,-17 8,-9 0,-2 -8,-9",c2) + aP("-8,-9 8,-9 0,-2",A_WHITE) +
+        '<circle cx="0" cy="6" r="9.4" fill="none" stroke="' + c + '" stroke-width="4.6"/>'; },
+      function(c,c2){ return aE(-6,11,7,5.2,c,-18) + aR(0,-14,4,25,2,c) +
+        aD("M0 -14 Q13 -12 12 -2 Q7 -8 0 -6Z",c2); },
+      function(c,c2){ return aP("0,-14 17,0 0,14 -17,0",c) + aP("0,-9 11,0 0,9 -11,0",c2) +
+        aC(0,0,3,A_WHITE); },
+      function(c,c2){ return '<path d="M-14 0 a14 14 0 1 0 28 0 a14 14 0 1 0 -28 0 ' +
+        'M-3 -3 a11 11 0 1 0 22 0 a11 11 0 1 0 -22 0" fill="' + c + '" fill-rule="evenodd"/>' +
+        aHeart(9,-6,.62,c2); }
+    ],
+    making: [
+      function(c,c2){ return aP("0,-4 -16,-10 -16,10 0,15",c) + aP("0,-4 16,-10 16,10 0,15",c) +
+        aP("0,-7 -13,-12 -13,7 0,11",A_WHITE) + aP("0,-7 13,-12 13,7 0,11",A_CREAM) +
+        aC(-7,-3,2.4,c2) + aC(7,-3,2.4,c2); },
+      function(c,c2){ return '<g transform="rotate(28)">' + aR(-4,-16,8,22,2,c) +
+        aP("-4,6 4,6 0,16",A_CREAM) + aP("-1.8,11 1.8,11 0,16",c2) +
+        aR(-4,-19,8,4.6,2,A_PINK) + '</g>'; },
+      function(c,c2){ return '<g transform="rotate(26)">' + aR(-2.6,-17,5.2,20,2.6,"#cfa878") +
+        aR(-4.4,2,8.8,5,2,c2) + aE(0,12,5,7,c) + '</g>'; },
+      function(c,c2){ return gPetals(c,c2,8,10.6,5,8.4) + aC(0,0,4,A_CREAM); },
+      function(c,c2){ return '<g transform="rotate(-24)">' + aR(-17,-5.4,34,10.8,2.6,c) +
+        aC(-11,-2,1.7,A_WHITE) + aC(-4,-2,1.7,A_WHITE) + aC(3,-2,1.7,A_WHITE) +
+        aC(10,-2,1.7,A_WHITE) + '</g>'; },
+      function(c,c2){ return aP("-2,-4 -13,-16 -8,-17 3,-7",A_SKY) +
+        aP("2,-4 13,-16 8,-17 -3,-7",c2) + aC(0,-5,2.8,A_GOLD) +
+        '<circle cx="-7" cy="7" r="6.4" fill="none" stroke="' + c + '" stroke-width="4"/>' +
+        '<circle cx="7" cy="7" r="6.4" fill="none" stroke="' + c + '" stroke-width="4"/>'; },
+      function(c,c2){ return aR(-9,-8,18,16,3,c) + aR(-11,-13,22,5.6,2.6,"#e3ba82") +
+        aR(-11,8,22,5.6,2.6,"#e3ba82") + aP("-9,4 9,-6 9,-1 -9,9",c2); },
+      function(c,c2){ return aC(0,0,14.6,c) + aC(-4.4,-4.4,2.2,A_CREAM) +
+        aC(4.4,-4.4,2.2,A_CREAM) + aC(-4.4,4.4,2.2,A_CREAM) + aC(4.4,4.4,2.2,A_CREAM); },
+      function(c,c2){ return aE(0,1,16,12.6,"#e8d3ae") + aC(8,7,3.6,A_CREAM) +
+        aC(-9,-4,3.8,A_RED) + aC(-1,-8,3.8,A_SKY) + aC(7,-4,3.8,c2) + aC(-6,5,3.4,c); },
+      function(c,c2){ return aR(-12,-2,24,16,2.6,A_CREAM) + aP("-16,-2 16,-2 0,-16",c) +
+        aR(-3.6,4,7.2,10,3.4,"#a8895f") + aR(-10,-6,5.4,5.4,1.6,A_GOLD) +
+        aR(5,-6,5.4,5.4,1.6,A_GOLD); },
+      function(c,c2){ return aR(-8,-6,16,20,2.6,A_CREAM) + aP("-11,-6 11,-6 0,-19",c) +
+        aR(-3,5,6,9,3,"#a8895f") + aR(-3,-4,6,6.4,2.4,A_GOLD) + aC(0,-20,2.8,c2); },
+      function(c,c2){ return aP("-13,-4 13,-4 8,-17 -8,-17",c) + aR(-2,-4,4,13,2,c2) +
+        aE(0,12,10,3.6,c2) + aC(0,-10,3,A_GOLD); },
+      function(c,c2){ return aC(0,0,14.6,A_CREAM) + gRing(c,14,4.2) +
+        aR(-1.8,-10,3.6,11,1.8,c2) + '<g transform="rotate(52)">' +
+        aR(-1.8,-8,3.6,9,1.8,c2) + '</g>' + aC(0,0,2.4,c2); },
+      function(c,c2){ return aP("0,-15 15,-7 0,1 -15,-7",c2) + aP("-15,-7 0,1 0,15 -15,7",c) +
+        aP("15,-7 0,1 0,15 15,7",A_CREAM); }
+    ],
+    other: [
+      function(c,c2){ return aP("-13,14 -9,-4 -3,5 -3,14",c2) + aP("6,14 10,-7 16,4 13,14",c2) +
+        aP("-4,14 -7,-11 1,-17 7,-8 6,14",c) + aP("1,-17 7,-8 6,14 1,14",A_WHITE); },
+      function(c,c2){ return aP("-16,10 -16,-9 -7,1 0,-14 7,1 16,-9 16,10",A_GOLD) +
+        aC(-16,-11,3.2,A_RED) + aC(0,-16,3.4,c) + aC(16,-11,3.2,A_RED) +
+        aR(-16,6,32,5,2.4,c2); },
+      function(c,c2){ return aL("M7 15 L-6 -8", "#a8895f", 4.6) + aStar(-9,-12,10,A_GOLD) +
+        aStar(10,-8,5.4,c) + aC(12,4,2.6,c2); },
+      function(c,c2){ return '<g transform="rotate(-8)">' + aR(-14,-14,28,28,6,A_WHITE) +
+        aC(-7,-7,3,c) + aC(7,-7,3,c) + aC(0,0,3,c2) + aC(-7,7,3,c) + aC(7,7,3,c) + '</g>'; },
+      function(c,c2){ return '<circle cx="0" cy="-7" r="8.6" fill="none" stroke="' + c2 +
+        '" stroke-width="4.6"/>' + aR(-13,-6,26,21,5,c) + aC(0,2,3.6,A_WHITE) +
+        aR(-1.6,4,3.2,6,1.6,A_WHITE); },
+      function(c,c2){ return aR(-12,-16,24,4.6,2.3,"#b08256") + aR(-12,12,24,4.6,2.3,"#b08256") +
+        aD("M-8 -12 L8 -12 L2.2 0 L8 12 L-8 12 L-2.2 0Z","#e3f0f2") +
+        aP("-5,-9 5,-9 0,-1",c) + aP("-5,11 5,11 0,4",c2); },
+      function(c,c2){ return aC(0,0,11.6,c) + aE(-3.4,-3.4,4.4,3,A_WHITE,-20) +
+        '<ellipse cx="0" cy="0" rx="19" ry="5.6" fill="none" stroke="' + A_GOLD +
+        '" stroke-width="3.8" transform="rotate(-16)"/>'; },
+      function(c,c2){ return aP("-2,-6 17,-14 6,0",A_SKY) + aP("0,4 16,12 4,10",c2) +
+        aC(-7,0,10,A_GOLD) + aC(-10,-3,2.8,A_CREAM) + aStar(13,-13,4.6,c); },
+      function(c,c2){ return aE(0,9,17,4.8,c2) + aD("M-11 9 L-8 -11 Q0 -16 8 -11 L11 9Z",c) +
+        aR(-10,2,20,5.4,2.4,A_PINK) + aStar(0,-6,4.4,A_GOLD); },
+      function(c,c2){ return aE(0,0,12.6,15.6,c) + aE(0,-8,10.4,2.4,A_WHITE) +
+        aE(0,8,10.4,2.4,A_WHITE) + aR(-5,-19,10,4.6,2,c2) + aR(-5,15,10,4.6,2,c2); },
+      function(c,c2){ return aE(0,1,14.6,16.6,A_RED) + aE(0,-5,9.4,8.4,A_CREAM) +
+        aC(-3.8,-7,1.8,A_DARK) + aC(3.8,-7,1.8,A_DARK) + aE(0,9,6,4.4,A_GOLD); },
+      function(c,c2){ return aP("-14,-4 14,-4 0,15",c) + aE(0,-4,14,4.8,c2) +
+        aR(-2.2,-13,4.4,7,2.2,"#a8895f") + aC(0,-15,3.4,"#a8895f"); },
+      function(c,c2){ return aC(0,7,11,A_WHITE) + aC(0,-9,8.4,A_WHITE) +
+        aR(-7.6,-19,15.2,4.4,2.2,c2) + aR(-5,-26,10,8,1.8,c2) +
+        aP("0,-9 9,-6.4 0,-4.4","#e8a05c") + aC(-3,-11.4,1.5,A_DARK) +
+        aC(0,4,2,c) + aC(0,10.4,2,c); },
+      function(c,c2){ return aR(-13,-8,5.4,23,2.4,A_RED) + aR(7.6,-8,5.4,23,2.4,A_RED) +
+        aR(-2.4,-4,4.8,9,2,A_RED) + aR(-16,-9,32,5,2.4,A_RED) +
+        aR(-19,-16,38,6.6,3.2,A_RED); }
+    ]
+  };
+  var GEN_ACCENTS = {
+    nature:[A_GREEN,A_GOLD,A_PINK], food:[A_RED,A_GOLD,A_GREEN],
+    movement:[A_SKY,A_GOLD,A_PINK], feelings:[A_PINK,A_GOLD,A_SKY],
+    making:[A_GOLD,A_PINK,A_SKY], other:[A_GOLD,A_PINK,A_SKY]
+  };
+  /* layout index -> spot type: plinth, pot, bowl, pair,
+     stack, arch, ring, steps, stand, canopy */
+  var GEN_SPOTS = ["floor","table","table","floor","table",
+                   "wall","wall","floor","table","table"];
+  function genDraw(kind, idx, c){
+    var glyphs = GEN_GLYPHS[kind];
+    var a = idx % 14, b = Math.floor(idx / 14);
+    var A = glyphs[a], B = glyphs[(a + 3 + b) % 14], Cg = glyphs[(a + 8 + 2*b) % 14];
+    var c2 = GEN_ACCENTS[kind][b % 3];
+    var s = "";
+    if (b === 0){
+      s = gAt(A,0,-31,1.05,c,c2) + aC(-24,-7,3,c) + aC(24,-7,3,c2) +
+        aP("-20,-13 20,-13 15,0 -15,0",c2) + aR(-22,-16,44,5,2.5,c);
+    } else if (b === 1){
+      s = gAt(B,-14,-39,.55,c2,c) + gAt(A,4,-35,.95,c,c2) +
+        aPot(34,20,c2) + aR(-18,-23,36,6,3,c);
+    } else if (b === 2){
+      s = gAt(B,-13,-37,.6,c2,c) + gAt(A,7,-33,.9,c,c2) +
+        aD("M-24 -18 A24 18 0 0 0 24 -18Z",c2) + aR(-25,-21,50,6,3,c);
+    } else if (b === 3){
+      s = gAt(Cg,0,-44,.45,c2,c) + gAt(A,-13,-25,.95,c,c2) + gAt(B,14,-19,.7,c2,c) +
+        aR(-26,-7,52,7,3.5,c2);
+    } else if (b === 4){
+      s = gAt(B,0,-14,.95,c2,c) + aR(-18,-28,36,5,2.5,c) + gAt(A,0,-42,.85,c,c2);
+    } else if (b === 5){
+      s = aD("M-24 0 L-24 -30 A24 24 0 0 1 24 -30 L24 0Z",c2) +
+        aD("M-18 0 L-18 -28 A18 18 0 0 1 18 -28 L18 0Z",A_CREAM) +
+        gAt(A,0,-23,.9,c,c2) + gAt(B,18,-7,.42,c2,c);
+    } else if (b === 6){
+      s = aC(0,-27,25,A_CREAM) +
+        '<circle cx="0" cy="-27" r="24" fill="none" stroke="' + c + '" stroke-width="7"/>' +
+        gAt(A,0,-27,.92,c,c2) + gAt(B,19,-47,.42,c2,c);
+    } else if (b === 7){
+      s = aR(-26,-12,20,12,3,c2) + aR(-8,-24,20,24,3,c) + aR(10,-36,18,36,3,c2) +
+        gAt(B,-16,-26,.65,c,c2) + gAt(Cg,2,-38,.5,c2,c) + gAt(A,19,-50,.7,c,c2);
+    } else if (b === 8){
+      s = gAt(B,19,-25,.5,c2,c) + aC(-20,-34,3,c2) + gAt(A,0,-43,1,c,c2) +
+        aR(-2.5,-29,5,25,2.5,c2) + aE(0,-2,16,4.6,c);
+    } else {
+      s = aD("M-26 -34 A26 20 0 0 1 26 -34 Q19 -27 13 -34 Q6 -27 0 -34 " +
+             "Q-6 -27 -13 -34 Q-19 -27 -26 -34Z",c) +
+        gAt(A,0,-17,.85,c,c2) + gAt(B,-19,-9,.45,c2,c) + aR(-20,-4,40,5,2.5,c2);
+    }
+    if (b === 5 || b === 6){
+      /* wall pieces hang below their spot, like the
+         hand-drawn wall items */
+      return aC(0,2,3.4,c) + aP("-1.6,3 1.6,3 16,19 13,21",c2) +
+        aP("-1.6,3 1.6,3 -16,19 -13,21",c2) +
+        '<g transform="translate(0 58)">' + s + '</g>';
+    }
+    return s;
+  }
+  function drawItem(name, rand, c, meta){
+    if (DRAW[name]) return DRAW[name](rand, c, meta);
+    var parts = String(name).split("-");
+    if (parts[0] === "g" && GEN_GLYPHS[parts[1]]){
+      return genDraw(parts[1], parseInt(parts[2], 10) || 0, c);
+    }
+    return "";
+  }
+
+  /* variant -> spot types it can sit on. 1060 different
+     shapes in all, 176-177 per kind (36-37 hand-drawn
+     plus 140 generated); a shape listed twice only gains
+     a second kind of place, it is still one shape for
+     the no-repeat choice in renderRoom. */
   var VARIANTS = {
     nature:   [["plant","floor"],["vase","table"],["snail","floor"],["sprout","table"],
                ["hanging","wall"],["mushroom","floor"],["bonsai","table"],["bonsai","floor"],
@@ -2074,6 +2365,13 @@
                ["igloo","floor"],["robot","table"],["ufo","table"],["comet","wall"],
                ["magichat","table"],["pagoda","floor"]]
   };
+  /* the 140 generated shapes per kind join the same pool,
+     so the no-repeat choice treats them like any other */
+  Object.keys(VARIANTS).forEach(function(kind){
+    for (var i=0;i<140;i++){
+      VARIANTS[kind].push(["g-" + kind + "-" + i, GEN_SPOTS[Math.floor(i/14)]]);
+    }
+  });
   /* the same list grouped by shape name, for the choice
      that prefers shapes not yet in the room */
   var VARIANTS_BY_KIND = {};
@@ -2278,7 +2576,7 @@
          right after `return`), which threw here and left
          the count at 0 with no items at all */
       var inner = "";
-      try{ inner = softenItemColors(DRAW[variant[0]](rand, color, meta)) || ""; }
+      try{ inner = softenItemColors(drawItem(variant[0], rand, color, meta)) || ""; }
       catch(e){ inner = ""; }
       var scaleStr = f1(scale*100)/100;
       items.push({
