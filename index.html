@@ -230,7 +230,7 @@
     <div class="head">
       <h1>InsideRoom</h1>
       <p>メモが部屋に反映されます。</p>
-      <div class="count">沈んだメモ <b id="totalCount">0</b><span class="kinds" id="kindCounts" aria-label="種類ごとの数"></span></div>
+      <div class="count">メモ <b id="totalCount">0</b><span class="kinds" id="kindCounts" aria-label="種類ごとの数"></span></div>
     </div>
     <button type="button" id="pngCopyBtn" class="copy-icon" aria-label="画像をコピー" title="画像をコピー">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4.5A2.5 2.5 0 0 1 2 12.5v-8A2.5 2.5 0 0 1 4.5 2h8A2.5 2.5 0 0 1 15 4.5V5"/></svg>
@@ -241,13 +241,13 @@
     <div class="bar-card">
       <div class="bar-row">
         <form id="memoForm" autocomplete="off">
-          <textarea id="memoInput" maxlength="140" rows="3" placeholder="思い付きをひとつ" aria-label="発想メモ"></textarea>
-          <button type="submit">沈める</button>
+          <textarea id="memoInput" maxlength="140" rows="3" placeholder="メモ" aria-label="メモ"></textarea>
+          <button type="submit">記録</button>
         </form>
       </div>
       <div class="meta">
         <details>
-          <summary>掘り返す（JSON）</summary>
+          <summary>過去のメモ（JSON）</summary>
           <div class="json-box">
             <div class="json-actions">
               <button type="button" id="downloadBtn">JSONをダウンロード</button>
@@ -368,7 +368,6 @@
   /* ---------- expansion stages ---------- */
   var STAGES = [
     { n:3,  id:"ruglamp",  label:"ラグとランプ" },
-    { n:6,  id:"desk",     label:"机と椅子" },
     { n:10, id:"sofa",     label:"ソファ" },
     { n:15, id:"arch",     label:"窓辺のグリーン" },
     { n:25, id:"second",   label:"読書コーナー" },
@@ -391,7 +390,7 @@
      Pale blue walls, light wood floor, 4-pane windows on both the
      left and right walls, white-sheet bed along the left wall.
      No stairs, no loft, no bookshelf. Memos add furnishings on the
-     same floor: rug/lamp, desk, sofa, window greens, a reading
+     same floor: rug/lamp, sofa, window greens, a reading
      corner, a terrace edge, garland lights. */
   var INK = "#b9cdd8", WOOD = "#f0dcbc", WOOD2 = "#e6c99e";
   function rect(x,y,w,h,fill,rx,extra){
@@ -418,9 +417,9 @@
     }
     return { precip:precip, cloudy:cloudy, snowy:snowy, dateKey:dateKey };
   }
-  function skyScene(wx, x, y, w, h, clipId){
+  function skyScene(wx, x, y, w, h, clipId, showSun){
     var out = '<g clip-path="url(#' + clipId + ')">' + rect(x, y, w, h, "url(#skyGrad)");
-    if (!wx.precip && !wx.cloudy){
+    if (showSun && !wx.precip && !wx.cloudy){
       out += '<circle cx="' + (x+w*.7) + '" cy="' + (y+h*.26) + '" r="' + (w*.2) + '" fill="#ffd970" opacity=".35"/>' +
              '<circle cx="' + (x+w*.7) + '" cy="' + (y+h*.26) + '" r="' + (w*.12) + '" fill="#ffd970"/>';
     }
@@ -445,7 +444,7 @@
 
   /* 4-pane windows on both walls: two left, two right */
   var WINDOWS = [
-    { side:"L", a0:.98, a1:1.34, clip:"winClipL1" },
+    { side:"L", a0:.98, a1:1.34, clip:"winClipL1", sun:true },
     { side:"L", a0:1.52, a1:1.88, clip:"winClipL2" },
     { side:"R", a0:.98, a1:1.34, clip:"winClip1" },
     { side:"R", a0:1.52, a1:1.88, clip:"winClip2" }
@@ -463,7 +462,7 @@
     var xs = s.map(function(p){ return p[0]; }), ys = s.map(function(p){ return p[1]; });
     var h = skyScene(wx, Math.min.apply(null,xs), Math.min.apply(null,ys),
                      Math.max.apply(null,xs)-Math.min.apply(null,xs),
-                     Math.max.apply(null,ys)-Math.min.apply(null,ys), w.clip);
+                     Math.max.apply(null,ys)-Math.min.apply(null,ys), w.clip, w.sun);
     var a = wallPt(w.side,am,.34), b = wallPt(w.side,am,.66);
     var c = wallPt(w.side,w.a0,.50), d = wallPt(w.side,w.a1,.50);
     h += line(a[0],a[1],b[0],b[1],"#f3e3c2",5) + line(c[0],c[1],d[0],d[1],"#f3e3c2",5);
@@ -530,22 +529,6 @@
          poly("564,588 606,588 596,550 574,550","#f0bd72") +
          poly("564,588 606,588 602,576 568,576","#f6cf8a") +
          '<ellipse cx="585" cy="591" rx="12" ry="4" fill="#ffe2a0"/>';
-    return h;
-  }
-
-  function deskChair(tint){
-    var h = "";
-    var t1 = P(1.32,.06,40), t2 = P(1.92,.06,40), t3 = P(1.92,.44,40), t4 = P(1.32,.44,40);
-    h += polyP([t4,t3,[t3[0],t3[1]+40],[t4[0],t4[1]+40]], "#e0c69c");
-    h += polyP([t2,t3,[t3[0],t3[1]+40],[t2[0],t2[1]+40]], "#d2b285");
-    h += polyP([t1,t2,t3,t4], "#f0dfba");
-    var d1 = P(1.40,.44,28), d2 = P(1.62,.44,28);
-    h += polyP([d1,d2,[d2[0],d2[1]+16],[d1[0],d1[1]+16]], "#ffffff", ' stroke="' + INK + '" stroke-width="1.8"');
-    /* chair in front of the desk */
-    var c1 = P(1.48,.58,24), c2 = P(1.82,.58,24), c3 = P(1.82,.88,24), c4 = P(1.48,.88,24);
-    h += polyP([c1,c2,[c2[0],c2[1]-34],[c1[0],c1[1]-34]], tint, ' opacity=".8"');
-    h += polyP([c1,c2,c3,c4], tint, ' opacity=".65"');
-    h += polyP([c4,c3,[c3[0],c3[1]+24],[c4[0],c4[1]+24]], tint, ' opacity=".5"');
     return h;
   }
 
@@ -662,7 +645,6 @@
     if (hasStage("ruglamp", total)) h += wrap("ruglamp", rugLamp(tint));
     h += bed(tint);
     if (hasStage("arch", total)) h += wrap("arch", windowGreens(tint));
-    if (hasStage("desk", total)) h += wrap("desk", deskChair(tint));
     if (hasStage("sofa", total)) h += wrap("sofa", sofa(tint));
     if (hasStage("second", total)) h += wrap("second", readingCorner(tint));
     if (hasStage("garland", total)) h += wrap("garland", garlandLights());
@@ -1281,7 +1263,7 @@
   /* spot type -> concrete places it may use */
   var SPOT_TYPES = {
     floor:["floor","terrace"],
-    table:["floor","desk","sill","side"],
+    table:["floor","rightfloor","sill","side"],
     wall:["wallL","wallR"]
   };
 
@@ -1301,8 +1283,8 @@
     [[330,215],[345,305],[120,520]
      ].forEach(function(p){ add("wallL", p[0], p[1], .85, 0, "L"); });
     [[510,165],[560,225],[605,290]].forEach(function(p){ add("wallR", p[0], p[1], .85, 0, "R"); });
-    /* desk top (6) */
-    [[715,518],[772,545]].forEach(function(p){ add("desk", p[0], p[1], .55, 6); });
+    /* flat floor on the right, where the desk block used to be (6) */
+    [[715,560],[772,588]].forEach(function(p){ add("rightfloor", p[0], p[1], .72, 6); });
     /* reading side table (25) */
     add("side", 264, 600, .5, 25);
     /* terrace deck (40) */
@@ -1523,7 +1505,7 @@
       ctx.fillText("InsideRoom", 64, 84);
       ctx.fillStyle = "#7d8b96";
       ctx.font = "400 30px 'Noto Sans JP','Hiragino Sans',sans-serif";
-      ctx.fillText("沈んだメモ " + memos.length, 64, 132);
+      ctx.fillText("メモ " + memos.length, 64, 132);
       var d = new Date();
       var date = d.getFullYear() + "." + (d.getMonth()+1) + "." + d.getDate();
       ctx.textAlign = "right";
@@ -1609,7 +1591,7 @@
         });
         memos.sort(function(a,b){ return String(a.date) < String(b.date) ? -1 : 1; });
         save(); renderRoom();
-        setStatus(added ? added + "件が部屋に沈みました。" : "新しいメモはありませんでした。");
+        setStatus(added ? added + "件を記録しました。" : "新しいメモはありませんでした。");
       }catch(e){
         setStatus("読み込めませんでした。JSONの形を確認してください。");
       }
@@ -1623,7 +1605,7 @@
     if (!clearArmed){
       clearArmed = true;
       clearBtn.textContent = "ほんとうに消す";
-      setStatus("部屋と、沈んだメモがすべて消えます。もう一度押すと消えます。");
+      setStatus("部屋と、メモがすべて消えます。もう一度押すと消えます。");
       clearTimer = setTimeout(function(){
         clearArmed = false; clearBtn.textContent = "部屋をまっさらに";
       }, 4000);
