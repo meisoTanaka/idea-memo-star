@@ -126,6 +126,36 @@
     .json-box{left:0; right:0; width:100%}
   }
 
+  /* PNG fallback: when the clipboard refuses the image, the
+     generated PNG itself is shown so it can be long-pressed
+     to save/share, or downloaded */
+  .png-overlay{
+    position:fixed; inset:0; z-index:20; display:flex;
+    align-items:center; justify-content:center;
+    padding:18px 18px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:rgba(51,65,78,.45);
+  }
+  .png-overlay[hidden]{display:none}
+  .png-card{
+    max-width:min(440px,100%); max-height:100%; overflow:auto;
+    padding:16px; background:var(--card); border-radius:20px;
+    box-shadow:0 16px 44px rgba(51,80,94,.28); text-align:center;
+  }
+  .png-note{margin:0 0 12px; font-size:13.5px; line-height:1.6; color:var(--ink)}
+  .png-card img{
+    display:block; margin:0 auto; max-width:100%; max-height:58dvh;
+    width:auto; height:auto; border-radius:12px;
+    -webkit-touch-callout:default; -webkit-user-select:auto; user-select:auto;
+  }
+  .png-actions{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:14px}
+  .png-actions .png-download,.png-actions button{
+    min-height:44px; padding:0 20px; border-radius:999px;
+    display:inline-flex; align-items:center; justify-content:center;
+    font-size:13.5px; text-decoration:none; cursor:pointer;
+  }
+  .png-actions .png-download{background:var(--accent); color:var(--accent-ink)}
+  .png-actions .ghost-btn{background:#fff}
+
   .drag-item{cursor:grab; touch-action:none; outline:none;
     -webkit-user-select:none; user-select:none; -webkit-touch-callout:none}
   .drag-item *{touch-action:none}
@@ -134,8 +164,51 @@
   .drag-item:hover,.drag-item:focus-visible{filter:drop-shadow(0 3px 5px rgba(51,80,94,.35))}
   .hoshi{animation:bob 5.5s ease-in-out infinite; transform-box:fill-box; transform-origin:center}
   .hoshi .glow{animation:pulse 3.6s ease-in-out infinite; transform-box:fill-box; transform-origin:center}
-  .meister-bob{animation:meisterBob 3.2s ease-in-out infinite}
-  @keyframes meisterBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  /* メイスター idle: in place, never travelling — a soft
+     breathing squash/stretch anchored at the feet with a
+     slight side-to-side tilt, the face lagging a touch
+     behind the body, an occasional blink, and the ground
+     shadow breathing with it. The ear/foot tips are part of
+     the one silhouette path, so they ride the body motion.
+     Page CSS does not travel into the copied PNG, so the
+     exported frame is the neutral pose. */
+  .meister-bob{animation:meisterIdle 4.4s ease-in-out infinite;
+    transform-box:fill-box; transform-origin:50% 100%; will-change:transform}
+  @keyframes meisterIdle{
+    0%,100%{transform:rotate(0deg) scale(1,1)}
+    22%{transform:rotate(-1.5deg) scale(1.022,.978)}
+    45%{transform:rotate(-.4deg) scale(.994,1.01)}
+    68%{transform:rotate(1.4deg) scale(1.02,.98)}
+    85%{transform:rotate(.5deg) scale(.996,1.008)}
+  }
+  .meister-face{animation:meisterFace 4.4s ease-in-out infinite;
+    transform-box:fill-box; transform-origin:center}
+  @keyframes meisterFace{
+    0%,100%{transform:translate(0,0)}
+    22%{transform:translate(-9px,8px)}
+    45%{transform:translate(-2px,-5px)}
+    68%{transform:translate(9px,8px)}
+    85%{transform:translate(3px,-3px)}
+  }
+  .meister-eyes{animation:meisterBlink 5.6s ease-in-out infinite;
+    transform-box:fill-box; transform-origin:center}
+  @keyframes meisterBlink{
+    0%,90%,100%{transform:scaleY(1)}
+    93.5%{transform:scaleY(.1)}
+    96%{transform:scaleY(1)}
+  }
+  .meister-shadow{animation:meisterShadow 4.4s ease-in-out infinite;
+    transform-box:fill-box; transform-origin:center}
+  @keyframes meisterShadow{
+    0%,100%{transform:scale(1,1); opacity:.13}
+    22%,68%{transform:scale(1.045,1); opacity:.15}
+    45%,85%{transform:scale(.99,1); opacity:.12}
+  }
+  /* held still while being dragged (the drag lift scales the
+     whole visual instead) */
+  .drag-item.dragging .meister-bob,.drag-item.dragging .meister-face,
+  .drag-item.dragging .meister-eyes,.drag-item.dragging .meister-shadow{
+    animation-play-state:paused}
   @keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
   @keyframes pulse{0%,100%{opacity:.4; transform:scale(1)}50%{opacity:.8; transform:scale(1.18)}}
   .cloud{animation:drift 40s ease-in-out infinite alternate}
@@ -151,7 +224,8 @@
   @keyframes ring{0%{transform:scale(.25); opacity:.75}100%{transform:scale(1.9); opacity:0}}
   .orb-glow{animation:pulse 4.2s ease-in-out infinite; transform-box:fill-box; transform-origin:center}
   @media (prefers-reduced-motion: reduce){
-    .hoshi,.hoshi .glow,.meister-bob,.cloud,.curtain,.drop,.flake,
+    .hoshi,.hoshi .glow,.meister-bob,.meister-face,.meister-eyes,
+    .meister-shadow,.cloud,.curtain,.drop,.flake,
     .obj-new,.ripple-ring,.orb-glow{animation:none}
   }
 </style>
@@ -188,10 +262,10 @@
          aria-label="メイスター。ドラッグで移動できます"
          data-key="meister" data-x="452" data-y="448" data-scale="1"
          transform="translate(452 448)">
-        <circle class="hit" cx="0" cy="-44" r="76"/>
+        <circle class="hit" cx="0" cy="-44" r="76" fill="transparent" fill-opacity="0" opacity="0"/>
         <g class="item-visual" transform="scale(1)">
         <g transform="scale(.13) translate(-353 -1902)">
-        <ellipse cx="353" cy="1896" rx="190" ry="26" fill="#33505e" opacity=".13"/>
+        <ellipse class="meister-shadow" cx="353" cy="1896" rx="190" ry="26" fill="#33505e" opacity=".13"/>
         <g class="meister-bob">
           <path fill="url(#meisterGrad)" stroke="url(#meisterGrad)" stroke-width="16" stroke-linejoin="round"
             d="M300 1235
@@ -217,9 +291,11 @@
                C120 1510 170 1475 205 1425
                C230 1385 255 1330 275 1275
                C282 1250 290 1236 300 1235 Z"/>
-          <g fill="none" stroke="#2A2A2A" stroke-linecap="round" stroke-linejoin="round" stroke-width="34">
-            <path d="M297 1492 L294 1520"/>
-            <path d="M437 1498 L430 1530"/>
+          <g class="meister-face" fill="none" stroke="#2A2A2A" stroke-linecap="round" stroke-linejoin="round" stroke-width="34">
+            <g class="meister-eyes">
+              <path d="M297 1492 L294 1520"/>
+              <path d="M437 1498 L430 1530"/>
+            </g>
             <path d="M340 1566 L340 1592 Q344 1610 376 1608"/>
           </g>
         </g>
@@ -269,6 +345,18 @@
             <p class="status" id="status" role="status"></p>
           </div>
         </details>
+      </div>
+    </div>
+  </div>
+
+  <div class="png-overlay" id="pngOverlay" hidden role="dialog" aria-modal="true" aria-label="部屋の画像">
+    <div class="png-card">
+      <p class="png-note" id="pngNote">画像を長押しして保存・共有するか、ダウンロードしてください。</p>
+      <img id="pngImg" alt="部屋の画像" />
+      <div class="png-actions">
+        <button type="button" id="pngShare" hidden>共有</button>
+        <a id="pngDownload" class="png-download" download="inside-room.png" href="#">ダウンロード</a>
+        <button type="button" id="pngClose" class="ghost-btn">閉じる</button>
       </div>
     </div>
   </div>
@@ -346,7 +434,6 @@
   function save(){
     try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(memos)); }catch(e){}
   }
-  /* dragged item positions, keyed by the item's 5-memo group */
   /* Migration from the previous public app (key idea-memo-star-v1):
      copy its memos in, merging and deduping by date+text.
      The old key is never modified or deleted. */
@@ -375,8 +462,7 @@
       }
     }
   }catch(e){}
-
-
+  /* dragged item positions, keyed by the item's 5-memo group */
   var POS_KEY = STORAGE_KEY + "-item-pos";
   var itemPos = {};
   try{
@@ -1577,7 +1663,7 @@
              ' data-key="' + itemKey + '" data-x="' + f1(x) + '" data-y="' + f1(y) +
              '" data-scale="' + scaleStr + '"' +
              ' transform="translate(' + f1(mapX(x)) + ' ' + f1(mapY(y)) + ')">' +
-             '<circle class="hit" cx="0" cy="-22" r="76"/>' +
+             '<circle class="hit" cx="0" cy="-22" r="76" fill="transparent" fill-opacity="0" opacity="0"/>' +
              '<g class="item-visual" transform="scale(' + scaleStr + ')">' +
              (g === newIndex ? '<g class="obj-new">' + inner + '</g>' : inner) + '</g></g>'
       });
@@ -1760,6 +1846,12 @@
     clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
     clone.setAttribute("width", Math.round(vb[2] * 2));
     clone.setAttribute("height", Math.round(vb[3] * 2));
+    /* the invisible drag hit areas are only hidden by page CSS,
+       which does not travel with the serialized SVG — left in,
+       they render as black circles in the copied PNG, so the
+       clone drops them (the live room keeps them for dragging) */
+    var hits = clone.querySelectorAll(".hit");
+    for (var i = hits.length - 1; i >= 0; i--) hits[i].remove();
     var xml = new XMLSerializer().serializeToString(clone);
     var url = URL.createObjectURL(new Blob([xml], { type:"image/svg+xml;charset=utf-8" }));
     var img = new Image();
@@ -1789,18 +1881,103 @@
     img.onerror = function(){ URL.revokeObjectURL(url); done(null); };
     img.src = url;
   }
-  document.getElementById("pngCopyBtn").addEventListener("click", function(){
-    if (!navigator.clipboard || !window.ClipboardItem){
-      showToast("この環境ではコピーできません");
-      return;
-    }
-    roomPngBlob(function(blob){
-      if (!blob){ showToast("画像を作れませんでした"); return; }
-      navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]).then(
-        function(){ showToast("部屋の画像をコピーしました"); },
-        function(){ showToast("コピーできませんでした"); }
-      );
+  /* Copying an image is finicky, especially on iOS Safari and
+     in webviews: the ClipboardItem has to be handed to the
+     clipboard synchronously inside the tap, with a Promise for
+     the PNG that is still being rendered — waiting for the
+     render first loses the tap's permission and the write is
+     refused, so nothing lands on the clipboard to paste.
+     If the clipboard still refuses (or does not exist here),
+     the finished PNG is shown in an overlay instead, where it
+     can be long-pressed to save/share or downloaded. The
+     toast only claims success when a write actually resolves. */
+  var pngOverlay = document.getElementById("pngOverlay");
+  var pngImg = document.getElementById("pngImg");
+  var pngNote = document.getElementById("pngNote");
+  var pngDownload = document.getElementById("pngDownload");
+  var pngShareBtn = document.getElementById("pngShare");
+  var pngObjectUrl = null, pngBlob = null;
+  function roomPngPromise(){
+    return new Promise(function(resolve, reject){
+      roomPngBlob(function(blob){
+        if (blob) resolve(blob);
+        else reject(new Error("png render failed"));
+      });
     });
+  }
+  function showPngOverlay(blob){
+    pngBlob = blob;
+    if (pngObjectUrl) URL.revokeObjectURL(pngObjectUrl);
+    pngObjectUrl = URL.createObjectURL(blob);
+    pngImg.src = pngObjectUrl;
+    pngDownload.href = pngObjectUrl;
+    pngNote.textContent = "コピーできませんでした。画像を長押しして保存・共有するか、ダウンロードしてください。";
+    var canShareFile = false;
+    try{
+      canShareFile = !!(navigator.canShare && navigator.share &&
+        navigator.canShare({ files:[new File([blob], "inside-room.png", { type:"image/png" })] }));
+    }catch(e){ canShareFile = false; }
+    pngShareBtn.hidden = !canShareFile;
+    pngOverlay.hidden = false;
+    document.getElementById("pngClose").focus();
+  }
+  function hidePngOverlay(){ pngOverlay.hidden = true; }
+  document.getElementById("pngClose").addEventListener("click", hidePngOverlay);
+  pngOverlay.addEventListener("click", function(ev){
+    if (ev.target === pngOverlay) hidePngOverlay();
+  });
+  document.addEventListener("keydown", function(ev){
+    if (ev.key === "Escape" && !pngOverlay.hidden) hidePngOverlay();
+  });
+  pngShareBtn.addEventListener("click", function(){
+    if (!pngBlob || !navigator.share) return;
+    var file = new File([pngBlob], "inside-room.png", { type:"image/png" });
+    navigator.share({ files:[file], title:"InsideRoom" }).then(
+      function(){ showToast("共有しました"); },
+      function(err){
+        if (err && err.name === "AbortError") return;
+        showToast("共有できませんでした。長押しやダウンロードを使ってください");
+      }
+    );
+  });
+  document.getElementById("pngCopyBtn").addEventListener("click", function(){
+    var blobPromise = roomPngPromise();
+    blobPromise.catch(function(){}); /* handled on every path below */
+    var settled = false;
+    function copied(){
+      if (settled) return; settled = true;
+      showToast("コピーしました");
+    }
+    function fallback(){
+      if (settled) return; settled = true;
+      blobPromise.then(function(blob){
+        /* one more try with the finished Blob, for browsers
+           whose ClipboardItem does not accept a Promise */
+        if (navigator.clipboard && window.ClipboardItem){
+          var item;
+          try{ item = new ClipboardItem({ "image/png": blob }); }
+          catch(e){ showPngOverlay(blob); return; }
+          navigator.clipboard.write([item]).then(
+            function(){ showToast("コピーしました"); },
+            function(){
+              showToast("コピーできませんでした");
+              showPngOverlay(blob);
+            }
+          );
+        } else {
+          showToast("この環境ではコピーできません");
+          showPngOverlay(blob);
+        }
+      }, function(){ showToast("画像を作れませんでした"); });
+    }
+    if (navigator.clipboard && window.ClipboardItem){
+      try{
+        var item = new ClipboardItem({ "image/png": blobPromise });
+        navigator.clipboard.write([item]).then(copied, fallback);
+      }catch(e){ fallback(); }
+    } else {
+      fallback();
+    }
   });
 
   /* ---------- JSON: dig the memos back up ---------- */
