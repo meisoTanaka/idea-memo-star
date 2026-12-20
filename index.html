@@ -495,8 +495,8 @@
      into its item (see blendKindColor / meltedKind), the
      room's tone always leans a little toward the kinds
      of all the memos together (see roomTheme), and the
-     feeling in the words always tints hue and saturation,
-     and lightness only a little (see memoValence). An old saved
+     feeling in the words always tints hue, saturation
+     and lightness (see memoValence). An old saved
      settings entry may still carry a melt field; it is
      ignored here and dropped the next time settings save. */
   var SETTINGS_KEY = STORAGE_KEY + "-settings-v1";
@@ -553,8 +553,8 @@
      exactly the chosen theme and it drifts only as memos
      pile up.
      On top of that, the feeling in the words is translated
-     mostly into hue and saturation, and only a little into
-     lightness (see memoValence / roomMoodValence): a
+     into hue, saturation and plainly into lightness too
+     (see memoValence / roomMoodValence): a
      recency-weighted average valence — the newest memos
      count most, the weight halving every 45 memos back, so
      roughly the latest hundred carry about four fifths of
@@ -569,16 +569,19 @@
      lightness, muted when sad and vivid when happy but
      never split green-on-top and blue-on-the-side. The
      floor boards likewise share the floor's hue, and the
-     two walls share one hue between them. The colour
-     difference itself is kept modest — a stronger version
-     read as a different room rather than a different mood.
-     Lightness dips just a little on the negative side, so
-     a sad room stays pale and cute rather than dim, but
-     sits quiet enough that the window light, which grows
-     stronger and whiter the sadder the recent words run,
-     stands out against it by contrast — a comforting
-     light — while a happy stretch gets the ordinary
-     light (see sunlight). It is a
+     two walls share one hue between them. The lightness
+     difference is meant to read at a glance in a
+     screenshot: walls, floor and furniture all step
+     clearly down on the negative side and up on the
+     positive side, so a sad room and a happy room are
+     plainly different rooms. The step stops at a
+     lightness floor, so even the saddest room stays
+     pale pastel rather than dirty or gloomy-dark, and
+     the window light, which grows stronger and whiter
+     the sadder the recent words run, stands out against
+     the quieter room by contrast — a comforting light —
+     while a happy stretch gets the ordinary light (see
+     sunlight). It is a
      translation rule, not a verdict on any single memo —
      neutral memos dilute it, and a lightness floor keeps
      even a room full of sad memos pale and harmonised,
@@ -627,11 +630,12 @@
     }).join("");
   }
   /* One colour, shifted by a valence in [-1, 1] under a
-     strength profile. The difference is carried mostly by
-     hue and saturation, not lightness — a sad room that
-     only got darker would lose its cuteness, so lightness
-     moves just a little (never below the profile's floor,
-     never above its ceiling). Negative blends toward a
+     strength profile. The difference is carried by hue,
+     saturation and a clear step of lightness — down when
+     sad, up when happy — bounded by the profile's floor
+     and ceiling so the sad side never turns dirty-dark
+     and the happy side never blows out to white.
+     Negative blends toward a
      pale blue and mutes the saturation; positive blends
      toward a warm amber and lifts the saturation
      multiplicatively, so near-neutral colours stay
@@ -691,57 +695,92 @@
     }
     return hslToHex(hue, s, l);
   }
-  /* The walls and floor carry the feeling a little more
-     than the rest, but the difference is deliberately
-     modest: pale blue and muted on the negative side,
-     warm cream and somewhat more saturated on the
-     positive side, with lightness dipping only a touch
-     when sad (the floor of .64 keeps even the saddest
-     walls pale). The stronger contrast lives in the
-     window light instead — stronger and whiter the
-     sadder the room, ordinary when happy, and felt all
-     the more against the slightly quieter room (see
+  /* The walls and floor carry the feeling most plainly:
+     pale blue, muted and clearly darker on the negative
+     side, warm cream, more saturated and clearly lighter
+     on the positive side — enough of a lightness step
+     that a sad room and a happy room differ at a glance
+     in a screenshot, while the floor of .64 keeps even
+     the saddest walls and boards pale pastel, never
+     dirty. Against that quieter sad room the window
+     light reads stronger still — stronger and whiter
+     the sadder the room, ordinary when happy (see
      sunlight). The curtains and the rest keep the
      thinner room profile, so they keep their identity,
-     and the sofa keeps its hue outright (see
-     sofaFamilyColors). An item, being
-     small and the group's own, shifts more gently still
-     (see tintItemColors): sad things lean pale blue and
-     muted, happy things warm and vivid, neither dimmed —
-     a blue thing stays blue even in a happy group. */
+     the furniture takes the same lightness step as one
+     layer (see shiftSvgLightness in building), and the
+     sofa keeps its hue outright (see sofaFamilyColors).
+     An item, being small and the group's own, shifts
+     more gently (see tintItemColors): sad things lean
+     pale blue, muted and a little darker, happy things
+     warm, vivid and a little lighter — a blue thing
+     stays blue even in a happy group. */
   var ROOM_VALENCE_PROFILE = { blendNeg:.24, blendPos:.20,
-    satNeg:.30, satPos:.38, lightNeg:.03, lightPos:.02,
+    satNeg:.30, satPos:.38, lightNeg:.14, lightPos:.08,
     hueNeg:.20, huePos:.20, floor:.62, ceil:.95 };
   var WALL_FLOOR_VALENCE_PROFILE = { blendNeg:.30, blendPos:.26,
-    satNeg:.32, satPos:.40, lightNeg:.04, lightPos:.025,
+    satNeg:.32, satPos:.40, lightNeg:.18, lightPos:.10,
     hueNeg:.22, huePos:.22, floor:.64, ceil:.95,
     negHex:"#a8c6de", posHex:"#ffd9a8" };
   var WALL_FLOOR_KEYS = { wallL:true, wallR:true, floor:true,
     plank:true, plank2:true };
   var ITEM_VALENCE_PROFILE = { blendNeg:.40, blendPos:.30,
-    satNeg:.42, satPos:.65, lightNeg:.015, lightPos:.035,
+    satNeg:.42, satPos:.65, lightNeg:.07, lightPos:.05,
     hueNeg:.35, huePos:.35, floor:.60, ceil:.94,
     negHex:"#a8c6de" };
+  /* The furniture's share of the mood: one lightness step
+     for the whole drawn layer — shelf, desk, bed, sofa,
+     low table, rug, skeleton features and the corner
+     plant — applied to the finished SVG in building(),
+     so every hardcoded wood and cloth colour moves
+     together and no piece is left at the neutral level.
+     Hue and saturation are untouched here (the sofa's
+     saturation still mutes or livens in its own colour
+     functions); the walls, floor, windows and the pool
+     of window light are not in this layer, so the white
+     light keeps its full strength against the darker
+     sad room. The step is a touch gentler than the
+     walls' and stops at a floor of .42 for colours that
+     start above it, so dark wood sides never turn muddy
+     and colours already darker are left exactly as
+     drawn; likewise nothing is pushed past .97. */
+  function shiftSvgLightness(svg, valence){
+    if (typeof svg !== "string" || !svg ||
+        !valence || Math.abs(valence) < .02) return svg;
+    var t = Math.min(1, Math.abs(valence));
+    var dl = valence < 0 ? -.15 * t : .09 * t;
+    return svg.replace(/#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g,
+      function(hex){
+        var hsl = hexToHsl(hex), l = hsl[2] + dl;
+        if (dl < 0 && hsl[2] > .42) l = Math.max(.42, l);
+        if (dl > 0 && hsl[2] < .97) l = Math.min(.97, l);
+        if (dl > 0 && hsl[2] >= .97) l = hsl[2];
+        return hslToHex(hsl[0], hsl[1], l);
+      });
+  }
   /* The sofa is one material, so all its faces are built
      from a single hue and a single saturation — the front
      face's, after the kinds' lean — and differ only in
      lightness: tops brighter, sides darker, the way one
      cloth shades. The feeling in the words never rotates
      that hue (a green sofa stays green, never blue on
-     the side); it only mutes the saturation and dims a
-     touch when sad, and livens both when happy. The
-     window light, not a hue split, is what marks the
-     tops from the sides (see sunlight). */
+     the side); here it only mutes the saturation when
+     sad and livens it when happy. The sofa's lightness
+     step comes with the rest of the furniture as one
+     layer in building() (see shiftSvgLightness), so its
+     legs and cushions move with its faces. The window
+     light, not a hue split, is what marks the tops from
+     the sides (see sunlight). */
   function sofaFamilyColors(sf, overlay, alpha, valence){
     var anchor = hexToHsl(mixHex(sf.front, overlay, alpha));
-    var t = Math.min(1, Math.abs(valence || 0)), s = anchor[1], dl = 0;
-    if (valence < 0){ s *= 1 - .30 * t; dl = -.025 * t; }
-    else if (valence > 0){ s = Math.min(.70, s * (1 + .24 * t)); dl = .02 * t; }
+    var t = Math.min(1, Math.abs(valence || 0)), s = anchor[1];
+    if (valence < 0) s *= 1 - .30 * t;
+    else if (valence > 0) s = Math.min(.70, s * (1 + .24 * t));
     var out = {};
     Object.keys(sf).forEach(function(k){
       var hsl = hexToHsl(mixHex(sf[k], overlay, alpha));
       out[k] = hslToHex(anchor[0], s,
-                        Math.max(.5, Math.min(.96, hsl[2] + dl)));
+                        Math.max(.5, Math.min(.96, hsl[2])));
     });
     return out;
   }
@@ -1268,8 +1307,8 @@
      with basic English and Korean: positive words pull
      toward warm colour with higher saturation, negative
      words toward pale blue with lower saturation, and
-     lightness barely moves either way (see
-     adjustValenceColor). A group's items take the group's
+     lightness steps plainly down or up with the feeling
+     (see adjustValenceColor). A group's items take the group's
      average valence, so one sad memo among four neutral
      ones only mutes its item a little; the room and its
      window light take a recency-weighted average, mostly
@@ -2252,20 +2291,22 @@
   /* the sofa's genre colour, built like the theme sofa: one
      hue, faces differing only in lightness, muted a little
      when the recent words run sad and livelier when happy,
-     then blended over the theme sofa by the dominance */
+     then blended over the theme sofa by the dominance; the
+     mood's lightness step is applied to the whole
+     furniture layer in building() (see shiftSvgLightness) */
   function famSofaColors(fam){
     var base = roomTheme().sofa, spec = famSpec(fam);
     if (!spec) return base;
     var mood = roomMoodValence();
-    var t = Math.min(1, Math.abs(mood)), sat = spec.sofaSat, dl = 0;
-    if (mood < 0){ sat *= 1 - .30 * t; dl = -.025 * t; }
-    else if (mood > 0){ sat = Math.min(.70, sat * (1 + .24 * t)); dl = .02 * t; }
+    var t = Math.min(1, Math.abs(mood)), sat = spec.sofaSat;
+    if (mood < 0) sat *= 1 - .30 * t;
+    else if (mood > 0) sat = Math.min(.70, sat * (1 + .24 * t));
     var light = { top:.78, front:.66, side:.58, ctop:.84, cfront:.72,
                   cside:.64, btop:.74, bside:.54, seam:.50 };
     var out = {};
     Object.keys(base).forEach(function(k){
       var target = hslToHex(spec.sofaHue, sat,
-                            Math.max(.42, Math.min(.92, light[k] + dl)));
+                            Math.max(.42, Math.min(.92, light[k])));
       out[k] = mixHex(base[k], target, fam.alpha);
     });
     return out;
@@ -3557,11 +3598,11 @@
      stronger and whiter the window light pours in — a
      comforting light, with a floor under its strength so
      it shows even through rain — while a happy stretch
-     gets the ordinary light, no more. The walls and
-     floor only shift modestly with the mood and dip a
-     little in lightness when sad, so this light, felt
-     against the slightly quieter room, is where much of
-     the sad/happy difference lives.
+     gets the ordinary light, no more. The walls, floor
+     and furniture also step clearly down in lightness
+     when sad and up when happy, and this light is left
+     out of that step, so against the quieter sad room
+     the white shaft stands out all the more.
      The light also respects height and blocking. It
      comes slanting down from the high window, so the
      tall back of the sofa catches it first and throws a
@@ -4181,6 +4222,12 @@
   function building(tint, total){
     var wx = weather();
     var str = skeletonStrengths();
+    /* the recent feeling, for the furniture layer's
+       lightness step below (see shiftSvgLightness); the
+       walls and floor already carry theirs through
+       roomTheme, and the windows and window light are
+       deliberately left out of the step */
+    var mood = roomMoodValence();
     var h = '<defs>' +
       '<clipPath id="lvlC"><polygon points="-1600,1343 450,400 2600,1389 2600,2600 -1600,2600"/></clipPath>' +
       '</defs>';
@@ -4196,7 +4243,7 @@
     /* the skeleton's wall features, over the windows where
        they belong (curtains, vines) and under everything
        that stands on the floor */
-    h += skeletonWall(str);
+    h += shiftSvgLightness(skeletonWall(str), mood);
     h += floorOnly();
     /* skirting along the wall bases, tinted by the theme
        once there are memos */
@@ -4206,27 +4253,31 @@
     }
     h += line(-1600,1343,450,400,"#ffffff",3.4,' opacity=".55"') +
          line(450,400,2600,1389,"#ffffff",3.4,' opacity=".55"');
-    h += rug(tint);
+    h += shiftSvgLightness(rug(tint), mood);
     /* the skeleton's floor features lie on the rug and
        floor, under the light pool and the furniture */
-    h += skeletonFloor(str);
+    h += shiftSvgLightness(skeletonFloor(str), mood);
     /* the pool of window light on the floor, over the rug
        but under every piece of furniture, so the sofa and
        table stand in it rather than glowing through it */
     h += floorPool();
-    h += deskUnit(tint);
-    h += bed(tint);
-    h += shelfUnit(tint);
+    /* every piece of furniture takes the mood's lightness
+       step together, so a sad room's shelf, desk, bed,
+       sofa and low table all sit clearly darker than a
+       happy room's, under the unshifted white light */
+    h += shiftSvgLightness(deskUnit(tint), mood);
+    h += shiftSvgLightness(bed(tint), mood);
+    h += shiftSvgLightness(shelfUnit(tint), mood);
     /* the work table stands beside the bed and desk */
-    h += skeletonMid(str);
-    h += sofa(tint);
+    h += shiftSvgLightness(skeletonMid(str), mood);
+    h += shiftSvgLightness(sofa(tint), mood);
     /* cushions and throw on the sofa, before the low table
        so the table overlaps the throw's lower edge */
-    h += skeletonSofa(str);
-    h += lowTable();
+    h += shiftSvgLightness(skeletonSofa(str), mood);
+    h += shiftSvgLightness(lowTable(), mood);
     /* shoes, signpost and storage boxes in the foreground */
-    h += skeletonFront(str);
-    h += cornerPlant();
+    h += shiftSvgLightness(skeletonFront(str), mood);
+    h += shiftSvgLightness(cornerPlant(), mood);
     return h;
   }
 
@@ -4290,9 +4341,9 @@
   /* The group's average valence tints the whole item
      drawing, accents included, after the softening above
      has lifted any near-black: a sad group leans pale
-     blue and muted, a happy group warm and vivid, a
-     neutral group exactly as drawn — hue and saturation
-     carry it, so neither side is dimmed. */
+     blue, muted and a little darker, a happy group warm,
+     vivid and a little lighter, a neutral group exactly
+     as drawn. */
   function tintItemColors(svg, valence){
     if (typeof svg !== "string" || !svg ||
         !valence || Math.abs(valence) < .02) return svg;
@@ -8413,7 +8464,7 @@
        The colour and sometimes the shape then melt across
        the group's kinds (see blendKindColor / meltedKind),
        and the group's average feeling tints the drawing's
-       hue and saturation (see memoValence /
+       hue, saturation and lightness (see memoValence /
        tintItemColors), while the place, size and count
        stay exactly as worked out here. Items never move
        as the room grows, unless dragged by hand (itemPos).
