@@ -85,6 +85,7 @@
   }
   button:active,.file-label:active{opacity:.82}
   .meta{
+    position:relative;
     display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:6px 8px;
     font-size:11.5px; color:var(--muted);
   }
@@ -111,6 +112,22 @@
     background:#f2f6f6; color:var(--ink);
   }
   .json-actions .danger{color:#c07872}
+  .sns-note{margin:0 0 10px; font-size:12.5px; line-height:1.65; color:var(--muted)}
+  .sns-linked{margin:0 0 10px; font-size:12.5px; line-height:1.5; color:var(--ink); word-break:break-all}
+  .sns-input{
+    width:100%; min-height:44px; margin:0 0 10px; padding:10px 13px;
+    border:1.5px solid var(--line); border-radius:12px;
+    background:#f5f9f9; color:var(--ink); font:inherit; font-size:16px; outline:none;
+  }
+  .sns-input:focus{border-color:var(--accent); background:#fff}
+  .sns-input::placeholder{color:var(--muted)}
+  .sns-actions .primary{background:var(--accent); color:var(--accent-ink)}
+  .sns-actions button:disabled{opacity:.55; cursor:default}
+  /* the SNS popover anchors to the whole meta row's right
+     edge, like the JSON one — anchored to its own summary
+     it would run off the left of a phone screen */
+  details.sns-details{position:static}
+  .sns-actions button[hidden],.sns-linked[hidden]{display:none}
   input[type="file"]{position:absolute; width:1px; height:1px; opacity:0; overflow:hidden}
   .status{margin:10px 2px 0; font-size:12.5px; color:var(--muted); min-height:1.3em}
   @media (min-width:561px){ .meta{flex-wrap:nowrap} }
@@ -325,6 +342,22 @@
         </form>
       </div>
       <div class="meta">
+        <details class="sns-details">
+          <summary>SNS連携</summary>
+          <div class="json-box sns-box">
+            <p class="sns-note">Mastodonの公開投稿と「ひかえめ」な投稿（返信・ブースト・フォロワー限定・ダイレクトを除く）を、メモとして取り込みます。初回は最新40件、次からは新しい投稿だけを取り込みます。連携後は、開くたびに自動で確認します。ログインは不要です。</p>
+            <p class="sns-linked" id="snsLinked" hidden></p>
+            <input class="sns-input" id="snsAccount" type="text"
+                   placeholder="@user@instance.example" aria-label="Mastodonアカウント"
+                   autocomplete="off" autocapitalize="none" autocorrect="off"
+                   spellcheck="false" enterkeyhint="go" />
+            <div class="json-actions sns-actions">
+              <button type="button" id="snsSyncBtn" class="primary">連携して取り込む</button>
+              <button type="button" id="snsUnlinkBtn" hidden>解除</button>
+            </div>
+            <p class="status" id="snsStatus" role="status"></p>
+          </div>
+        </details>
         <details>
           <summary>過去のメモ（JSON）</summary>
           <div class="json-box">
@@ -4807,6 +4840,381 @@
     }
   });
 
+  /* ---------- SNS: Mastodon public + unlisted posts ----------
+     Each visitor links their own account. Only public
+     and unlisted (「ひかえめ」) posts are read, through the
+     instance's public API — no login, no token; private
+     (followers-only) and direct posts never land.
+     Imported posts become ordinary
+     memos {date, text, kind} merged into the existing
+     list (dedupe by date+text, as everywhere else), so
+     the JSON shape, the saved memos and the dragged
+     item positions are all untouched. The linked handle
+     and the newest imported post id are remembered on
+     this browser only: the first sync takes the latest
+     40 posts, later syncs fetch only posts newer than
+     that id (min_id, paging forward 40 at a time so a
+     burst of more than 40 is not skipped). Opening the
+     page with a linked account runs that differential
+     sync automatically, after the room is drawn; a
+     failure there stays quiet and never blocks the room. */
+  var SNS_KEY = STORAGE_KEY + "-mastodon-v1";
+  var snsInput = document.getElementById("snsAccount");
+  var snsSyncBtn = document.getElementById("snsSyncBtn");
+  var snsUnlinkBtn = document.getElementById("snsUnlinkBtn");
+  var snsLinkedEl = document.getElementById("snsLinked");
+  var snsStatusEl = document.getElementById("snsStatus");
+  function setSnsStatus(msg){ snsStatusEl.textContent = msg; }
+  /* "@user@instance.example" (the leading @ and a profile
+     URL are also accepted) -> {user, instance, handle} */
+  function parseHandle(raw){
+    var s = String(raw || "").trim();
+    var urlMatch = s.match(/^https?:\/\/([^\/\s]+)\/@([A-Za-z0-9_.-]+)\/?$/);
+    if (urlMatch) s = urlMatch[2] + "@" + urlMatch[1];
+    s = s.replace(/^@+/, "");
+    var parts = s.split("@");
+    if (parts.length !== 2) return null;
+    var user = parts[0];
+    var instance = parts[1].toLowerCase().replace(/\.$/, "");
+    if (!/^[A-Za-z0-9_][A-Za-z0-9_.-]*$/.test(user)) return null;
+    if (!/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/.test(instance))
+      return null;
+    return { user:user, instance:instance, handle:"@" + user + "@" + instance };
+  }
+  var snsAccount = "", snsLastId = "";
+  /* whether unlisted posts are already covered: a link
+     saved before they were included has no flag, so its
+     next sync re-reads the latest 40 once (below) to pick
+     up unlisted posts the advanced cursor already passed */
+  var snsUnlistedReady = false;
+  try{
+    /* stored as {handle, lastId, unlisted}; the earlier
+       plain-handle form still reads, with no lastId yet —
+       its next sync takes the latest 40 once and sets
+       the cursor */
+    var rawSns = localStorage.getItem(SNS_KEY);
+    var savedHandle = null;
+    if (rawSns){
+      try{
+        var savedSns = JSON.parse(rawSns);
+        if (savedSns && typeof savedSns === "object"){
+          savedHandle = parseHandle(savedSns.handle);
+          if (savedHandle && typeof savedSns.lastId === "string" &&
+              /^[A-Za-z0-9_-]+$/.test(savedSns.lastId))
+            snsLastId = savedSns.lastId;
+          if (savedHandle && savedSns.unlisted === true)
+            snsUnlistedReady = true;
+        }
+      }catch(e){}
+      if (!savedHandle) savedHandle = parseHandle(rawSns);
+    }
+    if (savedHandle) snsAccount = savedHandle.handle;
+    else { snsLastId = ""; snsUnlistedReady = false; }
+  }catch(e){}
+  function refreshSnsUi(){
+    var linked = !!snsAccount;
+    snsLinkedEl.hidden = !linked;
+    if (linked) snsLinkedEl.textContent = "連携中：" + snsAccount;
+    snsUnlinkBtn.hidden = !linked;
+    var current = parseHandle(snsInput.value);
+    snsSyncBtn.textContent =
+      linked && current &&
+      current.handle.toLowerCase() === snsAccount.toLowerCase()
+        ? "再同期" : "連携して取り込む";
+  }
+  if (snsAccount) snsInput.value = snsAccount;
+  refreshSnsUi();
+  snsInput.addEventListener("input", refreshSnsUi);
+  snsInput.addEventListener("keydown", function(ev){
+    if (ev.key === "Enter" && !ev.isComposing){
+      ev.preventDefault();
+      syncMastodon();
+    }
+  });
+  /* post HTML -> plain text: paragraphs and line breaks
+     survive, links keep their visible text (a shortened
+     URL's hidden parts join back into the full URL) */
+  function htmlToText(html){
+    if (!html) return "";
+    var doc = new DOMParser().parseFromString(String(html), "text/html");
+    if (!doc.body) return "";
+    Array.prototype.forEach.call(
+      doc.body.querySelectorAll("script,style"),
+      function(el){ el.remove(); });
+    Array.prototype.forEach.call(
+      doc.body.querySelectorAll("br"),
+      function(el){ el.replaceWith(doc.createTextNode("\n")); });
+    Array.prototype.forEach.call(
+      doc.body.querySelectorAll("p,div,li,blockquote"),
+      function(el){ el.appendChild(doc.createTextNode("\n\n")); });
+    return doc.body.textContent
+      .replace(/\u00a0/g, " ")
+      .replace(/[ \t]+\n/g, "\n")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim();
+  }
+  function fetchJson(url){
+    var controller = window.AbortController ? new AbortController() : null;
+    var timer = controller
+      ? setTimeout(function(){ controller.abort(); }, 20000) : null;
+    function settle(){ if (timer) clearTimeout(timer); }
+    var options = { headers:{ "Accept":"application/json" } };
+    if (controller) options.signal = controller.signal;
+    return fetch(url, options).then(function(res){
+      settle();
+      if (!res.ok){
+        var err = new Error("http " + res.status);
+        err.status = res.status;
+        throw err;
+      }
+      return res.json();
+    }, function(err){ settle(); throw err; });
+  }
+  function snsErrorMessage(err, stage, parsed){
+    if (err && err.name === "AbortError")
+      return "時間がかかりすぎたため中止しました。もう一度試してください。";
+    if (err && err.shape)
+      return "インスタンスの応答を読み取れませんでした。時間をおいてもう一度試してください。";
+    if (err && err.status === 404 && stage === "lookup")
+      return parsed.handle + " が見つかりませんでした。アカウント名とインスタンスを確認してください。";
+    if (err && (err.status === 401 || err.status === 403))
+      return "このインスタンスでは、ログインなしで投稿を取得できませんでした。";
+    if (err && err.status === 429)
+      return "アクセスが集中しています。少し待ってからもう一度試してください。";
+    if (err && err.status)
+      return "取得できませんでした（エラー " + err.status + "）。時間をおいてもう一度試してください。";
+    return "インスタンスに接続できませんでした。名前を確認するか、時間をおいてもう一度試してください。";
+  }
+  /* post ids grow with time; compare numeric ids by value
+     (they can exceed Number's safe range), others as text */
+  function compareIds(a, b){
+    a = String(a); b = String(b);
+    if (/^\d+$/.test(a) && /^\d+$/.test(b)){
+      a = a.replace(/^0+(?=\d)/, ""); b = b.replace(/^0+(?=\d)/, "");
+      if (a.length !== b.length) return a.length < b.length ? -1 : 1;
+    }
+    return a < b ? -1 : a > b ? 1 : 0;
+  }
+  function maxStatusId(statuses){
+    var max = "";
+    statuses.forEach(function(st){
+      if (st && st.id != null && String(st.id) &&
+          (!max || compareIds(st.id, max) > 0))
+        max = String(st.id);
+    });
+    return max;
+  }
+  var snsBusy = false;
+  function syncMastodon(opts){
+    if (snsBusy) return;
+    var auto = !!(opts && opts.auto);
+    var parsed = parseHandle(auto ? snsAccount : snsInput.value);
+    if (!parsed){
+      if (!auto){
+        setSnsStatus("「@user@instance.example」の形で入力してください。");
+        snsInput.focus();
+      }
+      return;
+    }
+    /* differential only for the already-linked account with
+       a cursor; a new (or switched) account starts from its
+       latest 40 */
+    var sameAccount = !!snsAccount &&
+      parsed.handle.toLowerCase() === snsAccount.toLowerCase();
+    var sinceId = sameAccount ? snsLastId : "";
+    /* one-time migration: a link from before unlisted
+       posts were included may have a cursor already past
+       unlisted posts that were skipped, so this sync also
+       re-reads the latest 40 and lets dedupe fill the gap.
+       A fresh link needs none of this — its first latest
+       40 already includes unlisted posts. */
+    var needsBackfill = sameAccount && !!sinceId && !snsUnlistedReady;
+    var differentialMax = "";
+    snsBusy = true;
+    snsSyncBtn.disabled = true;
+    snsUnlinkBtn.disabled = true;
+    snsSyncBtn.textContent = "取り込み中…";
+    setSnsStatus(parsed.handle + " の投稿を確認しています…");
+    var stage = "lookup";
+    var base = "https://" + parsed.instance;
+    fetchJson(base + "/api/v1/accounts/lookup?acct=" +
+              encodeURIComponent(parsed.user))
+    .then(function(account){
+      if (!account || !account.id){
+        var err = new Error("shape"); err.shape = true; throw err;
+      }
+      stage = "statuses";
+      var collected = [], cursor = sinceId;
+      /* min_id returns the posts immediately newer than the
+         cursor, so paging forward from each batch's newest
+         id walks through a burst of more than 40 with no
+         gap (since_id would jump straight to the newest 40
+         and skip the middle). The page cap only pauses the
+         walk: the cursor saved below stops at the newest
+         fetched post, so the next sync resumes from there. */
+      function fetchPage(){
+        var url = base + "/api/v1/accounts/" +
+          encodeURIComponent(account.id) +
+          "/statuses?limit=40&exclude_replies=true&exclude_reblogs=true";
+        if (cursor) url += "&min_id=" + encodeURIComponent(cursor);
+        return fetchJson(url).then(function(batch){
+          if (!Array.isArray(batch)){
+            var err = new Error("shape"); err.shape = true; throw err;
+          }
+          collected = collected.concat(batch);
+          if (!sinceId || batch.length < 40 ||
+              collected.length >= 2000) return collected;
+          var next = maxStatusId(batch);
+          if (!next || compareIds(next, cursor) <= 0) return collected;
+          cursor = next;
+          return fetchPage();
+        });
+      }
+      return fetchPage().then(function(){
+        /* the cursor may only advance over this contiguous
+           differential walk — never over the backfill batch
+           below, which could jump a capped walk's gap */
+        differentialMax = maxStatusId(collected);
+        if (!needsBackfill) return collected;
+        var url = base + "/api/v1/accounts/" +
+          encodeURIComponent(account.id) +
+          "/statuses?limit=40&exclude_replies=true&exclude_reblogs=true";
+        return fetchJson(url).then(function(batch){
+          if (!Array.isArray(batch)){
+            var err = new Error("shape"); err.shape = true; throw err;
+          }
+          var seenIds = {};
+          collected.forEach(function(st){
+            if (st && st.id != null) seenIds[String(st.id)] = true;
+          });
+          batch.forEach(function(st){
+            if (st && st.id != null && seenIds[String(st.id)]) return;
+            if (st && st.id != null) seenIds[String(st.id)] = true;
+            collected.push(st);
+          });
+          return collected;
+        });
+      });
+    })
+    .then(function(statuses){
+      memos = dedupeMemos(memos);
+      var seenKeys = {};
+      memos.forEach(function(m){ seenKeys[memoKey(m)] = true; });
+      var added = 0, duplicates = 0, excluded = 0;
+      statuses.forEach(function(st){
+        /* boosts and replies are already excluded by the
+           request; checked again here, along with the
+           visibility, so only public and unlisted
+           (「ひかえめ」) posts land — private and direct
+           posts stay out */
+        if (!st || st.reblog || st.in_reply_to_id ||
+            (st.visibility !== "public" &&
+             st.visibility !== "unlisted")){ excluded++; return; }
+        var text = htmlToText(st.content);
+        var spoiler = String(st.spoiler_text || "").trim();
+        if (spoiler) text = text ? spoiler + "\n" + text : spoiler;
+        var date = typeof st.created_at === "string" ? st.created_at : "";
+        if (!text || !date || isNaN(Date.parse(date))){ excluded++; return; }
+        var key = memoKey({ date:date, text:text });
+        if (seenKeys[key]){ duplicates++; return; }
+        seenKeys[key] = true;
+        memos.push({ date:date, text:text, kind:detectKind(text) });
+        added++;
+      });
+      memos.sort(function(a,b){
+        return String(a.date) < String(b.date) ? -1 :
+               String(a.date) > String(b.date) ? 1 : 0;
+      });
+      var savedOk = save();
+      /* remember the account only once a sync has actually
+         worked, so a typo never becomes the linked account.
+         The cursor advances to the newest fetched post —
+         excluded posts included, so they are not refetched
+         forever — but only once the memos are saved (or
+         there was nothing new to save); if saving failed,
+         the old cursor stays and the next sync refetches
+         the same posts instead of skipping past them */
+      /* with a backfill batch merged in, only the
+         differential walk's newest post may move the
+         cursor (see differentialMax above) */
+      var fetchedMax = needsBackfill
+        ? differentialMax : maxStatusId(statuses);
+      var newLastId = sinceId;
+      if (fetchedMax && (!sinceId || compareIds(fetchedMax, sinceId) > 0))
+        newLastId = fetchedMax;
+      snsAccount = parsed.handle;
+      snsLastId = (savedOk || (added === 0 && duplicates === 0))
+        ? newLastId : sinceId;
+      /* unlisted coverage is settled once this sync's
+         posts are saved (or there was nothing new to
+         save); if saving failed with new posts in hand,
+         the flag stays unset so the next sync re-reads
+         the latest 40 instead of skipping past them */
+      snsUnlistedReady = (sameAccount && snsUnlistedReady) ||
+        savedOk || added === 0;
+      try{
+        localStorage.setItem(SNS_KEY,
+          JSON.stringify({ handle:snsAccount, lastId:snsLastId,
+                           unlisted:snsUnlistedReady }));
+      }catch(e){}
+      snsInput.value = snsAccount;
+      renderRoom();
+      var msg;
+      var checkedLabel = sinceId && !needsBackfill
+        ? "新しい投稿" : "投稿";
+      if (added)
+        msg = checkedLabel + statuses.length + "件を確認し、" +
+              added + "件を新しく取り込みました。";
+      else if (statuses.length)
+        msg = checkedLabel + statuses.length + "件を確認しました。" +
+              (sinceId && !needsBackfill
+                ? "取り込む投稿はありませんでした。"
+                : "新しい投稿はありませんでした。");
+      else if (sinceId)
+        msg = "新しい投稿はありませんでした。";
+      else
+        msg = "取り込める投稿がありませんでした。";
+      if (duplicates) msg += "（" + duplicates + "件は記録済み）";
+      if (excluded) msg += "（対象外" + excluded + "件）";
+      msg += "現在" + memos.length + "件です。";
+      if (!savedOk)
+        msg += "ただし保存できませんでした。再読み込みで消えるかもしれません。";
+      setSnsStatus(msg);
+      if (added) showToast(added + "件を取り込みました");
+    })
+    .catch(function(err){
+      /* an automatic sync on open fails quietly: no toast,
+         the room is already drawn and untouched — the
+         reason only waits inside the SNS box */
+      setSnsStatus(snsErrorMessage(err, stage, parsed));
+    })
+    .then(function(){
+      snsBusy = false;
+      snsSyncBtn.disabled = false;
+      snsUnlinkBtn.disabled = false;
+      refreshSnsUi();
+    });
+  }
+  snsSyncBtn.addEventListener("click", function(){ syncMastodon(); });
+  snsUnlinkBtn.addEventListener("click", function(){
+    snsAccount = ""; snsLastId = ""; snsUnlistedReady = false;
+    try{ localStorage.removeItem(SNS_KEY); }catch(e){}
+    snsInput.value = "";
+    refreshSnsUi();
+    setSnsStatus("連携を解除しました。取り込んだメモは部屋に残ります。");
+  });
+  /* the two bottom popovers never overlap */
+  Array.prototype.forEach.call(
+    document.querySelectorAll(".meta details"), function(d){
+      d.addEventListener("toggle", function(){
+        if (!d.open) return;
+        Array.prototype.forEach.call(
+          document.querySelectorAll(".meta details"), function(other){
+            if (other !== d) other.open = false;
+          });
+      });
+    });
+
   var clearBtn = document.getElementById("clearBtn");
   var clearArmed = false, clearTimer = null;
   clearBtn.addEventListener("click", function(){
@@ -4823,6 +5231,8 @@
     clearArmed = false;
     clearBtn.textContent = "部屋をまっさらに";
     memos = []; itemPos = {};
+    /* the SNS link and its cursor stay, so the next open
+       does not resurrect the cleared posts */
     save(true); /* the one explicit way to empty the room */
     saveItemPos(true);
     renderRoom();
@@ -4831,6 +5241,9 @@
 
   fitRoom(memos.length, true);
   renderRoom();
+  /* linked account: differential sync on open, after the
+     room is drawn — it only ever adds newer posts */
+  if (snsAccount) syncMastodon({ auto:true });
   /* the corner plant becomes a tree on Dec 1 and back on
      Dec 26 even if the page stays open across midnight */
   (function scheduleMidnight(){
