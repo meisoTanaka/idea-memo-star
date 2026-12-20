@@ -44,6 +44,15 @@
     backdrop-filter:blur(4px);
   }
   .copy-icon svg{width:19px; height:19px; display:block}
+  /* small language toggle, tucked beside the copy icon */
+  .lang-toggle{
+    position:absolute; top:20px; right:64px; z-index:4;
+    min-height:30px; padding:0 11px; border-radius:999px;
+    background:rgba(255,255,255,.82); color:var(--muted);
+    font-size:11.5px; font-weight:500; letter-spacing:.02em;
+    box-shadow:0 4px 16px rgba(51,80,94,.12);
+    backdrop-filter:blur(4px);
+  }
   .sink-chip{
     position:absolute; left:50%; top:24%; transform:translate(-50%,0); z-index:4;
     max-width:78%; padding:9px 18px; border-radius:999px;
@@ -134,6 +143,7 @@
   @media (max-width:560px){
     .head{top:10px; left:10px}
     .copy-icon{top:10px; right:10px}
+    .lang-toggle{top:16px; right:60px}
     .bar{padding:8px 10px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
     .bar-card{gap:6px}
     form{flex-direction:row}
@@ -325,9 +335,10 @@
 
     <div class="head">
       <h1>InnerRoom</h1>
-      <p>メモが部屋に反映されます。</p>
-      <div class="count">メモ <b id="totalCount">0</b></div>
+      <p id="headDesc">メモが部屋に反映されます。</p>
+      <div class="count"><span id="countLabel">メモ</span> <b id="totalCount">0</b></div>
     </div>
+    <button type="button" id="langToggle" class="lang-toggle" aria-label="Switch to English" title="Switch to English">EN</button>
     <button type="button" id="pngCopyBtn" class="copy-icon" aria-label="画像をコピー" title="画像をコピー">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4.5A2.5 2.5 0 0 1 2 12.5v-8A2.5 2.5 0 0 1 4.5 2h8A2.5 2.5 0 0 1 15 4.5V5"/></svg>
     </button>
@@ -338,14 +349,14 @@
       <div class="bar-row">
         <form id="memoForm" autocomplete="off">
           <textarea id="memoInput" maxlength="140" rows="3" placeholder="メモ" aria-label="メモ"></textarea>
-          <button type="submit">記録</button>
+          <button type="submit" id="recordBtn">記録</button>
         </form>
       </div>
       <div class="meta">
         <details class="sns-details">
-          <summary>SNS連携</summary>
+          <summary id="snsSummary">SNS連携</summary>
           <div class="json-box sns-box">
-            <p class="sns-note">Mastodonの公開投稿と「ひかえめ」な投稿（返信・ブースト・フォロワー限定・ダイレクトを除く）を、メモとして取り込みます。初回は最新40件、次からは新しい投稿だけを取り込みます。連携後は、開くたびに自動で確認します。ログインは不要です。</p>
+            <p class="sns-note" id="snsNote">Mastodonの公開投稿と「ひかえめ」な投稿（返信・ブースト・フォロワー限定・ダイレクトを除く）を、メモとして取り込みます。初回は最新40件、次からは新しい投稿だけを取り込みます。連携後は、開くたびに自動で確認します。ログインは不要です。</p>
             <p class="sns-linked" id="snsLinked" hidden></p>
             <input class="sns-input" id="snsAccount" type="text"
                    placeholder="@user@instance.example" aria-label="Mastodonアカウント"
@@ -359,7 +370,7 @@
           </div>
         </details>
         <details>
-          <summary>過去のメモ（JSON）</summary>
+          <summary id="jsonSummary">過去のメモ（JSON）</summary>
           <div class="json-box">
             <div class="json-actions">
               <button type="button" id="downloadBtn">JSONをダウンロード</button>
@@ -392,6 +403,246 @@
   "use strict";
   var STORAGE_KEY = "hakoniwa-memo-v1";
   var MAX_RENDERED = 180;
+  /* ---------- UI language: Japanese / English ----------
+     Only the interface wording switches; memos, item
+     positions and the JSON shape are untouched. The
+     choice is remembered on this browser, defaulting
+     to Japanese. */
+  var LANG_KEY = STORAGE_KEY + "-lang-v1";
+  var lang = "ja";
+  try{ if (localStorage.getItem(LANG_KEY) === "en") lang = "en"; }catch(e){}
+  var STR = {
+    ja:{
+      desc:"メモが部屋に反映されます。", countLabel:"メモ",
+      copyImage:"画像をコピー", memo:"メモ", record:"記録",
+      sns:"SNS連携",
+      snsNote:"Mastodonの公開投稿と「ひかえめ」な投稿（返信・ブースト・フォロワー限定・ダイレクトを除く）を、メモとして取り込みます。初回は最新40件、次からは新しい投稿だけを取り込みます。連携後は、開くたびに自動で確認します。ログインは不要です。",
+      mastodonAccount:"Mastodonアカウント",
+      linkImport:"連携して取り込む", resync:"再同期", unlink:"解除",
+      linked:function(a){ return "連携中：" + a; },
+      pastMemos:"過去のメモ（JSON）",
+      downloadJson:"JSONをダウンロード", copyJson:"JSONをコピー",
+      importJson:"JSONを読み込む", clearRoom:"部屋をまっさらに",
+      clearConfirm:"ほんとうに消す",
+      clearWarning:"部屋と、メモがすべて消えます。もう一度押すと消えます。",
+      cleared:"部屋がまっさらになりました。",
+      roomImage:"部屋の画像", share:"共有", download:"ダウンロード",
+      close:"閉じる",
+      pngNoteFail:"コピーできませんでした。画像を長押しして保存・共有するか、ダウンロードしてください。",
+      roomAria:"画面の端まで淡い青い壁と木の床が広がる部屋。右の壁の高いところに格子のない横長のフィックス窓があり、太陽はそこから見えます。左の壁と右の壁の下の方の窓は引き違いで開いていて、カーテンが少し揺れています。白いシーツのベッドにメイスターが座っています。左に横長の棚、右に机と木の椅子、手前に大きくソファとローテーブルがあり、右手前には観葉植物が常設されていて（12月1日から25日まではクリスマスツリーになります）、ほしが部屋の中に浮かんで小さく光っています。メモ5つごとに小物がひとつ増え、小物とメイスターはドラッグで動かせます",
+      meisterAria:"メイスター。ドラッグで移動できます",
+      dragSuffix:"。ドラッグで移動できます", item:"アイテム",
+      saveFail:"保存できませんでした。再読み込みで消えるかもしれません",
+      saveFailNote:"ただし保存できませんでした。再読み込みで消えるかもしれません。",
+      itemAdded:"アイテムがひとつ増えた",
+      pngLabel:function(n, date){ return "InnerRoom ・ メモ " + n + " ・ " + date; },
+      shared:"共有しました",
+      shareFail:"共有できませんでした。長押しやダウンロードを使ってください",
+      copied:"コピーしました", copyFail:"コピーできませんでした",
+      copyUnsupported:"この環境ではコピーできません",
+      pngFail:"画像を作れませんでした",
+      exported:function(n){ return n + "件を書き出しました。"; },
+      copiedCount:function(n){ return n + "件をコピーしました。"; },
+      copyJsonFail:"コピーできませんでした。ダウンロードを使ってください。",
+      importBadFormat:"読み込めませんでした。JSONの形を確認してください。",
+      importNoMemos:"読み込めるメモが入っていませんでした。",
+      importResult:function(added, duplicates, valid, total){
+        if (added && duplicates)
+          return added + "件を追加しました（" + duplicates +
+            "件は記録済みのため追加していません）。現在" + total + "件です。";
+        if (added)
+          return added + "件を記録しました。現在" + total + "件です。";
+        return valid + "件すべて、すでに記録済みでした。追加は0件です（現在" +
+          total + "件）。";
+      },
+      fileReadFail:"ファイルを読めませんでした。もう一度選んでください。",
+      errTimeout:"時間がかかりすぎたため中止しました。もう一度試してください。",
+      errShape:"インスタンスの応答を読み取れませんでした。時間をおいてもう一度試してください。",
+      errNotFound:function(h){
+        return h + " が見つかりませんでした。アカウント名とインスタンスを確認してください。";
+      },
+      errNoLogin:"このインスタンスでは、ログインなしで投稿を取得できませんでした。",
+      errRate:"アクセスが集中しています。少し待ってからもう一度試してください。",
+      errHttp:function(status){
+        return "取得できませんでした（エラー " + status + "）。時間をおいてもう一度試してください。";
+      },
+      errConnect:"インスタンスに接続できませんでした。名前を確認するか、時間をおいてもう一度試してください。",
+      snsBadHandle:"「@user@instance.example」の形で入力してください。",
+      importing:"取り込み中…",
+      checking:function(h){ return h + " の投稿を確認しています…"; },
+      snsResult:function(o){
+        var label = o.isNew ? "新しい投稿" : "投稿", msg;
+        if (o.added)
+          msg = label + o.checked + "件を確認し、" +
+            o.added + "件を新しく取り込みました。";
+        else if (o.checked)
+          msg = label + o.checked + "件を確認しました。" +
+            (o.isNew ? "取り込む投稿はありませんでした。"
+                     : "新しい投稿はありませんでした。");
+        else if (o.sinceId)
+          msg = "新しい投稿はありませんでした。";
+        else
+          msg = "取り込める投稿がありませんでした。";
+        if (o.duplicates) msg += "（" + o.duplicates + "件は記録済み）";
+        if (o.excluded) msg += "（対象外" + o.excluded + "件）";
+        msg += "現在" + o.total + "件です。";
+        return msg;
+      },
+      importedToast:function(n){ return n + "件を取り込みました"; },
+      unlinked:"連携を解除しました。取り込んだメモは部屋に残ります。"
+    },
+    en:{
+      desc:"Your memos show up in the room.", countLabel:"Memos",
+      copyImage:"Copy image", memo:"Memo", record:"Record",
+      sns:"Mastodon",
+      snsNote:"Imports your public and unlisted Mastodon posts as memos (replies, boosts, followers-only and direct posts are excluded). The first import takes the latest 40 posts; after that, only new posts are imported. Once linked, it checks automatically each time you open the page. No login needed.",
+      mastodonAccount:"Mastodon account",
+      linkImport:"Link and import", resync:"Sync again", unlink:"Unlink",
+      linked:function(a){ return "Linked: " + a; },
+      pastMemos:"Past memos (JSON)",
+      downloadJson:"Download JSON", copyJson:"Copy JSON",
+      importJson:"Import JSON", clearRoom:"Clear the room",
+      clearConfirm:"Really clear it?",
+      clearWarning:"The room and all your memos will be deleted. Press again to delete them.",
+      cleared:"The room is clear again.",
+      roomImage:"Picture of the room", share:"Share", download:"Download",
+      close:"Close",
+      pngNoteFail:"Couldn't copy. Long-press the image to save or share it, or download it.",
+      roomAria:"A room with pale blue walls and a wooden floor reaching to the edges of the screen. High on the right wall is a long fixed window with no lattice, and the sun is visible through it. The lower windows on the left and right walls are sliding windows, open, with curtains swaying a little. Meister sits on a bed with white sheets. There is a long shelf on the left, a desk and wooden chair on the right, a large sofa and low table in front, and a houseplant in the front right corner (it becomes a Christmas tree from December 1 to 25). Hoshi floats inside the room, glowing softly. A small item appears for every five memos, and the items and Meister can be dragged.",
+      meisterAria:"Meister. Drag to move",
+      dragSuffix:". Drag to move", item:"Item",
+      saveFail:"Couldn't save. It may be gone after reloading",
+      saveFailNote:" But it couldn't be saved, so it may be gone after reloading.",
+      itemAdded:"A new item appeared",
+      pngLabel:function(n, date){
+        return "InnerRoom · " + n + (n === 1 ? " memo" : " memos") + " · " + date;
+      },
+      shared:"Shared",
+      shareFail:"Couldn't share. Try long-pressing or downloading instead",
+      copied:"Copied", copyFail:"Couldn't copy",
+      copyUnsupported:"Copying isn't available here",
+      pngFail:"Couldn't make the image",
+      exported:function(n){
+        return "Exported " + n + (n === 1 ? " memo." : " memos.");
+      },
+      copiedCount:function(n){
+        return "Copied " + n + (n === 1 ? " memo." : " memos.");
+      },
+      copyJsonFail:"Couldn't copy. Please use the download instead.",
+      importBadFormat:"Couldn't import. Please check the shape of the JSON.",
+      importNoMemos:"There were no memos to import in that file.",
+      importResult:function(added, duplicates, valid, total){
+        if (added && duplicates)
+          return "Added " + added + " (" + duplicates +
+            " were already recorded, so they weren't added). " +
+            total + " memos now.";
+        if (added)
+          return "Recorded " + added + ". " + total + " memos now.";
+        return "All " + valid + " were already recorded. Nothing added (" +
+          total + " memos now).";
+      },
+      fileReadFail:"Couldn't read the file. Please choose it again.",
+      errTimeout:"It took too long, so it was stopped. Please try again.",
+      errShape:"Couldn't read the instance's response. Please wait a bit and try again.",
+      errNotFound:function(h){
+        return "Couldn't find " + h + ". Please check the account name and instance.";
+      },
+      errNoLogin:"This instance doesn't let posts be fetched without logging in.",
+      errRate:"Too many requests right now. Please wait a bit and try again.",
+      errHttp:function(status){
+        return "Couldn't fetch posts (error " + status + "). Please wait a bit and try again.";
+      },
+      errConnect:"Couldn't connect to the instance. Please check the name, or wait a bit and try again.",
+      snsBadHandle:"Please enter it in the form “@user@instance.example”.",
+      importing:"Importing…",
+      checking:function(h){ return "Checking " + h + "'s posts…"; },
+      snsResult:function(o){
+        var msg;
+        if (o.added)
+          msg = "Checked " + o.checked + (o.isNew ? " new posts" : " posts") +
+            " and imported " + o.added + " new " +
+            (o.added === 1 ? "one." : "ones.");
+        else if (o.checked)
+          msg = "Checked " + o.checked + (o.isNew ? " new posts" : " posts") +
+            ". " + (o.isNew ? "There was nothing to import."
+                            : "There were no new posts.");
+        else if (o.sinceId)
+          msg = "There were no new posts.";
+        else
+          msg = "There were no posts to import.";
+        if (o.duplicates) msg += " (" + o.duplicates + " already recorded)";
+        if (o.excluded) msg += " (" + o.excluded + " excluded)";
+        msg += " " + o.total + (o.total === 1 ? " memo" : " memos") + " now.";
+        return msg;
+      },
+      importedToast:function(n){
+        return "Imported " + n + (n === 1 ? " post" : " posts");
+      },
+      unlinked:"Unlinked. The imported memos stay in the room."
+    }
+  };
+  function t(key){
+    var s = STR[lang][key];
+    if (typeof s === "function")
+      return s.apply(null, Array.prototype.slice.call(arguments, 1));
+    return s;
+  }
+  function el(id){ return document.getElementById(id); }
+  function applyLanguage(){
+    document.documentElement.lang = lang;
+    el("headDesc").textContent = t("desc");
+    el("countLabel").textContent = t("countLabel");
+    el("pngCopyBtn").setAttribute("aria-label", t("copyImage"));
+    el("pngCopyBtn").title = t("copyImage");
+    el("memoInput").placeholder = t("memo");
+    el("memoInput").setAttribute("aria-label", t("memo"));
+    el("recordBtn").textContent = t("record");
+    el("snsSummary").textContent = t("sns");
+    el("snsNote").textContent = t("snsNote");
+    el("snsAccount").setAttribute("aria-label", t("mastodonAccount"));
+    el("snsUnlinkBtn").textContent = t("unlink");
+    el("jsonSummary").textContent = t("pastMemos");
+    el("downloadBtn").textContent = t("downloadJson");
+    el("copyBtn").textContent = t("copyJson");
+    el("importBtn").textContent = t("importJson");
+    el("clearBtn").textContent =
+      (typeof clearArmed !== "undefined" && clearArmed)
+        ? t("clearConfirm") : t("clearRoom");
+    el("pngOverlay").setAttribute("aria-label", t("roomImage"));
+    el("pngNote").textContent = t("pngNoteFail");
+    el("pngImg").alt = t("roomImage");
+    el("pngShare").textContent = t("share");
+    el("pngDownload").textContent = t("download");
+    el("pngClose").textContent = t("close");
+    el("roomSvg").setAttribute("aria-label", t("roomAria"));
+    el("meisterPos").setAttribute("aria-label", t("meisterAria"));
+    var toggle = el("langToggle");
+    toggle.textContent = lang === "en" ? "日本語" : "EN";
+    var toggleLabel = lang === "en" ? "日本語に切り替え" : "Switch to English";
+    toggle.setAttribute("aria-label", toggleLabel);
+    toggle.title = toggleLabel;
+  }
+  applyLanguage();
+  el("langToggle").addEventListener("click", function(){
+    lang = lang === "en" ? "ja" : "en";
+    try{ localStorage.setItem(LANG_KEY, lang); }catch(e){}
+    applyLanguage();
+    /* status lines from before the switch would stay in
+       the old language, so they start over — except the
+       clear warning and an in-progress sync, which are
+       restated in the new language */
+    el("status").textContent =
+      (typeof clearArmed !== "undefined" && clearArmed)
+        ? t("clearWarning") : "";
+    el("snsStatus").textContent =
+      (typeof snsBusy !== "undefined" && snsBusy && snsCheckingHandle)
+        ? t("checking", snsCheckingHandle) : "";
+    if (typeof refreshSnsUi === "function") refreshSnsUi();
+    if (typeof snsBusy !== "undefined" && snsBusy)
+      el("snsSyncBtn").textContent = t("importing");
+    if (typeof renderRoom === "function") renderRoom();
+  });
+
 
   var KINDS = {
     nature:   { label:"自然",     color:"#8fb69a" },
@@ -410,21 +661,129 @@
     other:["#ddd0b2","#bfd0c4","#e3c6cd","#ecd9ae","#b9ccd8"]
   };
 
+  /* Classification is plain keyword matching, no AI: the
+     kind whose words appear most (by total word length)
+     wins, and a memo matching nothing is "other". The
+     lists are deliberately wide — everyday words for each
+     kind, people and daily feelings under feelings, and
+     development / posting words under making, so a post
+     about fixing or renaming the room itself lands in
+     making instead of other. Latin-alphabet words are
+     stored lowercase; detectKind lowercases the memo (and
+     folds fullwidth letters) before matching. English
+     words match on word boundaries only, so "cat" does
+     not fire inside "category" (a trailing s/es/'s, and
+     ing/ed on words of four letters or more, still count,
+     so "cats", "walking" and "posted" match their base
+     word). Korean words are stems and common conjugated
+     forms, matched as substrings like the Japanese ones,
+     so 만들 catches 만들었어요 and 행복해 catches
+     행복해요. */
   var KEYWORDS = {
-    nature:["海","山","森","木","花","草","空","星","月","太陽","雨","雪","風","川","湖","島","鳥","猫","犬","虫","葉","桜","春","夏","秋","冬","雲","虹","土","石","砂","庭","自然","植物","緑","夕焼け","朝日","夜空","星座","惑星","宇宙","地球","水","火","光","影","池","滝","岬","浜","丘","谷","芽","根","枝","実り","蛍","蝶","貝","波","潮","霧","霜","氷"],
-    food:["パン","ごはん","おにぎり","寿司","ラーメン","カレー","ケーキ","お菓子","チョコ","アイス","果物","りんご","みかん","いちご","桃","ぶどう","野菜","トマト","卵","牛乳","お茶","コーヒー","ジュース","味","食べ","料理","弁当","スープ","サラダ","肉","ピザ","うどん","そば","餅","団子","プリン","クッキー","きのこ","蜂蜜","はちみつ","ジャム","チーズ","バター","砂糖","塩","醤油","味噌","鍋","焼き","蒸し","甘い","辛い","酸っぱい"],
-    movement:["走る","歩く","飛ぶ","跳ぶ","泳ぐ","踊る","回る","揺れる","流れる","進む","旅","電車","自転車","船","飛行機","散歩","登る","降りる","渡る","駆ける","漂う","浮かぶ","沈む","動き","巡る","出かける","帰る","転がる","滑る","跳ねる","駆け","泳ぎ","歩き","走り","飛び","風車","ブランコ","滑り台","階段","坂道","道","橋","港","駅","駆け抜け"],
-    feelings:["嬉しい","楽しい","悲しい","寂しい","さみしい","怖い","不安","安心","ほっと","好き","愛","恋","優しい","やさしい","温かい","あたたかい","冷たい","眠い","疲れ","怒り","笑う","泣く","気持ち","心","夢","願い","希望","懐かしい","恥ずかしい","どきどき","わくわく","静か","穏やか","おだやか","幸せ","しあわせ","切ない","ほほえみ","微笑","涙","笑顔","ときめき","あこがれ","憧れ","安らぎ","くつろ"],
-    making:["作る","描く","書く","絵","物語","小説","歌","音楽","写真","映画","ゲーム","アプリ","家","部屋","椅子","机","本","手紙","服","編む","縫う","組み立て","建てる","デザイン","工作","粘土","木工","彫る","塗る","色","形","言葉","詩","漫画","アニメ","楽器","ピアノ","ギター","舞台","人形","模型","箱","棚","窓","扉","屋根","灯台","城","塔","工房","アトリエ"]
+    nature:[
+      "海","山","森","木","花","草","空","星","月","太陽","雨","雪","風","川","湖","島","鳥","猫","犬","虫","葉","桜","春","夏","秋","冬","雲","虹","土","石","砂","庭","自然","植物","緑","夕焼け","朝日","夜空","星座","惑星","宇宙","地球","水","火","光","影","池","滝","岬","浜","丘","谷","芽","根","枝","実り","蛍","蝶","貝","波","潮","霧","霜","氷",
+      "天気","晴れ","晴れた","曇り","曇った","雷","稲妻","嵐","台風","洪水","地震","津波","火山","噴火","暑い","寒い","涼しい","暖かい","蒸し暑い","乾燥","湿度","気温","季節","梅雨","真夏","真冬","花見","紅葉","落ち葉","新緑","若葉","枯れ葉","つぼみ","蕾","花びら","種まき","苗","植える","植えた","育つ","育った","畑","田んぼ","農家","農業","園芸","ガーデニング","観葉植物","多肉植物","サボテン","収穫","箱庭",
+      "バラ","チューリップ","ひまわり","向日葵","あじさい","紫陽花","コスモス","菜の花","たんぽぽ","シロツメクサ","ラベンダー","ハーブ","ミント","松","杉","檜","竹","笹","梅","藤","菊","百合","ゆり","蘭","朝顔","あさがお","すみれ","パンジー","マリーゴールド",
+      "動物","ペット","うさぎ","兎","ねこ","いぬ","小鳥","すずめ","雀","からす","烏","鳩","はと","鴨","かも","白鳥","ペンギン","イルカ","クジラ","鯨","サメ","鮫","金魚","熱帯魚","メダカ","亀","かめ","蛙","かえる","蛇","へび","とかげ","ちょうちょ","蜂","はち","蟻","あり","蜘蛛","てんとう虫","かぶと虫","クワガタ","セミ","せみ","トンボ","とんぼ","バッタ","コオロギ","ほたる","馬","うま","牛","うし","豚","ぶた","羊","ひつじ","山羊","やぎ","鹿","しか","熊","くま","狐","きつね","狸","たぬき","猿","さる","象","ぞう","キリン","ライオン","トラ","虎","パンダ","コアラ","カンガルー","狼","おおかみ","リス","りす","ハムスター","モルモット",
+      "高原","渓谷","峡谷","泉","沼","湿地","海岸","砂浜","磯","半島","大陸","砂漠","草原","森林","林","木立","並木","小川","河川","堤防","ダム","青空","夕空","星空","天の川","流れ星","満月","新月","三日月","日食","月食","オーロラ","夕日","朝焼け","日の出","日の入り","昼","夜","朝","夕方","午前","午後","真夜中","明け方","黄昏","たそがれ","日差し","木漏れ日","日陰","木陰","お湯","雪だるま","かまくら","つらら","露","朝露","水滴","雫","しずく","さざ波","満潮","干潮","泡","あわ",
+      "水槽","水槽メンテ","大雪","着雪","気象","気象情報","天気予報","降水確率","最高気温","最低気温","落葉","earthquake","cat","保護猫","保護犬","雪の結晶","結晶","お庭","猫ちゃん","ネコ","ねこちゃん","水草","アクアリウム","大雨","豪雨","強風","暴風","降雪","積雪","みぞれ","霙","冷え込み","寒波","熱波","猛暑","酷暑","水害","干ばつ","日照り",
+      "dog","bird","flower","tree","forest","mountain","sea","river","sky","cloud","rain","snow","wind","sun","moon","star","garden","plant","beach","island","weather","spring","summer","autumn","winter","animal",
+      "고양이","강아지","꽃","나무","숲","바다","하늘","구름","바람","태양","정원","식물","해변","섬","날씨","봄","여름","가을","겨울","동물","토끼","물고기","나비","벚꽃","눈이 와","비가 와","산에 갔"
+    ],
+    food:[
+      "パン","ごはん","おにぎり","寿司","ラーメン","カレー","ケーキ","お菓子","チョコ","アイス","果物","りんご","みかん","いちご","桃","ぶどう","野菜","トマト","卵","牛乳","お茶","コーヒー","ジュース","味","食べ","料理","弁当","スープ","サラダ","肉","ピザ","うどん","そば","餅","団子","プリン","クッキー","きのこ","蜂蜜","はちみつ","ジャム","チーズ","バター","砂糖","塩","醤油","味噌","鍋","焼き","蒸し","甘い","辛い","酸っぱい",
+      "朝ごはん","昼ごはん","夕ごはん","晩ごはん","朝食","昼食","夕食","夕飯","晩飯","おやつ","間食","夜食","お酒","ビール","ワイン","日本酒","焼酎","ウイスキー","紅茶","緑茶","麦茶","ほうじ茶","炭酸","サイダー","コーラ","豆腐","納豆","味噌汁","刺身","焼肉","唐揚げ","からあげ","ハンバーグ","オムライス","チャーハン","餃子","たこ焼き","お好み焼き","サンドイッチ","トースト","ホットケーキ","パンケーキ","ドーナツ","シュークリーム","ゼリー","ヨーグルト","アイスクリーム","かき氷","たい焼き","大福","羊羹","せんべい","ポテトチップス","ナッツ",
+      "バナナ","レモン","すいか","スイカ","メロン","柿","梨","栗","さつまいも","かぼちゃ","にんじん","玉ねぎ","じゃがいも","キャベツ","レタス","きゅうり","なす","ピーマン","ほうれん草","ブロッコリー","アボカド","海苔","わかめ","昆布","魚","鮭","まぐろ","えび","かに","たこ","いか","鶏肉","豚肉","牛肉","ハム","ソーセージ","ベーコン","目玉焼き","ゆで卵","炒め","煮物","揚げ","茹で",
+      "おいしい","美味しい","うまい","まずい","苦い","しょっぱい","食欲","空腹","お腹すいた","おなかすいた","満腹","レストラン","カフェ","食堂","居酒屋","ランチ","ディナー","モーニング","バイキング","ビュッフェ","デザート","スイーツ","和菓子","洋菓子","飴","あめ","ガム","グミ","マシュマロ","ポップコーン","フライドポテト","ハンバーガー","ホットドッグ","スパゲッティ","パスタ","グラタン","ドリア","シチュー","ハヤシライス","オムレツ","スクランブルエッグ","フレンチトースト","ワッフル","クレープ","パフェ","ショートケーキ","チーズケーキ","モンブラン","タルト","マカロン","フィナンシェ","カヌレ",
+      "お昼ごはん","お揚げ","油揚げ","マフィン","muffin","ブレンド","珈琲","コーヒー豆","ご飯","食事","お昼","夕ご飯","朝ご飯","昼ご飯","晩ご飯","おかず","主食","副菜","献立","レシピ","調理","盛り付け","味付け","試食","食べ歩き","飲み物","ドリンク","おつまみ","乾杯","晩酌","宅飲み","外食","自炊","作り置き","残り物","食材","食品","賞味期限","消費期限",
+      "ramen","sushi","curry","pizza","burger","bread","cake","chocolate","ice cream","coffee","tea","beer","milk","egg","cheese","rice","soup","salad","chicken","apple","banana","delicious","lunch","dinner","breakfast","eat","ate","eating","restaurant",
+      "라면","김치","비빔밥","떡볶이","김밥","치킨","피자","빵","케이크","커피","맥주","우유","계란","고기","과일","사과","바나나","딸기","맛있","배고파","점심","저녁","아침밥","식사","음식","요리","식당","카페"
+    ],
+    movement:[
+      "走る","歩く","飛ぶ","跳ぶ","泳ぐ","踊る","回る","揺れる","流れる","進む","旅","電車","自転車","船","飛行機","散歩","登る","降りる","渡る","駆ける","漂う","浮かぶ","沈む","動き","巡る","出かける","帰る","転がる","滑る","跳ねる","駆け","泳ぎ","歩き","走り","飛び","風車","ブランコ","滑り台","階段","坂道","道","橋","港","駅","駆け抜け",
+      "行く","行った","来る","来た","出る","出た","入る","入った","乗る","乗った","降りた","歩いた","走った","帰った","出かけた","旅行","観光","ドライブ","サイクリング","ハイキング","登山","キャンプ","プール","温泉","銭湯","公園","買い物","通勤","通学","送迎","お迎え","迎え","送る","届く","配達","引っ越し","移動","交通","バス","車","自動車","バイク","トラック","新幹線","地下鉄","路面電車","フェリー","ヨット","カヌー",
+      "スキー","スノーボード","スケート","サーフィン","マラソン","ジョギング","ランニング","ウォーキング","ヨガ","ストレッチ","筋トレ","体操","ダンス","バレエ","水泳","野球","サッカー","テニス","バスケ","バスケットボール","バレーボール","卓球","バドミントン","ゴルフ","柔道","剣道","空手","ボクシング","下る","上がる","下がる","越える","曲がる","止まる","戻る","動く","動いた","転ぶ","落ちる","飛んだ","跳ねた","泳いだ","踊った","遊ぶ","遊んだ","運動","スポーツ","練習","試合","大会","遠足","出張","帰省","里帰り","散策",
+      "交差点","信号","横断歩道","歩道","車道","高速道路","国道","線路","踏切","改札","切符","定期券","駐車場","ガソリン","地図","ナビ","ルート","目的地","出発","到着","遅延","渋滞","混雑","通り","坂","上り坂","下り坂","エスカレーター","エレベーター","廊下",
+      "乗車","路線","新快速","発送","荷物","郵便局","ホテル","営業","予約","帰宅","駅近","乗車区間","行先","行き先","乗り換え","乗り場","停車","発車","終電","始発","満員電車","座席","指定席","自由席","特急","快速","各駅停車","バス停","タクシー","レンタカー","駐輪場","歩行者","信号待ち","横断","渡った","走行","運転","助手席","後部座席","荷造り","宅配","宅急便","郵便","小包","段ボール","受け取り","受け取った","届いた","配達員","不在票","再配達","チェックイン","チェックアウト","宿泊","旅館","民宿","ゲストハウス","観光地","名所","絶景","展望台","散歩道","遊歩道","登山口","下山","入山",
+      "travel","trip","train","bus","car","bicycle","plane","airport","station","walk","run","running","swim","swimming","dance","dancing","hiking","camping","park","shopping","return","arrive","journey","road","hotel","ticket","exercise","vacation","go","going","went","come","coming","left",
+      "여행","기차","버스","비행기","자전거","자동차","지하철","공항","기차역","걷기","걸었","달리기","산책","출발","도착","돌아왔","타고","운전","호텔","예약","수영","운동","등산","캠핑","온천","공원","쇼핑","귀가","출근","퇴근"
+    ],
+    feelings:[
+      "嬉しい","楽しい","悲しい","寂しい","さみしい","怖い","不安","安心","ほっと","好き","愛","恋","優しい","やさしい","温かい","あたたかい","冷たい","眠い","疲れ","怒り","笑う","泣く","気持ち","心","夢","願い","希望","懐かしい","恥ずかしい","どきどき","わくわく","静か","穏やか","おだやか","幸せ","しあわせ","切ない","ほほえみ","微笑","涙","笑顔","ときめき","あこがれ","憧れ","安らぎ","くつろ",
+      "うれしい","たのしい","かなしい","つらい","しんどい","きつい","だるい","ねむい","疲れた","疲れる","元気","調子","体調","頭痛","腹痛","風邪","病院","具合","痛い","かゆい","気持ち悪い","吐き気","めまい","動悸","緊張","あせる","焦る","慌てる","落ち着く","落ち着いた","心配","気になる","気にする","悩む","悩み","迷う","迷った","困る","困った","大変","面倒","めんどくさい","面倒くさい","文句","治った","発熱","熱っぽい",
+      "嫌","いや","嫌い","きらい","大好き","愛しい","かわいい","可愛い","かっこいい","すごい","すてき","素敵","きれい","綺麗","美しい","おもしろい","面白い","つまらない","退屈","暇","忙しい","慌ただしい","孤独","一人","ひとり","みんな","誰か",
+      "友達","友人","親友","家族","夫","妻","娘","息子","子ども","子供","赤ちゃん","母","お母さん","父","お父さん","兄","弟","姉","妹","祖母","祖父","おばあちゃん","おじいちゃん","先生","生徒","同僚","上司","部下","先輩","後輩","近所","お隣さん","彼女","彼氏","恋人","結婚","離婚","出会い","別れ",
+      "会う","会った","話す","話した","聞く","聞いた","伝える","伝えた","連絡","電話","メッセージ",
+      "怒る","怒った","イライラ","いらいら","むかつく","腹立つ","泣いた","笑った","笑える","微笑んだ","号泣","感動","感謝","ありがとう","ありがたい","嬉しかった","楽しかった","悲しかった","寂しかった","怖かった","びっくり","驚く","驚いた","ショック","がっかり","落ち込む","落ち込んだ","へこむ","自信","勇気","頑張る","がんばる","頑張った","やる気","モチベーション","集中","集中力","ぼーっと","ぼんやり","考え","考えた","思う","思った","感じる","感じた","気分","機嫌","ご機嫌","不機嫌",
+      "眠れない","眠れた","悪夢","寝る","寝た","起きる","起きた","夜更かし","昼寝","休む","休んだ","休憩","リラックス","癒し","癒される","ほのぼの","のんびり","ゆっくり","まったり","くつろぐ","くつろいだ","ほっとする","すっきり","もやもや","ざわざわ","そわそわ","きゅん","じーん","ほろり","うるうる","にこにこ","げらげら","くすくす","しょんぼり","へとへと","くたくた","ぼろぼろ","ふらふら","よれよれ",
+      "お腹ゆるい","お腹痛い","おなか痛い","腹が痛い","二度寝","おはよう","おつかれさま","お疲れさま","おつかれ","夢中","お世話","大丈夫","怖く","眠く","楽しく","嬉しく","悲しく","寂しく","忙しく","懐かしく","恥ずかしく","切なく","苦しく","しんどく","つらく","だるく","痛く","かゆく","暑くて","寒くて","眠たく","疲れ果て","ぐったり","げんなり","うんざり","ほっとした","安心した","心配した","気遣い","気遣う","思いやり","労わる","いたわる","寄り添う","支える","励ます","励まし","慰める","慰め","謝る","謝った","ごめん","すみません","申し訳","反省","後悔","悔しい","悔しく","残念","惜しい","もったいない","お礼","挨拶","あいさつ","おやすみ","おやすみなさい","こんにちは","こんばんは","いってきます","いってらっしゃい","ただいま","おかえり","おかえりなさい","いらっしゃい","ようこそ","お大事に","回復","回復した","快復","療養","入院","退院","通院","診察","診療","処方","薬","お薬","ワクチン","予防接種","体温","平熱","微熱","高熱","咳","せき","くしゃみ","鼻水","喉が痛い","のどが痛い","頭が痛い","腰が痛い","肩こり","腰痛","筋肉痛","寝不足","睡眠不足","寝坊","寝落ち","うたた寝","仮眠","熟睡","安眠","快眠","寝起き","目覚め","目覚めた","起床","就寝","寝支度",
+      "happy","sad","lonely","scared","anxious","worried","love","cute","beautiful","fun","tired","sleepy","sick","hurt","kind","excited","nervous","calm","thank you","sorry","angry","cry","crying","laugh","smile","smiling","dream","friend","family","grateful",
+      "행복해","기뻐","슬퍼","외로워","무서워","불안해","걱정","좋아해","사랑해","귀여워","예뻐","재미있","피곤해","졸려","아파","병원","친절해","설레","긴장","안심","감사해","미안해","울었","웃었","눈물","꿈","친구","가족","엄마"
+    ],
+    making:[
+      "作る","描く","書く","絵","物語","小説","歌","音楽","写真","映画","ゲーム","アプリ","家","部屋","椅子","机","本","手紙","服","編む","縫う","組み立て","建てる","デザイン","工作","粘土","木工","彫る","塗る","色","形","言葉","詩","漫画","アニメ","楽器","ピアノ","ギター","舞台","人形","模型","箱","棚","窓","扉","屋根","灯台","城","塔","工房","アトリエ",
+      "修正","連携","投稿","記録","名前","開発","公開","更新","追加","変更","ビジュアル","アイテム","ブラウザ","ログイン","アカウント","マストドン","コード","プログラム","ボタン","画面","表示","保存","取り込","同期","試作","本番","バグ","直す","直し","直った","サイト","ウェブ","インターネット","オンライン","オフライン","スマホ","パソコン","コンピュータ","ソフト","ソフトウェア","ハードウェア","サーバー","データ","ファイル","フォルダ","画像","動画","音声","リンク","ページ","ホームページ","ブログ","記事","コメント","返信","フォロー","フォロワー","いいね","シェア","共有","拡散","検索","設定","機能","実装","設計","仕様","テスト","デバッグ","エラー","不具合","障害","改善","改良","調整","対応","導入","インストール","アップデート","バージョン","リリース","デプロイ","ビルド","コミット","プッシュ","マージ","リポジトリ","エクスポート","インポート","ダウンロード","アップロード","コピー","貼り付け","削除","消す","消した","増やす","ふやす","増やし","ふやし","増えた","ふえた","減らす","減った","変え","メール",
+      "sns","room","app","site","blog","post","code","bug","update","design","memo","note","mastodon","github","html","css","javascript","typescript","python","json","api","url","web","muse","claude","chatgpt",
+      "作っ","作成","製作","制作","編集","加工","描いた","描き","書いた","書き","読書","読む","読んだ","歌う","歌った","演奏","作曲","作詞","撮影","撮る","撮った","カメラ","レンズ","フィルム","イラスト","デッサン","スケッチ","水彩","油絵","版画","彫刻","陶芸","刺繍","編み物","裁縫","ミシン","折り紙","切り絵","ぬいぐるみ","おもちゃ","プラモデル","レゴ","ブロック","演劇","芝居","コンサート","ライブ","バイオリン","フルート","ドラム",
+      "室内","間取り","レイアウト","配置","並べる","置く","置いた","飾る","飾った","インテリア","家具","ソファ","テーブル","ベッド","カーテン","ランプ","照明","時計","鏡","額縁","ポスター","カレンダー","道具","意味","曜日","月曜日","火曜日","水曜日","木曜日","金曜日","土曜日","日曜日",
+      "メモ","日記","文章","文","単語","キーワード","タイトル","題名","見出し","説明","紹介","発表","報告","レポート","資料","会議","打ち合わせ","企画","計画","予定","スケジュール","リスト","一覧","整理","片付け","掃除","洗濯","家事","修理",
+      "仕事","職場","会社","面接","履歴書","応募","採用","転職","就職","退職","残業","出勤","退勤","休暇","有給","給料","ボーナス","経費","申請","承認","提出","締切","期限","依頼","確認","勉強","学習","資格","試験","練習問題","問題","解答","ノート","教科書","参考書","宿題","授業","講座","セミナー","研修",
+      "予告編","観る","観た","観て","観ても","チケット","ボードゲーム","アクスタ","同人誌","二次創作","一次創作","図書館","展示","ツリー","pc","led","3dモデル","リボン","髪飾り","首飾り","デコレーション","著書","解説本","学問","大学","ラジオ","倫理学","哲学","文学","詩人","特別展","作品","新衣装","衣装","新規投稿","投稿欄","フォーカス","端末","携帯","セキュリティ","アクセス","構成","搭載","非搭載","謎解き","楽曲","カバー曲","使用許可","感謝祭","イベント","祭り","お祭り","フェス","展示会","展覧会","美術館","博物館","資料館","劇場","映画館","本屋","書店","古本屋","文房具","画材","絵の具","キャンバス","チラシ","フライヤー","パンフレット","カタログ","グッズ","ぬい","フィギュア","ガチャ","ガチャガチャ","カプセルトイ","トレーディングカード","カードゲーム","アナログゲーム","デジタルゲーム","ブラウザゲーム","スマホゲーム","ビデオゲーム","コンソール","コントローラー","キーボード","マウス","モニター","ディスプレイ","スピーカー","ヘッドホン","イヤホン","充電器","ケーブル","バッテリー","メモリ","ストレージ","cpu","gpu","ssd","hdd","wifi","bluetooth","usb","hdmi","ドライバ","ファームウェア","linux","windows","macos","android","ios","iphone","ipad","タブレット","ノートpc","デスクトップ","ショートカット","コマンド","ターミナル","エディタ","コンパイラ","ライブラリ","フレームワーク","データベース","クエリ","アルゴリズム","ロジック","仕組み","システム","プラットフォーム","サービス","ツール","ユーティリティ","プラグイン","拡張機能","テーマ","テンプレート","フォント","書体","文字","文字列","テキスト","ドキュメント","スプレッドシート","プレゼンテーション","スライド","グラフ","図表","フローチャート","ダイアグラム","メンテ","メンテナンス",
+      "make","made","making","create","draw","drawing","write","writing","story","novel","song","music","photo","movie","game","book","build","paint","poem","manga","anime","piano","fix","fixed","develop","coding","study","work","plan","download","email","computer","video",
+      "만들","그림","글쓰기","소설","이야기","노래","음악","사진","영화","게임","책","디자인","색칠","만화","피아노","수정","개발","게시","기록","업데이트","댓글","공유","버그","공부","회의","계획","메모","다운로드","이메일","컴퓨터","영상","회사"
+    ]
   };
 
+  /* A Latin-alphabet keyword only matches as a whole word:
+     the character before it must not be a letter or digit,
+     and what follows must end the word — allowing a plural
+     or possessive ending (cats, buses, cat's) and, on words
+     of four letters or more, a verb ending (walking,
+     posted, loved), so short words stay strict: "cat" does
+     not match "category", "car" does not match "card" or
+     "caring", and "app" does not match "apple". Japanese
+     and Korean keywords keep plain substring matching. */
+  function matchesKeyword(normalized, word){
+    if (!/^[a-z][a-z0-9' -]*$/.test(word))
+      return normalized.indexOf(word) !== -1;
+    var suffixes = word.length >= 4
+      ? ["'s","ing","ed","es","s","d"]
+      : ["'s","es","s"];
+    var from = 0, idx;
+    while ((idx = normalized.indexOf(word, from)) !== -1){
+      var before = idx === 0 ? "" : normalized.charAt(idx - 1);
+      if (!/[a-z0-9]/.test(before)){
+        var afterIdx = idx + word.length;
+        if (!/[a-z0-9]/.test(normalized.charAt(afterIdx))) return true;
+        for (var s = 0; s < suffixes.length; s++){
+          var suf = suffixes[s];
+          /* the bare "d" ending is only for words ending in
+             e (loved, danced), never sun+d or car+d */
+          if (suf === "d" && word.charAt(word.length - 1) !== "e") continue;
+          if (normalized.substr(afterIdx, suf.length) === suf &&
+              !/[a-z0-9]/.test(normalized.charAt(afterIdx + suf.length)))
+            return true;
+        }
+      }
+      from = idx + 1;
+    }
+    return false;
+  }
+
   function detectKind(text){
+    var normalized = String(text)
+      .replace(/[Ａ-Ｚａ-ｚ０-９]/g, function(ch){
+        return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0);
+      })
+      .toLowerCase()
+      .replace(/[’‘]/g, "'")
+      .replace(/([a-z])-([a-z])/g, "$1 $2");
     var best = "other", bestScore = 0;
     var order = ["nature","food","movement","feelings","making"];
     for (var i=0;i<order.length;i++){
       var kind = order[i], words = KEYWORDS[kind], score = 0;
       for (var j=0;j<words.length;j++){
-        if (text.indexOf(words[j]) !== -1) score += words[j].length;
+        if (matchesKeyword(normalized, words[j])) score += words[j].length;
       }
       if (score > bestScore){ bestScore = score; best = kind; }
     }
@@ -472,6 +831,13 @@
   var CLEARED_KEY = STORAGE_KEY + "-cleared-v1";
   var posIsV2 = false;
   try{ posIsV2 = !!localStorage.getItem(POS_V2_KEY); }catch(e){}
+  /* Set when a stored memo that was "other" (or carried no
+     usable kind) is reclassified by the current keyword
+     lists while being read, so the load path knows to save
+     the list back once. Only the kind changes — date, text,
+     count and dragged positions are untouched, and a memo
+     already in a real kind is never reclassified. */
+  var kindReclassified = false;
   function sanitizeMemos(list){
     if (!Array.isArray(list)) return [];
     var kindMap = { move:"movement", feeling:"feelings", make:"making" };
@@ -481,7 +847,12 @@
       var date = typeof m.date === "string" && m.date ? m.date
         : (m.ts ? new Date(m.ts).toISOString() : new Date(0).toISOString());
       var kind = kindMap[m.kind] || m.kind;
-      out.push({ date:date, text:m.text, kind:KINDS[kind] ? kind : "other" });
+      if (!KINDS[kind] || kind === "other"){
+        var detected = detectKind(m.text);
+        if (detected !== "other") kindReclassified = true;
+        kind = detected;
+      }
+      out.push({ date:date, text:m.text, kind:kind });
     });
     return out;
   }
@@ -490,8 +861,10 @@
      Identity is date+text, with the date compared by the
      instant it names (so "2026-01-01T00:00:00Z" and
      "2026-01-01T00:00:00.000Z" are the same memo, not two)
-     and the text trimmed. The stored {date, text, kind}
-     values themselves are never rewritten. */
+     and the text trimmed. The stored date and text are
+     never rewritten; the one exception is kind, where a
+     memo stored as "other" may be reclassified by newer
+     keyword lists when it is read (see sanitizeMemos). */
   function memoKey(m){
     var t = Date.parse(m.date);
     return (isNaN(t) ? String(m.date || "") : t) + "|" + String(m.text).trim();
@@ -540,7 +913,7 @@
     Object.keys(obj).forEach(function(k){
       var pos = obj[k];
       if (!pos || !isFinite(pos.x) || !isFinite(pos.y)) return;
-      if (pos.x < -200 || pos.x > 1100 || pos.y < -200 || pos.y > 1400) return;
+      if (pos.x < -200 || pos.x > 1100 || pos.y < -200 || pos.y > 2600) return;
       out[k] = { x:pos.x, y:pos.y };
     });
     return out;
@@ -598,6 +971,10 @@
     }
     memos = merged;
     if (rooms.raw && memos.length) loadNeedsSave = true;
+    /* memos that were "other" and now match a kind are
+       saved back with their new kind (same date/text, same
+       count, positions keyed by date+text so they stay) */
+    if (kindReclassified && memos.length) loadNeedsSave = true;
     try{
       var rawPos = localStorage.getItem(POS_KEY);
       if (rawPos) itemPos = sanitizeItemPos(JSON.parse(rawPos));
@@ -630,7 +1007,12 @@
       };
     });
   }
-  Object.keys(itemPos).forEach(function(k){
+  /* Only garden-migrated places (pos-v2) that land on the
+     sofa or the corner plant go back to their own spot.
+     A place dragged there by hand — including the
+     foreground floor in front of the sofa, which falls
+     inside the same rectangle — is kept across reloads. */
+  if (posIsV2) Object.keys(itemPos).forEach(function(k){
     var p = itemPos[k];
     if (k !== "meister" && ((p.x > 270 && p.x < 580 && p.y > 555 && p.y < 845) ||
         (p.x > 660 && p.y > 560))) delete itemPos[k]; /* sofa, and the corner plant */
@@ -1279,9 +1661,11 @@
     return aD("M" + (-w/2) + " 0 L" + (-w/2 + 3) + " " + (-h) + " L" + (w/2 - 3) + " " + (-h) +
               " L" + (w/2) + " 0 Q0 4 " + (-w/2) + " 0Z", f || A_POT);
   }
-  /* ---------- title items: the 1060 named things ----------
-     Every item is one of the 1060 titles agreed in words
-     first (176-177 per kind), drawn as a concrete, readable
+  /* ---------- title items: the 1360 named things ----------
+     Every item is one of the 1360 titles agreed in words
+     first (176-277 per kind; feelings, food and movement
+     each gained 100 more, appended after their first 177
+     so every earlier title keeps its place), drawn as a concrete, readable
      silhouette: fill only, no outline, no shadow, grey and
      black lifted to the room's pale tone by
      softenItemColors. The old abstract set is gone.
@@ -1359,7 +1743,24 @@
       "おちょこ","スープマグ","水筒","やかん","チーズ","ハム",
       "ベーコン","ソーセージ","目玉焼き","ゆで卵","オムレツ","バター",
       "ジャム瓶","はちみつ瓶","オリーブオイル","ピクルス瓶","ナッツの器","ドライフルーツ",
-      "グラノーラボウル","シリアルボウル","ヨーグルトパフェ"
+      "グラノーラボウル","シリアルボウル","ヨーグルトパフェ",
+      "炊き込みご飯","混ぜご飯","お茶漬け","卵かけご飯","親子丼","牛丼",
+      "豚丼","天丼","かつ丼","海鮮丼","うな重","味噌煮込みうどん",
+      "きつねうどん","天ぷらそば","焼きうどん","ナポリタン","ミートソースパスタ","カルボナーラ",
+      "ペペロンチーノ","ボンゴレ","マカロニグラタン","チキンカレー","ビーフカレー","キーマカレー",
+      "グリーンカレー","スープカレー","カツカレー","ハヤシライス","ビーフシチュー","クリームシチュー",
+      "肉じゃが","筑前煮","ひじきの煮物","切り干し大根","きんぴらごぼう","ほうれん草のおひたし",
+      "冷ややっこ","湯豆腐","揚げ出し豆腐","高野豆腐の煮物","茶碗蒸し","だし巻き卵",
+      "ベーコンエッグ","ミートボール","ロールキャベツ","チキン南蛮","鶏の照り焼き","豚の生姜焼き",
+      "牛のしぐれ煮","さばの味噌煮","ぶりの照り焼き","鮭の塩焼き","さんまの塩焼き","あじの開き",
+      "天ぷら盛り合わせ","かき揚げ","豚汁","けんちん汁","かす汁","雑炊",
+      "おかゆ","七草がゆ","餅入りぜんざい","おしるこ","甘酒","豆乳ラテ",
+      "カフェラテ","カプチーノ","エスプレッソ","アイスコーヒー","アイスティー","ミルクティー",
+      "チャイ","ジンジャーエール","コーラ","サイダー","クリームソーダ","メロンソーダ",
+      "いちごミルク","バナナジュース","みかんジュース","りんごジュース","ぶどうジュース","桃ジュース",
+      "トマトジュース","野菜ジュース","青汁","コーンスープ","かぼちゃスープ","じゃがいもスープ",
+      "玉ねぎスープ","酸辣湯","冷麺","担々麺","味噌ラーメン","醤油ラーメン",
+      "塩ラーメン","豚骨ラーメン","つけ麺","油そば",
     ],
     movement: [
       "ミニチュアの自転車","ミニチュアの三輪車","ミニチュアの一輪車","ミニチュアのバイク","ミニチュアのスクーター","ミニチュアの自動車",
@@ -1391,7 +1792,24 @@
       "カヌー用ライフジャケット","自転車のベル","自転車の鍵","駅前の模型","ミニチュアの宅配バイク","ミニチュアのキッチンカー",
       "ミニチュアの屋台","ミニチュアの車椅子","ミニチュアのベビーカー","ミニチュアの台車","ミニチュアのリヤカー","そり犬のぬいぐるみ",
       "ミニチュアの犬ぞり","ミニチュアの馬車","ミニチュアの牛車","ミニチュアの人力車","ミニチュアの荷車","ミニチュアの一輪の荷車",
-      "ミニチュアの移動図書館車","ミニチュアの移動販売車","ミニチュアのキッチントレーラー"
+      "ミニチュアの移動図書館車","ミニチュアの移動販売車","ミニチュアのキッチントレーラー",
+      "蒸気機関車の模型","寝台列車の模型","貨物列車の模型","特急列車の模型","ローカル線の模型","トロッコ列車の模型",
+      "観光バスの模型","高速バスの模型","二階建てバスの模型","連節バスの模型","キャンピングトレーラーの模型","郵便車の模型",
+      "ミキサー車の模型","ダンプカーの模型","フォークリフトの模型","フェリーの模型","客船の模型","貨物船の模型",
+      "漁船の模型","屋形船の模型","ゴンドラの模型","プロペラ機の模型","ジェット機の模型","グライダーの模型",
+      "ドローン","パラグライダーの模型","熱気球の模型","駅名標の置物","駅弁の模型","切符入れ",
+      "定期入れ","旅行用ポーチ","パッキングキューブ","圧縮袋","旅行用枕","耳栓",
+      "旅行用スリッパ","折りたたみバッグ","ボストンバッグ","キャリーバッグ","ウエストポーチ","サコッシュ",
+      "マネーベルト","パスポートケース","旅行ガイドブック","ご当地キーホルダー","ご当地マグネット","ご当地タオル",
+      "温泉タオル","旅館の浴衣","下駄","草履","雪駄","足袋",
+      "旅行用歯ブラシセット","旅行用シャンプーセット","化粧ポーチ","救急ポーチ","薬ケース","旅行用帽子",
+      "日焼け止めボトル","虫よけスプレー","携帯扇風機","携帯充電器","変換プラグ","旅行用アイロン",
+      "折りたたみハンガー","洗濯ロープ","路線図ポスター","バス路線図","高速道路地図","観光地図",
+      "島の地図額","星図ポスター","地球儀型貯金箱","サービスエリアの模型","道の駅の模型","ガソリンスタンドの模型",
+      "ドライブインの模型","料金所の模型","パーキングエリアの模型","展望台の模型","港の模型","空港の模型",
+      "管制塔の模型","格納庫の模型","駅舎の模型","ホームの模型","車止めの置物","駅名看板",
+      "行き先表示板の模型","つり革の置物","座席の模型","寝台の模型","食堂車の模型","車掌帽",
+      "駅員帽","汽笛","発車メロディーオルゴール","オルゴール",
     ],
     feelings: [
       "手紙","封筒","絵はがき立て","花束型の置物","伝言ボード","交換日記",
@@ -1423,7 +1841,24 @@
       "魚の写真額","蝶の写真額","家族の似顔絵額","朝日の目覚ましランプ","思い出箱","宝箱",
       "タイムカプセル","日記帳","スクラップブック","押し花しおり","ドライフラワー束","ミサンガ",
       "お守り","絵馬","願い事の星型飾り","星型ランプ","ハート型クッション","ハート型風船",
-      "ハート型クッキー型","笑顔マグカップ","泣き顔ティッシュケース"
+      "ハート型クッキー型","笑顔マグカップ","泣き顔ティッシュケース",
+      "枕","羽毛布団","敷きパッド","ネックピロー","腰当てクッション","背もたれクッション",
+      "円座クッション","昼寝用マット","ごろ寝マット","安楽椅子","ゆりかご椅子","足置き台",
+      "フットマッサージャー","肩もみ器","首もみ器","頭皮マッサージャー","ハンドマッサージャー","ツボ押し棒",
+      "ストレッチポール","フォームローラー","バランスボール","温熱パッド","冷却ジェル枕","蒸気アイマスク",
+      "耳温めるイヤーマフ","レッグウォーマー","腹巻き","ルームソックス","スリッパ","ルームシューズ",
+      "パジャマ","寝間着","ガウン","バスローブ","着る毛布","袖付きひざ掛け",
+      "こたつ布団","電気あんか","充電式カイロ","使い捨てカイロ","ホットタオル","蒸しタオル器",
+      "足湯バケツ","バスピロー","入浴用クッション","シャワーチェア","アロマディフューザー","アロマストーン",
+      "精油瓶","お香","ろうそく立て","キャンドルホルダー","間接照明","ナイトライト",
+      "常夜灯","読書灯","ブックライト","抱きぐるみ","うさぎのぬいぐるみ","猫のぬいぐるみ",
+      "犬のぬいぐるみ","ペンギンのぬいぐるみ","羊のぬいぐるみ","パンダのぬいぐるみ","ことりのぬいぐるみ","重みのあるブランケット",
+      "ブランケット","タオルケット","ガーゼケット","キルト","パッチワークキルト","編み物ブランケット",
+      "フリースブランケット","こたつ","火鉢","囲炉裏の模型","薪ストーブの模型","オイルヒーター",
+      "パネルヒーター","糸電話","トランシーバー","伝書鳩の置物","メッセージボトル","願い事ボトル",
+      "家族の写真額","友達との写真額","ペアマグカップ","ペアグラス","おそろいのキーホルダー","おそろいのミサンガ",
+      "手つなぎ人形","肩寄せ人形","背中合わせ人形","おんぶ人形","だっこ人形","寄り添う猫の置物",
+      "寄り添う犬の置物","眠る猫の置物","眠る犬の置物","あくびする猫の置物",
     ],
     making: [
       "鉛筆","色鉛筆","クレヨン","絵の具パレット","水彩絵の具セット","アクリル絵の具",
@@ -1529,7 +1964,17 @@
       "floor","floor","floor","floor","floor","floor","floor","floor","floor","table",
       "table","table","table","table","table","table","table","table","table","table",
       "table","table","table","table","table","table","table","table","table","table",
-      "table","table","table","table","table","table","table"
+      "table","table","table","table","table","table","table",
+      "table","table","table","table","table","table","table","table","table","table",
+      "table","table","table","table","table","table","table","table","table","table",
+      "table","table","table","table","table","table","table","table","table","table",
+      "table","table","table","table","table","table","table","table","table","table",
+      "table","table","table","table","table","table","table","table","table","table",
+      "table","table","table","table","table","table","table","table","table","table",
+      "table","table","table","table","table","table","table","table","table","table",
+      "table","table","table","table","table","table","table","table","table","table",
+      "table","table","table","table","table","table","table","table","table","table",
+      "table","table","table","table","table","table","table","table","table","table",
     ],
     movement: [
       "floor","wall","wall","floor","floor","table","floor","wall","floor","floor",
@@ -1549,7 +1994,17 @@
       "floor","floor","floor","floor","floor","floor","floor","floor","floor","table",
       "table","table","table","table","table","table","table","table","table","table",
       "table","table","table","table","table","table","table","table","table","table",
-      "table","table","table","table","table","table","table"
+      "table","table","table","table","table","table","table",
+      "floor","floor","floor","floor","floor","floor","floor","floor","floor","floor",
+      "floor","floor","floor","floor","floor","floor","floor","floor","floor","floor",
+      "floor","floor","floor","floor","floor","floor","floor","wall","table","table",
+      "table","table","table","table","table","table","floor","floor","floor","floor",
+      "table","table","table","table","table","table","table","table","table","floor",
+      "floor","floor","floor","floor","table","table","table","table","table","table",
+      "table","table","table","table","table","table","table","floor","wall","wall",
+      "wall","wall","wall","wall","table","floor","floor","floor","floor","floor",
+      "floor","floor","floor","floor","floor","floor","floor","floor","floor","wall",
+      "wall","wall","floor","floor","floor","table","table","table","table","table",
     ],
     feelings: [
       "wall","floor","table","wall","table","floor","table","table","wall","wall",
@@ -1569,7 +2024,17 @@
       "floor","floor","floor","floor","floor","floor","floor","floor","floor","table",
       "table","table","table","table","table","table","table","table","table","table",
       "table","table","table","table","table","table","table","table","table","table",
-      "table","table","table","table","table","table","table"
+      "table","table","table","table","table","table","table",
+      "floor","floor","floor","floor","floor","floor","floor","floor","floor","floor",
+      "floor","floor","floor","floor","floor","floor","floor","table","floor","floor",
+      "floor","table","floor","table","table","floor","table","floor","floor","floor",
+      "floor","floor","floor","floor","floor","floor","floor","floor","table","table",
+      "table","floor","floor","floor","floor","floor","floor","table","table","table",
+      "table","table","floor","table","wall","floor","table","table","table","table",
+      "table","table","table","table","table","floor","floor","floor","floor","floor",
+      "floor","floor","floor","floor","floor","floor","floor","floor","floor","table",
+      "table","table","table","table","table","table","table","table","table","table",
+      "table","table","table","table","table","table","table","table","table","table",
     ],
     making: [
       "table","table","floor","table","floor","wall","floor","table","floor","table",
@@ -1623,8 +2088,8 @@
   function itemTitle(name){
     var parts = String(name).split("-");
     if (parts[0] === "t" && TITLES[parts[1]])
-      return TITLES[parts[1]][parseInt(parts[2], 10) || 0] || "アイテム";
-    return "アイテム";
+      return TITLES[parts[1]][parseInt(parts[2], 10) || 0] || t("item");
+    return t("item");
   }
   var A_ORANGE="#e8a56b", A_YELLOW="#f0d98c", A_BLUE="#93b8c9", A_PURPLE="#b8aec9",
       A_TEAL="#8fc1b5", A_PEACH="#f2c4a7", A_LILAC="#d3c6e0", A_MINT="#bcd8c0",
@@ -4151,9 +4616,975 @@
     var ho=houseTitle(t,c); if(ho) return ho;
     return null;
   }
+  /* ---- extra 300 titles: feelings / food / travel ----
+     The 100+100+100 titles appended after the first 177 of
+     feelings, food and movement. Each is drawn as the
+     concrete thing itself (a model, a dish, a travel good),
+     fill only, no outline, no shadow, in the same pale
+     palette; grey/black stay lifted by softenItemColors. */
+  var EXTRA_TITLES = {};
+  ["feelings","food","movement"].forEach(function(k){
+    TITLES[k].slice(177).forEach(function(t){ EXTRA_TITLES[t] = k; });
+  });
+  function xGlass(col, straw, foam){
+    var s = aP("-13,-42 13,-42 10,0 -10,0","#dcefe8") +
+      aP("-12,-35 12,-35 10,-2 -10,-2",col) +
+      aC(-5,-27,3,A_WHITE) + aC(5,-18,2.6,A_WHITE);
+    if (foam) s += aC(-7,-43,6,A_WHITE) + aC(4,-45,7,A_WHITE) + aC(11,-42,5,A_WHITE);
+    if (straw) s += aL("M6 -38 L15 -56",A_ROSE,4.4);
+    return s;
+  }
+  function xMug(col, foamCol, steamIt){
+    var s = aL("M13 -24 Q26 -22 24 -13 Q22 -4 13 -6",col,4.6) +
+      aD("M-14 -30 L14 -30 L12 -3 Q0 1 -12 -3Z",col) +
+      aE(0,-30,14,4.2,foamCol) + aHeart(0,-17,.85,A_WHITE);
+    if (steamIt) s += steam(-5,-38) + steam(6,-38);
+    return s;
+  }
+  function xPerson(x, col, skin){
+    return '<g transform="translate(' + x + ' 0)">' +
+      aD("M-9 -4 L-7 -28 Q0 -33 7 -28 L9 -4Z",col) +
+      aC(0,-38,8.6,skin || A_PEACH) + eye(-3,-39) + eye(3,-39) + smile(0,-35) +
+      aC(-6,-35,2.4,A_ROSE) + aC(6,-35,2.4,A_ROSE) + '</g>';
+  }
+  function xFolded(col, pattern){
+    var s = aR(-23,-26,46,24,8,col) + aR(-23,-26,46,9,4.5,A_WHITE) +
+      aL("M-23 -10 L23 -10",A_WHITE,3.2);
+    if (pattern === "patch") s += aR(-19,-24,11,9,2,A_ROSE) + aR(-6,-24,11,9,2,A_SKY) +
+      aR(7,-24,11,9,2,A_YELLOW) + aR(-13,-13,11,9,2,A_MINT) + aR(1,-13,11,9,2,A_LILAC);
+    else if (pattern === "knit") s += aL("M-16 -22 l5 5 l5 -5 l5 5 l5 -5 l5 5 M-16 -12 l5 5 l5 -5 l5 5 l5 -5 l5 5",A_WHITE,2.6);
+    else if (pattern === "quilt") s += aL("M-18 -24 L-6 -4 M-6 -24 L6 -4 M6 -24 L18 -4 M18 -24 L6 -4 M6 -24 L-6 -4 M-6 -24 L-18 -4",A_WHITE,2.2);
+    else if (pattern === "stripe") s += aL("M-20 -20 L20 -20 M-20 -15 L20 -15",A_WHITE,3);
+    else s += aStar(0,-15,6,A_YELLOW);
+    return s;
+  }
+  function extraFoodTitle(t,c){
+    /* drinks */
+    if (/甘酒/.test(t)) return xMug(A_CREAM,A_WHITE,true) + aC(0,-31,3,A_YELLOW);
+    if (/豆乳ラテ|カフェラテ|カプチーノ/.test(t))
+      return xMug(c,A_CREAM,true) + aHeart(0,-30,.7,"#c98a5f") +
+        (/カプチーノ/.test(t) ? aC(-6,-34,5,A_WHITE)+aC(5,-35,5.6,A_WHITE) : "");
+    if (/エスプレッソ/.test(t)) return aE(0,-3,19,5,A_WHITE) +
+      aD("M-11 -24 L11 -24 L9 -5 Q0 -2 -9 -5Z",A_WHITE) + aE(0,-24,11,3.6,"#b08256") + steam(0,-32);
+    if (/アイスコーヒー/.test(t)) return xGlass("#c98a5f",true,false) + aR(-8,-30,8,8,2,A_WHITE) + aR(2,-20,8,8,2,"#f2e8dc");
+    if (/アイスティー|ミルクティー|チャイ/.test(t)){
+      if (/アイス/.test(t)) return xGlass("#e0a96b",true,false) + aC(11,-38,6,A_YELLOW) + aC(11,-38,3.2,A_CREAM);
+      return xMug(c,/チャイ/.test(t)?"#e8c49a":"#f0d0a0",true) +
+        (/チャイ/.test(t) ? aL("M8 -34 L16 -48",A_BROWN,3.4)+aC(-6,-31,2.6,A_ORANGE) : "");
+    }
+    if (/ジンジャーエール|コーラ|サイダー|クリームソーダ|メロンソーダ/.test(t)){
+      var soda = /コーラ/.test(t) ? "#b08256" : /メロン|クリーム/.test(t) ? A_MINT :
+                 /ジンジャー/.test(t) ? "#f0d98c" : "#cfe8ef";
+      var s = xGlass(soda,true,/クリーム/.test(t));
+      if (/クリーム/.test(t)) s += aC(0,-52,4.4,A_RED);
+      if (/ジンジャー/.test(t)) s += aE(-13,-12,6.4,4.6,"#e8c49a",-20);
+      return s;
+    }
+    if (/いちごミルク/.test(t)) return xGlass(A_PINK,true,true) + aC(-13,-40,5,A_RED) + leafAt(-10,-46,6,3,-24,A_DGREEN);
+    if (/ジュース|青汁/.test(t)){
+      var juice = /バナナ/.test(t) ? "#f6e3a1" : /みかん/.test(t) ? A_ORANGE :
+                  /りんご/.test(t) ? "#f0d98c" : /ぶどう/.test(t) ? A_LILAC :
+                  /桃/.test(t) ? A_PEACH : /トマト/.test(t) ? A_RED :
+                  /野菜/.test(t) ? A_ORANGE : A_LEAF;
+      var js = xGlass(juice,true,false);
+      if (/バナナ/.test(t)) js += aD("M-16 -34 Q-22 -22 -16 -12 Q-12 -22 -9 -30Z",A_YELLOW);
+      else if (/みかん/.test(t)) js += aC(13,-38,6,A_ORANGE) + leafAt(16,-45,6,3,24);
+      else if (/りんご/.test(t)) js += aC(13,-38,6,A_RED) + leafAt(16,-45,6,3,24);
+      else if (/ぶどう/.test(t)) js += aC(11,-40,4.4,A_PURPLE) + aC(16,-34,4.4,A_LILAC);
+      else if (/桃/.test(t)) js += aC(13,-38,6.4,A_PEACH) + leafAt(16,-45,6,3,24);
+      else if (/トマト/.test(t)) js += aC(13,-38,6,A_RED) + aP("8,-44 13,-48 18,-44 13,-42",A_DGREEN);
+      else if (/野菜/.test(t)) js += aP("10,-44 17,-44 13,-32",A_ORANGE) + leafAt(13,-48,7,3.4,-16);
+      else js += leafAt(-9,-43,8,4,-30,A_DGREEN) + leafAt(9,-44,8,4,28,A_LEAF);
+      return js;
+    }
+    /* soups and porridge */
+    if (/スープ|酸辣湯/.test(t)){
+      var soup = /コーン/.test(t) ? "#f6e3a1" : /かぼちゃ/.test(t) ? A_ORANGE :
+                 /じゃがいも/.test(t) ? A_CREAM : /玉ねぎ/.test(t) ? "#e8c49a" : "#e0b184";
+      var bits = /コーン/.test(t) ? aC(-8,-28,3,A_YELLOW)+aC(4,-30,3,A_YELLOW)+aC(11,-26,2.6,A_DGREEN) :
+                 /かぼちゃ/.test(t) ? aC(0,-29,3.4,A_WHITE)+leafAt(8,-31,6,3,24,A_DGREEN) :
+                 /じゃがいも/.test(t) ? aR(-10,-31,8,6,2,"#f0d9ae")+aC(7,-28,2.8,A_DGREEN) :
+                 /玉ねぎ/.test(t) ? aL("M-10 -29 q5 -4 10 0 q5 4 10 0","#c98a5f",3)+aR(-6,-34,12,5,2.4,"#f0d0a0") :
+                 aL("M-12 -28 q6 -5 12 0 q6 5 12 0",A_RED,3)+aC(-4,-31,2.8,A_WHITE)+aC(8,-27,2.6,A_DGREEN);
+      return bowlFood(soup,bits,c) + steam(-6,-36) + steam(7,-36);
+    }
+    if (/豚汁|けんちん汁|かす汁/.test(t)){
+      var miso = /かす/.test(t) ? A_CREAM : "#e0b184";
+      return bowlFood(miso, aR(-11,-30,8,6,2,A_ORANGE)+aR(3,-31,8,6,2,A_WHITE)+
+        aL("M-4 -27 q5 -4 10 0",A_DGREEN,3)+
+        (/豚汁/.test(t) ? aE(11,-27,5,3.4,A_ROSE,-16) : aC(-13,-26,3,A_WOOD2)), A_POT) +
+        steam(-6,-36) + steam(7,-36);
+    }
+    if (/雑炊|おかゆ|七草がゆ/.test(t))
+      return bowlFood(A_WHITE, aC(-8,-28,3.4,A_WHITE)+aC(5,-30,3.8,A_WHITE)+
+        (/七草/.test(t) ? leafAt(-4,-32,7,3.4,-24,A_DGREEN)+leafAt(7,-33,7,3.4,24,A_LEAF)
+         : /雑炊/.test(t) ? aC(0,-27,3.2,A_YELLOW)+aL("M-11 -31 q5 -4 10 0",A_DGREEN,3)
+         : aC(0,-28,3,A_ROSE)), A_TEAL) + steam(-5,-36) + steam(6,-36);
+    if (/ぜんざい|おしるこ/.test(t))
+      return bowlFood("#c98b8b", aC(-9,-28,3.4,"#a97c7c")+aC(2,-30,3.6,"#a97c7c")+aC(11,-27,3.2,"#a97c7c")+
+        (/ぜんざい/.test(t) ? aR(-6,-36,13,9,4,A_WHITE)+aL("M-6 -32 Q0 -36 7 -32","#e8c49a",2.6) : ""), A_POT) +
+        steam(-6,-38) + steam(8,-38);
+    /* noodles */
+    if (/うどん|そば|冷麺|担々麺|ラーメン|つけ麺|油そば/.test(t)){
+      if (/つけ麺/.test(t))
+        return bowlFood("#f2e3c2", aL("M-14 -27 q5 -5 10 0 q5 5 10 0 q5 -5 10 0",A_CREAM,3.4), A_BLUE) +
+          aD("M14 -20 L28 -20 L25 -4 Q21 -1 17 -4Z",A_POT) + aE(21,-20,7,2.8,"#c98a5f") +
+          aL("M8 -28 L20 -44 M13 -26 L25 -40",A_WOOD2,2.8);
+      var broth = /味噌ラーメン/.test(t) ? "#e0a96b" : /醤油ラーメン/.test(t) ? "#c98a5f" :
+                  /塩ラーメン/.test(t) ? "#f2e3c2" : /豚骨/.test(t) ? A_CREAM :
+                  /担々麺/.test(t) ? "#e09a5f" : /冷麺/.test(t) ? "#e8e0c8" :
+                  /油そば/.test(t) ? "#f0d9ae" : /味噌煮込み/.test(t) ? "#c98a5f" :
+                  /そば/.test(t) ? "#e8d9b8" : "#f2e3c2";
+      var top = "";
+      if (/きつね/.test(t)) top = aD("M-16 -32 L2 -34 L4 -24 L-13 -23Z","#e0a96b");
+      else if (/天ぷらそば/.test(t)) top = aL("M6 -30 L16 -46",A_PEACH,7) + aC(-9,-28,4.4,A_LEAF);
+      else if (/焼きうどん/.test(t)) top = aC(-10,-29,3.6,A_ROSE)+aL("M0 -32 L9 -26",A_DGREEN,3.4)+aC(12,-28,3.2,A_ORANGE);
+      else if (/冷麺/.test(t)) top = aE(8,-29,6,4.6,A_WHITE)+aC(8,-29,2.8,A_YELLOW)+aR(-14,-31,9,5,2,A_MINT)+aC(-3,-27,3.4,A_RED);
+      else if (/担々麺/.test(t)) top = aC(-8,-29,4.6,"#c98a5f")+aC(5,-31,4.2,"#b08256")+aL("M-13 -25 q6 -4 12 0",A_RED,3)+aC(12,-27,2.8,A_DGREEN);
+      else if (/ラーメン|油そば/.test(t)) top = aE(10,-28,6,4.6,A_WHITE)+aC(10,-28,2.8,A_YELLOW)+
+        aC(-11,-28,4.6,A_ROSE)+aL("M-4 -30 L-2 -38 M2 -30 L5 -38",A_LEAF,3)+
+        (/豚骨/.test(t) ? aL("M-15 -33 q6 -4 12 0",A_PEACH,3.4) : /味噌/.test(t) ? aC(-2,-26,3,A_YELLOW) : "");
+      else if (/味噌煮込み/.test(t)) top = aE(6,-29,6,4.6,A_WHITE)+aC(6,-29,2.8,A_YELLOW)+aC(-10,-28,3.6,A_ORANGE);
+      var bowl = bowlFood(broth, aL("M-14 -26 q5 -5 10 0 q5 5 10 0 q5 -5 10 0",
+        /そば/.test(t) ? "#c9b48a" : A_CREAM, 3.2) + top,
+        /ラーメン|担々/.test(t) ? A_RED : /味噌煮込み/.test(t) ? A_POT : A_BLUE);
+      if (/冷麺/.test(t)) return bowl;
+      return bowl + aL("M12 -30 L26 -48 M17 -28 L30 -44",A_WOOD2,3) +
+        (/焼きうどん|油そば/.test(t) ? "" : steam(-8,-38));
+    }
+    /* pasta and gratin */
+    if (/ナポリタン|ミートソース|カルボナーラ|ペペロンチーノ|ボンゴレ/.test(t)){
+      var sauce = /ナポリタン/.test(t) ? A_RED : /ミートソース/.test(t) ? "#c98a5f" :
+                  /カルボナーラ/.test(t) ? A_CREAM : /ボンゴレ/.test(t) ? "#f2e3c2" : "#f0d98c";
+      var bits2 = /ナポリタン/.test(t) ? aC(-10,-25,3.6,A_ROSE)+aL("M2 -28 L11 -22",A_DGREEN,3.4)+aC(13,-25,3,A_ORANGE) :
+                  /ミートソース/.test(t) ? aC(-9,-25,4,"#b08256")+aC(6,-27,4.4,"#c98a5f")+leafAt(13,-27,6,3,24,A_DGREEN) :
+                  /カルボナーラ/.test(t) ? aR(-12,-27,9,6,2.4,A_ROSE)+aE(8,-27,6,4.6,A_WHITE)+aC(8,-27,2.8,A_YELLOW) :
+                  /ボンゴレ/.test(t) ? aD("M-15 -24 Q-8 -32 -2 -25 Q-8 -20 -15 -24Z",A_SAND)+aD("M4 -27 Q11 -34 16 -27 Q10 -22 4 -27Z",A_PEACH)+leafAt(0,-30,6,3,-18,A_DGREEN) :
+                  aC(-8,-26,3,A_RED)+aL("M3 -29 L12 -23",A_DGREEN,3.2)+aC(13,-26,2.6,A_WHITE);
+      return plateFood(sauce, aL("M-16 -20 q6 -8 12 -2 q6 6 12 0 q5 -5 10 -1 M-14 -13 q6 -7 12 -1 q6 6 12 0",
+        "#e8c96b",3.6) + bits2) + aL("M15 -22 L28 -38",A_GREY,3);
+    }
+    if (/マカロニグラタン/.test(t))
+      return aD("M-24 -22 L24 -22 L18 -4 L-18 -4Z",A_WHITE) + aE(0,-23,23,7,"#f0d98c") +
+        aL("M-14 -25 q4 -4 8 0 M-2 -27 q4 -4 8 0 M9 -25 q4 -4 8 0","#e8b96b",3.4) +
+        aC(-7,-22,2.6,A_ROSE) + aC(8,-23,2.6,A_DGREEN) + steam(0,-34);
+    /* curry, hayashi, stew */
+    if (/カレー|ハヤシライス/.test(t)){
+      var curry = /グリーン/.test(t) ? "#7aa883" : /キーマ/.test(t) ? "#b08256" :
+                  /ハヤシ/.test(t) ? "#b57a7a" : "#c98a5f";
+      var cb = /チキン/.test(t) ? aE(10,-19,6,4.6,A_PEACH,-18)+aC(-2,-16,3,A_DGREEN) :
+               /ビーフ/.test(t) ? aR(6,-23,9,7,2.6,"#b08256")+aC(15,-15,3,A_ORANGE) :
+               /キーマ/.test(t) ? aC(7,-20,3.2,"#b08256")+aC(13,-16,3,"#b08256")+aE(11,-25,5,3.6,A_WHITE)+aC(11,-25,2.4,A_YELLOW) :
+               /グリーン/.test(t) ? aL("M5 -22 L13 -16",A_DGREEN,3.6)+aC(14,-21,3.4,A_RED)+aC(8,-15,3,A_WHITE) :
+               /スープカレー/.test(t) ? aR(5,-24,8,10,3,A_ORANGE)+aL("M13 -24 L17 -34",A_DGREEN,3.4)+aE(15,-15,5,4,A_YELLOW) :
+               /カツ/.test(t) ? aE(10,-18,10,6,"#e0b184",-14)+aL("M5 -23 L7 -13 M11 -24 L12 -14","#c98a5f",2.8) :
+               aR(6,-22,9,7,2.6,A_ROSE)+aC(15,-15,3,A_ORANGE);
+      if (/スープカレー/.test(t))
+        return bowlFood(curry, cb, c) + aE(-24,-8,11,5,A_WHITE) + aC(-24,-13,5,A_WHITE);
+      return plateFood("#f6ecd6", aE(-10,-16,12,7.6,"#fdf8ec") +
+        aE(9,-17,13,8.4,curry) + cb +
+        aC(-13,-19,3.4,A_WHITE) + aC(-6,-22,3,A_WHITE));
+    }
+    if (/シチュー/.test(t)){
+      var stew = /ビーフ/.test(t) ? "#c98a5f" : A_CREAM;
+      return bowlFood(stew, aR(-12,-31,9,7,2.6,/ビーフ/.test(t)?"#b08256":A_WHITE)+
+        aC(4,-29,4,A_ORANGE)+aC(12,-27,3.4,A_DGREEN)+aR(-3,-26,7,5,2,"#f0d9ae"), c) +
+        steam(-6,-37) + steam(7,-37);
+    }
+    /* rice bowls */
+    if (/炊き込みご飯|混ぜご飯|お茶漬け|卵かけご飯|丼|うな重/.test(t)){
+      if (/うな重/.test(t))
+        return aR(-24,-26,48,24,5,A_POT) + aR(-20,-30,40,9,4,A_WHITE) +
+          aD("M-18 -29 Q-6 -36 6 -30 Q16 -36 19 -29 Q8 -24 -4 -27 Q-14 -24 -18 -29Z","#c98a5f") +
+          aL("M-12 -30 L-10 -26 M0 -31 L1 -27 M11 -30 L12 -26","#a97c50",2.6);
+      var rice = /炊き込み/.test(t) ? "#f0d9ae" : /お茶漬け/.test(t) ? "#dce8d8" : A_WHITE;
+      var rb = /炊き込み/.test(t) ? aC(-9,-29,3.4,A_ORANGE)+aC(3,-31,3.6,"#c9a877")+aC(12,-28,3,A_DGREEN)+aE(-2,-26,5,3.4,"#e8c49a",-16) :
+               /混ぜご飯/.test(t) ? aC(-10,-29,3.2,A_DGREEN)+aC(0,-31,3.4,A_ORANGE)+aC(10,-28,3.2,A_YELLOW)+aC(-3,-26,2.8,A_ROSE) :
+               /お茶漬け/.test(t) ? aC(0,-29,4.6,A_ROSE)+aL("M-13 -27 q6 -4 12 0",A_DGREEN,3.4)+aR(8,-33,8,6,2,A_GREY) :
+               /卵かけ/.test(t) ? aE(0,-29,9,5.4,A_CREAM)+aC(0,-30,4.6,A_YELLOW)+aL("M-13 -26 L13 -26",A_BROWN,2.4) :
+               /親子丼/.test(t) ? aE(-6,-29,9,5.4,"#f6e3a1",-12)+aE(8,-28,8,5,"#f0d98c",14)+aC(-8,-31,3.4,A_PEACH)+aL("M2 -33 L10 -27",A_DGREEN,3.2) :
+               /牛丼/.test(t) ? aE(-8,-29,9,5,"#c98a5f",-14)+aE(7,-28,9,5,"#b08256",12)+aL("M-13 -25 q7 -4 14 0",A_PEACH,3.4)+aC(13,-31,3.4,A_ROSE) :
+               /豚丼/.test(t) ? aE(-8,-29,9,5,A_ROSE,-14)+aE(7,-28,9,5,"#e3a7b8",12)+aL("M-4 -33 L6 -27",A_DGREEN,3.2) :
+               /天丼/.test(t) ? aL("M-6 -28 L-14 -44",A_PEACH,8)+aL("M6 -28 L10 -46",A_PEACH,8)+aC(-13,-30,4.4,A_LEAF)+aC(14,-29,4,A_ORANGE) :
+               /かつ丼/.test(t) ? aE(0,-28,15,7,"#e0b184")+aL("M-9 -33 L-7 -24 M0 -34 L1 -23 M9 -33 L10 -24","#c98a5f",2.8)+aE(-13,-30,6,4,"#f6e3a1",-16) :
+               aD("M-16 -28 Q-8 -36 0 -29 Q-8 -24 -16 -28Z",A_ROSE)+aD("M1 -30 Q10 -37 17 -30 Q9 -25 1 -30Z",A_RED)+aC(-4,-32,3.2,A_YELLOW)+aC(11,-26,2.8,A_DGREEN);
+      return bowlFood(rice, rb, /丼/.test(t) ? A_POT : A_BLUE) + steam(-7,-38) + steam(8,-38);
+    }
+    /* grilled fish */
+    if (/塩焼き|開き|ぶりの照り焼き|さばの味噌煮/.test(t)){
+      var fishCol = /鮭/.test(t) ? A_ROSE : /さんま/.test(t) ? A_BLUE : /あじ/.test(t) ? A_GREY :
+                    /ぶり/.test(t) ? "#e8c49a" : A_BLUE;
+      var s2 = aE(0,-6,27,8,A_WHITE) + fishShape(-2,-16,/さんま/.test(t)?1.45:1.25,fishCol,A_GREY);
+      if (/塩焼き/.test(t)) s2 += aC(18,-10,4.6,A_YELLOW) + aL("M-12 -20 L-9 -13 M-3 -22 L0 -14",A_BROWN,2.6);
+      else if (/開き/.test(t)) s2 += aL("M-14 -22 L10 -12",A_WHITE,3) + aC(17,-9,4,A_YELLOW);
+      else if (/照り焼き/.test(t)) s2 += aL("M-14 -21 Q0 -27 13 -20","#c98a5f",4.6) + leafAt(18,-12,7,3.6,24,A_DGREEN);
+      else s2 += aE(2,-13,17,6,"#e0b184") + aL("M-10 -16 q6 -4 12 0",A_DGREEN,3);
+      return s2;
+    }
+    /* egg dishes */
+    if (/茶碗蒸し/.test(t))
+      return bowlFood("#f6e3a1", aC(-7,-29,3.4,A_PEACH)+aC(5,-30,3.2,A_DGREEN)+aC(11,-27,2.8,A_ROSE), A_POT) +
+        aE(18,-8,10,5,A_POT) + steam(-5,-37);
+    if (/だし巻き卵/.test(t))
+      return plateFood(A_YELLOW, aR(-19,-25,13,14,4,"#f0d98c")+aR(-5,-27,13,16,4,A_YELLOW)+aR(9,-25,13,14,4,"#f6e3a1")+
+        aL("M-16 -18 Q-13 -21 -10 -18 M-2 -20 Q1 -23 4 -20 M12 -18 Q15 -21 18 -18","#e8b96b",2.4)+
+        aE(-19,-27,7,4,A_WHITE,-18));
+    if (/ベーコンエッグ/.test(t))
+      return plateFood(A_WHITE, aD("M-20 -16 Q-14 -24 -4 -21 Q4 -25 10 -18 Q16 -12 8 -9 Q-6 -6 -16 -10 Q-22 -12 -20 -16Z",A_WHITE)+
+        aC(-4,-17,6,A_YELLOW)+aD("M8 -22 Q16 -26 21 -20 L19 -13 Q12 -16 8 -15Z",A_ROSE)+
+        aL("M10 -19 Q15 -21 19 -17",A_WHITE,2.6));
+    /* tofu */
+    if (/冷ややっこ|湯豆腐|揚げ出し豆腐|高野豆腐/.test(t)){
+      if (/湯豆腐/.test(t))
+        return aD("M-23 -24 L23 -24 L18 -4 L-18 -4Z",A_GREY) + aE(0,-24,22,6,"#dcefe8") +
+          aR(-15,-32,13,10,3,A_WHITE) + aR(3,-33,13,11,3,A_WHITE) + aL("M-8 -34 L-4 -40 M8 -35 L12 -41",A_DGREEN,3) +
+          steam(-9,-42) + steam(9,-42);
+      var tofuCol = /揚げ出し/.test(t) ? "#e8c49a" : /高野/.test(t) ? "#f0d9ae" : A_WHITE;
+      return bowlFood(/揚げ出し/.test(t) ? "#e0b184" : "#f2ecd8",
+        aR(-14,-34,13,11,3,tofuCol)+aR(2,-35,13,12,3,tofuCol)+
+        aC(-7,-36,2.8,A_DGREEN)+aC(9,-37,2.6,A_DGREEN)+
+        (/冷ややっこ/.test(t) ? aC(0,-27,3,A_BROWN) : aL("M-12 -26 q6 -4 12 0",A_DGREEN,3)), A_TEAL);
+    }
+    /* simmered and side dishes */
+    if (/肉じゃが|筑前煮|ひじき|切り干し|きんぴら|おひたし|ミートボール|ロールキャベツ|チキン南蛮|鶏の照り焼き|生姜焼き|しぐれ煮|天ぷら盛り合わせ|かき揚げ/.test(t)){
+      if (/天ぷら盛り合わせ|かき揚げ/.test(t)){
+        if (/かき揚げ/.test(t))
+          return plateFood("#f0d0a0", aE(0,-17,18,10,"#f0d0a0")+
+            aL("M-14 -22 q6 -6 12 -1 M-4 -26 q6 -5 12 0 M-12 -14 q7 -5 14 0","#e0a96b",3.6)+
+            aC(-7,-20,3,A_ORANGE)+aC(7,-18,3,A_DGREEN)+aC(0,-24,2.8,A_PEACH));
+        return plateFood(A_WHITE, aL("M-8 -20 L-17 -42",A_PEACH,8)+aL("M4 -21 L4 -46",A_PEACH,8)+
+          aC(-13,-27,6,A_LEAF)+aC(13,-28,6.4,A_ORANGE)+aE(14,-18,8,5.4,"#f0d0a0",-18)+aC(-16,-16,4,A_YELLOW));
+      }
+      if (/ロールキャベツ/.test(t))
+        return bowlFood("#f2e3c2", aE(-9,-27,10,7,A_MINT,-14)+aE(10,-28,10,7,A_LEAF,14)+
+          aL("M-15 -30 Q-9 -24 -3 -30 M4 -31 Q10 -25 16 -31",A_WHITE,2.8)+aC(0,-24,3,A_ORANGE), c) + steam(0,-38);
+      if (/ミートボール/.test(t))
+        return plateFood("#c98a5f", aC(-12,-19,7.6,"#b08256")+aC(1,-23,8,"#c98a5f")+aC(13,-18,7.4,"#b08256")+
+          aC(-4,-15,3,A_DGREEN)+aC(8,-26,2.8,A_DGREEN));
+      if (/チキン南蛮/.test(t))
+        return plateFood("#e0b184", aE(-8,-18,12,8,"#e0b184",-12)+aE(10,-17,11,7.6,"#e8c49a",14)+
+          aE(0,-24,13,6,A_CREAM)+aC(-6,-25,2.6,A_YELLOW)+aC(6,-24,2.6,A_DGREEN)+aE(-18,-22,8,5,A_MINT,-20));
+      if (/照り焼き|生姜焼き|しぐれ煮/.test(t)){
+        var meat = /鶏/.test(t) ? "#e8c49a" : /豚|生姜/.test(t) ? A_ROSE : "#b08256";
+        return plateFood(meat, aE(-9,-18,12,8,meat,-12)+aE(10,-17,11,7.6,meat,14)+
+          aL("M-17 -22 Q0 -28 17 -21","#c98a5f",4.4)+
+          (/生姜/.test(t) ? aE(0,-25,8,4.4,"#f0d9ae") : leafAt(17,-24,7,3.6,24,A_DGREEN))+
+          aE(-19,-23,8,5,A_MINT,-20));
+      }
+      var side = /肉じゃが/.test(t) ? aR(-13,-31,10,8,3,"#f0d9ae")+aC(5,-29,4.6,A_ORANGE)+aE(12,-26,6,4.4,"#b08256",-16)+aC(-2,-25,3,A_DGREEN) :
+                 /筑前煮/.test(t) ? aC(-11,-28,4.6,A_ORANGE)+aR(-3,-32,9,7,2.6,"#e8c49a")+aC(10,-27,4.2,A_DGREEN)+aE(2,-24,6,4,A_PEACH,-14) :
+                 /ひじき/.test(t) ? aL("M-13 -28 q6 -5 12 0 q6 5 12 0 M-11 -23 q6 -4 12 0 q5 4 10 0",A_GREY,3.6)+aR(-4,-32,8,6,2,A_ORANGE)+aC(10,-29,3,A_YELLOW) :
+                 /切り干し/.test(t) ? aL("M-14 -29 q7 -5 14 0 q7 5 14 0 M-12 -23 q7 -4 13 0 q6 4 11 0","#f0d9ae",3.8)+aC(-6,-31,3,A_ORANGE)+aC(8,-27,2.8,A_DGREEN) :
+                 /きんぴら/.test(t) ? aL("M-15 -30 L12 -24 M-13 -24 L14 -29 M-10 -33 L10 -20","#e0a96b",4)+aC(0,-28,2.6,A_DGREEN)+aC(-8,-26,2.4,A_WHITE) :
+                 leafAt(-10,-31,10,5.6,-28,A_DGREEN)+leafAt(8,-32,10,5.6,26,A_LEAF)+aL("M-13 -25 q7 -4 14 0 q6 4 12 0",A_BROWN,3);
+      return bowlFood(/おひたし/.test(t) ? "#dce8d8" : "#e8c49a", side, A_TEAL) +
+        (/おひたし/.test(t) ? "" : steam(-6,-38)+steam(7,-38));
+    }
+    return null;
+  }
+  function extraFeelingsTitle(t,c){
+    if (/ぬいぐるみ|抱きぐるみ/.test(t)){
+      if (/抱きぐるみ/.test(t))
+        return '<g transform="translate(0 4) scale(1.12)">' + plushShape("テディベア",c) + '</g>' +
+          aHeart(0,-52,1.1,A_ROSE);
+      var animal = /うさぎ/.test(t) ? "うさぎの置物" : /猫/.test(t) ? "猫の置物" :
+                   /犬/.test(t) ? "犬の置物" : /ペンギン/.test(t) ? "ペンギンの置物" :
+                   /羊/.test(t) ? "ひつじの置物" : /パンダ/.test(t) ? "パンダの置物" : "すずめの置物";
+      if (/パンダ/.test(t))
+        return aC(-13,-42,7.6,A_GREY) + aC(13,-42,7.6,A_GREY) +
+          aE(0,-17,16,15,A_WHITE) + aE(0,-14,9.6,10,A_CREAM) + aC(0,-36,13,A_WHITE) +
+          aE(-5,-38,3.6,4.6,A_GREY,20) + aE(5,-38,3.6,4.6,A_GREY,-20) +
+          eye(-5,-38) + eye(5,-38) + aC(0,-32,2.4,A_GREY) + smile(0,-29) +
+          aE(-17,-22,6,10,A_GREY,28) + aE(17,-22,6,10,A_GREY,-28) +
+          aE(-11,-3,8,5,A_GREY) + aE(11,-3,8,5,A_GREY) + aHeart(17,-52,.9,A_ROSE);
+      return animalTitle(animal,c) + aHeart(17,-42,.9,A_ROSE) +
+        aL("M-16 -6 Q0 -1 16 -6",A_WHITE,3.4);
+    }
+    if (/寄り添う|眠る|あくび/.test(t)){
+      var pet = /犬/.test(t) ? "犬の置物" : "猫の置物";
+      if (/寄り添う/.test(t))
+        return '<g transform="translate(-15 0) scale(.78)">' + animalTitle(pet,c) + '</g>' +
+          '<g transform="translate(15 0) scale(-.78 .78)">' + animalTitle(pet,A_SKY) + '</g>' +
+          aHeart(0,-44,1,A_ROSE);
+      if (/眠る/.test(t))
+        return aE(0,-6,26,7,c) + '<g transform="translate(0 -4) scale(1 .74)">' +
+          animalTitle(pet,c) + '</g>' +
+          aD("M17 -52 A11 11 0 1 0 17 -32 A8.6 8.6 0 1 1 17 -52Z",A_YELLOW) +
+          aStar(-19,-46,5,A_YELLOW);
+      return animalTitle(pet,c) + aE(26,-26,6,7.6,"#c98b8b") + aE(26,-23,3.6,3.4,A_ROSE) +
+        aL("M-20 -44 q-4 6 0 12",A_SKY,3);
+    }
+    if (/人形/.test(t)){
+      if (/手つなぎ/.test(t))
+        return xPerson(-14,A_BLUE) + xPerson(14,A_ROSE) +
+          aL("M-6 -24 Q0 -19 6 -24",A_PEACH,4.4) + aHeart(0,-52,1.1,A_ROSE);
+      if (/肩寄せ/.test(t))
+        return '<g transform="rotate(7 -12 0)">' + xPerson(-12,A_TEAL) + '</g>' +
+          '<g transform="rotate(-7 12 0)">' + xPerson(12,A_PEACH) + '</g>' + aHeart(0,-54,1,A_ROSE);
+      if (/背中合わせ/.test(t))
+        return '<g transform="translate(-11 0) scale(-1 1)">' + xPerson(0,A_LILAC) + '</g>' +
+          xPerson(11,A_MINT) + aL("M0 -44 L0 -10",A_WHITE,3);
+      if (/おんぶ/.test(t))
+        return xPerson(-4,A_BLUE) + '<g transform="translate(13 -26) scale(.66)">' +
+          xPerson(0,A_YELLOW) + '</g>' + aL("M4 -30 Q12 -26 16 -18",A_PEACH,4);
+      return xPerson(-6,A_ROSE) + '<g transform="translate(12 -14) scale(.6)">' +
+        xPerson(0,A_SKY) + '</g>' + aL("M1 -24 Q8 -20 13 -24",A_PEACH,4.4);
+    }
+    if (/糸電話/.test(t))
+      return aP("-28,-34 -12,-28 -12,-14 -28,-8",A_ROSE) + aP("28,-34 12,-28 12,-14 28,-8",A_SKY) +
+        aE(-28,-21,3.4,13,"#e3a7b8") + aE(28,-21,3.4,13,A_BLUE) +
+        aL("M-12 -21 Q0 -12 12 -21",A_GREY,2.4) + aHeart(0,-38,.9,A_ROSE);
+    if (/トランシーバー/.test(t))
+      return aL("M10 -44 L18 -62",A_GREY,4) + aC(19,-63,3.4,A_RED) +
+        aR(-13,-46,26,44,8,c) + aR(-8,-40,16,12,4,"#cfe8ef") +
+        aL("M-8 -20 L8 -20 M-8 -14 L8 -14",A_WHITE,3.4) + aC(0,-7,3.6,A_YELLOW) +
+        aL("M16 -52 q7 5 0 12 M21 -57 q10 9 0 20",A_GOLD,2.8);
+    if (/伝書鳩/.test(t))
+      return basePlinth(A_WOOD) + bird({body:A_GREY,beak:"point",wing:A_BLUE,belly:A_WHITE}) +
+        aR(17,-38,13,9,2.4,A_WHITE) + aHeart(23,-34,.55,A_ROSE);
+    if (/メッセージボトル|願い事ボトル/.test(t))
+      return aR(-6,-54,12,8,3,A_WOOD2) +
+        aD("M-6 -47 L6 -47 L13 -36 L13 -4 Q13 0 8 0 L-8 0 Q-13 0 -13 -4 L-13 -36Z","#dcefe8") +
+        (/願い事/.test(t) ? aStar(0,-24,10,A_YELLOW)+aStar(-6,-12,5,A_PINK)+aStar(7,-13,4.4,A_SKY)
+                         : aR(-8,-34,16,26,4,A_CREAM)+aL("M-5 -27 L5 -27 M-5 -20 L3 -20",A_GREY,2.4)+aHeart(0,-13,.8,A_ROSE));
+    if (/写真額/.test(t)) return photoFrameShape(/家族/.test(t) ? "家族写真" : "集合写真", c);
+    if (/ペアマグカップ/.test(t))
+      return '<g transform="translate(-14 0) scale(.86)">' + xMug(A_ROSE,A_CREAM,false) + '</g>' +
+        '<g transform="translate(15 0) scale(-.86 .86)">' + xMug(A_SKY,A_CREAM,false) + '</g>' +
+        aHeart(0,-42,1,A_ROSE);
+    if (/ペアグラス/.test(t))
+      return '<g transform="translate(-13 2) scale(.88)">' + xGlass(A_ROSE,false,false) + '</g>' +
+        '<g transform="translate(14 2) scale(.88)">' + xGlass(A_SKY,false,false) + '</g>' +
+        aHeart(0,-48,1,A_ROSE);
+    if (/おそろいのキーホルダー/.test(t))
+      return '<circle cx="-13" cy="-44" r="8" fill="none" stroke="'+A_GREY+'" stroke-width="3.4"/>' +
+        '<circle cx="14" cy="-44" r="8" fill="none" stroke="'+A_GREY+'" stroke-width="3.4"/>' +
+        aL("M-13 -36 L-13 -29 M14 -36 L14 -29",A_GREY,3) +
+        aHeart(-13,-18,1.5,A_ROSE) + aHeart(14,-18,1.5,A_SKY);
+    if (/おそろいのミサンガ/.test(t))
+      return '<circle cx="-13" cy="-24" r="16" fill="none" stroke="'+A_ROSE+'" stroke-width="6"/>' +
+        '<circle cx="14" cy="-24" r="16" fill="none" stroke="'+A_SKY+'" stroke-width="6"/>' +
+        aL("M-27 -32 Q-13 -24 1 -32 M0 -32 Q14 -24 28 -32",A_WHITE,2.6) +
+        aC(-13,-7,3.6,A_YELLOW) + aC(14,-7,3.6,A_YELLOW);
+    if (/こたつ布団/.test(t))
+      return xFolded(A_ROSE,"stripe") + aR(-26,-8,52,7,3.4,A_WOOD) + aC(-11,-13,4.4,A_PEACH) + aC(11,-13,4.4,A_PEACH);
+    if (t === "こたつ")
+      return aD("M-26 -22 L26 -22 L20 -2 L-20 -2Z",A_ROSE) + aR(-28,-30,56,9,4,A_WOOD) +
+        aL("M-20 -14 Q0 -8 20 -14",A_WHITE,3.4) + aC(-10,-36,5,A_PEACH) + aC(11,-36,5,A_PEACH) +
+        steam(0,-44);
+    if (/火鉢/.test(t))
+      return aD("M-22 -26 L22 -26 L16 -4 L-16 -4Z",A_WOOD2) + aE(0,-26,22,6,A_GREY) +
+        aC(-8,-28,4.6,"#c98b8b") + aC(3,-30,5,A_ORANGE) + aC(11,-27,4,"#e0a96b") +
+        aL("M-14 -4 L-16 1 M14 -4 L16 1",A_BROWN,4) + steam(0,-40);
+    if (/囲炉裏の模型/.test(t))
+      return basePlinth(A_WOOD) + aR(-24,-20,48,15,4,A_SAND) + aR(-14,-24,28,10,4,A_GREY) +
+        aD("M0 -38 Q8 -28 4 -21 Q1 -18 0 -21 Q-2 -18 -5 -22 Q-8 -30 0 -38Z",A_ORANGE) +
+        aL("M-18 -44 L18 -44 M0 -44 L0 -34",A_BROWN,3.4) + aC(0,-31,4,A_GREY);
+    if (/薪ストーブの模型/.test(t))
+      return basePlinth(A_SAND) + aR(-17,-40,34,34,8,A_GREY) + aR(-12,-35,24,20,6,"#f6d9c9") +
+        aD("M0 -33 Q8 -24 4 -17 Q1 -14 0 -17 Q-2 -14 -5 -18 Q-8 -26 0 -33Z",A_ORANGE) +
+        aL("M8 -40 L14 -54",A_GREY,5) + aR(18,-14,13,9,3,A_WOOD2) + aC(21,-10,3,A_SAND) + aC(27,-10,3,A_SAND);
+    if (/オイルヒーター|パネルヒーター/.test(t)){
+      var fins = "", i;
+      for (i=0;i<5;i++) fins += aR(-19+i*8.4,-42,6.4,36,3.2,/パネル/.test(t)?A_WHITE:c);
+      return fins + aL("M-20 -30 L20 -30",A_WHITE,3) +
+        aC(14,-36,3.2,A_ORANGE) + aL("M-14 -6 L-16 1 M14 -6 L16 1",A_GREY,4) +
+        steam(-8,-50) + steam(8,-50);
+    }
+    if (/アロマディフューザー/.test(t))
+      return aD("M-16 -4 Q-18 -30 -6 -40 L6 -40 Q18 -30 16 -4Z",c) + aE(0,-40,7,3.4,A_WHITE) +
+        aC(0,-18,4.4,A_WHITE) + aL("M-4 -44 q-5 -7 0 -13 M5 -44 q5 -7 0 -13","#c3d6df",2.8) +
+        leafAt(14,-12,7,3.6,26,A_LEAF);
+    if (/アロマストーン/.test(t))
+      return aE(0,-6,22,6,A_WOOD) + aE(-11,-14,10,7,A_GREY,-14) + aE(9,-16,11,8,"#c9d4da",12) +
+        aE(0,-25,8,6,A_WHITE) + aC(-3,-27,2.4,A_LILAC) + leafAt(16,-24,7,3.6,28,A_LEAF);
+    if (/精油瓶/.test(t))
+      return aR(-6,-52,12,10,3,A_BROWN) + aD("M-6 -43 L6 -43 L11 -34 L11 -4 Q11 0 6 0 L-6 0 Q-11 0 -11 -4 L-11 -34Z",A_LILAC) +
+        aR(-11,-28,22,15,3,A_WHITE) + leafAt(0,-21,7,4,-28,A_LEAF) +
+        '<g transform="translate(17 0) scale(.72)">' + bottleShape(A_MINT,"leaf") + '</g>';
+    if (t === "お香")
+      return aE(0,-6,20,6,A_WOOD) + aL("M-4 -8 L-12 -44 M2 -8 L2 -48 M8 -8 L16 -42",A_BROWN,3.2) +
+        aC(-12,-45,2.8,A_ORANGE) + aC(2,-49,2.8,A_ORANGE) + aC(16,-43,2.8,A_ORANGE) +
+        aL("M0 -54 q6 -6 1 -12",A_GREY,2.4);
+    if (/ろうそく立て|キャンドルホルダー/.test(t))
+      return (/ホルダー/.test(t) ? aD("M-15 -30 L15 -30 L12 -4 L-12 -4Z","#f6e3c8")+aE(0,-30,15,4.6,A_GOLD)
+                                : aE(0,-4,19,5.4,A_GOLD)+aL("M0 -6 L0 -14",A_GOLD,5)) +
+        aR(-8,-34,16,22,5,c) + aL("M-8 -27 Q-3 -22 2 -27 Q6 -31 8 -27",A_WHITE,3.4) +
+        aD("M0 -48 Q7 -40 0 -34 Q-7 -40 0 -48Z",A_YELLOW);
+    if (/間接照明|ナイトライト|常夜灯|読書灯|ブックライト/.test(t)){
+      if (/ブックライト/.test(t))
+        return aD("M-22 -8 Q-11 -14 0 -9 Q11 -14 22 -8 L22 -34 Q11 -40 0 -35 Q-11 -40 -22 -34Z",A_WHITE) +
+          aL("M0 -35 L0 -9",A_GREY,2.6) + aL("M-16 -28 L-5 -30 M5 -30 L16 -28",A_GREY,2.4) +
+          aL("M14 -36 Q20 -48 12 -52",A_GREY,3.4) + aC(10,-52,5,A_YELLOW) + aStar(10,-52,8,"#f6ecc0");
+      if (/読書灯/.test(t))
+        return aE(0,-4,17,5,A_WOOD) + aL("M-8 -6 L-8 -38 Q-8 -48 4 -48",A_GREY,4.4) +
+          aP("-2,-56 18,-48 8,-38",A_YELLOW) + aC(7,-46,4.4,A_WHITE) +
+          aR(8,-18,17,14,3,A_ROSE) + aL("M12 -13 L21 -13",A_WHITE,2.6);
+      if (/常夜灯/.test(t))
+        return aR(-13,-42,26,38,9,"#fdf3d8") + aD("M7 -36 A10 10 0 1 0 7 -17 A8 8 0 1 1 7 -36Z",A_YELLOW) +
+          aStar(-7,-32,4.4,A_GOLD) + aR(-8,-8,16,5,2.5,A_GREY);
+      if (/ナイトライト/.test(t))
+        return aStar(0,-28,22,A_YELLOW) + eye(-4,-29) + eye(4,-29) + smile(0,-24) +
+          aR(-12,-6,24,5,2.5,A_WOOD);
+      return aE(0,-4,18,5,A_WOOD) + aL("M0 -6 L0 -30",A_WOOD2,5) +
+        aD("M-19 -30 A19 17 0 0 1 19 -30Z","#fdf3d8") + aE(0,-30,19,4.6,A_YELLOW) +
+        aL("M-24 -40 q-5 6 0 12 M24 -40 q5 6 0 12","#f6e3a1",3);
+    }
+    if (/マッサージャー|肩もみ器|首もみ器|ツボ押し棒/.test(t)){
+      if (/ツボ押し/.test(t))
+        return '<g transform="rotate(24)">' + aR(-5,-48,10,40,5,A_WOOD) +
+          aC(0,-52,8,A_WOOD2) + aL("M-5 -30 L5 -30",A_WHITE,3) + '</g>' + aStar(17,-44,6,A_YELLOW);
+      if (/フット/.test(t))
+        return aD("M-24 -8 Q-24 -28 -8 -30 L16 -28 Q25 -26 24 -12 L24 -6 L-24 -6Z",c) +
+          aE(-10,-24,9,5,A_WHITE,-14) + aE(11,-24,9,5,A_WHITE,14) +
+          aC(-10,-25,3,A_ROSE) + aC(11,-25,3,A_ROSE) + aR(-24,-8,48,6,3,A_GREY);
+      if (/肩もみ|首もみ/.test(t))
+        return aD("M-22 -6 Q-26 -38 -8 -44 Q0 -47 8 -44 Q26 -38 22 -6 L13 -6 Q15 -30 0 -32 Q-15 -30 -13 -6Z",c) +
+          aC(-16,-24,6,A_WHITE) + aC(16,-24,6,A_WHITE) + aC(-16,-24,2.8,A_ROSE) + aC(16,-24,2.8,A_ROSE) +
+          aL("M22 -12 Q30 -8 28 2",A_GREY,3);
+      if (/頭皮/.test(t))
+        return aD("M-19 -28 A19 18 0 0 1 19 -28Z",c) + aL("M-15 -28 L-15 -14 M-5 -28 L-5 -11 M5 -28 L5 -11 M15 -28 L15 -14",A_GREY,4) +
+          aC(-15,-12,3.4,A_ROSE) + aC(-5,-9,3.4,A_ROSE) + aC(5,-9,3.4,A_ROSE) + aC(15,-12,3.4,A_ROSE) +
+          aR(-7,-52,14,8,4,A_WHITE);
+      return aR(-11,-42,22,38,10,c) + aC(-6,-36,5,A_WHITE) + aC(6,-36,5,A_WHITE) +
+        aC(-6,-36,2.4,A_ROSE) + aC(6,-36,2.4,A_ROSE) + aL("M-11 -20 L11 -20",A_WHITE,3.4) +
+        aE(0,-10,7,4.4,A_PEACH);
+    }
+    if (/ストレッチポール|フォームローラー|バランスボール/.test(t)){
+      if (/バランスボール/.test(t))
+        return aC(0,-24,23,c) + aL("M-20 -36 Q0 -26 20 -36 M-22 -22 Q0 -13 22 -22",A_WHITE,3.4) +
+          aC(-8,-38,4.4,A_WHITE);
+      var roll = /ストレッチ/.test(t) ? A_TEAL : A_LILAC;
+      return '<g transform="rotate(-14)">' + aR(-27,-30,54,24,12,roll) +
+        aE(-27,-18,6,12,A_WHITE) + aE(27,-18,6,12,A_WHITE) +
+        aL("M-14 -30 L-14 -6 M0 -30 L0 -6 M14 -30 L14 -6",A_WHITE,3.2) + '</g>';
+    }
+    if (/安楽椅子|ゆりかご椅子|足置き台|シャワーチェア/.test(t)){
+      if (/足置き台/.test(t))
+        return aR(-23,-24,46,18,9,c) + aL("M-16 -6 L-18 1 M16 -6 L18 1",A_WOOD2,4.6) +
+          aC(0,-15,4,A_WHITE) + aE(-11,-27,8,4.4,A_PEACH,-14) + aE(11,-27,8,4.4,A_PEACH,14);
+      if (/シャワーチェア/.test(t))
+        return chairShape(A_SKY,"bath") + aL("M-14 -48 q3 6 0 11 M0 -50 q3 6 0 11 M14 -48 q3 6 0 11",A_SKY,3);
+      if (/ゆりかご/.test(t))
+        return aL("M-26 -4 Q0 6 26 -4",A_WOOD2,4.6) +
+          aD("M-24 -42 Q-24 -12 0 -10 Q24 -12 24 -42 Q12 -34 0 -36 Q-12 -34 -24 -42Z",c) +
+          aC(0,-30,7,A_WHITE) + aHeart(0,-22,.9,A_WHITE) +
+          aL("M-24 -42 L-28 -52 M24 -42 L28 -52",A_WOOD2,3.6);
+      return aD("M-24 -6 L-18 -42 Q-16 -52 -6 -52 L10 -50 Q19 -48 18 -38 L20 -24 L27 -20 L25 -6Z",c) +
+        aR(-22,-22,38,12,6,A_WHITE) + aR(-26,-30,10,20,5,c) + aR(16,-30,10,20,5,c) +
+        aL("M-16 -6 L-18 1 M18 -6 L20 1",A_WOOD2,4.4);
+    }
+    if (/枕|ピロー|クッション/.test(t)){
+      if (/ネックピロー/.test(t))
+        return aD("M-20 -8 Q-24 -38 -8 -44 Q0 -47 8 -44 Q24 -38 20 -8 L11 -8 Q13 -30 0 -32 Q-13 -30 -11 -8Z",c) +
+          aC(-16,-24,3.4,A_WHITE) + aC(16,-24,3.4,A_WHITE);
+      if (/円座/.test(t))
+        return aE(0,-14,25,12,c) + aE(0,-16,12,6,A_WHITE) + aE(0,-17,7,3.6,"#f2e8ee");
+      if (/冷却ジェル枕/.test(t))
+        return aR(-24,-30,48,26,11,A_SKY) + aR(-18,-25,36,16,8,"#cfe8ef") +
+          snowflakeShape(A_WHITE).replace(/-28/g,"-17");
+      if (/バスピロー|入浴用クッション/.test(t))
+        return aD("M-24 -16 L24 -16 L19 -2 L-19 -2Z","#cfe8ef") + aE(0,-16,24,6,A_WHITE) +
+          aR(-17,-36,34,19,9,c) + aC(-8,-27,3,A_WHITE) + aC(8,-27,3,A_WHITE) +
+          aC(-19,-24,4,"#e6f3f7") + aC(20,-26,4.6,"#dcefe8");
+      if (/腰当て|背もたれ/.test(t))
+        return aR(-19,-44,38,42,13,c) + aR(-13,-38,26,30,9,A_WHITE) +
+          (/腰当て/.test(t) ? aE(0,-24,11,7,A_ROSE) : aL("M-10 -34 L10 -34 M-10 -24 L10 -24",c,3.4)) +
+          aL("M-19 -12 L-27 -6 M19 -12 L27 -6",A_GREY,3.4);
+      return aR(-25,-32,50,29,13,c) + aR(-19,-27,38,19,9,A_WHITE) +
+        aC(-19,-27,3.4,c) + aC(19,-27,3.4,c) + aC(-19,-8,3.4,c) + aC(19,-8,3.4,c) +
+        aStar(0,-17,6,A_YELLOW);
+    }
+    if (/布団|敷きパッド|マット|ブランケット|タオルケット|ガーゼケット|キルト|着る毛布|ひざ掛け/.test(t)){
+      if (/昼寝用マット|ごろ寝マット/.test(t))
+        return aP("-28,-4 0,-15 28,-4 0,6",c) + aP("-20,-5 0,-12 20,-5 0,3",A_WHITE) +
+          aR(-24,-22,17,12,6,A_WHITE) + aStar(10,-9,5,A_YELLOW) +
+          (/ごろ寝/.test(t) ? aC(16,-16,5,A_PEACH)+aD("M8 -12 Q16 -18 24 -12Z",A_SKY) : "");
+      if (/着る毛布/.test(t))
+        return garmentShape("coat",c) + aL("M-13 -38 L13 -38 M-14 -24 L14 -24",A_WHITE,3.6) +
+          aHeart(0,-31,.9,A_WHITE);
+      if (/袖付きひざ掛け/.test(t))
+        return aR(-20,-36,40,34,9,c) + aR(-29,-34,11,24,5.4,c) + aR(18,-34,11,24,5.4,c) +
+          aL("M-20 -24 L20 -24",A_WHITE,3.4) + aStar(0,-15,6,A_YELLOW);
+      var pat = /パッチワーク/.test(t) ? "patch" : /編み物/.test(t) ? "knit" :
+                /キルト/.test(t) ? "quilt" : /タオルケット|ガーゼケット|敷きパッド/.test(t) ? "stripe" : "";
+      var col2 = /羽毛布団/.test(t) ? A_WHITE : /重みのある/.test(t) ? A_LILAC : c;
+      var s3 = xFolded(col2,pat);
+      if (/羽毛布団/.test(t)) s3 += aE(-10,-32,8,4.6,A_WHITE,-20) + aE(9,-34,8,4.6,"#f2f8f6",18) +
+        aL("M-16 -28 Q0 -34 16 -28",A_SKY,2.6);
+      if (/重みのある/.test(t)) s3 += aL("M-18 -4 L18 -4",A_GREY,4) + aC(-12,-8,3,A_WHITE) + aC(12,-8,3,A_WHITE);
+      if (/フリース/.test(t)) s3 += aC(-14,-30,5,c) + aC(0,-33,5.6,c) + aC(14,-30,5,c);
+      return s3;
+    }
+    if (/温熱パッド|蒸気アイマスク|イヤーマフ|レッグウォーマー|腹巻き|ルームソックス|スリッパ|ルームシューズ|パジャマ|寝間着|ガウン|バスローブ|電気あんか|カイロ|ホットタオル|蒸しタオル器|足湯バケツ/.test(t)){
+      if (/蒸気アイマスク/.test(t))
+        return aL("M-24 -34 Q0 -44 24 -34",A_GREY,3.4) +
+          aD("M-22 -36 Q-11 -44 0 -36 Q11 -44 22 -36 Q20 -20 9 -19 Q0 -24 -9 -19 Q-20 -20 -22 -36Z",A_LILAC) +
+          aL("M-14 -28 q4 4 8 0 M6 -28 q4 4 8 0",A_WHITE,2.8) + steam(-10,-48) + steam(10,-48);
+      if (/イヤーマフ/.test(t))
+        return aL("M-17 -22 Q-17 -50 0 -52 Q17 -50 17 -22",c,6) +
+          aE(-18,-18,9,13,c) + aE(18,-18,9,13,c) + aE(-18,-18,5,8,A_WHITE) + aE(18,-18,5,8,A_WHITE) +
+          aStar(-18,-18,4,A_YELLOW) + aStar(18,-18,4,A_YELLOW);
+      if (/レッグウォーマー/.test(t))
+        return aR(-21,-44,16,42,7,c) + aR(5,-44,16,42,7,c) +
+          aL("M-21 -34 L-5 -34 M5 -34 L21 -34 M-21 -20 L-5 -20 M5 -20 L21 -20",A_WHITE,3.4) +
+          aE(-13,-4,9,4.4,A_PEACH) + aE(13,-4,9,4.4,A_PEACH);
+      if (/腹巻き/.test(t))
+        return aD("M-19 -44 L19 -44 L16 -6 Q0 0 -16 -6Z",c) +
+          aL("M-18 -34 L18 -34 M-17 -22 L17 -22 M-16 -12 L16 -12",A_WHITE,3.6) + aHeart(0,-27,1,A_WHITE);
+      if (/ルームソックス/.test(t))
+        return aD("M-19 -46 L-5 -46 L-5 -16 Q6 -13 6 -6 Q6 0 -2 0 L-19 0Z",c) +
+          aD("M9 -46 L23 -46 L23 -16 Q32 -13 31 -6 Q30 0 23 0 L9 0Z",A_SKY) +
+          aL("M-19 -38 L-5 -38 M9 -38 L23 -38",A_WHITE,4) + aStar(-12,-24,5,A_YELLOW) + aStar(16,-24,5,A_YELLOW);
+      if (/スリッパ|ルームシューズ/.test(t)){
+        function slip(x,flip,col){ return '<g transform="translate('+x+' 0) scale('+flip+' 1)">' +
+          aE(2,-7,17,8,col) + aD("M-13 -9 Q-10 -24 4 -24 Q15 -23 16 -12 Q4 -7 -13 -9Z",A_WHITE) +
+          (/ルームシューズ/.test(t) ? aC(2,-20,4.4,A_ROSE) : aL("M-8 -18 Q2 -22 11 -17",col,3)) + '</g>'; }
+        return slip(-14,1,c) + slip(15,-1,/ルームシューズ/.test(t)?A_SKY:c);
+      }
+      if (/パジャマ|寝間着/.test(t))
+        return garmentShape("sweater",/寝間着/.test(t)?A_MINT:A_SKY) +
+          aStar(-7,-34,5,A_YELLOW) + aD("M10 -40 A7 7 0 1 0 10 -27 A5.6 5.6 0 1 1 10 -40Z",A_YELLOW) +
+          aR(-13,-12,26,7,3.4,A_WHITE);
+      if (/ガウン|バスローブ/.test(t))
+        return garmentShape("coat",/バスローブ/.test(t)?A_WHITE:c) +
+          aL("M-9 -50 L0 -34 L9 -50",A_WHITE,5) + aR(-14,-20,28,6,3,A_ROSE) +
+          (/バスローブ/.test(t) ? aC(-17,-8,4,"#dcefe8")+aC(17,-12,4.6,"#e6f3f7") : aStar(0,-38,5,A_YELLOW));
+      if (/電気あんか/.test(t))
+        return aR(-20,-28,40,26,11,c) + aL("M-20 -18 L20 -18",A_WHITE,3.4) +
+          aHeart(0,-12,1,A_WHITE) + aL("M14 -4 Q24 0 22 6",A_GREY,3) + steam(-9,-36) + steam(9,-36);
+      if (/カイロ/.test(t))
+        return aR(-16,-38,32,36,10,/充電式/.test(t)?A_TEAL:A_ORANGE) +
+          aL("M-16 -28 L16 -28",A_WHITE,3.4) +
+          (/充電式/.test(t) ? aP("2,-24 -5,-12 1,-12 -2,-4 7,-15 1,-15",A_YELLOW)
+                           : aHeart(0,-16,1.2,A_WHITE)) + steam(0,-46);
+      if (/ホットタオル/.test(t))
+        return aE(0,-8,24,7,A_WOOD) + aR(-19,-28,38,19,9,A_WHITE) +
+          aL("M-19 -19 L19 -19",A_SKY,3.6) + steam(-9,-36) + steam(8,-36);
+      if (/蒸しタオル器/.test(t))
+        return aR(-19,-36,38,34,9,c) + aR(-13,-30,26,15,6,"#dcefe8") +
+          aR(-10,-27,20,9,4.4,A_WHITE) + aC(11,-10,3.6,A_ORANGE) + steam(-7,-44) + steam(8,-44);
+      if (/足湯バケツ/.test(t))
+        return aD("M-23 -28 L23 -28 L18 -2 L-18 -2Z",A_TEAL) + aE(0,-28,23,6,"#cfe8ef") +
+          aE(-8,-33,6.4,4.4,A_PEACH,-18) + aE(8,-33,6.4,4.4,A_PEACH,18) +
+          aL("M-23 -28 Q0 -44 23 -28",A_GREY,3) + steam(-14,-40) + steam(14,-40);
+      /* 温熱パッド */
+      return aR(-22,-36,44,33,10,A_ROSE) + aL("M-22 -25 L22 -25 M-22 -15 L22 -15",A_WHITE,3.2) +
+        aHeart(0,-20,1.1,A_WHITE) + aL("M15 -5 Q25 -1 23 6",A_GREY,3) + steam(-9,-44) + steam(9,-44);
+    }
+    return null;
+  }
+  function extraMovementTitle(t,c){
+    if (/模型|置物/.test(t) && /列車|機関車|ローカル線|トロッコ/.test(t)){
+      if (/蒸気機関車/.test(t))
+        return aR(-27,-34,34,20,6,A_GREY) + aR(8,-44,18,30,5,c) + aR(12,-39,10,10,3,"#cfe8ef") +
+          aP("-27,-34 -18,-34 -20,-48 -25,-48",A_GREY) + aC(-8,-36,5,A_GOLD) +
+          aP("-27,-14 -34,-6 -27,-6",A_RED) + wheels(-16,15,-7,8) + aC(0,-8,5,A_RED) +
+          aC(-22,-56,6,A_WHITE) + aC(-13,-62,7.4,"#f2f8f6") + aC(-2,-66,5.6,A_WHITE) +
+          aL("M-30 -1 L30 -1",A_GREY,3);
+      if (/トロッコ/.test(t))
+        return aR(-26,-26,52,16,5,A_WOOD) + aL("M-26 -18 L26 -18 M-14 -26 L-14 -10 M0 -26 L0 -10 M14 -26 L14 -10",A_WOOD2,3.4) +
+          aC(-13,-33,6,A_PEACH) + aC(9,-33,6,A_PEACH) + aD("M-19 -27 Q-13 -34 -7 -27Z",A_TEAL) +
+          aD("M3 -27 Q9 -34 15 -27Z",A_ROSE) + wheels(-16,16,-6,6) + aL("M-30 -1 L30 -1",A_GREY,3);
+      var train = trainShape("電車", /特急/.test(t) ? A_ROSE : /貨物/.test(t) ? A_TEAL : c);
+      if (/寝台/.test(t)) train += aD("M19 -38 A6 6 0 1 0 19 -27 A4.8 4.8 0 1 1 19 -38Z",A_YELLOW) +
+        aL("M-20 -27 L24 -27",A_WHITE,2.6);
+      else if (/貨物/.test(t)) train = aR(-28,-38,24,26,4,A_ORANGE) + aR(-2,-38,24,26,4,A_TEAL) +
+        aL("M-22 -38 L-22 -12 M-12 -38 L-12 -12 M4 -38 L4 -12 M14 -38 L14 -12",A_WHITE,3) +
+        wheels(-16,12,-7,6.4) + aL("M-30 -1 L28 -1",A_GREY,3);
+      else if (/特急/.test(t)) train += aL("M-28 -24 L28 -24",A_WHITE,4.4) + aStar(0,-45,6,A_YELLOW);
+      else if (/ローカル/.test(t)) train += aC(-24,-42,8,A_LEAF) + aL("M-24 -35 L-24 -24",A_BROWN,3.6) +
+        aC(24,-40,6.4,A_MINT);
+      return train;
+    }
+    if (/バスの模型/.test(t)){
+      if (/二階建て/.test(t))
+        return aR(-26,-54,52,44,9,A_RED) + aR(-20,-49,10,10,3,"#cfe8ef") + aR(-6,-49,10,10,3,"#cfe8ef") +
+          aR(8,-49,10,10,3,"#cfe8ef") + aR(-20,-33,10,11,3,"#cfe8ef") + aR(-6,-33,10,11,3,"#cfe8ef") +
+          aR(8,-33,10,11,3,"#cfe8ef") + aL("M-26 -38 L26 -38",A_WHITE,3.4) + wheels(-16,17,-7,7.4);
+      if (/連節/.test(t))
+        return aR(-29,-38,27,30,7,c) + aR(4,-38,25,30,7,A_TEAL) + aR(-3,-36,8,26,3,A_GREY) +
+          aR(-24,-34,9,11,3,"#cfe8ef") + aR(-12,-34,8,11,3,"#cfe8ef") +
+          aR(8,-34,9,11,3,"#cfe8ef") + aR(19,-34,7,11,3,"#cfe8ef") +
+          aL("M-29 -17 L-2 -17 M4 -17 L29 -17",A_WHITE,3.2) + wheels(-18,16,-7,7);
+      var bus = carShape("バス", /観光/.test(t) ? A_YELLOW : c);
+      if (/観光/.test(t)) bus += aP("-4,-52 12,-47 -4,-42",A_ROSE) + aL("M-4 -52 L-4 -38",A_GREY,3) +
+        aC(-16,-24,3.4,A_WHITE);
+      else bus += aL("M-28 -3 L28 -3 M-20 2 L-8 2 M4 2 L16 2",A_GREY,3) + aStar(0,-47,6,A_YELLOW);
+      return bus;
+    }
+    if (/トレーラーの模型|郵便車|ミキサー車|ダンプカー|フォークリフト/.test(t)){
+      if (/フォークリフト/.test(t))
+        return aR(-24,-26,30,18,6,A_YELLOW) + aR(-18,-44,18,20,4,"#cfe8ef") +
+          aL("M8 -44 L8 -6 M17 -44 L17 -6",A_GREY,4) + aL("M8 -8 L30 -8",A_GREY,4.4) +
+          aR(13,-24,17,15,3,A_WOOD) + aL("M13 -17 L30 -17",A_WOOD2,3) + wheels(-16,0,-6,6.4);
+      if (/ミキサー車/.test(t))
+        return aD("M14 -28 L23 -28 Q28 -27 28 -18 L28 -8 L14 -8Z",c) + aR(17,-25,8,8,2.4,"#cfe8ef") +
+          aE(-10,-27,19,14,A_WHITE,-16) + aL("M-24 -34 Q-10 -24 4 -32 M-22 -20 Q-8 -12 6 -19",A_TEAL,4) +
+          aP("-27,-20 -34,-12 -26,-10",A_GREY) + wheels(-16,18,-7,7);
+      if (/ダンプカー/.test(t))
+        return aD("M14 -28 L23 -28 Q28 -27 28 -18 L28 -8 L14 -8Z",A_YELLOW) + aR(17,-25,8,8,2.4,"#cfe8ef") +
+          aP("-28,-40 12,-34 10,-14 -24,-16",A_TEAL) + aE(-12,-40,10,5,A_SAND,-8) + aC(2,-38,4.6,A_GREY) +
+          wheels(-16,18,-7,7);
+      if (/郵便車/.test(t))
+        return carShape("トラック",A_RED) + aR(-22,-36,22,15,3,A_WHITE) +
+          aP("-22,-36 -11,-27 0,-36",A_RED) + aHeart(-11,-29,.6,A_ROSE);
+      return aR(-26,-38,44,28,10,A_WHITE) + aR(-20,-33,13,11,3,"#cfe8ef") + aR(0,-33,11,20,3,c) +
+        aL("M-26 -20 L18 -20",c,3.4) + aL("M18 -14 L30 -8",A_GREY,3.6) +
+        aC(-8,-6,6.4,A_GREY) + aC(-8,-6,3,A_WHITE) + aL("M-20 -10 L-22 -2",A_GREY,3.4);
+    }
+    if (/フェリー|客船|貨物船|漁船|屋形船|ゴンドラ/.test(t)){
+      var hull = aD("M-28 -16 L28 -16 L19 -3 L-19 -3Z",c) +
+        aL("M-24 1 q6 -4 12 0 q6 4 12 0 q6 -4 12 0",A_SKY,3.2);
+      if (/フェリー/.test(t))
+        return aR(-22,-34,42,18,5,A_WHITE) + aR(-17,-31,9,8,2.6,"#cfe8ef") + aR(-4,-31,9,8,2.6,"#cfe8ef") +
+          aR(9,-31,9,8,2.6,"#cfe8ef") + aR(14,-44,8,12,3,A_RED) +
+          '<g transform="translate(-8 -2) scale(.5)">' + carShape("自動車",A_ROSE) + '</g>' + hull;
+      if (/客船/.test(t))
+        return aR(-23,-32,44,16,5,A_WHITE) + aR(-18,-43,34,12,5,A_WHITE) +
+          aC(-14,-37,3,"#cfe8ef") + aC(-4,-37,3,"#cfe8ef") + aC(6,-37,3,"#cfe8ef") +
+          aC(-15,-24,3,"#cfe8ef") + aC(-5,-24,3,"#cfe8ef") + aC(5,-24,3,"#cfe8ef") + aC(15,-24,3,"#cfe8ef") +
+          aR(8,-54,8,12,3,A_NAVY) + aL("M8 -50 L16 -50",A_WHITE,3) + hull;
+      if (/貨物船/.test(t))
+        return aR(-24,-36,16,19,3,A_ORANGE) + aR(-6,-36,16,19,3,A_TEAL) + aR(12,-30,13,13,3,A_WHITE) +
+          aR(15,-27,7,7,2,"#cfe8ef") + aL("M-20 -36 L-20 -17 M-2 -36 L-2 -17",A_WHITE,3) + hull;
+      if (/漁船/.test(t))
+        return aR(-6,-32,18,16,4,A_WHITE) + aR(-2,-29,9,8,2.6,"#cfe8ef") +
+          aL("M-14 -16 L-14 -44 M-14 -44 L8 -30",A_WOOD2,3.6) +
+          aL("M-22 -30 L-8 -30 M-20 -24 L-10 -24 M-21 -30 L-19 -20 M-15 -30 L-14 -20",A_GREY,2) +
+          fishShape(-19,-14,.6,A_SKY,A_BLUE) + hull;
+      if (/屋形船/.test(t))
+        return aR(-21,-30,42,14,4,A_CREAM) + aP("-25,-30 25,-30 16,-40 -16,-40",A_POT) +
+          aR(-16,-27,9,9,2.6,"#f6e3a1") + aR(-3,-27,9,9,2.6,"#f6e3a1") + aR(10,-27,8,9,2.6,"#f6e3a1") +
+          aC(24,-34,4.6,A_YELLOW) + hull;
+      return aD("M-30 -14 Q0 -4 30 -14 L26 -22 Q18 -13 0 -12 Q-18 -13 -26 -22Z",A_GREY) +
+        aP("-30,-14 -34,-26 -26,-22",A_GOLD) + aP("30,-14 34,-26 26,-22",A_GOLD) +
+        aR(-9,-22,18,8,4,A_RED) + xPerson(10,A_NAVY) +
+        aL("M14 -26 L26 -8",A_WOOD2,3.4) + aL("M-24 1 q6 -4 12 0 q6 4 12 0 q6 -4 12 0",A_SKY,3);
+    }
+    if (/プロペラ機|ジェット機|グライダー|ドローン|パラグライダー|熱気球/.test(t)){
+      if (/ドローン/.test(t)){
+        var dr = aR(-11,-32,22,13,6,c) + aC(0,-25,4.6,"#cfe8ef") +
+          aL("M-9 -30 L-22 -40 M9 -30 L22 -40 M-9 -22 L-20 -14 M9 -22 L20 -14",A_GREY,3.6);
+        [[-24,-43],[24,-43],[-22,-12],[22,-12]].forEach(function(p){
+          dr += aE(p[0],p[1],11,3.4,A_GREY) + aC(p[0],p[1],3,A_WHITE); });
+        return dr + aC(-6,-19,2.6,A_RED) + aC(6,-19,2.6,A_LEAF);
+      }
+      if (/パラグライダー/.test(t))
+        return aD("M-30 -44 Q0 -62 30 -44 Q16 -50 0 -49 Q-16 -50 -30 -44Z",A_ROSE) +
+          aL("M-24 -46 L-5 -24 M24 -46 L5 -24 M-10 -50 L-3 -24 M10 -50 L3 -24",A_GREY,2.2) +
+          xPerson(0,A_TEAL) + aL("M-18 -6 q6 -4 12 0 q6 4 12 0",A_SKY,3);
+      if (/熱気球/.test(t)) return airShape("気球",c);
+      if (/グライダー/.test(t))
+        return aD("M-16 -22 Q-14 -32 -2 -33 L18 -32 Q29 -31 30 -25 Q29 -19 17 -18 L-6 -18 Q-15 -18 -16 -22Z",A_WHITE) +
+          aP("-6,-20 10,-20 22,-4 6,-4",c) + aP("-28,-34 8,-30 4,-24 -24,-26",A_SKY) +
+          aP("-14,-31 -22,-44 -12,-42 -8,-32",c) + aC(14,-27,3.4,"#cfe8ef") +
+          aL("M-20 -8 q7 -4 14 0 M6 -6 q7 -4 14 0",A_SKY,3);
+      var plane = airShape("飛行機",c);
+      if (/プロペラ/.test(t))
+        return plane + aE(31,-27,3.4,15,A_GREY) + aC(31,-27,3.6,A_RED) +
+          aL("M-24 -40 L-14 -34",A_WOOD2,3.4);
+      return plane + aR(-2,-14,14,7,3.4,A_GREY) + aL("M-28 -16 q8 -5 16 0",A_WHITE,3.4);
+    }
+    if (/サービスエリア|道の駅|ガソリンスタンド|ドライブイン|料金所|パーキングエリア|展望台|港の模型|空港の模型|管制塔|格納庫|駅舎|ホームの模型/.test(t)){
+      var base = basePlinth(A_SAND);
+      if (/ガソリンスタンド/.test(t))
+        return base + aR(-27,-44,54,8,4,A_RED) + aL("M-20 -36 L-20 -6 M20 -36 L20 -6",A_GREY,4.6) +
+          aR(-13,-26,13,20,4,A_WHITE) + aR(-10,-23,7,8,2.4,"#cfe8ef") + aC(-6.5,-11,3,A_RED) +
+          aR(7,-26,13,20,4,A_WHITE) + aR(10,-23,7,8,2.4,"#cfe8ef") + aC(13.5,-11,3,A_TEAL);
+      if (/料金所/.test(t))
+        return base + aR(-28,-40,56,7,3.4,A_TEAL) + aL("M-22 -33 L-22 -6 M0 -33 L0 -6 M22 -33 L22 -6",A_GREY,4.4) +
+          aR(-18,-24,13,18,3,A_WHITE) + aR(5,-24,13,18,3,A_WHITE) +
+          aR(-15,-21,7,7,2,"#cfe8ef") + aR(8,-21,7,7,2,"#cfe8ef") +
+          aL("M-5 -14 L16 -20",A_RED,4.4) + aC(0,-36,3.4,A_YELLOW);
+      if (/展望台/.test(t))
+        return base + aP("-9,-6 9,-6 5,-36 -5,-36",A_GREY) +
+          aE(0,-40,20,7,c) + aR(-17,-50,34,11,5,"#cfe8ef") + aP("-20,-50 20,-50 0,-60",A_POT) +
+          aC(-8,-45,3,A_WHITE) + aC(8,-45,3,A_WHITE) + aC(-18,-14,7,A_LEAF) + aC(18,-12,6,A_MINT);
+      if (/港の模型/.test(t) && !/空港/.test(t))
+        return aL("M-28 -2 q7 -5 14 0 q7 5 14 0 q7 -5 14 0 q7 5 14 0",A_SKY,3.6) +
+          aR(-28,-12,56,8,3,A_WOOD) + aL("M-18 -12 L-18 -48 M-18 -48 L14 -48 M-18 -36 L2 -48",A_GOLD,4.6) +
+          aL("M8 -48 L8 -34",A_GREY,2.6) + aR(1,-34,14,11,3,A_TEAL) +
+          '<g transform="translate(14 4) scale(.62)">' + boatShape("ボート",A_BLUE) + '</g>';
+      if (/空港の模型/.test(t))
+        return base + aR(-27,-26,38,20,5,"#e3d3b8") + aR(-27,-30,38,6,3,A_POT) + aL("M-27 -18 L11 -18",A_SKY,5) +
+          aL("M17 -6 L17 -44",A_GREY,5) + aR(9,-54,16,12,4,"#cfe8ef") + aP("7,-54 27,-54 17,-61",A_POT) +
+          '<g transform="translate(-6 -34) scale(.58)">' + airShape("飛行機",A_BLUE) + '</g>';
+      if (/管制塔/.test(t))
+        return base + aP("-8,-6 8,-6 5,-38 -5,-38",A_WHITE) + aL("M-6 -22 L6 -22",A_SKY,4) +
+          aR(-14,-52,28,15,5,"#cfe8ef") + aL("M-14 -45 L14 -45",A_WHITE,3) +
+          aP("-16,-52 16,-52 0,-61",A_POT) + aC(0,-58,2.8,A_RED);
+      if (/格納庫/.test(t))
+        return base + aD("M-27 -6 L-27 -30 A27 24 0 0 1 27 -30 L27 -6Z",A_GREY) +
+          aD("M-19 -6 L-19 -27 A19 17 0 0 1 19 -27 L19 -6Z","#e6f3f7") +
+          '<g transform="translate(0 2) scale(.66)">' + airShape("飛行機",A_ROSE) + '</g>';
+      if (/ホームの模型/.test(t))
+        return base + aR(-28,-18,56,10,3,A_GREY) + aL("M-28 -8 L28 -8",A_YELLOW,3.4) +
+          aR(-24,-44,48,7,3.4,A_TEAL) + aL("M-18 -37 L-18 -18 M18 -37 L18 -18",A_GREY,4) +
+          aR(-10,-27,20,5,2.5,A_WOOD) + aR(-14,-40,28,8,3,A_WHITE) + aC(0,-36,2.8,A_TEAL) +
+          aL("M-28 -2 L28 -2",A_GREY,3);
+      if (/パーキングエリア/.test(t))
+        return base + aP("-28,-6 28,-6 20,-24 -20,-24",A_GREY) +
+          aL("M-14 -8 L-10 -22 M0 -8 L0 -22 M14 -8 L10 -22",A_WHITE,2.8) +
+          aL("M20 -24 L20 -50",A_GREY,4) + aR(11,-60,18,18,4,A_BLUE) +
+          aL("M17 -55 L17 -47 M17 -55 Q24 -55 23 -51 Q22 -47 17 -47",A_WHITE,3) +
+          '<g transform="translate(-10 -6) scale(.55)">' + carShape("自動車",A_ROSE) + '</g>';
+      var shop = base + aR(-23,-34,46,28,5,A_CREAM) + aP("-27,-34 27,-34 17,-46 -17,-46",A_POT) +
+        aR(-6,-23,12,17,5,A_BROWN) + aR(-19,-29,9,10,2.6,"#cfe8ef") + aR(11,-29,9,10,2.6,"#cfe8ef");
+      if (/サービスエリア/.test(t))
+        return shop + aR(-11,-44,22,8,3.6,A_TEAL) + aC(0,-40,2.8,A_WHITE) +
+          '<g transform="translate(18 4) scale(.52)">' + carShape("自動車",A_YELLOW) + '</g>';
+      if (/道の駅/.test(t))
+        return shop + aC(-24,-30,9,A_LEAF) + aL("M-24 -22 L-24 -8",A_BROWN,4) +
+          aR(13,-44,15,10,3,A_WOOD) + aP("17,-41 23,-39 17,-37",A_WHITE);
+      if (/ドライブイン/.test(t))
+        return shop + aL("M20 -34 L20 -54",A_GREY,4) + aC(20,-58,8,A_YELLOW) + aStar(20,-58,5,A_ORANGE) +
+          '<g transform="translate(-17 4) scale(.5)">' + carShape("自動車",A_TEAL) + '</g>';
+      /* 駅舎 */
+      return shop + aR(-12,-45,24,9,4,A_WHITE) + aC(0,-40.5,3.2,A_TEAL) +
+        aL("M-28 -2 L28 -2",A_GREY,3) + aL("M-20 -5 L-20 1 M0 -5 L0 1 M20 -5 L20 1",A_WOOD2,3);
+    }
+    if (/駅名標|駅名看板|行き先表示板|車止め|つり革|座席の模型|寝台の模型|食堂車|車掌帽|駅員帽|汽笛|オルゴール/.test(t)){
+      if (/車止め/.test(t))
+        return basePlinth(A_SAND) + aL("M-18 -6 L-6 -30 M18 -6 L6 -30",A_GREY,6) +
+          aR(-17,-38,34,10,4,A_RED) + aL("M-17 -33 L17 -33",A_WHITE,3.4) +
+          aL("M-24 -2 L24 -2",A_GREY,3.4);
+      if (/つり革/.test(t))
+        return aL("M-26 -54 L26 -54",A_GREY,5) + aL("M0 -54 L0 -40",A_GREY,4.4) +
+          '<circle cx="0" cy="-26" r="15" fill="none" stroke="'+c+'" stroke-width="7"/>' +
+          aC(-18,-54,3.4,A_YELLOW) + aC(18,-54,3.4,A_YELLOW);
+      if (/座席の模型/.test(t))
+        return aR(-20,-48,17,34,7,c) + aR(3,-48,17,34,7,A_TEAL) +
+          aR(-20,-22,17,10,5,A_WHITE) + aR(3,-22,17,10,5,A_WHITE) +
+          aR(-22,-14,44,9,4,c) + aL("M-16 -5 L-16 1 M16 -5 L16 1",A_GREY,4.4);
+      if (/寝台の模型/.test(t))
+        return aL("M-22 -54 L-22 0 M22 -54 L22 0",A_WOOD2,4.6) +
+          aR(-24,-32,48,8,4,A_WHITE) + aR(-24,-10,48,8,4,A_WHITE) +
+          aR(-22,-40,16,9,4,A_SKY) + aR(-22,-18,16,9,4,A_ROSE) +
+          aD("M-6 -40 L22 -40 L22 -32 L-6 -32Z",A_SKY) + aD("M-6 -18 L22 -18 L22 -10 L-6 -10Z",A_ROSE) +
+          aL("M14 -24 L14 -12 M18 -24 L18 -12 M14 -18 L18 -18",A_WOOD2,3);
+      if (/食堂車/.test(t))
+        return trainShape("電車",A_CREAM) + aR(-14,-36,28,13,4,"#f6e3a1") +
+          aE(0,-27,8,3.4,A_WHITE) + aC(-4,-30,2.6,A_RED) + aC(5,-30,2.6,A_DGREEN) +
+          aC(-20,-30,3.4,A_PEACH) + aC(20,-30,3.4,A_PEACH);
+      if (/車掌帽|駅員帽/.test(t))
+        return aD("M-19 -18 A19 17 0 0 1 19 -18Z",/車掌/.test(t)?A_NAVY:c) +
+          aD("M6 -20 Q28 -22 30 -13 Q18 -8 6 -13Z",A_GREY) +
+          aL("M-18 -24 Q0 -18 18 -24",A_GOLD,4.4) + aC(0,-34,4.6,A_GOLD) + aStar(0,-34,3,A_WHITE) +
+          (/車掌/.test(t) ? aR(14,-10,13,9,3,A_WHITE)+aL("M17 -6 L24 -6",A_GREY,2.4) : "");
+      if (/汽笛/.test(t))
+        return aL("M-24 -14 L6 -20",A_GOLD,7) + aP("6,-30 24,-36 24,-8 6,-13",A_GOLD) +
+          aE(24,-22,4,14,"#e8c96b") + aR(-28,-20,8,13,3.6,A_WOOD2) +
+          aL("M28 -34 q7 6 0 13 M33 -40 q10 10 0 22",A_SKY,3);
+      if (/オルゴール/.test(t))
+        return aR(-22,-26,44,24,6,A_WOOD) + aD("M-22 -26 L22 -26 L15 -40 L-15 -40Z",A_WOOD2) +
+          aC(0,-34,5,A_GOLD) + aL("M22 -16 L30 -16 L30 -8",A_GREY,3.6) + aC(30,-6,3.4,A_GOLD) +
+          aL("M-12 -46 L-12 -56 M8 -48 L8 -58",A_GREY,2.6) +
+          aC(-15,-45,4,A_ROSE) + aC(5,-47,4,A_SKY) + aStar(-2,-54,5,A_YELLOW) +
+          (/発車メロディー/.test(t) ? '<g transform="translate(0 -38) scale(.5)">' + trainShape("電車",A_TEAL) + '</g>' : "");
+      if (/行き先表示板/.test(t))
+        return aR(-27,-46,54,34,6,A_GREY) + aR(-22,-41,44,24,4,"#fdf3d8") +
+          aL("M-16 -33 L10 -33 M-16 -25 L16 -25",A_TEAL,4.4) + aP("12,-37 20,-33 12,-29",A_ROSE) +
+          aL("M-14 -12 L-14 -2 M14 -12 L14 -2",A_GREY,4);
+      /* 駅名標 / 駅名看板 */
+      return aL("M-16 -4 L-16 -34 M16 -4 L16 -34",A_GREY,4.6) +
+        aR(-28,-52,56,20,6,A_WHITE) + aL("M-28 -42 L28 -42",A_TEAL,5) +
+        aC(-19,-42,4.4,A_TEAL) + aL("M-10 -42 L14 -42",A_GREY,3.6) +
+        aP("16,-46 24,-42 16,-38",A_ROSE) +
+        (/看板/.test(t) ? aC(0,-58,5,A_YELLOW) : "");
+    }
+    if (/路線図|バス路線図|高速道路地図|観光地図|島の地図額|星図ポスター|地球儀型貯金箱/.test(t)){
+      if (/地球儀型貯金箱/.test(t))
+        return aC(0,-30,20,A_SKY) + aE(-9,-36,8,6,A_LEAF,-20) + aE(10,-26,9,7,A_MINT,16) +
+          aE(0,-16,7,5,A_LEAF,10) +
+          '<ellipse cx="0" cy="-30" rx="9" ry="20" fill="none" stroke="#ffffff" stroke-width="2.2"/>' +
+          aL("M-19 -36 Q0 -30 19 -36 M-19 -24 Q0 -18 19 -24",A_WHITE,2.2) +
+          aR(-7,-53,14,5,2.5,A_GOLD) + aC(6,-58,5,A_GOLD) +
+          aL("M-16 -18 Q-20 -4 -8 -2 M16 -18 Q20 -4 8 -2 M-14 -2 L14 -2",A_WOOD2,4);
+      if (/島の地図額/.test(t))
+        return aR(-21,-50,42,44,5,A_WOOD) + aR(-16,-45,32,34,3,"#cfe8ef") +
+          aD("M-8 -22 Q-12 -34 -2 -38 Q10 -40 11 -30 Q12 -20 2 -17 Q-6 -15 -8 -22Z",A_LEAF) +
+          aC(2,-29,3.4,A_RED) + aL("M-13 -16 q5 -4 10 0 q5 4 10 0",A_SKY,2.8) +
+          aP("-8,-8 8,-8 13,0 -13,0",A_WOOD2);
+      if (/星図ポスター/.test(t)){
+        var stars = aR(-20,-54,40,50,4,A_NAVY);
+        [[-12,-44],[2,-48],[12,-40],[-6,-32],[8,-28],[-13,-20],[4,-16],[13,-12]].forEach(function(p,i){
+          stars += aStar(p[0],p[1],i%3?3.4:5,A_YELLOW); });
+        return stars + aL("M-12 -44 L2 -48 L12 -40 L8 -28 L4 -16",A_WHITE,1.8) +
+          aD("M13 -50 A7 7 0 1 0 13 -37 A5.6 5.6 0 1 1 13 -50Z",A_YELLOW);
+      }
+      var poster = aR(-21,-54,42,50,4,A_WHITE);
+      if (/バス路線図/.test(t))
+        return poster + aL("M-14 -14 Q-14 -34 0 -34 Q14 -34 14 -46",A_TEAL,3.6) +
+          aC(-14,-14,4,A_WHITE) + aC(0,-34,4,A_WHITE) + aC(14,-46,4,A_ROSE) +
+          '<g transform="translate(0 -8) scale(.55)">' + carShape("バス",A_YELLOW) + '</g>';
+      if (/高速道路地図/.test(t))
+        return poster + aL("M-16 -10 L16 -46 M-16 -46 L16 -10",A_GREY,7) +
+          aL("M-16 -10 L16 -46 M-16 -46 L16 -10",A_WHITE,2) +
+          aC(0,-28,6,A_WHITE) + aC(-13,-14,3.6,A_TEAL) + aC(13,-42,3.6,A_ROSE);
+      if (/観光地図/.test(t))
+        return poster + aE(-9,-36,9,7,A_MINT,-18) + aE(10,-22,10,8,A_LEAF,14) +
+          aL("M-14 -14 Q-4 -26 4 -24 Q12 -22 14 -34",A_ROSE,3) +
+          aD("M8 -46 Q16 -46 16 -38 Q16 -31 8 -25 Q0 -31 0 -38 Q0 -46 8 -46Z",A_RED) + aC(8,-38,3.4,A_WHITE);
+      return poster + aL("M-15 -14 L-15 -34 L2 -34 L2 -46 M-15 -24 L14 -24 L14 -40",A_TEAL,3.4) +
+        aL("M-15 -14 L14 -14",A_ROSE,3.4) +
+        aC(-15,-14,4,A_WHITE) + aC(-15,-34,4,A_WHITE) + aC(2,-46,4,A_ROSE) +
+        aC(14,-24,4,A_WHITE) + aC(14,-40,4,A_YELLOW) + aC(14,-14,4,A_WHITE);
+    }
+    if (/駅弁の模型/.test(t))
+      return aR(-25,-28,50,26,6,A_WOOD) + aR(-27,-36,54,10,5,A_WHITE) +
+        aC(-13,-31,5,A_ROSE) + aC(0,-31,5.4,A_YELLOW) + aC(13,-31,5,A_LEAF) +
+        aL("M-25 -15 L25 -15",A_WOOD2,3.4) + aR(-8,-12,16,7,3,A_TEAL);
+    if (/切符入れ|定期入れ/.test(t))
+      return aR(-21,-34,42,32,7,c) + aR(-15,-42,30,17,4,A_WHITE) +
+        aL("M-10 -36 L8 -36 M-10 -30 L4 -30",A_GREY,2.8) + aC(11,-33,3.4,A_TEAL) +
+        aL("M-21 -18 L21 -18",A_WHITE,3.4) +
+        (/定期/.test(t) ? aStar(0,-11,5.4,A_YELLOW) : aP("-6,-14 8,-14 1,-7",A_WHITE));
+    if (/旅行用ポーチ|化粧ポーチ|救急ポーチ/.test(t)){
+      var pouch = bagShape("ポーチ", /救急/.test(t) ? A_WHITE : c);
+      if (/救急/.test(t)) pouch += aL("M0 -22 L0 -8 M-7 -15 L7 -15",A_RED,5);
+      else if (/化粧/.test(t)) pouch += aR(12,-42,7,16,3,A_ROSE) + aR(13,-48,5,8,2.4,A_GOLD) +
+        aC(-14,-34,5,A_PEACH);
+      else pouch += aStar(0,-14,6,A_YELLOW);
+      return pouch;
+    }
+    if (/パッキングキューブ/.test(t))
+      return aR(-24,-30,30,28,7,A_TEAL) + aR(-2,-40,27,38,7,A_ROSE) +
+        aL("M-24 -20 L6 -20 M-2 -29 L25 -29",A_WHITE,3.4) +
+        aR(-17,-14,12,7,3,A_WHITE) + aR(5,-20,12,7,3,A_WHITE);
+    if (/圧縮袋/.test(t))
+      return aR(-24,-38,48,36,9,"#dcefe8") + aR(-18,-32,15,24,6,A_ROSE) +
+        aR(-1,-32,16,24,6,A_SKY) + aL("M-24 -38 L24 -38",A_TEAL,5) +
+        aC(17,-13,4.4,A_WHITE) + aL("M-14 -20 L-6 -20 M3 -20 L11 -20",A_WHITE,3);
+    if (/旅行用枕/.test(t))
+      return aD("M-20 -8 Q-24 -38 -8 -44 Q0 -47 8 -44 Q24 -38 20 -8 L11 -8 Q13 -30 0 -32 Q-13 -30 -11 -8Z",c) +
+        aStar(-16,-24,4.6,A_YELLOW) + aStar(16,-24,4.6,A_YELLOW);
+    if (/耳栓/.test(t))
+      return aD("M-16 -12 Q-20 -34 -10 -40 Q-1 -42 0 -30 L-2 -12Z",A_YELLOW) +
+        aD("M16 -12 Q20 -34 10 -40 Q1 -42 0 -30 L2 -12Z",A_SKY) +
+        aL("M-16 -24 Q-9 -20 -3 -24 M16 -24 Q9 -20 3 -24",A_WHITE,3) +
+        aR(-18,-12,36,10,5,A_WHITE);
+    if (/旅行用スリッパ/.test(t)){
+      function tslip(x,flip){ return '<g transform="translate('+x+' 0) scale('+flip+' 1)">' +
+        aE(2,-6,17,7,A_WHITE) + aD("M-12 -8 Q-8 -20 5 -20 Q15 -19 16 -11 Q3 -6 -12 -8Z",c) +
+        aL("M-6 -16 Q3 -19 11 -14",A_WHITE,3) + '</g>'; }
+      return tslip(-14,1) + tslip(15,-1) + aR(-24,-30,20,12,5,A_SKY);
+    }
+    if (/折りたたみバッグ|ボストンバッグ|キャリーバッグ|ウエストポーチ|サコッシュ|マネーベルト|パスポートケース/.test(t)){
+      if (/キャリーバッグ/.test(t)) return gearTitle("スーツケース",c);
+      if (/ボストンバッグ/.test(t))
+        return aL("M-12 -34 Q-12 -50 0 -50 Q12 -50 12 -34",A_BROWN,4.4) +
+          aR(-26,-36,52,32,14,c) + aL("M-12 -36 L-12 -5 M12 -36 L12 -5",A_WHITE,4) +
+          aR(-7,-24,14,9,3.4,A_GOLD);
+      if (/ウエストポーチ|マネーベルト/.test(t))
+        return aR(-28,-36,56,10,5,A_BROWN) +
+          aR(-18,-38,36,30,11,/マネー/.test(t)?A_GREY:c) +
+          aL("M-15 -26 L15 -26",A_WHITE,3.4) +
+          (/マネー/.test(t) ? aC(0,-16,5.4,A_GOLD)+aL("M-3 -16 L3 -16",A_WHITE,2.4) : aHeart(0,-16,1,A_WHITE));
+      if (/サコッシュ/.test(t))
+        return aL("M-18 -54 L14 -30",A_BROWN,4.4) + aR(-19,-34,38,30,8,c) +
+          aD("M-19 -34 L19 -34 L15 -20 L-15 -20Z",A_WHITE) + aC(0,-26,3.6,A_GOLD);
+      if (/パスポートケース/.test(t))
+        return aR(-17,-46,34,46,6,A_ROSE) + aR(-11,-40,22,30,4,A_NAVY) +
+          aC(0,-30,7,A_GOLD) + aL("M-7 -30 L7 -30 M0 -37 L0 -23",A_WHITE,2.2) +
+          aR(-8,-16,16,5,2.5,A_WHITE);
+      return bagShape("エコバッグ",c) + aR(-14,-24,12,10,3,A_SKY);
+    }
+    if (/旅行ガイドブック/.test(t))
+      return bookShape("地図帳",c) + aD("M8 -52 Q15 -52 15 -45 Q15 -39 8 -34 Q1 -39 1 -45 Q1 -52 8 -52Z",A_RED) +
+        aC(8,-45,3,A_WHITE);
+    if (/ご当地キーホルダー/.test(t))
+      return keysShape("キーホルダー") + aC(14,-14,8,A_YELLOW) + aStar(14,-14,5,A_ORANGE);
+    if (/ご当地マグネット/.test(t))
+      return aR(-20,-50,40,48,6,A_WHITE) + aL("M-20 -38 L20 -38",A_GREY,3) +
+        aC(-9,-28,7,A_ROSE) + aStar(-9,-28,4.4,A_WHITE) +
+        aD("M11 -36 Q18 -36 18 -29 Q18 -23 11 -18 Q4 -23 4 -29 Q4 -36 11 -36Z",A_TEAL) + aC(11,-29,3,A_WHITE) +
+        aE(0,-11,9,6,A_YELLOW,-14);
+    if (/ご当地タオル|温泉タオル/.test(t))
+      return aR(-21,-44,42,40,7,/温泉/.test(t)?A_WHITE:c) +
+        aL("M-21 -34 L21 -34 M-21 -14 L21 -14",/温泉/.test(t)?A_TEAL:A_WHITE,4) +
+        (/温泉/.test(t) ? aC(0,-24,7,A_TEAL)+steam(-5,-40)+steam(6,-40)
+                       : aStar(0,-24,8,A_YELLOW)+aC(-13,-24,3.4,A_WHITE)+aC(13,-24,3.4,A_WHITE));
+    if (/旅館の浴衣/.test(t))
+      return garmentShape("coat",A_TEAL) + aL("M-9 -50 L0 -32 L9 -50",A_WHITE,5) +
+        aR(-14,-20,28,7,3,A_ROSE) + petals(-6,-40,4.6,A_PINK,A_YELLOW,5) + petals(6,-11,4.2,A_WHITE,A_YELLOW,5);
+    if (/下駄|草履|雪駄|足袋/.test(t)){
+      if (/足袋/.test(t))
+        return aD("M-20 -34 L-8 -34 L-8 -14 Q2 -11 1 -5 Q0 0 -7 0 L-20 0Z",A_WHITE) +
+          aD("M8 -34 L20 -34 L20 -14 Q29 -11 28 -5 Q27 0 20 0 L8 0Z",A_WHITE) +
+          aL("M-14 -34 L-14 -16 M14 -34 L14 -16",A_GREY,2.6) +
+          aL("M-20 -26 L-8 -26 M8 -26 L20 -26",A_SKY,3.4);
+      function geta(x,flip){ return '<g transform="translate('+x+' 0) scale('+flip+' 1)">' +
+        aR(-15,-14,30,7,3.4,/草履/.test(t)?A_SAND:A_WOOD) +
+        (/下駄/.test(t) ? aR(-12,-7,6,7,2,A_WOOD2)+aR(6,-7,6,7,2,A_WOOD2) : "") +
+        aL("M-8 -14 L2 -26 L12 -14",/雪駄/.test(t)?A_TEAL:A_ROSE,4.4) + aC(2,-26,3.4,A_GOLD) + '</g>'; }
+      return geta(-15,1) + geta(16,-1);
+    }
+    if (/旅行用歯ブラシセット|旅行用シャンプーセット/.test(t)){
+      if (/歯ブラシ/.test(t))
+        return aD("M-14 -30 L14 -30 L11 -2 L-11 -2Z",A_SKY) + aE(0,-30,14,4.4,"#cfe8ef") +
+          aL("M-7 -32 L-13 -54 M5 -32 L9 -56",A_ROSE,4.4) +
+          aR(-18,-60,10,9,3,A_WHITE) + aR(5,-62,10,9,3,A_WHITE) +
+          aL("M-16 -57 L-10 -57 M7 -59 L13 -59",A_SKY,2.6) + aHeart(0,-16,.9,A_WHITE);
+      return bottleShape(A_SKY,"drop") +
+        '<g transform="translate(18 0) scale(.8)">' + bottleShape(A_ROSE,"heart") + '</g>' +
+        '<g transform="translate(-18 0) scale(.8)">' + bottleShape(A_MINT,"leaf") + '</g>';
+    }
+    if (/薬ケース/.test(t))
+      return aR(-22,-32,44,28,9,A_WHITE) + aL("M-22 -22 L22 -22 M-7 -32 L-7 -5 M8 -32 L8 -5",A_GREY,3) +
+        aE(-14,-14,5.4,3.6,A_ROSE,-24) + aE(0,-14,5.4,3.6,A_SKY,24) + aE(15,-14,5.4,3.6,A_YELLOW,-24) +
+        aL("M0 -29 L0 -25",A_RED,3.4);
+    if (/旅行用帽子/.test(t)) return hatShape("登山用帽子",c) + aL("M-14 -16 Q-18 -4 -12 2 M14 -16 Q18 -4 12 2",A_BROWN,2.8);
+    if (/日焼け止めボトル|虫よけスプレー/.test(t)){
+      var spray = /虫よけ/.test(t);
+      return aR(-6,-54,12,10,3,A_GREY) + aL("M6 -50 L16 -50",A_GREY,4.4) +
+        aD("M-10 -44 L10 -44 L12 -4 Q12 0 7 0 L-7 0 Q-12 0 -12 -4Z",spray?A_MINT:A_YELLOW) +
+        aR(-12,-32,24,17,3,A_WHITE) +
+        (spray ? '<g transform="translate(0 -8) scale(.55)">' + insect("butterfly",A_TEAL,A_PINK) + '</g>' 
+               : aC(0,-24,5.4,A_ORANGE)+aL("M-8 -24 L-11 -24 M8 -24 L11 -24 M0 -32 L0 -35",A_ORANGE,2.6)) +
+        aL("M18 -54 q6 -3 10 1 M18 -47 q6 0 9 4",A_SKY,2.8);
+    }
+    if (/携帯扇風機/.test(t))
+      return aR(-5,-24,10,24,5,c) + aC(0,-38,17,"#dcefe8") +
+        '<circle cx="0" cy="-38" r="17" fill="none" stroke="'+A_GREY+'" stroke-width="3.4"/>' +
+        aE(-7,-44,8,4.6,A_BLUE,-32) + aE(8,-44,8,4.6,A_BLUE,32) + aE(0,-29,8,4.6,A_BLUE) +
+        aC(0,-38,4.4,A_WHITE) + aL("M18 -48 q6 5 0 11 M23 -53 q9 9 0 20",A_SKY,2.8);
+    if (/携帯充電器/.test(t))
+      return aR(-15,-46,30,44,8,c) + aP("2,-38 -6,-24 0,-24 -3,-14 7,-27 1,-27",A_YELLOW) +
+        aC(-7,-8,2.8,A_WHITE) + aC(0,-8,2.8,A_WHITE) + aC(7,-8,2.8,A_WHITE) +
+        aL("M15 -34 Q27 -30 24 -18",A_GREY,3.4) + aR(20,-20,9,12,3,A_WHITE);
+    if (/変換プラグ/.test(t))
+      return aR(-14,-36,28,30,8,c) + aL("M-7 -36 L-7 -52 M7 -36 L7 -52",A_GREY,5) +
+        aC(-7,-54,3.6,A_GREY) + aC(7,-54,3.6,A_GREY) +
+        aC(-6,-22,3.4,A_WHITE) + aC(6,-22,3.4,A_WHITE) + aL("M0 -14 L0 -8",A_WHITE,3.4) +
+        aC(0,-22,12,"none");
+    if (/旅行用アイロン/.test(t))
+      return aD("M-24 -6 L24 -6 Q26 -18 12 -24 L-14 -24 Q-24 -22 -24 -6Z",A_SKY) +
+        aL("M-14 -24 Q-12 -38 2 -38 L14 -36",A_GREY,5) + aC(14,-20,3.4,A_RED) +
+        aL("M-24 -2 L24 -2",A_GREY,3.6) + steam(-12,-44) + steam(4,-46);
+    if (/折りたたみハンガー/.test(t))
+      return aL("M0 -44 Q0 -56 9 -54 Q16 -52 12 -45",A_GREY,3.6) +
+        aL("M0 -44 L-26 -24 M0 -44 L26 -24 M-26 -24 L26 -24",c,4.6) +
+        aL("M-13 -34 L-13 -24 M13 -34 L13 -24",A_WHITE,3) +
+        garmentShape("tshirt",A_ROSE).replace(/-5[0-9]/g,"-24");
+    if (/洗濯ロープ/.test(t))
+      return aL("M-28 -48 Q0 -38 28 -48",A_GREY,3) +
+        aD("M-22 -45 L-8 -43 L-9 -24 Q-15 -20 -21 -24Z",A_SKY) +
+        aD("M-4 -42 L10 -42 L11 -22 Q3 -18 -3 -22Z",A_ROSE) +
+        aR(14,-45,12,17,3,A_YELLOW) +
+        aR(-17,-49,5,8,2,A_WOOD) + aR(1,-46,5,8,2,A_WOOD) + aR(18,-49,5,8,2,A_WOOD);
+    return null;
+  }
+  function extraTitle(t,c,kind){
+    if (kind === "food") return extraFoodTitle(t,c);
+    if (kind === "feelings") return extraFeelingsTitle(t,c);
+    if (kind === "movement") return extraMovementTitle(t,c);
+    return null;
+  }
   function drawTitle(t,c,kind){
     var byKind={nature:natureTitle,food:foodTitle,movement:movementTitle,
                 feelings:feelingsTitle,making:makingTitle,other:otherTitle};
+    if(kind&&EXTRA_TITLES[t]===kind){ var extra=extraTitle(t,c,kind); if(extra) return extra; }
     if(kind&&byKind[kind]){ var own=byKind[kind](t,c); if(own) return own; }
     return natureTitle(t,c)||foodTitle(t,c)||movementTitle(t,c)||
            feelingsTitle(t,c)||makingTitle(t,c)||otherTitle(t,c);
@@ -4385,7 +5816,7 @@
         /* the hit circle sits OUTSIDE the scaled drawing, so it is
            always 152 units across — about 68px on a phone screen —
            however small the item itself is drawn */
-        svg: '<g class="drag-item" tabindex="0" role="button" aria-label="' + itemTitle(variant[0]) + '。ドラッグで移動できます"' +
+        svg: '<g class="drag-item" tabindex="0" role="button" aria-label="' + itemTitle(variant[0]) + t("dragSuffix") + '"' +
              ' data-key="' + itemKey + '" data-x="' + f1(x) + '" data-y="' + f1(y) +
              '" data-scale="' + scaleStr + '"' +
              ' transform="translate(' + f1(mapX(x)) + ' ' + f1(mapY(y)) + ')">' +
@@ -4470,8 +5901,8 @@
     var savedOk = save();
     var beforeItems = Math.floor(before / 5), afterItems = Math.floor(memos.length / 5);
     renderRoom(afterItems > beforeItems ? afterItems - 1 : -1);
-    if (!savedOk) showToast("保存できませんでした。再読み込みで消えるかもしれません");
-    else if (afterItems > beforeItems) showToast("アイテムがひとつ増えた");
+    if (!savedOk) showToast(t("saveFail"));
+    else if (afterItems > beforeItems) showToast(t("itemAdded"));
     input.focus();
   });
 
@@ -4488,14 +5919,18 @@
     return { x:p.x, y:p.y };
   }
   function clampItem(x, y){
-    /* items can be put anywhere in the visible room, including
-       the wall above and the floor in front that taller
-       screens reveal, but not so far out that they would be
-       lost on a differently shaped screen */
+    /* items and メイスター can be put anywhere in the visible
+       room, including the foreground floor at the bottom of
+       the screen that taller screens reveal: the lower bound
+       is the bottom of the visible room itself (which ends
+       just above the input bar), with a small margin so the
+       item's base stays in view and is never hidden behind
+       the bar. The other sides keep to the core room, so
+       nothing is lost on a differently shaped screen. */
     var r = currentRect || baseRect(0);
     return {
       x:Math.max(Math.max(56, r[0] + 36), Math.min(Math.min(844, r[0] + r[2] - 36), x)),
-      y:Math.max(Math.max(36, r[1] + 44), Math.min(Math.min(892, r[1] + r[3] - 28), y))
+      y:Math.max(Math.max(36, r[1] + 44), Math.min(r[1] + r[3] - 16, y))
     };
   }
   var drag = null;
@@ -4603,8 +6038,8 @@
       URL.revokeObjectURL(url);
       var sansFont = "'Noto Sans JP','Hiragino Sans',sans-serif";
       var d = new Date();
-      var label = "InnerRoom ・ メモ " + memos.length + " ・ " +
-        d.getFullYear() + "." + (d.getMonth()+1) + "." + d.getDate();
+      var label = t("pngLabel", memos.length,
+        d.getFullYear() + "." + (d.getMonth()+1) + "." + d.getDate());
       ctx.font = "500 30px " + sansFont;
       var tw = ctx.measureText(label).width;
       ctx.fillStyle = "rgba(255,255,255,.82)";
@@ -4653,7 +6088,7 @@
     pngObjectUrl = URL.createObjectURL(blob);
     pngImg.src = pngObjectUrl;
     pngDownload.href = pngObjectUrl;
-    pngNote.textContent = "コピーできませんでした。画像を長押しして保存・共有するか、ダウンロードしてください。";
+    pngNote.textContent = t("pngNoteFail");
     var canShareFile = false;
     try{
       canShareFile = !!(navigator.canShare && navigator.share &&
@@ -4675,10 +6110,10 @@
     if (!pngBlob || !navigator.share) return;
     var file = new File([pngBlob], "inner-room.png", { type:"image/png" });
     navigator.share({ files:[file], title:"InnerRoom" }).then(
-      function(){ showToast("共有しました"); },
+      function(){ showToast(t("shared")); },
       function(err){
         if (err && err.name === "AbortError") return;
-        showToast("共有できませんでした。長押しやダウンロードを使ってください");
+        showToast(t("shareFail"));
       }
     );
   });
@@ -4688,7 +6123,7 @@
     var settled = false;
     function copied(){
       if (settled) return; settled = true;
-      showToast("コピーしました");
+      showToast(t("copied"));
     }
     function fallback(){
       if (settled) return; settled = true;
@@ -4700,17 +6135,17 @@
           try{ item = new ClipboardItem({ "image/png": blob }); }
           catch(e){ showPngOverlay(blob); return; }
           navigator.clipboard.write([item]).then(
-            function(){ showToast("コピーしました"); },
+            function(){ showToast(t("copied")); },
             function(){
-              showToast("コピーできませんでした");
+              showToast(t("copyFail"));
               showPngOverlay(blob);
             }
           );
         } else {
-          showToast("この環境ではコピーできません");
+          showToast(t("copyUnsupported"));
           showPngOverlay(blob);
         }
-      }, function(){ showToast("画像を作れませんでした"); });
+      }, function(){ showToast(t("pngFail")); });
     }
     if (navigator.clipboard && window.ClipboardItem){
       try{
@@ -4740,11 +6175,11 @@
       String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0") + ".json";
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function(){ URL.revokeObjectURL(url); }, 800);
-    setStatus(memos.length + "件を書き出しました。");
+    setStatus(t("exported", memos.length));
   });
   document.getElementById("copyBtn").addEventListener("click", function(){
     var text = JSON.stringify(exportData(), null, 2);
-    function done(){ setStatus(memos.length + "件をコピーしました。"); }
+    function done(){ setStatus(t("copiedCount", memos.length)); }
     if (navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
     } else fallback();
@@ -4753,7 +6188,7 @@
       ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
       document.body.appendChild(ta); ta.select();
       try{ document.execCommand("copy"); done(); }
-      catch(e){ setStatus("コピーできませんでした。ダウンロードを使ってください。"); }
+      catch(e){ setStatus(t("copyJsonFail")); }
       ta.remove();
     }
   });
@@ -4783,7 +6218,7 @@
         list = Array.isArray(data) ? data : (data && Array.isArray(data.memos) ? data.memos : null);
         if (!list) throw new Error("format");
       }catch(e){
-        fail("読み込めませんでした。JSONの形を確認してください。");
+        fail(t("importBadFormat"));
         return;
       }
       memos = dedupeMemos(memos);
@@ -4799,12 +6234,15 @@
         seenKeys[key] = true;
         memos.push({
           date: date, text: m.text.trim(),
-          kind: KINDS[m.kind] ? m.kind : detectKind(m.text)
+          /* an imported "other" is reclassified with the
+             current keywords, like a stored one on load */
+          kind: (KINDS[m.kind] && m.kind !== "other")
+            ? m.kind : detectKind(m.text)
         });
         added++;
       });
       if (!valid){
-        fail("読み込めるメモが入っていませんでした。");
+        fail(t("importNoMemos"));
         return;
       }
       memos.sort(function(a,b){ return String(a.date) < String(b.date) ? -1 : 1; });
@@ -4812,29 +6250,20 @@
       /* re-render from the same list the message counts,
          immediately — no silent catch hiding a stale room */
       renderRoom();
-      var msg;
-      if (added && duplicates){
-        msg = added + "件を追加しました（" + duplicates +
-          "件は記録済みのため追加していません）。現在" + memos.length + "件です。";
-      } else if (added){
-        msg = added + "件を記録しました。現在" + memos.length + "件です。";
-      } else {
-        msg = valid + "件すべて、すでに記録済みでした。追加は0件です（現在" +
-          memos.length + "件）。";
-      }
-      if (!savedOk) msg += "ただし保存できませんでした。再読み込みで消えるかもしれません。";
+      var msg = t("importResult", added, duplicates, valid, memos.length);
+      if (!savedOk) msg += t("saveFailNote");
       setStatus(msg);
       showToast(msg);
     }
     if (file.text){
       file.text().then(handleText, function(){
-        fail("ファイルを読めませんでした。もう一度選んでください。");
+        fail(t("fileReadFail"));
       });
     } else {
       var reader = new FileReader();
       reader.onload = function(){ handleText(reader.result); };
       reader.onerror = reader.onabort = function(){
-        fail("ファイルを読めませんでした。もう一度選んでください。");
+        fail(t("fileReadFail"));
       };
       reader.readAsText(file);
     }
@@ -4914,13 +6343,13 @@
   function refreshSnsUi(){
     var linked = !!snsAccount;
     snsLinkedEl.hidden = !linked;
-    if (linked) snsLinkedEl.textContent = "連携中：" + snsAccount;
+    if (linked) snsLinkedEl.textContent = t("linked", snsAccount);
     snsUnlinkBtn.hidden = !linked;
     var current = parseHandle(snsInput.value);
     snsSyncBtn.textContent =
       linked && current &&
       current.handle.toLowerCase() === snsAccount.toLowerCase()
-        ? "再同期" : "連携して取り込む";
+        ? t("resync") : t("linkImport");
   }
   if (snsAccount) snsInput.value = snsAccount;
   refreshSnsUi();
@@ -4972,18 +6401,18 @@
   }
   function snsErrorMessage(err, stage, parsed){
     if (err && err.name === "AbortError")
-      return "時間がかかりすぎたため中止しました。もう一度試してください。";
+      return t("errTimeout");
     if (err && err.shape)
-      return "インスタンスの応答を読み取れませんでした。時間をおいてもう一度試してください。";
+      return t("errShape");
     if (err && err.status === 404 && stage === "lookup")
-      return parsed.handle + " が見つかりませんでした。アカウント名とインスタンスを確認してください。";
+      return t("errNotFound", parsed.handle);
     if (err && (err.status === 401 || err.status === 403))
-      return "このインスタンスでは、ログインなしで投稿を取得できませんでした。";
+      return t("errNoLogin");
     if (err && err.status === 429)
-      return "アクセスが集中しています。少し待ってからもう一度試してください。";
+      return t("errRate");
     if (err && err.status)
-      return "取得できませんでした（エラー " + err.status + "）。時間をおいてもう一度試してください。";
-    return "インスタンスに接続できませんでした。名前を確認するか、時間をおいてもう一度試してください。";
+      return t("errHttp", err.status);
+    return t("errConnect");
   }
   /* post ids grow with time; compare numeric ids by value
      (they can exceed Number's safe range), others as text */
@@ -5005,13 +6434,14 @@
     return max;
   }
   var snsBusy = false;
+  var snsCheckingHandle = "";
   function syncMastodon(opts){
     if (snsBusy) return;
     var auto = !!(opts && opts.auto);
     var parsed = parseHandle(auto ? snsAccount : snsInput.value);
     if (!parsed){
       if (!auto){
-        setSnsStatus("「@user@instance.example」の形で入力してください。");
+        setSnsStatus(t("snsBadHandle"));
         snsInput.focus();
       }
       return;
@@ -5033,8 +6463,9 @@
     snsBusy = true;
     snsSyncBtn.disabled = true;
     snsUnlinkBtn.disabled = true;
-    snsSyncBtn.textContent = "取り込み中…";
-    setSnsStatus(parsed.handle + " の投稿を確認しています…");
+    snsCheckingHandle = parsed.handle;
+    snsSyncBtn.textContent = t("importing");
+    setSnsStatus(t("checking", parsed.handle));
     var stage = "lookup";
     var base = "https://" + parsed.instance;
     fetchJson(base + "/api/v1/accounts/lookup?acct=" +
@@ -5159,28 +6590,15 @@
       }catch(e){}
       snsInput.value = snsAccount;
       renderRoom();
-      var msg;
-      var checkedLabel = sinceId && !needsBackfill
-        ? "新しい投稿" : "投稿";
-      if (added)
-        msg = checkedLabel + statuses.length + "件を確認し、" +
-              added + "件を新しく取り込みました。";
-      else if (statuses.length)
-        msg = checkedLabel + statuses.length + "件を確認しました。" +
-              (sinceId && !needsBackfill
-                ? "取り込む投稿はありませんでした。"
-                : "新しい投稿はありませんでした。");
-      else if (sinceId)
-        msg = "新しい投稿はありませんでした。";
-      else
-        msg = "取り込める投稿がありませんでした。";
-      if (duplicates) msg += "（" + duplicates + "件は記録済み）";
-      if (excluded) msg += "（対象外" + excluded + "件）";
-      msg += "現在" + memos.length + "件です。";
-      if (!savedOk)
-        msg += "ただし保存できませんでした。再読み込みで消えるかもしれません。";
+      var msg = t("snsResult", {
+        isNew: !!(sinceId && !needsBackfill),
+        checked: statuses.length, added: added,
+        duplicates: duplicates, excluded: excluded,
+        sinceId: sinceId, total: memos.length
+      });
+      if (!savedOk) msg += t("saveFailNote");
       setSnsStatus(msg);
-      if (added) showToast(added + "件を取り込みました");
+      if (added) showToast(t("importedToast", added));
     })
     .catch(function(err){
       /* an automatic sync on open fails quietly: no toast,
@@ -5201,7 +6619,7 @@
     try{ localStorage.removeItem(SNS_KEY); }catch(e){}
     snsInput.value = "";
     refreshSnsUi();
-    setSnsStatus("連携を解除しました。取り込んだメモは部屋に残ります。");
+    setSnsStatus(t("unlinked"));
   });
   /* the two bottom popovers never overlap */
   Array.prototype.forEach.call(
@@ -5220,23 +6638,23 @@
   clearBtn.addEventListener("click", function(){
     if (!clearArmed){
       clearArmed = true;
-      clearBtn.textContent = "ほんとうに消す";
-      setStatus("部屋と、メモがすべて消えます。もう一度押すと消えます。");
+      clearBtn.textContent = t("clearConfirm");
+      setStatus(t("clearWarning"));
       clearTimer = setTimeout(function(){
-        clearArmed = false; clearBtn.textContent = "部屋をまっさらに";
+        clearArmed = false; clearBtn.textContent = t("clearRoom");
       }, 4000);
       return;
     }
     clearTimeout(clearTimer);
     clearArmed = false;
-    clearBtn.textContent = "部屋をまっさらに";
+    clearBtn.textContent = t("clearRoom");
     memos = []; itemPos = {};
     /* the SNS link and its cursor stay, so the next open
        does not resurrect the cleared posts */
     save(true); /* the one explicit way to empty the room */
     saveItemPos(true);
     renderRoom();
-    setStatus("部屋がまっさらになりました。");
+    setStatus(t("cleared"));
   });
 
   fitRoom(memos.length, true);
