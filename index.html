@@ -300,9 +300,9 @@
 <body>
   <div class="room-wrap" id="roomWrap">
     <svg class="room" id="roomSvg" viewBox="50 -30 800 880" preserveAspectRatio="xMidYMid meet" role="img"
-         aria-label="画面の端まで壁と木の床が広がる部屋。右の壁の高いところに格子のない横長のフィックス窓があり、太陽はそこから見え、雲がゆっくり流れています。左の壁と右の壁の下の方の窓は引き違いで開いていて、カーテンが少し揺れています。白いシーツのベッドにメイスターが座っています。左に横長の棚、右に机と木の椅子、手前に大きくソファとローテーブルがあり、右手前には観葉植物が常設されていて（12月1日から25日まではクリスマスツリーになります）、ほしが部屋の中に浮かんで小さく光っています。メモがたまると小物が増え、小物とメイスターはドラッグで動かせます">
+         aria-label="画面の端まで壁と木の床が広がる部屋。右の壁の高いところに格子のない横長のフィックス窓があり、太陽はそこから見え、雲がゆっくり流れ、光が部屋に差し込んで床に光だまりを作っています。左の壁と右の壁の下の方の窓は引き違いで開いていて、カーテンが少し揺れています。白いシーツのベッドにメイスターが座っています。左に横長の棚、右に机と木の椅子、手前に大きくソファとローテーブルがあり、右手前には観葉植物が常設されていて（12月1日から25日まではクリスマスツリーになります）、ほしが部屋の中に浮かんで小さく光っています。メモがたまると小物が増え、小物とメイスターはドラッグで動かせます">
       <defs>
-        <radialGradient id="lampGrad"><stop offset="0" stop-color="#eed9a4" stop-opacity=".55"/><stop offset="1" stop-color="#eed9a4" stop-opacity="0"/></radialGradient>
+        <radialGradient id="lampGrad"><stop offset="0" stop-color="#ffffff" stop-opacity=".55"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
         <clipPath id="winClipFix"><polygon points="510,-14.4 710,77.6 710,213.6 510,121.6"/></clipPath>
         <clipPath id="winClipL1"><polygon points="326,232.6 254,265.8 254,374.6 326,341.4"/></clipPath>
         <clipPath id="winClip2"><polygon points="754,315.4 826,348.6 826,457.4 754,424.2"/></clipPath>
@@ -372,6 +372,13 @@
         <path d="M-5.5 1 q2 2 4 0 M2 1 q2 2 4 0" stroke="#8a6d1f" stroke-width="1.5" fill="none" stroke-linecap="round"/>
         <path d="M-2.5 6 q2.5 2 5 0" stroke="#8a6d1f" stroke-width="1.5" fill="none" stroke-linecap="round"/>
       </g></g>
+
+      <!-- sunlight streaming in from the high FIX window,
+           over the furniture and items so they catch the
+           light; drawn by sunlight() on every render, never
+           in the way of dragging, and part of the SVG so
+           the copied PNG keeps it -->
+      <g id="sunlight" aria-hidden="true" pointer-events="none"></g>
     </svg>
 
     <div class="head">
@@ -477,13 +484,21 @@
   var LANG_KEY = STORAGE_KEY + "-lang-v1";
   var lang = "ja";
   try{ if (localStorage.getItem(LANG_KEY) === "en") lang = "en"; }catch(e){}
-  /* ---------- settings: item frequency + room colours ----------
+  /* ---------- settings: item frequency, room colours ----------
      Kept in their own storage entry, apart from the memos:
      the memo JSON shape, the records and the dragged
-     positions are untouched by either setting. perItem is
+     positions are untouched by any setting. perItem is
      how many memos make one item (the grouping follows it);
      theme recolours the walls, floor, sofa, rug, bed throw
-     and curtains as one harmonised set. */
+     and curtains as one harmonised set. There is no
+     「無意識」 on/off any more: a group's kinds always melt
+     into its item (see blendKindColor / meltedKind), the
+     room's tone always leans a little toward the kinds
+     of all the memos together (see roomTheme), and the
+     feeling in the words always tints hue and saturation,
+     and lightness only a little (see memoValence). An old saved
+     settings entry may still carry a melt field; it is
+     ignored here and dropped the next time settings save. */
   var SETTINGS_KEY = STORAGE_KEY + "-settings-v1";
   var THEMES = {
     ao:{ wallL:"#d9eaf8", wallR:"#b9d4f0", floor:"#ecd9b4",
@@ -526,7 +541,314 @@
       if (THEMES[savedSettings.theme]) settings.theme = savedSettings.theme;
     }
   }catch(e){}
-  function roomTheme(){ return THEMES[settings.theme] || THEMES.ao; }
+  /* The chosen theme is the base, and the memos lean on it:
+     every room colour (walls, floor, planks, tint, curtain,
+     frame, sofa) is mixed toward one colour made from all
+     the memos' kinds in their proportions — the same kind
+     colours the items melt from, "other" included, so a
+     room full of unclassified memos stays muted rather than
+     being pushed somewhere. The lean is capped at 15% and
+     grows slowly with the count (about 2% at 5 memos, 9%
+     at 40, 12% at 100), so early on the room is almost
+     exactly the chosen theme and it drifts only as memos
+     pile up.
+     On top of that, the feeling in the words is translated
+     mostly into hue and saturation, and only a little into
+     lightness (see memoValence / roomMoodValence): a
+     recency-weighted average valence — the newest memos
+     count most, the weight halving every 45 memos back, so
+     roughly the latest hundred carry about four fifths of
+     the mood and older memos only murmur underneath —
+     pulls the walls and floor gently toward pale blue
+     with lower saturation when the recent words run
+     negative, and toward warm cream with higher
+     saturation when they run positive, while the curtains
+     and the rest only lean a little. The sofa is exempt
+     from the hue shift altogether (see sofaFamilyColors):
+     one material, one hue, its faces differing only in
+     lightness, muted when sad and vivid when happy but
+     never split green-on-top and blue-on-the-side. The
+     floor boards likewise share the floor's hue, and the
+     two walls share one hue between them. The colour
+     difference itself is kept modest — a stronger version
+     read as a different room rather than a different mood.
+     Lightness dips just a little on the negative side, so
+     a sad room stays pale and cute rather than dim, but
+     sits quiet enough that the window light, which grows
+     stronger and whiter the sadder the recent words run,
+     stands out against it by contrast — a comforting
+     light — while a happy stretch gets the ordinary
+     light (see sunlight). It is a
+     translation rule, not a verdict on any single memo —
+     neutral memos dilute it, and a lightness floor keeps
+     even a room full of sad memos pale and harmonised,
+     never gloomy-dark. The UI accent is left alone, so
+     buttons keep their contrast. KINDS, the valence words
+     and memos are defined further down; before they exist
+     (the first applyThemeVars call) the plain base theme
+     is used, and renderRoom re-applies the variables once
+     memos are in. */
+  function mixHex(base, overlay, alpha){
+    function channel(hex, i){ return parseInt(hex.slice(i, i + 2), 16); }
+    return "#" + [1, 3, 5].map(function(i){
+      var v = Math.round(channel(base, i) * (1 - alpha) +
+                         channel(overlay, i) * alpha).toString(16);
+      return v.length === 1 ? "0" + v : v;
+    }).join("");
+  }
+  function hexToHsl(hex){
+    var h = hex.slice(1);
+    if (h.length === 3) h = h[0]+h[0] + h[1]+h[1] + h[2]+h[2];
+    var r = parseInt(h.slice(0,2),16)/255,
+        g = parseInt(h.slice(2,4),16)/255,
+        b = parseInt(h.slice(4,6),16)/255;
+    var max = Math.max(r,g,b), min = Math.min(r,g,b), d = max - min;
+    var l = (max + min)/2;
+    var s = d === 0 ? 0 : d/(1 - Math.abs(2*l - 1));
+    var hue = 0;
+    if (d !== 0){
+      if (max === r) hue = ((g-b)/d) % 6;
+      else if (max === g) hue = (b-r)/d + 2;
+      else hue = (r-g)/d + 4;
+      hue *= 60; if (hue < 0) hue += 360;
+    }
+    return [hue, s, l];
+  }
+  function hslToHex(hue, s, l){
+    var c = (1 - Math.abs(2*l - 1)) * s;
+    var x = c * (1 - Math.abs((hue/60) % 2 - 1));
+    var m = l - c/2, rgb;
+    if (hue < 60) rgb = [c,x,0]; else if (hue < 120) rgb = [x,c,0];
+    else if (hue < 180) rgb = [0,c,x]; else if (hue < 240) rgb = [0,x,c];
+    else if (hue < 300) rgb = [x,0,c]; else rgb = [c,0,x];
+    return "#" + rgb.map(function(v){
+      var n = Math.round((v + m) * 255).toString(16);
+      return n.length === 1 ? "0" + n : n;
+    }).join("");
+  }
+  /* One colour, shifted by a valence in [-1, 1] under a
+     strength profile. The difference is carried mostly by
+     hue and saturation, not lightness — a sad room that
+     only got darker would lose its cuteness, so lightness
+     moves just a little (never below the profile's floor,
+     never above its ceiling). Negative blends toward a
+     pale blue and mutes the saturation; positive blends
+     toward a warm amber and lifts the saturation
+     multiplicatively, so near-neutral colours stay
+     near-neutral instead of picking up a tint from
+     nowhere. The blend targets are pale, so blending
+     itself barely darkens anything. After the blend the
+     hue is pulled toward blue (negative) or amber
+     (positive) — but only when it is already within 100°
+     of the target: rotating a complementary colour the
+     whole way would pass through green or magenta, so
+     those (a warm floor going sad, a blue wall going
+     happy) are carried by the blend and the saturation
+     change instead, crossing through a quiet warm or
+     blue grey. A colour left almost unsaturated is
+     pulled the rest of the way toward the target hue,
+     so greys read blue-grey when sad and warm grey when
+     happy — but gradually, in proportion to how little
+     saturation is left, never in one jump: a hard switch
+     at some saturation threshold would split one piece
+     of furniture into a green top and a blue side the
+     moment its darker faces crossed the line. */
+  var VALENCE_NEG_HEX = "#9dbdd8", VALENCE_POS_HEX = "#ffd9a8";
+  var VALENCE_NEG_HUE = 216, VALENCE_POS_HUE = 32;
+  function pullHue(hue, target, amount, force){
+    var diff = ((target - hue + 540) % 360) - 180;
+    if (!force && Math.abs(diff) > 100) return hue;
+    return (hue + diff * amount + 360) % 360;
+  }
+  /* the extra pull for a colour left nearly grey: nothing
+     at saturation .14, most of the way at saturation 0,
+     smooth in between, and allowed across the colour
+     wheel because at that saturation the hue is barely
+     visible anyway */
+  function greyPull(hue, s, target){
+    var low = Math.max(0, 1 - s / .14);
+    return pullHue(hue, target, low * low * .9, true);
+  }
+  function adjustValenceColor(hex, valence, profile){
+    if (!valence || Math.abs(valence) < .02) return hex;
+    var t = Math.min(1, Math.abs(valence)), mixed, hsl, hue, s, l;
+    if (valence < 0){
+      mixed = mixHex(hex, profile.negHex || VALENCE_NEG_HEX,
+                     profile.blendNeg * t);
+      hsl = hexToHsl(mixed);
+      hue = pullHue(hsl[0], VALENCE_NEG_HUE, profile.hueNeg * t);
+      s = hsl[1] * (1 - profile.satNeg * t);
+      hue = greyPull(hue, s, VALENCE_NEG_HUE);
+      l = Math.max(profile.floor, hsl[2] - profile.lightNeg * t);
+    } else {
+      mixed = mixHex(hex, profile.posHex || VALENCE_POS_HEX,
+                     profile.blendPos * t);
+      hsl = hexToHsl(mixed);
+      hue = pullHue(hsl[0], VALENCE_POS_HUE, profile.huePos * t);
+      s = Math.min(.95, hsl[1] * (1 + profile.satPos * t));
+      hue = greyPull(hue, s, VALENCE_POS_HUE);
+      l = Math.min(profile.ceil, hsl[2] + profile.lightPos * t);
+    }
+    return hslToHex(hue, s, l);
+  }
+  /* The walls and floor carry the feeling a little more
+     than the rest, but the difference is deliberately
+     modest: pale blue and muted on the negative side,
+     warm cream and somewhat more saturated on the
+     positive side, with lightness dipping only a touch
+     when sad (the floor of .64 keeps even the saddest
+     walls pale). The stronger contrast lives in the
+     window light instead — stronger and whiter the
+     sadder the room, ordinary when happy, and felt all
+     the more against the slightly quieter room (see
+     sunlight). The curtains and the rest keep the
+     thinner room profile, so they keep their identity,
+     and the sofa keeps its hue outright (see
+     sofaFamilyColors). An item, being
+     small and the group's own, shifts more gently still
+     (see tintItemColors): sad things lean pale blue and
+     muted, happy things warm and vivid, neither dimmed —
+     a blue thing stays blue even in a happy group. */
+  var ROOM_VALENCE_PROFILE = { blendNeg:.24, blendPos:.20,
+    satNeg:.30, satPos:.38, lightNeg:.03, lightPos:.02,
+    hueNeg:.20, huePos:.20, floor:.62, ceil:.95 };
+  var WALL_FLOOR_VALENCE_PROFILE = { blendNeg:.30, blendPos:.26,
+    satNeg:.32, satPos:.40, lightNeg:.04, lightPos:.025,
+    hueNeg:.22, huePos:.22, floor:.64, ceil:.95,
+    negHex:"#a8c6de", posHex:"#ffd9a8" };
+  var WALL_FLOOR_KEYS = { wallL:true, wallR:true, floor:true,
+    plank:true, plank2:true };
+  var ITEM_VALENCE_PROFILE = { blendNeg:.40, blendPos:.30,
+    satNeg:.42, satPos:.65, lightNeg:.015, lightPos:.035,
+    hueNeg:.35, huePos:.35, floor:.60, ceil:.94,
+    negHex:"#a8c6de" };
+  /* The sofa is one material, so all its faces are built
+     from a single hue and a single saturation — the front
+     face's, after the kinds' lean — and differ only in
+     lightness: tops brighter, sides darker, the way one
+     cloth shades. The feeling in the words never rotates
+     that hue (a green sofa stays green, never blue on
+     the side); it only mutes the saturation and dims a
+     touch when sad, and livens both when happy. The
+     window light, not a hue split, is what marks the
+     tops from the sides (see sunlight). */
+  function sofaFamilyColors(sf, overlay, alpha, valence){
+    var anchor = hexToHsl(mixHex(sf.front, overlay, alpha));
+    var t = Math.min(1, Math.abs(valence || 0)), s = anchor[1], dl = 0;
+    if (valence < 0){ s *= 1 - .30 * t; dl = -.025 * t; }
+    else if (valence > 0){ s = Math.min(.70, s * (1 + .24 * t)); dl = .02 * t; }
+    var out = {};
+    Object.keys(sf).forEach(function(k){
+      var hsl = hexToHsl(mixHex(sf[k], overlay, alpha));
+      out[k] = hslToHex(anchor[0], s,
+                        Math.max(.5, Math.min(.96, hsl[2] + dl)));
+    });
+    return out;
+  }
+  /* one colour re-hued to another's hue, keeping its own
+     saturation and lightness — for surfaces that are one
+     material in two shades (the floor and its boards,
+     the two walls), so the mood can never split them
+     into different colour families */
+  function sameHue(hex, anchorHex){
+    var hsl = hexToHsl(hex);
+    return hslToHex(hexToHsl(anchorHex)[0], hsl[1], hsl[2]);
+  }
+  /* The room's mood: the feeling of roughly the latest
+     hundred memos, not of everything ever written. Each
+     memo's weight halves every 45 memos back from the
+     newest (by date, so import order cannot skew it), so
+     the latest hundred carry about four fifths of the
+     weight and a long happy past cannot hold the room
+     happy through a sad month — nor the other way round.
+     Older memos never vanish entirely; they murmur
+     underneath. The result is ramped in by the effective
+     weight, so a handful of memos barely moves the room
+     and sixty clearly do, however many came before. */
+  function roomMoodValence(){
+    if (typeof memos === "undefined" || !memos || !memos.length)
+      return 0;
+    var order = memos.map(function(m, i){ return i; });
+    order.sort(function(a, b){
+      var da = String(memos[a].date), db = String(memos[b].date);
+      return da < db ? -1 : da > db ? 1 : a - b;
+    });
+    var weighted = 0, weights = 0;
+    order.forEach(function(idx, rank){
+      var age = order.length - 1 - rank;
+      var w = Math.pow(.5, age / 45);
+      weighted += memoValence(memos[idx].text) * w;
+      weights += w;
+    });
+    if (!weights) return 0;
+    return (weighted / weights) * weights / (weights + 12);
+  }
+  var themeCacheKey = "", themeCache = null;
+  function roomTheme(){
+    var base = THEMES[settings.theme] || THEMES.ao;
+    if (typeof KINDS === "undefined" || typeof memos === "undefined" ||
+        !memos || !memos.length){
+      /* even with no memos the sofa is one material in one
+         hue, so the first memo cannot change its shading */
+      var plain = {};
+      Object.keys(base).forEach(function(k){ plain[k] = base[k]; });
+      plain.sofa = sofaFamilyColors(base.sofa, "#ffffff", 0, 0);
+      return plain;
+    }
+    var counts = {}, total = memos.length;
+    memos.forEach(function(m){
+      var k = KINDS[m.kind] ? m.kind : "other";
+      counts[k] = (counts[k] || 0) + 1;
+    });
+    var mood = roomMoodValence();
+    var key = settings.theme + "|" + Object.keys(KINDS).map(function(k){
+      return counts[k] || 0;
+    }).join(",") + "|" + mood.toFixed(3);
+    if (key === themeCacheKey && themeCache) return themeCache;
+    var r = 0, g = 0, b = 0;
+    Object.keys(KINDS).forEach(function(k){
+      var n = counts[k] || 0;
+      if (!n) return;
+      var hex = KINDS[k].color, share = n / total;
+      r += parseInt(hex.slice(1, 3), 16) * share;
+      g += parseInt(hex.slice(3, 5), 16) * share;
+      b += parseInt(hex.slice(5, 7), 16) * share;
+    });
+    var overlay = "#" + [r, g, b].map(function(v){
+      var hex = Math.round(v).toString(16);
+      return hex.length === 1 ? "0" + hex : hex;
+    }).join("");
+    var alpha = .15 * total / (total + 30);
+    /* the recent feeling (see roomMoodValence), already
+       ramped in there */
+    var roomValence = mood;
+    function lean(value, profile){
+      if (typeof value === "string")
+        return adjustValenceColor(mixHex(value, overlay, alpha),
+                                  roomValence,
+                                  profile || ROOM_VALENCE_PROFILE);
+      var out = {};
+      Object.keys(value).forEach(function(k){ out[k] = lean(value[k]); });
+      return out;
+    }
+    var blended = {};
+    Object.keys(base).forEach(function(k){
+      blended[k] = k === "ui" ? base[k]
+        : k === "sofa" ? sofaFamilyColors(base.sofa, overlay, alpha,
+                                           roomValence)
+        : lean(base[k],
+               WALL_FLOOR_KEYS[k] ? WALL_FLOOR_VALENCE_PROFILE : null);
+    });
+    /* one material, one hue: the boards take the floor's
+       hue and the paler wall takes the deeper wall's, so
+       only lightness separates them however the mood leans */
+    blended.plank = sameHue(blended.plank, blended.floor);
+    blended.plank2 = sameHue(blended.plank2, blended.floor);
+    blended.wallL = sameHue(blended.wallL, blended.wallR);
+    themeCacheKey = key;
+    themeCache = blended;
+    return blended;
+  }
   function saveSettings(){
     try{ localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); }catch(e){}
   }
@@ -560,7 +882,7 @@
       roomImage:"部屋の画像", share:"共有", download:"ダウンロード",
       close:"閉じる",
       pngNoteFail:"コピーできませんでした。画像を長押しして保存・共有するか、ダウンロードしてください。",
-      roomAria:"画面の端まで壁と木の床が広がる部屋。右の壁の高いところに格子のない横長のフィックス窓があり、太陽はそこから見え、雲がゆっくり流れています。左の壁と右の壁の下の方の窓は引き違いで開いていて、カーテンが少し揺れています。白いシーツのベッドにメイスターが座っています。左に横長の棚、右に机と木の椅子、手前に大きくソファとローテーブルがあり、右手前には観葉植物が常設されていて（12月1日から25日まではクリスマスツリーになります）、ほしが部屋の中に浮かんで小さく光っています。メモがたまると小物が増え、小物とメイスターはドラッグで動かせます",
+      roomAria:"画面の端まで壁と木の床が広がる部屋。右の壁の高いところに格子のない横長のフィックス窓があり、太陽はそこから見え、雲がゆっくり流れ、光が部屋に差し込んで床に光だまりを作っています。左の壁と右の壁の下の方の窓は引き違いで開いていて、カーテンが少し揺れています。白いシーツのベッドにメイスターが座っています。左に横長の棚、右に机と木の椅子、手前に大きくソファとローテーブルがあり、右手前には観葉植物が常設されていて（12月1日から25日まではクリスマスツリーになります）、ほしが部屋の中に浮かんで小さく光っています。メモがたまると小物が増え、小物とメイスターはドラッグで動かせます",
       meisterAria:"メイスター。ドラッグで移動できます",
       dragSuffix:"。ドラッグで移動できます", item:"アイテム",
       saveFail:"保存できませんでした。再読み込みで消えるかもしれません",
@@ -646,7 +968,7 @@
       roomImage:"Picture of the room", share:"Share", download:"Download",
       close:"Close",
       pngNoteFail:"Couldn't copy. Long-press the image to save or share it, or download it.",
-      roomAria:"A room with walls and a wooden floor reaching to the edges of the screen. High on the right wall is a long fixed window with no lattice, the sun is visible through it, and clouds drift slowly past. The lower windows on the left and right walls are sliding windows, open, with curtains swaying a little. Meister sits on a bed with white sheets. There is a long shelf on the left, a desk and wooden chair on the right, a large sofa and low table in front, and a houseplant in the front right corner (it becomes a Christmas tree from December 1 to 25). Hoshi floats inside the room, glowing softly. Small items appear as memos add up, and the items and Meister can be dragged.",
+      roomAria:"A room with walls and a wooden floor reaching to the edges of the screen. High on the right wall is a long fixed window with no lattice, the sun is visible through it, clouds drift slowly past, and sunlight streams into the room, pooling on the floor. The lower windows on the left and right walls are sliding windows, open, with curtains swaying a little. Meister sits on a bed with white sheets. There is a long shelf on the left, a desk and wooden chair on the right, a large sofa and low table in front, and a houseplant in the front right corner (it becomes a Christmas tree from December 1 to 25). Hoshi floats inside the room, glowing softly. Small items appear as memos add up, and the items and Meister can be dragged.",
       meisterAria:"Meister. Drag to move",
       dragSuffix:". Drag to move", item:"Item",
       saveFail:"Couldn't save. It may be gone after reloading",
@@ -855,6 +1177,243 @@
     other:["#ddd0b2","#bfd0c4","#e3c6cd","#ecd9ae","#b9ccd8"]
   };
 
+  /* ---------- 「無意識」: kinds melt into one item ----------
+     This is the only way items are made now — there is no
+     majority-vote mode to switch back to. A group is not
+     settled by majority vote.
+     The item's colour is the group's kind palettes blended
+     in the group's own proportions — three food memos and
+     two feelings memos make a colour that is three-fifths
+     food palette and two-fifths feelings palette, so the
+     minority stays in the colour instead of disappearing.
+     Every kind contributes the palette entry at the same
+     index the majority colour would have used, so a group
+     of one kind keeps exactly its old colour, and the same
+     group of memos always melts to the same colour (the
+     blend is arithmetic on the counts, never a fresh roll).
+     The shape's kind is chosen the same way proportions
+     work elsewhere: a deterministic value hashed from the
+     group's memos falls into the kinds' shares, so a kind
+     with two of five memos supplies the shape about two
+     times in five — sometimes the minority thing is what
+     is sitting in the room, tinted by everything else.
+     Layout is deliberately not melted: the spot, jitter,
+     scale and dragged positions are worked out from the
+     majority kind exactly as before (a minority shape is
+     picked among shapes that belong in the same kind of
+     place), so melting changes colours and occasionally a
+     shape, and nothing moves, appears or disappears. */
+  var KIND_ORDER = ["nature","food","movement","feelings","making","other"];
+  function blendKindColor(counts, groupSize, paletteIndex){
+    var r = 0, g = 0, b = 0;
+    KIND_ORDER.forEach(function(k){
+      var n = counts[k] || 0;
+      if (!n) return;
+      var palette = PALETTES[k];
+      var hex = palette[paletteIndex % palette.length];
+      var share = n / groupSize;
+      r += parseInt(hex.slice(1,3), 16) * share;
+      g += parseInt(hex.slice(3,5), 16) * share;
+      b += parseInt(hex.slice(5,7), 16) * share;
+    });
+    return "#" + [r,g,b].map(function(v){
+      var s = Math.round(v).toString(16);
+      return s.length === 1 ? "0" + s : s;
+    }).join("");
+  }
+  function meltedKind(counts, groupSize, seedStr){
+    var at = hashStr(seedStr + "|melt-kind") / 4294967296, acc = 0;
+    for (var i=0;i<KIND_ORDER.length;i++){
+      acc += (counts[KIND_ORDER[i]] || 0) / groupSize;
+      if (at < acc) return KIND_ORDER[i];
+    }
+    return KIND_ORDER[KIND_ORDER.length - 1];
+  }
+  /* a shape of the melted kind that belongs in the same
+     kind of place (floor / table / wall) as the shape the
+     majority would have put there, preferring shapes not
+     already drawn in the room, chosen deterministically
+     from the group's memos */
+  function meltedVariant(kind, spotType, seedStr, drawnShapes){
+    var pool = VARIANTS_BY_KIND[kind];
+    if (!pool) return null;
+    var names = pool.names.filter(function(name){
+      return pool.byName[name].some(function(v){ return v[1] === spotType; });
+    });
+    if (!names.length) names = pool.names;
+    var leastUsed = Infinity;
+    names.forEach(function(name){
+      var n = drawnShapes[name] || 0;
+      if (n < leastUsed) leastUsed = n;
+    });
+    var fresh = names.filter(function(name){
+      return (drawnShapes[name] || 0) === leastUsed;
+    });
+    var rand = rng(hashStr(seedStr + "|melt-shape"));
+    var name = fresh[Math.floor(rand() * fresh.length)];
+    var entries = pool.byName[name].filter(function(v){
+      return v[1] === spotType;
+    });
+    if (!entries.length) entries = pool.byName[name];
+    return entries[Math.floor(rand() * entries.length)];
+  }
+
+  /* ---------- valence: feeling translated into colour ----------
+     Behind the scenes only — no label, score or explanation
+     is ever shown, and nothing is stored: each memo's
+     valence is recomputed from its text whenever colours
+     are needed, so the JSON shape, the count and the
+     dragged positions are untouched. Plain keyword
+     matching like the kind classification, Japanese first
+     with basic English and Korean: positive words pull
+     toward warm colour with higher saturation, negative
+     words toward pale blue with lower saturation, and
+     lightness barely moves either way (see
+     adjustValenceColor). A group's items take the group's
+     average valence, so one sad memo among four neutral
+     ones only mutes its item a little; the room and its
+     window light take a recency-weighted average, mostly
+     the latest hundred memos (see roomMoodValence).
+     Japanese adjectives are stems (嬉し catches 嬉しい /
+     嬉しく / 嬉しかった) except where a stem would catch
+     an unrelated word (つらら the icicle, こわれる, きつね),
+     which are listed as whole forms instead. Overlapping
+     matches count once, longest first, so 大好き is not
+     好き counted twice and 不合格 beats the 合格 inside
+     it. A following ない / じゃない / できない and its
+     kin flips the sign (嬉しくない, 不安じゃない,
+     すっきりしない, 元気がない), as do English not /
+     never before the word and Korean 안 / 못 before or
+     지 않 after it. An intensifier (すごく, めっちゃ,
+     very, 너무 …) strengthens whatever feeling is there.
+     The score saturates: one strong word is about ±0.63,
+     one mild word about ±0.4, several agreeing words
+     approach ±0.85, and mixed words cancel. */
+  function normalizeMemoText(text){
+    return String(text)
+      .replace(/[Ａ-Ｚａ-ｚ０-９]/g, function(ch){
+        return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0);
+      })
+      .toLowerCase()
+      .replace(/[’‘]/g, "'")
+      .replace(/([a-z])-([a-z])/g, "$1 $2");
+  }
+  var VALENCE_POS_STRONG = [
+    "嬉し","うれし","楽し","たのし","幸せ","しあわせ","最高","大好き","だいすき","好き","愛し","ありがと","感謝","わくわく","ワクワク","ときめ","きゅん","笑顔","にこにこ","ほっと","安心","くつろ","癒","すっきり","気持ちい","気持ちよ","いい気分","絶好調","明るい気持ち","明るい気分","温かい気持ち","あたたかい気持ち","嬉し泣き","成功","達成","合格","できた","頑張れた","がんばれた","褒められ","ほめられ","助かった","仲直り","うまくい","良かった","よかった",
+    "happy","joyful","joy","glad","delighted","grateful","thankful","love","loving","wonderful","amazing","fantastic","awesome","excited","excitement","relieved","relief","cheerful","thrilled","bliss","euphoric","elated","overjoyed","ecstatic","pleased","proud","confident","success","successful","succeeded","achieved","accomplished","best day","great day","good day","feel good","feeling good","feels good","thank you","enjoy","enjoyed","enjoying","pleasure","satisfied","dream come true",
+    "행복","기쁘","기뻐","즐거","즐겁","재미있","재밌","좋아","사랑","감사","고마워","고맙","웃었","설레","설렜","신나","신났","최고","뿌듯","성공","해냈","안심",
+    "😊","🥰","😍","🤗","😄","😁","😆","😂","🤣","🥳","🤩","💕","❤","♥","💖","💗","💓","💞"
+  ];
+  var VALENCE_POS_MILD = [
+    "愛","愛情","愛され","笑","笑え","げらげら","くすくす","ほほえ","微笑","安ら","穏やか","おだやか","落ち着","爽快","爽やか","さわやか","心地よ","心地いい","気分がいい","ご機嫌","機嫌がいい","元気","好調","順調","調子がいい","具合がいい","前向き","ポジティブ","楽観","自信","勇気","やる気","やる気が出","集中でき","希望","期待","待ち遠し","軽い気持ち","気が軽","心が軽","優し","やさし","思いやり","気遣","かわいい","可愛い","かっこいい","すてき","素敵","きれい","綺麗","美し","おいし","美味し","うまい","お礼","おかげ","あこがれ","憧れ","尊い","推し","萌え","感動","じーん","面白","おもしろ","すごい","すばらし","素晴らし","立派","えらい","偉い","当選","当たった","できる","できそう","やれた","頑張った","がんばった","認められ","救われ","会えた","会えて","仲良し","許せた","理解され","支えられ","励まされ","慰められ","寄り添","共感","納得","満足","充実","解放","自由","平和","平穏","余裕","のんびり","まったり","ほのぼの","ほんわか","ぽかぽか","ゆっくり休","よく寝","ぐっすり","熟睡","快眠","回復","治った","良くなっ","よくなっ","改善","進ん","前進","見つかった","思い出した","間に合った","直った","正解","正し","退院","いい日","いいこと","いい夢","いい天気","いい感じ","いい朝","良い","よい","大丈夫","平気","楽にな","気が楽","温か","あたたか","支え","励ま","慰め",
+    "nice","great","thanks","hope","hopeful","calm","peaceful","relaxed","relaxing","cozy","comfort","comforting","sweet","cute","fun","funny","kind","kindness","gentle","beautiful","lovely","pleasant","content","lucky","blessed","favorite","favourite","brilliant","laugh","laughed","laughing","smile","smiled","smiling","refreshed","energized","motivated","inspired","congratulations","congrats","well done","warm hearted",
+    "웃음","미소","두근","멋져","예뻐","귀여워","맛있","편안","따뜻","포근","상쾌","개운","자랑스","잘됐","다행","희망","기대","반가워","반가웠","힐링","여유","평화","차분","좋았",
+    "🙂","😀","😃","😌","😋","😎","😇","😘","👍","🙌","🎉","^^","^_^"
+  ];
+  var VALENCE_NEG_STRONG = [
+    "悲し","かなし","寂し","さみし","つらい","つらく","つらかった","つらさ","つらすぎ","しんど","苦し","くるし","怖","こわい","こわく","こわかった","不安","心配","憂鬱","ゆううつ","落ち込","へこ","号泣","涙","しょんぼり","孤独","ひとりぼっち","一人ぼっち","絶望","限界","最悪","最低","がっかり","イライラ","いらいら","むかつ","腹立","腹が立","嫌","嫌い","きらい","憎","恨","冷笑","嘲笑","怒","叱られ","怒られ","怒鳴られ","仲間外れ","気持ち悪","どんより","暗い気持ち","暗い気分","重い気持ち","気が重","心が重","疲れ果て","へとへと","くたくた","ぐったり","げんなり","うんざり","眠れな","寝れな","死にたい","事故","失敗","不合格","うまくいか","自信がない","元気がない","楽しめな","笑えな",
+    "sad","sadness","lonely","loneliness","anxious","anxiety","worried","worry","scared","afraid","fear","frightened","depressed","depression","miserable","unhappy","awful","terrible","horrible","worst","worst day","bad day","feel bad","feeling bad","feels bad","exhausted","angry","anger","frustrated","frustration","hate","hated","hating","crying","cried","tears","tearful","stressed","stress","overwhelmed","hopeless","helpless","guilty","ashamed","shame","embarrassed","disappointed","disappointment","failed","failure","suffering","suffer","gloomy","feeling blue","fed up","sick of","can't sleep","cannot sleep","insomnia","nightmare","panic","dread","heartbroken","devastated","furious",
+    "슬프","슬퍼","슬펐","우울","외로워","외롭","외로웠","불안","걱정","무서워","무섭","무서웠","두려워","힘들","지쳤","지쳐","울었","눈물","절망","최악","답답","막막","괴로워","고통","악몽","잠이 안","못 자","외톨이","속상","서러워","서러웠","억울","불행",
+    "😢","😭","🥺","😞","😔","😖","😣","😩","😫","😤","😡","🤬","😱","😨","😰","😥","😓","💔","😿"
+  ];
+  var VALENCE_NEG_MILD = [
+    "泣","悪","悪い気分","気分が悪","機嫌が悪","不機嫌","不快","不満","不満足","文句","愚痴","喧嘩","けんか","仲が悪","孤立","別れ","離婚","死ん","亡くな","葬式","喪失","災害","被災","ミス","間違","忘れ","思い出せな","遅刻","遅れ","締切","締め切り","追われ","余裕がない","忙し","慌ただ","焦","あせる","あせっ","慌て","緊張","はらはら","ひやひや","そわそわ","ざわざわ","もやもや","眠気","ねむけ","だる","だらしな","きつい","きつく","きつかった","きつさ","疲れ","つかれ","眠い","ねむい","眠く","ねむく","眠た","寝不足","睡眠不足","頭痛","腹痛","腰痛","筋肉痛","痛","かゆ","吐き気","めまい","動悸","風邪","発熱","熱っぽ","体調が悪","調子が悪","具合が悪","病気","入院","怪我","けが","骨折","壊れ","壊し","失くし","なくし","見つからな","間に合わな","直らな","治らな","悪くなっ","悪化","後退","停滞","諦め","あきらめ","後悔","悔し","残念","ショック","恥ずかし","はずかし","惨め","みじめ","情けな","申し訳","すみません","ごめん","反省","自責","罪悪感","劣等感","嫉妬","妬","羨まし","頭にき","苦笑","期待外れ","納得いか","理解されな","会えな","許せな","頑張れな","がんばれな","食べられな","動けな","起きれな","立ち上がれな","できな","できなかった","やれな","集中できな","モチベーションが下が","やる気が出な","やる気がな","つまらな","退屈","面倒","めんどくさ","面倒くさ","ひど","酷い","酷く","だめ","ダメ","駄目","無理","ネガティブ","悲観","不調","まずい","まずく","苦手","冷たい態度","冷たくされ","ぼろぼろ","ふらふら","よれよれ","助けて",
+    "cry","tired","sleepy","sick","sickness","ill","illness","hurt","pain","painful","headache","bored","boring","nervous","alone","empty","numb","difficult","tough","hard day","dark mood","mistake","wrong","broken","lost","forgot","dislike","upset","annoyed","irritated","regret","sorry","stressful",
+    "피곤","졸려","졸리","졸렸","아파","아프","아팠","통증","두통","화나","화났","짜증","싫어","싫다","미워","울음","후회","미안","죄책감","부끄러워","부끄러웠","창피","실망","실패","실수","잘못","잊어버렸","늦었","스트레스","포기","한계","지루해","귀찮","부담","긴장","한숨","맛없",
+    "😕","🙁","☹","😟","😦","😧","😪","🥱","🤒","🤕","😷","🙄","😑","orz","t_t",";_;"
+  ];
+  var VALENCE_INTENSIFIERS = [
+    "すごく","すっごく","すげー","すげえ","とても","めっちゃ","めちゃくちゃ",
+    "かなり","本当に","ほんとに","ほんとうに","マジで","まじで","死ぬほど",
+    "涙が出るほど","泣くほど","超絶","너무","정말","진짜","엄청","완전","되게"
+  ];
+  var VALENCE_WORDS = [];
+  (function buildValenceWords(){
+    function add(words, value){
+      words.forEach(function(w){
+        var entry = { w:w, v:value, re:null };
+        if (/^[a-z][a-z0-9' ]*$/.test(w)){
+          var escaped = w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+          entry.re = new RegExp("(^|[^a-z0-9])(" + escaped +
+                                ")(s|es|ed|ing|d|ly)?(?![a-z0-9])", "g");
+        }
+        VALENCE_WORDS.push(entry);
+      });
+    }
+    add(VALENCE_POS_STRONG, 1);
+    add(VALENCE_POS_MILD, .4);
+    add(VALENCE_NEG_STRONG, -1);
+    add(VALENCE_NEG_MILD, -.4);
+  })();
+  var valenceCache = Object.create(null), valenceCacheSize = 0;
+  function memoValence(text){
+    if (typeof VALENCE_WORDS === "undefined" || !VALENCE_WORDS.length)
+      return 0;
+    var key = String(text);
+    if (Object.prototype.hasOwnProperty.call(valenceCache, key))
+      return valenceCache[key];
+    var normalized = normalizeMemoText(key);
+    var matches = [];
+    VALENCE_WORDS.forEach(function(entry){
+      if (entry.re){
+        entry.re.lastIndex = 0;
+        var m;
+        while ((m = entry.re.exec(normalized)) !== null){
+          var start = m.index + m[1].length;
+          matches.push({ start:start,
+            end:start + m[2].length + (m[3] ? m[3].length : 0),
+            v:entry.v });
+          if (entry.re.lastIndex === m.index) entry.re.lastIndex++;
+        }
+      } else {
+        var from = 0, idx;
+        while ((idx = normalized.indexOf(entry.w, from)) !== -1){
+          matches.push({ start:idx, end:idx + entry.w.length, v:entry.v });
+          from = idx + 1;
+        }
+      }
+    });
+    /* longest match first, so a phrase beats the shorter
+       word inside it and nothing is counted twice */
+    matches.sort(function(a, b){
+      return (b.end - b.start) - (a.end - a.start) ||
+             Math.abs(b.v) - Math.abs(a.v);
+    });
+    var accepted = [], raw = 0;
+    matches.forEach(function(match){
+      for (var i = 0; i < accepted.length; i++)
+        if (match.start < accepted[i].end && accepted[i].start < match.end)
+          return;
+      accepted.push(match);
+      var value = match.v;
+      var after = normalized.slice(match.end, match.end + 8);
+      var before = normalized.slice(Math.max(0, match.start - 18),
+                                    match.start);
+      if (/^(く|か|わ|ま|え|め|れ|では|じゃ|は|が|も|し)?(ない|なかった|らない|らなかった|ありません|ません|いらない|いりません|ぬ|ず)/.test(after) ||
+          /^でき(ない|なかった|ません)/.test(after) ||
+          /^.{0,3}지\s*않/.test(after) ||
+          /(not|never|no|n't|hardly|barely)(\s+\w+)?\s*$/.test(before) ||
+          /(안|못)\s*$/.test(before))
+        value = -value * .9;
+      raw += value;
+    });
+    if (raw){
+      var intensified = VALENCE_INTENSIFIERS.some(function(w){
+        return normalized.indexOf(w) !== -1;
+      }) || /(^|\s)(very|really|so|extremely|incredibly|totally|super)\s/
+              .test(normalized);
+      if (intensified) raw *= 1.3;
+    }
+    var valence = raw / (Math.abs(raw) + .6);
+    if (valenceCacheSize > 4000){
+      valenceCache = Object.create(null);
+      valenceCacheSize = 0;
+    }
+    valenceCache[key] = valence;
+    valenceCacheSize++;
+    return valence;
+  }
+
   /* Classification is plain keyword matching, no AI: the
      kind whose words appear most (by total word length)
      wins, and a memo matching nothing is "other". The
@@ -988,13 +1547,7 @@
   }
 
   function detectKind(text){
-    var normalized = String(text)
-      .replace(/[Ａ-Ｚａ-ｚ０-９]/g, function(ch){
-        return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0);
-      })
-      .toLowerCase()
-      .replace(/[’‘]/g, "'")
-      .replace(/([a-z])-([a-z])/g, "$1 $2");
+    var normalized = normalizeMemoText(text);
     var best = "other", bestScore = 0;
     var order = ["nature","food","movement","feelings","making"];
     for (var i=0;i<order.length;i++){
@@ -1768,6 +2321,171 @@
     return h + '</g>';
   }
 
+  /* Sunlight through the high FIX window: one soft shaft
+     slanting down-left across the room. Sunny days get
+     the full shaft; cloudy days a faint, cooler one;
+     rain and snow barely any. The room's recent mood
+     rides on top of the weather the other way round from
+     the walls: the sadder the recent words run, the
+     stronger and whiter the window light pours in — a
+     comforting light, with a floor under its strength so
+     it shows even through rain — while a happy stretch
+     gets the ordinary light, no more. The walls and
+     floor only shift modestly with the mood and dip a
+     little in lightness when sad, so this light, felt
+     against the slightly quieter room, is where much of
+     the sad/happy difference lives.
+     The light also respects height and blocking. It
+     comes slanting down from the high window, so the
+     tall back of the sofa catches it first and throws a
+     shadow forward over what is lower and in front of
+     it: the backrest top and the armrest tops are lit,
+     the seat only along its front edge where the light
+     clears the backrest (less on the right, where the
+     armrest adds its shadow), the low table only along
+     its front part — its back part, nearer the sofa,
+     stays in the sofa's shadow — and the floor in front
+     of the sofa carries that shadow as a soft cool shape
+     the pool of light has to go around: one lobe slips
+     past the sofa's left side, the other lands beyond
+     the shadow in front of the table. The shaft itself
+     is only the beam in the air, fading along its length
+     so the sofa's front and the table's legs, low and
+     vertical, catch almost none of it. The pool and the
+     floor shadow are drawn with the room, under the
+     furniture (see building), so the sofa and table
+     stand in them instead of glowing through; the shaft
+     and the lit patches sit over the furniture and items
+     (see #sunlight). Small items are left as they are —
+     the beam over them is enough. All of it is plain SVG
+     shapes and a gradient — no page CSS — so the copied
+     PNG shows the same light. */
+  function sunParams(){
+    var wx = weather(), mood = roomMoodValence();
+    var sad = Math.max(0, Math.min(1, -mood));
+    var strength = (wx.precip ? .22 : wx.cloudy ? .42 : 1.12) *
+      (1 + 1.05 * sad);
+    if (sad) strength = Math.max(strength, .7 * sad);
+    var col = wx.precip ? "#eef3f6" : wx.cloudy ? "#f5f9fc" : "#f8fbff";
+    /* sadder, whiter — the light is white, never yellow */
+    if (sad > .02) col = mixHex(col, "#ffffff", .55 * sad);
+    return { strength:strength, col:col };
+  }
+  function sunOp(sp, v){ return Math.min(.58, v * sp.strength).toFixed(3); }
+  /* where the beam lands, and where it cannot: the sofa's
+     shadow first — a soft cool shape thrown forward and
+     to the left of the sofa, under the table — then the
+     pool in two lobes that avoid it, one past the sofa's
+     left side and one beyond the shadow in front of the
+     table, each layered toward its centre so the edges
+     feather. The shadow deepens with the same strength
+     as the light, the way a stronger light throws a
+     clearer shadow. */
+  function floorPool(){
+    var sp = sunParams(), h = "";
+    function layered(pts, centre, fill, layers){
+      var out = "";
+      layers.forEach(function(layer){
+        var t = layer[0];
+        out += polyP(pts.map(function(p){
+                       return [centre[0] + (p[0] - centre[0]) * t,
+                               centre[1] + (p[1] - centre[1]) * t];
+                     }), fill,
+                     ' fill-opacity="' + sunOp(sp, layer[1]) + '"');
+      });
+      return out;
+    }
+    h += layered([[252, 732], [471, 810], [445, 845],
+                  [300, 838], [214, 788]],
+                 [340, 795], "#7e97a8", [[1, .045], [.82, .035]]);
+    h += layered([[170, 712], [252, 732], [214, 788],
+                  [245, 830], [150, 782]],
+                 [205, 775], sp.col,
+                 [[1, .05], [.82, .07], [.62, .09]]);
+    h += layered([[245, 830], [300, 838], [445, 845],
+                  [405, 915], [260, 895]],
+                 [350, 868], sp.col,
+                 [[1, .05], [.82, .07], [.62, .09]]);
+    return h;
+  }
+  function sunlight(){
+    var sp = sunParams(), col = sp.col;
+    function lerp(a, b, t){ return [a[0] + (b[0] - a[0]) * t,
+                                    a[1] + (b[1] - a[1]) * t]; }
+    /* the window's own quad carried along the light's
+       direction, all the way down to the floor pool, in
+       three nested layers under a gradient that fades
+       along its length */
+    var topL = [510, -14], topR = [710, 78],
+        botR = [480, 856], botL = [280, 764],
+        topM = [610, 32], botM = [380, 810];
+    var h = '<defs><linearGradient id="sunShaftGrad" ' +
+      'gradientUnits="userSpaceOnUse" x1="610" y1="32" x2="380" y2="810">' +
+      '<stop offset="0" stop-color="' + col + '" stop-opacity=".9"/>' +
+      '<stop offset=".55" stop-color="' + col + '" stop-opacity=".6"/>' +
+      '<stop offset=".82" stop-color="' + col + '" stop-opacity=".25"/>' +
+      '<stop offset="1" stop-color="' + col + '" stop-opacity=".06"/>' +
+      '</linearGradient></defs>';
+    [[1, .06], [.8, .08], [.55, .10]].forEach(function(layer){
+      var t = layer[0];
+      h += polyP([lerp(topM, topL, t), lerp(topM, topR, t),
+                  lerp(botM, botR, t), lerp(botM, botL, t)],
+                 "url(#sunShaftGrad)",
+                 ' fill-opacity="' + sunOp(sp, layer[1]) + '"');
+    });
+    /* the upward faces the slanting light can actually
+       reach, by height and by what stands in its way:
+       the same iso points and foreground shifts sofa()
+       and lowTable() draw with, so each patch lies
+       exactly on that face, but cut by a diagonal shadow
+       edge where a taller part blocks the light. The
+       backrest top (h84) catches the most, its far right
+       tip falling off the beam's edge; the armrest tops
+       (h64) next, the left one's back part in the
+       backrest's shadow; the seat (h50) only along its
+       front edge, the lit band narrowing toward the
+       right armrest; and the table top (h26), lower and
+       further forward, only along its front part, wider
+       on the left where the light slips past the sofa —
+       its back part stays in the sofa's shadow, as the
+       floor under it does (see floorPool). The vertical
+       faces — back cushion, sofa front, table edge — get
+       no patch at all: the light comes from behind and
+       above them, so only the faded foot of the shaft
+       crosses them. */
+    function sofaPt(u, v, hh){
+      var p = P(u, v, hh);
+      return [424 + 1.24 * (p[0] - 424), 739.6 + 1.24 * (p[1] - 600)];
+    }
+    function tablePt(u, v, hh){
+      var p = P(u, v, hh);
+      return [338 + 1.24 * (p[0] - 338), 795.6 + 1.24 * (p[1] - 656)];
+    }
+    function patch(pt, list, opacity){
+      return polyP(list.map(function(q){ return pt(q[0], q[1], q[2]); }),
+                   col, ' fill-opacity="' + sunOp(sp, opacity) + '"');
+    }
+    /* backrest top, the beam's edge cutting its right tip */
+    h += patch(sofaPt, [[.72, 1.04, 84], [1.42, 1.04, 84],
+                        [1.34, 1.18, 84], [.72, 1.18, 84]], .23);
+    /* armrest tops: left one shadowed at the back by the
+       backrest, right one lit almost whole */
+    h += patch(sofaPt, [[.72, 1.26, 64], [.86, 1.20, 64],
+                        [.86, 1.42, 64], [.72, 1.42, 64]], .19);
+    h += patch(sofaPt, [[1.34, 1.18, 64], [1.48, 1.18, 64],
+                        [1.48, 1.38, 64], [1.34, 1.42, 64]], .20);
+    /* seat: a lit band along the front edge, narrowing
+       toward the right armrest's shadow */
+    h += patch(sofaPt, [[.86, 1.30, 50], [.99, 1.23, 50],
+                        [1.34, 1.35, 50], [1.34, 1.42, 50],
+                        [.86, 1.42, 50]], .17);
+    /* table top: lit along the front, wider on the left;
+       the back part is in the sofa's shadow */
+    h += patch(tablePt, [[.94, 1.61, 26], [1.34, 1.73, 26],
+                         [1.34, 1.80, 26], [.90, 1.80, 26]], .19);
+    return h;
+  }
+
   function building(tint, total){
     var wx = weather();
     var h = '<defs>' +
@@ -1792,6 +2510,10 @@
     h += line(-1600,1343,450,400,"#ffffff",3.4,' opacity=".55"') +
          line(450,400,2600,1389,"#ffffff",3.4,' opacity=".55"');
     h += rug(tint);
+    /* the pool of window light on the floor, over the rug
+       but under every piece of furniture, so the sofa and
+       table stand in it rather than glowing through it */
+    h += floorPool();
     h += deskUnit(tint);
     h += bed(tint);
     h += shelfUnit(tint);
@@ -1856,6 +2578,19 @@
         var n = Math.round((v + m) * 255).toString(16);
         return n.length === 1 ? "0" + n : n;
       }).join("");
+    });
+  }
+  /* The group's average valence tints the whole item
+     drawing, accents included, after the softening above
+     has lifted any near-black: a sad group leans pale
+     blue and muted, a happy group warm and vivid, a
+     neutral group exactly as drawn — hue and saturation
+     carry it, so neither side is dimmed. */
+  function tintItemColors(svg, valence){
+    if (typeof svg !== "string" || !svg ||
+        !valence || Math.abs(valence) < .02) return svg;
+    return svg.replace(/#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g, function(hex){
+      return adjustValenceColor(hex, valence, ITEM_VALENCE_PROFILE);
     });
   }
   function aC(x,y,r,f){ return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + f + '"/>'; }
@@ -5947,11 +6682,14 @@
 
   /* ---------- render ---------- */
   function renderRoom(newIndex){
-    /* the rug, bed throw and skirting follow the chosen
-       room colours, not the memos, so nothing in the room
-       changes colour as memos arrive */
+    /* the rug, bed throw and skirting follow the room
+       colours: the chosen theme leaned a little toward all
+       the memos' kinds together (see roomTheme). The page
+       background follows the same leaned wall colour, so it
+       is re-applied here, where the memos are known */
     var tint = roomTheme().tint;
     var total = memos.length;
+    applyThemeVars();
     /* the count reflects the same memos list before any
        drawing happens, so it can never sit at a stale 0
        while storage and import see hundreds */
@@ -5959,29 +6697,38 @@
 
     fitRoom(total);
     document.getElementById("built").innerHTML = building(tint, total);
+    document.getElementById("sunlight").innerHTML = sunlight();
 
     /* one small item per settings.perItem memos (5 unless
        changed in the settings). The group's majority kind
        picks the genre; the group's memos together hash to
        the variant, color and place — same group, same item.
-       Items never move as the room grows, unless dragged by
-       hand (itemPos). The variant choice prefers shapes not
-       yet in the room: within a kind, a shape only repeats
-       once every shape of that kind has appeared, and
-       repeats then go to the least-shown shapes first, so
-       the room fills with different things instead of many
-       of the same. */
+       The colour and sometimes the shape then melt across
+       the group's kinds (see blendKindColor / meltedKind),
+       and the group's average feeling tints the drawing's
+       hue and saturation (see memoValence /
+       tintItemColors), while the place, size and count
+       stay exactly as worked out here. Items never move
+       as the room grows, unless dragged by hand (itemPos).
+       The
+       variant choice prefers shapes not yet in the room:
+       within a kind, a shape only repeats once every shape
+       of that kind has appeared, and repeats then go to the
+       least-shown shapes first, so the room fills with
+       different things instead of many of the same. */
     var perItem = settings.perItem;
-    var occupied = {}, items = [], newPos = null, usedShapes = {};
+    var occupied = {}, items = [], newPos = null, usedShapes = {},
+        drawnShapes = {};
     var itemCount = Math.floor(total / perItem);
     var limit = Math.min(itemCount, MAX_RENDERED);
     for (var g=0;g<limit;g++){
       var group = memos.slice(g*perItem, g*perItem + perItem);
-      var gCounts = {}, gLast = {};
+      var gCounts = {}, gLast = {}, gValence = 0;
       group.forEach(function(m, gi){
         var k = KINDS[m.kind] ? m.kind : "other";
         gCounts[k] = (gCounts[k] || 0) + 1;
         gLast[k] = gi;
+        gValence += memoValence(m.text);
       });
       var kind = "other", kindBest = -1, kindLast = -1;
       Object.keys(gCounts).forEach(function(k){
@@ -6006,7 +6753,18 @@
       usedShapes[shapeName] = (usedShapes[shapeName] || 0) + 1;
       var shapeEntries = pool.byName[shapeName];
       var variant = shapeEntries[Math.floor(rand()*shapeEntries.length)];
-      var color = pick(rand, PALETTES[kind]);
+      var colorIndex = Math.floor(rand()*PALETTES[kind].length);
+      var color = PALETTES[kind][colorIndex];
+      /* melting overlays colour and shape only, from hashes
+         of the group that leave rand — and so the spot,
+         jitter and scale below — untouched */
+      var drawVariant = variant;
+      color = blendKindColor(gCounts, group.length, colorIndex);
+      var meltKind = meltedKind(gCounts, group.length, seedStr);
+      if (meltKind !== kind)
+        drawVariant = meltedVariant(meltKind, variant[1],
+                                    seedStr, drawnShapes) || variant;
+      drawnShapes[drawVariant[0]] = (drawnShapes[drawVariant[0]] || 0) + 1;
       var allowedTypes = SPOT_TYPES[variant[1]];
       var allowed = [];
       for (var s=0;s<SPOTS.length;s++){
@@ -6041,7 +6799,11 @@
          right after `return`), which threw here and left
          the count at 0 with no items at all */
       var inner = "";
-      try{ inner = softenItemColors(drawItem(variant[0], rand, color, meta)) || ""; }
+      try{
+        inner = tintItemColors(
+          softenItemColors(drawItem(drawVariant[0], rand, color, meta)),
+          gValence / group.length) || "";
+      }
       catch(e){ inner = ""; }
       var scaleStr = f1(scale*100)/100;
       items.push({
@@ -6049,7 +6811,7 @@
         /* the hit circle sits OUTSIDE the scaled drawing, so it is
            always 152 units across — about 68px on a phone screen —
            however small the item itself is drawn */
-        svg: '<g class="drag-item" tabindex="0" role="button" aria-label="' + itemTitle(variant[0]) + t("dragSuffix") + '"' +
+        svg: '<g class="drag-item" tabindex="0" role="button" aria-label="' + itemTitle(drawVariant[0]) + t("dragSuffix") + '"' +
              ' data-key="' + itemKey + '" data-x="' + f1(x) + '" data-y="' + f1(y) +
              '" data-scale="' + scaleStr + '"' +
              ' transform="translate(' + f1(mapX(x)) + ' ' + f1(mapY(y)) + ')">' +
