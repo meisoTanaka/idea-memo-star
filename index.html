@@ -285,24 +285,60 @@
   .drop{animation:fall 1.1s linear infinite}
   .flake{animation:fall 3.2s linear infinite}
   @keyframes fall{0%{transform:translateY(-6px); opacity:0}25%{opacity:.9}100%{transform:translateY(20px); opacity:0}}
+  /* the falling things (see fallingParticles): each one is
+     drawn at its resting place by the outer transform, and
+     this inner drift — distance, sway and turn carried in
+     custom properties, duration and negative delay set
+     inline per particle — is page CSS only, so the copied
+     PNG keeps the still frame with the particles in it */
+  .fall-particle{animation:fallDrift linear infinite; will-change:transform,opacity}
+  @keyframes fallDrift{
+    0%{transform:translate(0,0) rotate(0deg); opacity:0}
+    14%{opacity:1}
+    55%{transform:translate(calc(var(--fall-x,0px)*.55),calc(var(--fall-y,60px)*.55)) rotate(calc(var(--fall-rot,0deg)*.55))}
+    86%{opacity:1}
+    100%{transform:translate(var(--fall-x,0px),var(--fall-y,60px)) rotate(var(--fall-rot,0deg)); opacity:0}
+  }
+  .fall-twinkle{animation:fallTwinkle ease-in-out infinite; will-change:transform,opacity}
+  @keyframes fallTwinkle{
+    0%,100%{transform:translate(0,0) scale(.55) rotate(0deg); opacity:.15}
+    50%{transform:translate(var(--fall-x,0px),var(--fall-y,10px)) scale(1.15) rotate(var(--fall-rot,20deg)); opacity:1}
+  }
   .obj-new{animation:pop .7s cubic-bezier(.2,1.4,.4,1) .42s both; transform-box:fill-box; transform-origin:50% 92%}
   @keyframes pop{0%{transform:scale(.2); opacity:0}60%{opacity:1}100%{transform:scale(1); opacity:1}}
   .ripple-ring{animation:ring 1.1s ease-out .42s both; transform-box:fill-box; transform-origin:center}
   @keyframes ring{0%{transform:scale(.25); opacity:.75}100%{transform:scale(1.9); opacity:0}}
   .orb-glow{animation:pulse 4.2s ease-in-out infinite; transform-box:fill-box; transform-origin:center}
+  /* the ceiling lamp hangs from a pivot at the top edge
+     (an invisible rect in ceilingLamp makes the fill box
+     start exactly there, centred), so it sways slowly
+     like something on a cord; its halo breathes a little.
+     Page CSS only — the copied PNG keeps the still lamp,
+     glow and all */
+  .lamp-sway{animation:lampSway 7.5s ease-in-out infinite alternate;
+    transform-box:fill-box; transform-origin:50% 0; will-change:transform}
+  @keyframes lampSway{from{transform:rotate(-1.7deg)}to{transform:rotate(1.7deg)}}
+  .lamp-glow{animation:lampGlow 4.6s ease-in-out infinite;
+    transform-box:fill-box; transform-origin:center; will-change:transform,opacity}
+  @keyframes lampGlow{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
   @media (prefers-reduced-motion: reduce){
     .hoshi,.hoshi .glow,.meister-bob,.meister-face,.meister-eyes,
-    .cloud,.curtain,.drop,.flake,
-    .obj-new,.ripple-ring,.orb-glow{animation:none}
+    .cloud,.curtain,.drop,.flake,.fall-particle,.fall-twinkle,
+    .obj-new,.ripple-ring,.orb-glow,.lamp-sway,.lamp-glow{animation:none}
   }
 </style>
 </head>
 <body>
   <div class="room-wrap" id="roomWrap">
     <svg class="room" id="roomSvg" viewBox="50 -30 800 880" preserveAspectRatio="xMidYMid meet" role="img"
-         aria-label="画面の端まで壁と床が広がる部屋。床は投稿に応じて大理石、フィッシュボーン、濃い茶色の木、今みたいな淡い木、灰色のタイルカーペット、中央に敷いたピンクと白のヨーロピアンな絨毯（端は木の床）のどれかになります。右の壁の高いところに格子のない横長のフィックス窓があり、太陽はそこから見え、雲がゆっくり流れ、光が部屋に差し込んで床に光だまりを作っています。左の壁と右の壁の下の方の窓は引き違いで開いていて、カーテンが少し揺れています。白いシーツのベッドにメイスターが座っています。左に横長の棚、右に机と木の椅子、手前に大きくソファとローテーブルがあり、右手前には観葉植物が常設されていて（12月1日から25日まではクリスマスツリーになります）、ほしが部屋の中に浮かんで小さく光っています。ジャンルごとのメモの累計で、窓辺の緑、キッチン棚、地図と玄関マット、厚いカーテンとクッション、作業台、積み重ねた箱などが増えて消えずに同居し、主ジャンルがはっきりするとソファ・棚・ベッド・机・ラグ・ローテーブルの形や素材もそのジャンルらしく変わり、家具ごとのテイスト（猫足やパイプの棚、アンティークや武骨な机、ガラスやタイルのローテーブル、ヨーロピアンやモダンなソファなど）も投稿の内容で人ごとに変わります。メモがたまると小物も増え、小物とメイスターはドラッグで動かせます">
+         aria-label="画面の端まで壁と床が広がる部屋。床は投稿に応じて大理石、中央に敷いた葉の縁取りの丸い編みラグ（端は木の床）、濃い茶色の木、今みたいな淡い木、灰色のタイルカーペット、中央に敷いたピンクと白のヨーロピアンな絨毯（端は木の床）のどれかになります。右の壁の高いところに格子のない横長のフィックス窓があり、太陽はそこから見え、雲がゆっくり流れ、光が部屋に差し込んで床に光だまりを作っています。左の壁と右の壁の下の方の窓は引き違いで開いていて、カーテンが少し揺れ、悲しい投稿が続くと少しずつ閉じて開きが狭くなり（完全には閉じず、白い光が残ります）、嬉しい投稿が続くと開きます。白いシーツのベッドにメイスターが座っています。左に横長の棚、右に机と木の椅子、手前に大きくソファとローテーブルがあり、右手前には観葉植物が常設されていて（12月1日から25日まではクリスマスツリーになります）、ほしが部屋の中に浮かんで小さく光っています。天井からは投稿に応じた照明（シャンデリア、モダンなペンダント、和風の行灯風、裸電球、ガラスシェード、星型ランプのどれか）が吊るされ、丸く白くぼんやり光ってゆっくり揺れています。ジャンルごとのメモの累計で、窓辺の緑、キッチン棚、地図と玄関マット、厚いカーテンとクッション、作業台、積み重ねた箱などが増えて消えずに同居し、主ジャンルがはっきりするとソファ・棚・ベッド・机・ラグ・ローテーブルの形や素材もそのジャンルらしく変わり、家具ごとのテイスト（気持ちの白い猫足の棚や自然の木製の猫足の棚、パイプの棚、アンティークや武骨な机、ガラスやトレイ天板のローテーブル、ヨーロピアンやモダンなソファなど）も投稿の内容で人ごとに変わります。空気の中には主ジャンルに応じた花びらと葉、ピンぼけのような丸い光、紙飛行機、黄色く光るキラキラや薄いハート、星粒、シャボン玉のどれかが静かに漂い、嬉しい投稿が続くと増えて花びらや虹色のシャボン玉などが鮮やかになり、嬉しい投稿が多いときは黄色いキラキラが増えて降り、すごく嬉しいときは薄いハートが降り、普段や悲しい投稿が続くときはキラキラが少なく暗めになり、葉っぱだけになったりします。メモがたまると小物も増え、小物とメイスターはドラッグで動かせます">
       <defs>
+        <radialGradient id="lampGlowGrad"><stop offset="0" stop-color="#ffffff" stop-opacity=".92"/><stop offset=".42" stop-color="#ffffff" stop-opacity=".46"/><stop offset=".75" stop-color="#ffffff" stop-opacity=".16"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+        <radialGradient id="feelSparkGrad"><stop offset="0" stop-color="#ffedb0" stop-opacity=".62"/><stop offset=".55" stop-color="#ffd970" stop-opacity=".3"/><stop offset="1" stop-color="#ffd970" stop-opacity="0"/></radialGradient>
+        <radialGradient id="feelSparkGradDim"><stop offset="0" stop-color="#d8c9a3" stop-opacity=".42"/><stop offset=".55" stop-color="#c4b28a" stop-opacity=".2"/><stop offset="1" stop-color="#c4b28a" stop-opacity="0"/></radialGradient>
         <radialGradient id="lampGrad"><stop offset="0" stop-color="#ffffff" stop-opacity=".55"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+        <radialGradient id="bokehGradSad"><stop offset="0" stop-color="#d7e2ec" stop-opacity=".6"/><stop offset=".5" stop-color="#aebfd0" stop-opacity=".38"/><stop offset="1" stop-color="#aebfd0" stop-opacity="0"/></radialGradient>
+        <radialGradient id="bokehGrad"><stop offset="0" stop-color="#fffdf2" stop-opacity=".95"/><stop offset=".45" stop-color="#ffefc2" stop-opacity=".62"/><stop offset=".78" stop-color="#ffe6ad" stop-opacity=".32"/><stop offset="1" stop-color="#ffe6ad" stop-opacity="0"/></radialGradient>
         <clipPath id="winClipFix"><polygon points="510,-14.4 710,77.6 710,213.6 510,121.6"/></clipPath>
         <clipPath id="winClipL1"><polygon points="326,232.6 254,265.8 254,374.6 326,341.4"/></clipPath>
         <clipPath id="winClip2"><polygon points="754,315.4 826,348.6 826,457.4 754,424.2"/></clipPath>
@@ -379,6 +415,16 @@
            in the way of dragging, and part of the SVG so
            the copied PNG keeps it -->
       <g id="sunlight" aria-hidden="true" pointer-events="none"></g>
+
+      <!-- the falling things: petals and leaves, bokeh
+           light orbs, paper planes, yellow sparkles
+           or pale hearts,
+           star grains or soap bubbles, by the main
+           kind of the posts (see fallingParticles); drawn
+           on every render over the light, never in the way
+           of dragging, and part of the SVG so the copied
+           PNG keeps them as a still frame -->
+      <g id="falling" aria-hidden="true" pointer-events="none"></g>
     </svg>
 
     <div class="head">
@@ -943,7 +989,7 @@
       roomImage:"部屋の画像", share:"共有", download:"ダウンロード",
       close:"閉じる",
       pngNoteFail:"コピーできませんでした。画像を長押しして保存・共有するか、ダウンロードしてください。",
-      roomAria:"画面の端まで壁と床が広がる部屋。床は投稿に応じて大理石、フィッシュボーン、濃い茶色の木、今みたいな淡い木、灰色のタイルカーペット、中央に敷いたピンクと白のヨーロピアンな絨毯（端は木の床）のどれかになります。右の壁の高いところに格子のない横長のフィックス窓があり、太陽はそこから見え、雲がゆっくり流れ、光が部屋に差し込んで床に光だまりを作っています。左の壁と右の壁の下の方の窓は引き違いで開いていて、カーテンが少し揺れています。白いシーツのベッドにメイスターが座っています。左に横長の棚、右に机と木の椅子、手前に大きくソファとローテーブルがあり、右手前には観葉植物が常設されていて（12月1日から25日まではクリスマスツリーになります）、ほしが部屋の中に浮かんで小さく光っています。ジャンルごとのメモの累計で、窓辺の緑、キッチン棚、地図と玄関マット、厚いカーテンとクッション、作業台、積み重ねた箱などが増えて消えずに同居し、主ジャンルがはっきりするとソファ・棚・ベッド・机・ラグ・ローテーブルの形や素材もそのジャンルらしく変わり、家具ごとのテイスト（猫足やパイプの棚、アンティークや武骨な机、ガラスやタイルのローテーブル、ヨーロピアンやモダンなソファなど）も投稿の内容で人ごとに変わります。メモがたまると小物も増え、小物とメイスターはドラッグで動かせます",
+      roomAria:"画面の端まで壁と床が広がる部屋。床は投稿に応じて大理石、中央に敷いた葉の縁取りの丸い編みラグ（端は木の床）、濃い茶色の木、今みたいな淡い木、灰色のタイルカーペット、中央に敷いたピンクと白のヨーロピアンな絨毯（端は木の床）のどれかになります。右の壁の高いところに格子のない横長のフィックス窓があり、太陽はそこから見え、雲がゆっくり流れ、光が部屋に差し込んで床に光だまりを作っています。左の壁と右の壁の下の方の窓は引き違いで開いていて、カーテンが少し揺れ、悲しい投稿が続くと少しずつ閉じて開きが狭くなり（完全には閉じず、白い光が残ります）、嬉しい投稿が続くと開きます。白いシーツのベッドにメイスターが座っています。左に横長の棚、右に机と木の椅子、手前に大きくソファとローテーブルがあり、右手前には観葉植物が常設されていて（12月1日から25日まではクリスマスツリーになります）、ほしが部屋の中に浮かんで小さく光っています。天井からは投稿に応じた照明（シャンデリア、モダンなペンダント、和風の行灯風、裸電球、ガラスシェード、星型ランプのどれか）が吊るされ、丸く白くぼんやり光ってゆっくり揺れています。ジャンルごとのメモの累計で、窓辺の緑、キッチン棚、地図と玄関マット、厚いカーテンとクッション、作業台、積み重ねた箱などが増えて消えずに同居し、主ジャンルがはっきりするとソファ・棚・ベッド・机・ラグ・ローテーブルの形や素材もそのジャンルらしく変わり、家具ごとのテイスト（気持ちの白い猫足の棚や自然の木製の猫足の棚、パイプの棚、アンティークや武骨な机、ガラスやトレイ天板のローテーブル、ヨーロピアンやモダンなソファなど）も投稿の内容で人ごとに変わります。空気の中には主ジャンルに応じた花びらと葉、ピンぼけのような丸い光、紙飛行機、黄色く光るキラキラや薄いハート、星粒、シャボン玉のどれかが静かに漂い、嬉しい投稿が続くと増えて花びらや虹色のシャボン玉などが鮮やかになり、嬉しい投稿が多いときは黄色いキラキラが増えて降り、すごく嬉しいときは薄いハートが降り、普段や悲しい投稿が続くときはキラキラが少なく暗めになり、葉っぱだけになったりします。メモがたまると小物も増え、小物とメイスターはドラッグで動かせます",
       meisterAria:"メイスター。ドラッグで移動できます",
       dragSuffix:"。ドラッグで移動できます", item:"アイテム",
       saveFail:"保存できませんでした。再読み込みで消えるかもしれません",
@@ -1029,7 +1075,7 @@
       roomImage:"Picture of the room", share:"Share", download:"Download",
       close:"Close",
       pngNoteFail:"Couldn't copy. Long-press the image to save or share it, or download it.",
-      roomAria:"A room with walls and a floor reaching to the edges of the screen; the floor is marble, herringbone, dark brown wood, pale wood, grey tile carpet, or a pink-and-white European rug laid in the middle with wood floor round its edges, depending on the posts. High on the right wall is a long fixed window with no lattice, the sun is visible through it, clouds drift slowly past, and sunlight streams into the room, pooling on the floor. The lower windows on the left and right walls are sliding windows, open, with curtains swaying a little. Meister sits on a bed with white sheets. There is a long shelf on the left, a desk and wooden chair on the right, a large sofa and low table in front, and a houseplant in the front right corner (it becomes a Christmas tree from December 1 to 25). Hoshi floats inside the room, glowing softly. As memos of each kind add up, greenery at the window, a kitchen shelf, a map and entry mat, thicker curtains and cushions, a work table, and stacked boxes appear and stay, several kinds coexisting in one room, and when one kind clearly dominates, the sofa, shelf, bed, desk, rug and low table themselves change shape and material to match it, and each piece's taste — a cabriole-leg or pipe shelf, an antique or rugged desk, a glass or tiled low table, a European or modern sofa — also varies from person to person with what they post. Small items also appear as memos add up, and the items and Meister can be dragged.",
+      roomAria:"A room with walls and a floor reaching to the edges of the screen; the floor is marble, a round woven rug with a leaf border laid in the middle with wood floor round its edges, dark brown wood, pale wood, grey tile carpet, or a pink-and-white European rug laid in the middle with wood floor round its edges, depending on the posts. High on the right wall is a long fixed window with no lattice, the sun is visible through it, clouds drift slowly past, and sunlight streams into the room, pooling on the floor. The lower windows on the left and right walls are sliding windows, open, with curtains swaying a little, drawing gradually in when recent posts run sad (never fully closed, white light always left in the middle) and opening when they run happy. Meister sits on a bed with white sheets. There is a long shelf on the left, a desk and wooden chair on the right, a large sofa and low table in front, and a houseplant in the front right corner (it becomes a Christmas tree from December 1 to 25). Hoshi floats inside the room, glowing softly. A ceiling lamp — a chandelier, a modern pendant, a Japanese andon-style pendant, a bare bulb, a glass shade, or a star lamp, depending on the posts — hangs glowing in a soft round white light and swaying slowly. As memos of each kind add up, greenery at the window, a kitchen shelf, a map and entry mat, thicker curtains and cushions, a work table, and stacked boxes appear and stay, several kinds coexisting in one room, and when one kind clearly dominates, the sofa, shelf, bed, desk, rug and low table themselves change shape and material to match it, and each piece's taste — a white cat-leg shelf for feelings, a wooden cat-leg shelf for nature, a pipe shelf, an antique or rugged desk, a glass or tray-top low table, a European or modern sofa — also varies from person to person with what they post. Petals and leaves, soft out-of-focus orbs of light, paper planes, yellow sparkles of light or pale hearts, star grains or soap bubbles drift quietly in the air depending on the main kind of post; when recent posts are happy there are more of them and they turn vivid, happy posts let more yellow sparkles fall, very happy posts let pale hearts fall, and ordinary or sad posts leave only a few dimmer sparkles, thin the rest out, slow them down, or leave only leaves. Small items also appear as memos add up, and the items and Meister can be dragged.",
       meisterAria:"Meister. Drag to move",
       dragSuffix:". Drag to move", item:"Item",
       saveFail:"Couldn't save. It may be gone after reloading",
@@ -2050,6 +2096,22 @@
     return [wallPt(w.side,w.a0,t0), wallPt(w.side,w.a1,t0),
             wallPt(w.side,w.a1,t1), wallPt(w.side,w.a0,t1)];
   }
+  /* How far each lower-window curtain reaches in from its
+     side, by the room's recent mood (the same valence that
+     steps the lightness down when sad and up when happy):
+     the sadder the recent words run, the further the two
+     curtains draw toward the middle and the narrower the
+     opening between them — but they never meet, so a strip
+     of sky and white light always stays in the centre;
+     the happier, the further they pull back and the wider
+     the opening. Neutral keeps the reach each curtain has
+     always had. The sway animation is untouched, so the
+     curtains still stir in the breeze at any opening. */
+  function curtainReach(neutral, sad, happy){
+    var mood = roomMoodValence();
+    if (mood < 0) return neutral + (sad - neutral) * Math.min(1, -mood);
+    return neutral + (happy - neutral) * Math.min(1, mood);
+  }
   function drawWindow(w, curtain, wx, curtains){
     var frame = roomTheme().frame;
     var s = windowShape(w), am = (w.a0 + w.a1) / 2;
@@ -2088,31 +2150,53 @@
               f1(h2[0]+inward[0]),f1(h2[1]+inward[1]),"#c9a877",3.5);
     h += polyP(s, "none", ' stroke="' + frame + '" stroke-width="7" stroke-linejoin="round"');
     if (curtains){
-      var l1 = wallPt(w.side,w.a0,.32), l2 = wallPt(w.side,w.a0+.09,.32);
-      var l3 = wallPt(w.side,w.a0+.07,.68), l4 = wallPt(w.side,w.a0,.68);
-      var r1 = wallPt(w.side,w.a1-.09,.32), r2 = wallPt(w.side,w.a1,.32);
-      var r3 = wallPt(w.side,w.a1,.68), r4 = wallPt(w.side,w.a1-.07,.68);
-      h += '<g class="curtain">' + polyP([l1,l2,l3,l4], curtain, ' opacity=".5"') + '</g>' +
-           '<g class="curtain curtain-late">' + polyP([r1,r2,r3,r4], curtain, ' opacity=".5"') + '</g>';
+      /* neutral reach .09, drawn in to .14 when the mood is
+         at its saddest (a .08 strip of light left open in
+         the middle of the .36-wide window) and pulled back
+         to .055 at its happiest; a touch more opaque when
+         drawn in, a touch sheerer when open. The paler
+         inner band is colour, not a line, so the moving
+         edge reads against the sky */
+      var reach = curtainReach(.09, .14, .055);
+      var mood = roomMoodValence();
+      var cop = (mood < 0 ? .5 + .18 * Math.min(1, -mood)
+                          : .5 - .08 * Math.min(1, mood)).toFixed(2);
+      var l1 = wallPt(w.side,w.a0,.32), l2 = wallPt(w.side,w.a0+reach,.32);
+      var l3 = wallPt(w.side,w.a0+reach-.02,.68), l4 = wallPt(w.side,w.a0,.68);
+      var r1 = wallPt(w.side,w.a1-reach,.32), r2 = wallPt(w.side,w.a1,.32);
+      var r3 = wallPt(w.side,w.a1,.68), r4 = wallPt(w.side,w.a1-reach+.02,.68);
+      var lb = reach * .72, rb = reach * .72;
+      h += '<g class="curtain">' + polyP([l1,l2,l3,l4], curtain, ' opacity="' + cop + '"') +
+             polyP([wallPt(w.side,w.a0+lb,.32),l2,l3,
+                    wallPt(w.side,w.a0+lb-.015,.68)], "#ffffff", ' opacity=".20"') + '</g>' +
+           '<g class="curtain curtain-late">' + polyP([r1,r2,r3,r4], curtain, ' opacity="' + cop + '"') +
+             polyP([r1,wallPt(w.side,w.a1-rb,.32),
+                    wallPt(w.side,w.a1-rb+.015,.68),r4], "#ffffff", ' opacity=".20"') + '</g>';
     }
     return h;
   }
 
   /* ---------- the floor is part of whose room this is ----------
      Six materials, plainly different at a glance: marble,
-     herringbone （フィッシュボーン), dark brown wood, the
-     pale wood the room starts with, grey tile carpet laid
-     staggered, and a pink-and-white European rug laid in
-     the middle of the wood floor. The choice is deterministic from the
+     a round woven rug with a leaf border laid in the
+     middle of the wood floor, dark brown wood, the pale
+     wood the room starts with, grey tile carpet laid
+     staggered, and a square pink-and-white European rug
+     also laid in the middle of the wood floor. No
+     herringbone: a floor drawn with lines was disliked,
+     so nature gets a rug of its own — round and braided
+     with leaves round the edge, sitting well with the
+     green sofa — not the feelings rug in green. The choice is deterministic from the
      posts, the way the furniture taste is: a hash of the
      earliest memos gives each material a personal
      preference, the dominant kind leans it (nature toward
-     herringbone, food toward marble, movement toward tile
-     carpet, feelings toward patterned carpet, making
-     toward dark wood, other toward pale wood — one kind,
-     one floor, so different lives get different floors),
-     and words that name a floor — 大理石, ヘリンボーン,
-     ウォールナット, タイルカーペット, 絨毯 — pull theirs
+     the round leaf rug, food toward marble,
+     movement toward tile carpet, feelings toward the
+     pink patterned carpet, making toward dark wood,
+     other toward pale wood — one kind, one floor, so
+     different lives get different floors), and words
+     that name a floor — 大理石, 緑の絨毯, ウォールナット,
+     タイルカーペット, 絨毯 — pull theirs
      up when they keep appearing. The pattern is one SVG
      tile in floor (u, v) coordinates, projected onto the
      iso plane by patternTransform, so it runs past every
@@ -2125,16 +2209,16 @@
      With no memos, and for the first few, it is the plain
      pale wood floor; the material settles in over the
      first dozen or so memos instead of flipping on one. */
-  var FLOOR_STYLES = ["marble","herringbone","darkwood",
+  var FLOOR_STYLES = ["marble","greencarpet","darkwood",
                       "palewood","tilecarpet","patterncarpet"];
-  var FLOOR_KIND_BIAS = { nature:"herringbone", food:"marble",
+  var FLOOR_KIND_BIAS = { nature:"greencarpet", food:"marble",
                           movement:"tilecarpet",
                           feelings:"patterncarpet",
                           making:"darkwood", other:"palewood" };
   var FLOOR_HINTS = {
     marble:["大理石","マーブル","石の床","ストーンフロア","marble"],
-    herringbone:["ヘリンボーン","フィッシュボーン","herringbone",
-                 "寄木","パーケット"],
+    greencarpet:["緑の絨毯","緑のカーペット","クリーム色のカーペット",
+                 "ベージュのカーペット","green carpet","cream carpet"],
     darkwood:["濃い茶色","ダークブラウン","ウォールナット","walnut",
               "焦げ茶","ダークウッド","濃い木の床"],
     palewood:["フローリング","木の床","無垢材","板張り","白木",
@@ -2162,7 +2246,12 @@
       });
       var best = "palewood", bestScore = -1;
       FLOOR_STYLES.forEach(function(v){
-        var score = (hashStr(seed + "|floor|" + v) % 1000) / 1000 * 5;
+        /* greencarpet hashes under the retired herringbone
+           name, so a room that had the herringbone floor
+           keeps the same winning score and simply gets the
+           round leaf rug instead of a new material */
+        var hashName = v === "greencarpet" ? "herringbone" : v;
+        var score = (hashStr(seed + "|floor|" + hashName) % 1000) / 1000 * 5;
         KIND_ORDER.forEach(function(k){
           if (FLOOR_KIND_BIAS[k] === v)
             score += (counts[k] || 0) / memos.length * 4.5;
@@ -2227,36 +2316,6 @@
            vein2, .009, .8) +
         tl("M0 0H1.44M0 .72H1.44M0 0V1.44M.72 0V1.44",
            mixHex(base, mc("#a7b6bd"), .6), .014, .65);
-    } else if (fs.style === "herringbone"){
-      /* true フィッシュボーン: planks three times as long
-         as wide, each end butted against the next plank's
-         side. Planks along u and along v interlock on the
-         lattice (L,L) / (-W,W); the rectangular repeat is
-         4W by 8W and the pattern clips the overflow. The
-         two directions take different shades, the way the
-         light would catch them, with dark joints. */
-      var W = .115, L = .345;
-      tw = 4 * W; thh = 8 * W;
-      var hbBase = mixHex(base, mc(["#c9a877","#b98d5f","#e0bd8d",
-                                    "#a97c50"][fs.tone]), .55 * a);
-      var hbU = hbBase, hbV = mixHex(hbBase, mc("#8a6248"), .38);
-      var hbU2 = mixHex(hbBase, mc("#f0dcbc"), .3);
-      var hbV2 = mixHex(hbV, mc("#f0dcbc"), .22);
-      var joint = mixHex(hbBase, mc("#6e4a33"), .65);
-      tile = tr(0, 0, tw, thh, hbBase);
-      for (var col = -5; col <= 5; col++)
-        for (var step = -3; step <= 3; step++){
-          var hx = step * L - col * W, hy = step * L + col * W;
-          var alt = ((step + col) % 2 + 2) % 2 === 0;
-          tile += '<rect x="' + hx.toFixed(3) + '" y="' + hy.toFixed(3) +
-            '" width="' + L + '" height="' + W + '" fill="' +
-            (alt ? hbU : hbU2) + '" stroke="' + joint +
-            '" stroke-width=".011"/>' +
-            '<rect x="' + (hx + L - W).toFixed(3) + '" y="' +
-            (hy + W).toFixed(3) + '" width="' + W + '" height="' + L +
-            '" fill="' + (alt ? hbV : hbV2) + '" stroke="' + joint +
-            '" stroke-width=".011"/>';
-        }
     } else if (fs.style === "darkwood"){
       /* deep walnut boards: dark brown, darker joints,
          paler grain streaks running along each board */
@@ -2295,21 +2354,32 @@
         tcSeams += "M0 " + ry.toFixed(3) + "H1.44";
       }
       tile += tl(tcSeams, mixHex(base, mc("#ffffff"), .9 * a), .01, .55);
-    } else if (fs.style === "patterncarpet"){
-      /* feelings: not carpet wall to wall — one European
+    } else if (fs.style === "patterncarpet" ||
+               fs.style === "greencarpet"){
+      /* feelings and nature: not carpet wall to wall — one
          rug laid in the middle of the room, covering most
-         of the floor (u, v from .14 to 3.04) with the pale
-         wood floor left showing round its edges. Pink and
-         white: a rose border band with small ivory
-         diamonds, an ivory inner border, a pale pink-white
-         field with a quiet central medallion and scattered
-         small motifs, short fringe on the two front edges.
-         The rug fades in over the wood as the material
-         settles, like the other floors. */
+         of the floor with the pale wood floor left showing
+         round its edges, but a different design for each,
+         not one rug in two colourways. Feelings is a square
+         pink-and-white European rug (u, v from .14 to 3.04):
+         a border band with small ivory diamonds, an ivory
+         inner border, a pale field with a quiet central
+         medallion and scattered small motifs, short fringe
+         on the two front edges. Nature is a round woven
+         rug: concentric cream, beige and sage bands like a
+         braided jute mat, a ring of pointed leaves round
+         its edge and a small leaf wreath at the centre, no
+         fringe and no diamonds. All flat colour surfaces,
+         no drawn lines either way. The rug fades in over
+         the wood as the material settles, like the other
+         floors. */
       function pc(hex){ return mixHex(base, mc(hex), .92 * a); }
-      var rose = pc("#dd93ad"), roseDeep = pc("#cf7d9c"),
-          ivory = pc("#fff9f1"), field = pc("#fbe9ee"),
-          softPink = pc("#f0bccd");
+      var green = fs.style === "greencarpet";
+      var band = pc(green ? "#7fae8c" : "#dd93ad"),
+          bandDeep = pc(green ? "#5f8f6e" : "#cf7d9c"),
+          ivory = pc(green ? "#fffaf0" : "#fff9f1"),
+          field = pc(green ? "#f7eed3" : "#fbe9ee"),
+          softMotif = pc(green ? "#c4dcb8" : "#f0bccd");
       function rugRect(inset, fill){
         var lo = .14 + inset, hi = 3.04 - inset;
         return polyP([P(lo,lo,1),P(hi,lo,1),P(hi,hi,1),P(lo,hi,1)], fill);
@@ -2318,9 +2388,79 @@
         return polyP([P(cu-r,cv,2),P(cu,cv-r,2),P(cu+r,cv,2),P(cu,cv+r,2)],
                      fill, op == null ? "" : ' opacity="' + op + '"');
       }
-      var carpet = rugRect(0, roseDeep) + rugRect(.07, ivory) +
-        rugRect(.12, rose) + rugRect(.24, ivory) + rugRect(.29, field);
-      /* ivory diamonds running round the rose border band */
+      var carpet = "";
+      if (green){
+        /* nature: a round woven rug in the middle of the
+           wood floor, concentric braided bands in cream,
+           beige and sage, a ring of pointed leaves round
+           the edge band and a leaf wreath at the centre —
+           a different shape and pattern from the feelings
+           rug, not its green colourway */
+        var cc = 1.59;
+        function floorLeaf(cu, cv, ang, len, wid, fill, op){
+          var du = Math.cos(ang), dv = Math.sin(ang);
+          var list = [], s, w;
+          for (var li = 0; li <= 6; li++){
+            s = -1 + li / 3;
+            w = wid / 2 * Math.pow(Math.sin(Math.PI * (li / 6)), .8);
+            list.push(P(cu + du * s * len / 2 - dv * w,
+                        cv + dv * s * len / 2 + du * w, 2));
+          }
+          for (var lj = 5; lj >= 1; lj--){
+            s = -1 + lj / 3;
+            w = wid / 2 * Math.pow(Math.sin(Math.PI * (lj / 6)), .8);
+            list.push(P(cu + du * s * len / 2 + dv * w,
+                        cv + dv * s * len / 2 - du * w, 2));
+          }
+          return polyP(list, fill,
+                       op == null ? "" : ' opacity="' + op + '"');
+        }
+        /* the braided bands, outside in: deep green edge,
+           ivory, the sage band the leaves sit on, ivory,
+           then quiet woven rings to the centre */
+        carpet += isoEllipse(cc, cc, 1.40, 1.40, 1, bandDeep);
+        carpet += isoEllipse(cc, cc, 1.345, 1.345, 1, ivory);
+        carpet += isoEllipse(cc, cc, 1.27, 1.27, 1, pc("#b9d2ac"));
+        carpet += isoEllipse(cc, cc, 1.09, 1.09, 1, ivory);
+        var ringCols = [field, pc("#e9dcba"), pc("#dfe8cf"),
+                        pc("#f1e5c8")];
+        for (var ri2 = 0; ri2 < 12; ri2++){
+          var rr = 1.02 - ri2 * .082;
+          if (rr < .10) break;
+          carpet += isoEllipse(cc, cc, rr, rr, 1,
+                               ringCols[ri2 % ringCols.length]);
+        }
+        /* pointed leaves all round the sage edge band,
+           tips pointing outward */
+        for (var li2 = 0; li2 < 20; li2++){
+          var la = li2 / 20 * Math.PI * 2;
+          carpet += floorLeaf(cc + 1.18 * Math.cos(la),
+                              cc + 1.18 * Math.sin(la),
+                              la, .155, .058,
+                              li2 % 2 ? pc("#93bd97") : bandDeep, .95);
+        }
+        /* a few small leaves scattered on the woven field */
+        for (var si2 = 0; si2 < 8; si2++){
+          var sa = si2 / 8 * Math.PI * 2 + .4;
+          carpet += floorLeaf(cc + .70 * Math.cos(sa),
+                              cc + .70 * Math.sin(sa),
+                              sa + Math.PI / 2, .12, .045,
+                              pc("#a8c8a0"), .8);
+        }
+        /* the centre: a small leaf wreath round one flower */
+        for (var wi = 0; wi < 8; wi++){
+          var wa = wi / 8 * Math.PI * 2;
+          carpet += floorLeaf(cc + .20 * Math.cos(wa),
+                              cc + .20 * Math.sin(wa),
+                              wa, .14, .052,
+                              wi % 2 ? pc("#93bd97") : band, .95);
+        }
+        carpet += isoEllipse(cc, cc, .075, .075, 2, ivory);
+        carpet += isoEllipse(cc, cc, .038, .038, 2, pc("#eec25e"));
+      } else {
+      carpet = rugRect(0, bandDeep) + rugRect(.07, ivory) +
+        rugRect(.12, band) + rugRect(.24, ivory) + rugRect(.29, field);
+      /* ivory diamonds running round the border band */
       for (var bi = 0; bi <= 9; bi++){
         var bt = .32 + bi * .282;
         carpet += rugDia(bt, .32, .042, ivory, .95) +
@@ -2333,18 +2473,18 @@
       [.78, 1.17, 1.55, 1.93, 2.32].forEach(function(mu){
         [.78, 1.17, 1.55, 1.93, 2.32].forEach(function(mv){
           if (mu === 1.55 && mv === 1.55) return;
-          carpet += rugDia(mu, mv, .05, softPink, .75);
+          carpet += rugDia(mu, mv, .05, softMotif, .75);
           var dot = P(mu, mv, 2);
           carpet += '<circle cx="' + f1(dot[0]) + '" cy="' + f1(dot[1]) +
-            '" r="2.6" fill="' + rose + '" opacity=".7"/>';
+            '" r="2.6" fill="' + band + '" opacity=".7"/>';
         });
       });
       /* the central medallion, kept quiet */
-      carpet += rugDia(1.55, 1.55, .58, softPink, .6) +
+      carpet += rugDia(1.55, 1.55, .58, softMotif, .6) +
         rugDia(1.55, 1.55, .46, ivory, .95) +
-        rugDia(1.55, 1.55, .35, rose, .8) +
+        rugDia(1.55, 1.55, .35, band, .8) +
         rugDia(1.55, 1.55, .23, ivory, .95) +
-        rugDia(1.55, 1.55, .12, roseDeep, .9);
+        rugDia(1.55, 1.55, .12, bandDeep, .9);
       var mcDot = P(1.55, 1.55, 2);
       carpet += '<circle cx="' + f1(mcDot[0]) + '" cy="' + f1(mcDot[1]) +
         '" r="4" fill="' + ivory + '"/>';
@@ -2357,6 +2497,7 @@
                        ivory, 3, ' opacity=".75"') +
                   line(f1(f2a[0]), f1(f2a[1]), f1(f2b[0]), f1(f2b[1]),
                        ivory, 3, ' opacity=".75"');
+      }
       }
       /* the pale wood floor underneath, round the rug */
       line1 = sameHue(line1, base);
@@ -2403,10 +2544,10 @@
      share to mean something — the sofa, shelf, bed, desk,
      rug and low table all change their shape, colour and
      material together, in that kind's family:
-       nature   round sofa, wooden shelf, arched bed, round rug
+       nature   round sofa, wooden cat-leg shelf, arched bed, round rug
        food     bench sofa, dish cabinet, checked rug
        movement sleek sofa, locker shelf, route rug
-       feelings big fluffy sofa, fabric shelf, round soft rug
+       feelings big fluffy sofa, white cat-leg shelf, round soft rug
        making   work sofa, tool shelf, graph-paper rug
        other    cardboard sofa, cardboard shelf, packing rug
      A mixed room stays close to the default furniture: the
@@ -2442,9 +2583,9 @@
 
   /* ---------- furniture taste: each piece has its own style ----------
      On top of the dominant kind's family, every piece picks a
-     taste variant of its own — the shelf square, cabriole-leg
-     （猫足）, pipe-frame, low or tall; the desk antique, rugged
-     or simple; the low table wood, glass, tiled or round; the
+     taste variant of its own — the shelf square, classic,
+     pipe-frame, low or tall; the desk antique, rugged
+     or simple; the low table wood, glass, tray-top or round; the
      sofa European, modern, fluffy or a bench; the bed and rug
      likewise — so two people with the same dominant kind still
      furnish differently, and a screenshot says "this is me".
@@ -2470,7 +2611,7 @@
   var STYLE_HINTS = {
     shelf:{
       square:["正方形","キューブ","カラーボックス","収納ボックス","無印良品"],
-      catleg:["猫足","アンティーク","クラシック","ヨーロピアン","ロココ","曲線","antique"],
+      catleg:["猫足","アンティーク","クラシック","ヨーロピアン","ロココ","antique"],
       pipe:["パイプ","スチール","メタルラック","ワイヤーラック","インダストリアル","steel","metal"],
       low:["ローボード","低い棚","背の低い","低めの棚"],
       tall:["本棚","書棚","背の高い","高い棚","蔵書","ライブラリー","本が多"]
@@ -2849,10 +2990,11 @@
      four across. The dominant kind changes the shelf's
      material and construction — wooden, dish cabinet, locker,
      fabric, tool shelf or cardboard — and its taste variant
-     changes the silhouette: square cubbies, cabriole legs
-     with arched aprons and a curved cornice, an open pipe
+     changes the silhouette: square cubbies, a classic shelf
+     with a flat cornice slab and straight posts, an open pipe
      frame, a low board whose top row sits on top of it, or a
-     tall bookcase with an extra tier. The boards items rest
+     tall bookcase with an extra tier. No bowed posts, arched
+     aprons or curved cornices in any variant. The boards items rest
      on stay at their heights and the rows stay open */
   function shelfUnit(tint){
     var fam = furnitureFamily(), spec = famSpec(fam);
@@ -2867,6 +3009,40 @@
     var accent = spec ? famMix("#c9b48c", spec.accent, fam) : "#c9b48c";
     var pattern = spec ? famMix("#c9b48c", spec.pattern, fam) : "#c9b48c";
     var style = furnitureStyle("shelf");
+    /* the feelings shelf is a white cat-leg shelf and the
+       nature shelf a wooden cat-leg shelf, as their basic
+       design: when either kind clearly dominates, the
+       taste hash does not refurnish it into a pipe frame,
+       a low board or a tall bookcase, and the material is
+       plainly white paint or plainly wood rather than a
+       partial blend toward pink or green. Every other
+       kind keeps its shelf exactly as before */
+    var catlegBase = shape === "feelings" || shape === "nature";
+    if (catlegBase) style = "catleg";
+    if (shape === "feelings"){
+      back = "#fff7f8"; inner = "#f4e3e7"; board = "#ffffff";
+      edge = "#e3c9d1"; frame = "#f8eef0"; side = "#ecd9de";
+      cap = "#ffffff"; accent = "#e8a7b8"; pattern = "#dcb3c2";
+    } else if (shape === "nature"){
+      back = "#e9d2a4"; inner = "#c99a63"; board = "#e0bd8d";
+      edge = "#a97c50"; frame = "#b98a5a"; side = "#9a6f45";
+      cap = "#e6c795"; accent = "#6f9e7c"; pattern = "#7aa883";
+    }
+    /* a pointed leaf in screen space, for the nature shelf's
+       back pattern and its potted plants — a plain ellipse
+       reads as an unexplained green oval */
+    function leafShape(cx, cy, len, wid, ang, fill){
+      var rad = ang * Math.PI / 180;
+      var dx = Math.sin(rad), dy = -Math.cos(rad);
+      var px = Math.cos(rad), py = Math.sin(rad);
+      var bx = cx - dx * len / 2, by = cy - dy * len / 2;
+      var tx = cx + dx * len / 2, ty = cy + dy * len / 2;
+      return aD("M" + f1(bx) + " " + f1(by) +
+        " Q" + f1(cx + px * wid) + " " + f1(cy + py * wid) +
+        " " + f1(tx) + " " + f1(ty) +
+        " Q" + f1(cx - px * wid) + " " + f1(cy - py * wid) +
+        " " + f1(bx) + " " + f1(by) + "Z", fill);
+    }
     var v0 = 1.40, v1 = 1.94, ub = .04, uf = .34;
     /* low ends just above the top board, so that row reads as
        sitting on top of a low board; tall gains a whole extra
@@ -2876,13 +3052,17 @@
     var capH = top + 10;
     var h = "";
     /* back panel and inner back end, kept pale so the empty
-       rows read as open space; a pipe frame has almost no
-       back at all */
-    h += polyP([P(ub,v0,8),P(ub,v1,8),P(ub,v1,top),P(ub,v0,top)], back,
-               style === "pipe" ? ' opacity=".35"' : "");
-    h += polyP([P(uf,v0,8),P(ub,v0,8),P(ub,v0,top),P(uf,v0,top)], inner);
+       rows read as open space. A pipe frame has no back
+       panel and no side panels at all — boards and pipe
+       uprights only — so nothing that needs a panel to sit
+       on (back pattern, board shadows, locker vents,
+       shipping labels, cap decoration) is drawn for it */
+    if (style !== "pipe"){
+    h += polyP([P(ub,v0,8),P(ub,v1,8),P(ub,v1,top),P(ub,v0,top)], back);
+    h += polyP([P(uf,v0,0),P(ub,v0,0),P(ub,v0,capH),P(uf,v0,capH)], inner);
     /* the back panel's material pattern, pale enough that
-       items placed on the rows stay clear of it */
+       items placed on the rows stay clear of it. The making
+       shelf's back stays plain: no dot grid */
     if (shape === "food"){
       for (var i = 0; i < 6; i++) for (var j = 0; j < 6; j++){
         if ((i + j) % 2) continue;
@@ -2904,18 +3084,12 @@
         h += polyP([P(ub,fv0,8),P(ub,fv1,8),P(ub,fv1,top),P(ub,fv0,top)],
                    accent, ' opacity=".22"');
       }
-    } else if (shape === "making"){
-      for (var mv = v0 + .05; mv < v1; mv += .07)
-        for (var mh = 24; mh < top; mh += 22){
-          var mp = P(ub, mv, mh);
-          h += aC(f1(mp[0]), f1(mp[1]), 2.6, pattern);
-        }
     } else if (shape === "nature"){
       [[1.5, 140], [1.66, 92], [1.82, 138], [1.58, 40], [1.86, 44]]
         .filter(function(q){ return q[1] < top - 6; })
         .forEach(function(q, i){
         var p = P(ub, q[0], q[1]);
-        h += aE(f1(p[0]), f1(p[1]), 17, 8, pattern, -40 + i * 22);
+        h += leafShape(p[0], p[1], 36, 9, -50 + i * 24, pattern);
       });
     } else if (shape === "other"){
       var x1 = P(ub, 1.44, top - 8), x2 = P(ub, 1.90, 16);
@@ -2935,33 +3109,28 @@
       h += polyP([P(ub,v0,bh-11),P(ub,v1,bh-11),P(ub,v1,bh),P(ub,v0,bh)],
                  "#8a6f4d", ' opacity=".10"');
     });
+    }
     /* the flat boards themselves: pale top surface you can put
        things on, with a slightly deeper front edge */
-    (style === "tall" ? [8,60,112,164] : [8,60,112]).forEach(function(bh){
+    var boardHs = style === "tall" ? [8,60,112,164] : [8,60,112];
+    var edgeT = style === "pipe" ? 4 : 7;
+    boardHs.forEach(function(bh){
       h += polyP([P(ub,v0,bh),P(ub,v1,bh),P(uf,v1,bh),P(uf,v0,bh)], board);
-      h += polyP([P(uf,v0,bh-(style === "pipe" ? 4 : 7)),P(uf,v1,bh-(style === "pipe" ? 4 : 7)),
+      h += polyP([P(uf,v0,bh-edgeT),P(uf,v1,bh-edgeT),
                   P(uf,v1,bh),P(uf,v0,bh)],
                  style === "pipe" ? accent : edge);
-      if (style === "catleg" && bh > 8){
-        /* an arched apron under each board's front edge */
-        var ap1 = P(uf, v0 + .02, bh - 7), ap2 = P(uf, v1 - .02, bh - 7);
-        var apm = P(uf, (v0 + v1) / 2, bh - 22);
-        h += aD("M" + f1(ap1[0]) + " " + f1(ap1[1]) + " Q" + f1(apm[0]) +
-                " " + f1(apm[1]) + " " + f1(ap2[0]) + " " + f1(ap2[1]) +
-                " L" + f1(ap2[0]) + " " + f1(ap2[1] - 6) + " Q" + f1(apm[0]) +
-                " " + f1(apm[1] - 6) + " " + f1(ap1[0]) + " " +
-                f1(ap1[1] - 6) + "Z", edge);
-      }
-      if (shape === "feelings"){
-        /* a scalloped fabric trim along each board's front */
-        for (var sv = v0 + .03; sv < v1; sv += .06){
-          var sp = P(uf, sv, bh - 4);
-          h += aC(f1(sp[0]), f1(sp[1]), 7, edge);
-        }
+      if (shape === "feelings" && !catlegBase && bh > 8){
+        /* a straight fabric band hanging from each board's
+           front edge, attached to it in every style */
+        h += polyP([P(uf,v0,bh-edgeT-5),P(uf,v1,bh-edgeT-5),
+                    P(uf,v1,bh-edgeT),P(uf,v0,bh-edgeT)], edge,
+                   ' opacity=".55"');
       } else if (shape === "making"){
-        /* coloured bin labels along the board fronts */
+        /* coloured bin labels on the board fronts, no taller
+           than the front edge they sit on */
         [1.48, 1.63, 1.78].forEach(function(v, i){
-          h += polyP([P(uf,v,bh),P(uf,v+.09,bh),P(uf,v+.09,bh-7),P(uf,v,bh-7)],
+          h += polyP([P(uf,v,bh),P(uf,v+.09,bh),
+                      P(uf,v+.09,bh-edgeT),P(uf,v,bh-edgeT)],
                      [accent, "#f2d492", pattern][i % 3]);
         });
       }
@@ -2977,8 +3146,9 @@
                  shape === "other" ? "#fdf8ec" : frame,
                  shape === "other" ? ' opacity=".7"' : "");
     });
-    if (shape === "movement"){
-      /* locker handles and vents on the side panel */
+    if (shape === "movement" && style !== "pipe"){
+      /* locker handles on the front frame and vents on the
+         side panel; a pipe frame has neither to hang them on */
       if (top > 120) [1.50, 1.68, 1.86].forEach(function(v){
         var p1 = P(uf + .012, v, 104), p2 = P(uf + .012, v, 78);
         h += line(f1(p1[0]), f1(p1[1]), f1(p2[0]), f1(p2[1]), accent, 5);
@@ -2989,7 +3159,7 @@
         h += line(f1(p1[0]), f1(p1[1]), f1(p2[0]), f1(p2[1]),
                   accent, 4, ' opacity=".6"');
       });
-    } else if (shape === "other"){
+    } else if (shape === "other" && style !== "pipe"){
       /* shipping labels on the front frame */
       h += polyP([P(uf,1.46,96),P(uf,1.56,96),P(uf,1.56,72),P(uf,1.46,72)],
                  "#fdf8ec", ' opacity=".9"') +
@@ -2998,22 +3168,32 @@
                      "#fdf8ec", ' opacity=".9"') : "");
     }
     if (style === "pipe"){
-      /* an open pipe frame: four uprights, rails along the
-         front at every board, a cross brace on the end, and
-         no solid panels anywhere */
+      /* an open pipe frame: an upright at each of the four
+         corners, rails along the front and both ends at
+         every board so each board visibly rests on the
+         frame, a closed rectangle of rails at the top, a
+         cross brace on the near end, and no solid panels
+         anywhere — no back, no sides */
       var pipeC = accent;
-      [[uf,v0],[uf,v1],[ub,v1]].forEach(function(q){
+      [[uf,v0],[uf,v1],[ub,v1],[ub,v0]].forEach(function(q){
         var a = P(q[0], q[1], capH), b = P(q[0], q[1], 0);
         h += line(f1(a[0]), f1(a[1]), f1(b[0]), f1(b[1]), pipeC, 7);
         h += aC(f1(b[0]), f1(b[1]), 6, pipeC);
       });
-      [8,60,112,top].forEach(function(bh){
+      boardHs.concat([top]).forEach(function(bh){
         var a = P(uf, v0, bh), b = P(uf, v1, bh);
         h += line(f1(a[0]), f1(a[1]), f1(b[0]), f1(b[1]), pipeC, 6);
+        [v0, v1].forEach(function(v){
+          var c = P(uf, v, bh), d = P(ub, v, bh);
+          h += line(f1(c[0]), f1(c[1]), f1(d[0]), f1(d[1]), pipeC, 6);
+        });
       });
-      var t1 = P(uf, v0, capH), t2 = P(uf, v1, capH), t3 = P(ub, v1, capH);
+      var t1 = P(uf, v0, capH), t2 = P(uf, v1, capH);
+      var t3 = P(ub, v1, capH), t4 = P(ub, v0, capH);
       h += line(f1(t1[0]), f1(t1[1]), f1(t2[0]), f1(t2[1]), pipeC, 7) +
-           line(f1(t2[0]), f1(t2[1]), f1(t3[0]), f1(t3[1]), pipeC, 7);
+           line(f1(t2[0]), f1(t2[1]), f1(t3[0]), f1(t3[1]), pipeC, 7) +
+           line(f1(t3[0]), f1(t3[1]), f1(t4[0]), f1(t4[1]), pipeC, 7) +
+           line(f1(t4[0]), f1(t4[1]), f1(t1[0]), f1(t1[1]), pipeC, 7);
       var x1 = P(uf, v1, 10), x2 = P(ub, v1, top - 6);
       var x3 = P(ub, v1, 10), x4 = P(uf, v1, top - 6);
       h += line(f1(x1[0]), f1(x1[1]), f1(x2[0]), f1(x2[1]), pipeC, 5) +
@@ -3026,22 +3206,43 @@
       h += polyP([P(uf,v1+.04,0),P(ub,v1+.04,0),P(ub,v1+.04,capH),P(uf,v1+.04,capH)], side);
       h += polyP([P(uf,v0-.04,capH),P(uf,v1+.04,capH),P(ub,v1+.04,capH),P(ub,v0-.04,capH)], cap);
       if (style === "catleg"){
-        /* cabriole front posts bowing out to ball feet, a
-           curved cornice and ball finials */
-        [v0 - .02, v1 + .02].forEach(function(v, i){
-          var tp = P(uf + .02, v, top), ft = P(uf + .05, v, 4);
-          var bow = P(uf + .10, v, 44);
-          h += aL("M" + f1(tp[0]) + " " + f1(tp[1]) + " Q" + f1(bow[0]) +
-                  " " + f1(bow[1]) + " " + f1(ft[0]) + " " + f1(ft[1]),
-                  frame, 13);
-          h += aC(f1(ft[0]), f1(ft[1] + 2), 10, frame);
-          var fin = P(uf + .02, v, capH + 8);
-          h += aC(f1(fin[0]), f1(fin[1]), 9, frame);
+        /* a cat-leg shelf, kept straight: a flat cornice slab
+           overhanging a little, straight front posts, and
+           small straight feet — each foot a plain tapered
+           member standing a little proud of the front face
+           with a small flat pad at the floor, the near one
+           wrapping the corner onto the side face. A quiet
+           shadowed recess between the feet lifts the body
+           off the floor so the legs read as legs. No bowed
+           posts, no ball finials, no curved cornice, no
+           mystery curve anywhere */
+        h += polyP([P(uf + .03,v0-.06,capH),P(uf + .03,v1+.06,capH),
+                    P(ub,v1+.06,capH),P(ub,v0-.06,capH)], cap);
+        h += polyP([P(uf + .03,v0-.06,capH-8),P(uf + .03,v1+.06,capH-8),
+                    P(uf + .03,v1+.06,capH),P(uf + .03,v0-.06,capH)], edge);
+        /* shadowed recess under the bottom board, between
+           the feet */
+        h += polyP([P(uf + .012,v0+.015,0),P(uf + .012,v1-.015,0),
+                    P(uf + .012,v1-.015,15),P(uf + .012,v0+.015,15)],
+                   "#6b543c", ' opacity=".28"');
+        h += polyP([P(uf,v1+.045,0),P(ub,v1+.045,0),
+                    P(ub,v1+.045,15),P(uf,v1+.045,15)],
+                   "#6b543c", ' opacity=".20"');
+        /* the two front feet: straight tapered members with
+           a small pad foot, in the shelf's own material —
+           white paint for feelings, wood for nature */
+        [v0 - .01, v1 + .01].forEach(function(v){
+          h += polyP([P(uf + .045,v-.032,24),P(uf + .045,v+.032,24),
+                      P(uf + .045,v+.024,6),P(uf + .045,v-.024,6)], frame);
+          h += polyP([P(uf + .05,v-.04,6),P(uf + .05,v+.04,6),
+                      P(uf + .05,v+.04,0),P(uf + .05,v-.04,0)], edge);
         });
-        var c1 = P(uf, v0 - .04, capH), c2 = P(uf, v1 + .04, capH);
-        var cm = P(uf, (v0 + v1) / 2, capH + 22);
-        h += aD("M" + f1(c1[0]) + " " + f1(c1[1]) + " Q" + f1(cm[0]) + " " +
-                f1(cm[1]) + " " + f1(c2[0]) + " " + f1(c2[1]) + "Z", cap);
+        /* the near foot's side face, same straight member
+           and pad seen from the end of the shelf */
+        h += polyP([P(uf - .01,v1+.05,24),P(uf + .045,v1+.05,24),
+                    P(uf + .04,v1+.05,6),P(uf,v1+.05,6)], side);
+        h += polyP([P(uf - .02,v1+.055,6),P(uf + .05,v1+.055,6),
+                    P(uf + .05,v1+.055,0),P(uf - .02,v1+.055,0)], edge);
       } else if (style === "low"){
         /* a wide slab overhanging the front, reading as the
            top of a low board */
@@ -3057,17 +3258,43 @@
                     P(uf + .03,v1+.06,capH),P(uf + .03,v0-.06,capH)], edge);
       }
     }
-    if (shape === "nature"){
-      [1.5, 1.67, 1.84].forEach(function(v, i){
-        var p = P(.19, v, capH + 4);
-        h += aE(f1(p[0]), f1(p[1]), 24, 10, pattern, -30 + i * 26);
+    /* cap decoration only where there is a cap slab to rest
+       on; a pipe frame's top is open rails, nothing floats */
+    if (shape === "nature" && style !== "pipe"){
+      /* three small potted plants standing on the cap slab —
+         a terracotta pot with a rim and soil, stems, and
+         pointed leaves, so they read as plants at a glance
+         (flat green ovals lying on the cap did not) */
+      [1.50, 1.67, 1.84].forEach(function(v, i){
+        var p = P(.19, v, capH), x = p[0], y = p[1];
+        var tall = [34, 42, 36][i];
+        var pot = ["#c98a6b", "#b97a5e", "#cf9678"][i];
+        var rim = ["#b97a5e", "#a96c52", "#bf8567"][i];
+        /* stems and leaves first, pot over their bases */
+        [-52, -26, 0, 26, 52].forEach(function(ang, j){
+          var rad = ang * Math.PI / 180;
+          var len = tall - Math.abs(ang) * .22;
+          var cx = x + Math.sin(rad) * len * .62;
+          var cy = y - 18 - Math.cos(rad) * len * .62;
+          h += aL("M" + f1(x) + " " + f1(y - 17) +
+                  " L" + f1(cx) + " " + f1(cy), "#6f9e7c", 3);
+          h += leafShape(cx, cy, len * .78, 6.5, ang,
+                         j % 2 ? "#93bd97" : pattern);
+        });
+        if (i === 1) h += aC(f1(x), f1(y - 18 - tall), 5, "#f2d492");
+        h += aD("M" + f1(x - 13) + " " + f1(y - 15) +
+                " L" + f1(x + 13) + " " + f1(y - 15) +
+                " L" + f1(x + 9) + " " + f1(y) +
+                " L" + f1(x - 9) + " " + f1(y) + "Z", pot);
+        h += aR(f1(x - 15), f1(y - 20), 30, 6, 3, rim);
+        h += aE(f1(x), f1(y - 20), 12, 3.4, "#8a6f4d");
       });
-    } else if (shape === "feelings"){
-      for (var cv = v0; cv <= v1 + .001; cv += .06){
-        var cp = P(uf, cv, capH - 2);
-        h += aC(f1(cp[0]), f1(cp[1]), 8, edge);
-      }
-    } else if (shape === "other"){
+    } else if (shape === "feelings" && !catlegBase && style !== "pipe"){
+      /* a straight fabric band across the cap front */
+      h += polyP([P(uf,v0,capH-8),P(uf,v1,capH-8),
+                  P(uf,v1,capH),P(uf,v0,capH)], edge,
+                 ' opacity=".55"');
+    } else if (shape === "other" && style !== "pipe"){
       var tp1 = P(.19, v0, capH + 1), tp2 = P(.19, v1, capH + 1);
       h += line(f1(tp1[0]), f1(tp1[1]), f1(tp2[0]), f1(tp2[1]),
                 "#fdf8ec", 11, ' opacity=".65"');
@@ -3079,10 +3306,11 @@
      and a chair tucked in front. The dominant kind changes
      the desk's material and the chair's back — dining, metal,
      soft, workbench stool or cardboard — and its taste
-     variant rebuilds it antique (cabriole legs, arched apron,
-     oval chair back), rugged (thick slab, chunky legs and
-     stretchers) or simple (thin straight legs, flat drawer),
-     while the top stays at its height and place */
+     variant rebuilds it antique (straight tapered legs, a
+     straight apron, a ladder chair back), rugged (thick
+     slab, chunky legs and stretchers) or simple (thin
+     straight legs, flat drawer), while the top stays flat
+     at its height and place in every variant */
   function deskUnit(tint){
     var fam = furnitureFamily(), spec = famSpec(fam);
     var shape = fam.shape ? fam.kind : null;
@@ -3101,15 +3329,10 @@
       : shape === "movement" ? 6 : shape === "nature" || shape === "making" ? 11 : 9;
     function leg(u,v,top){
       var a = P(u,v,top), b = P(u,v,0);
-      if (style === "antique"){
-        /* a cabriole leg bowing out to a small foot */
-        var bow = P(u + .035, v + .035, 26);
-        return aL("M" + f1(a[0]) + " " + f1(a[1]) + " Q" + f1(bow[0]) +
-                  " " + f1(bow[1]) + " " + f1(b[0]) + " " + f1(b[1]),
-                  legC, 11) + aC(f1(b[0]), f1(b[1] - 2), 6.5, legC);
-      }
+      /* straight legs in every variant, antique included */
       return line(f1(a[0]),f1(a[1]),f1(b[0]),f1(b[1]),
-                  shape === "movement" ? accent : legC, legW);
+                  shape === "movement" ? accent : legC,
+                  style === "antique" ? 11 : legW);
     }
     h += leg(1.42,.10,54) + leg(1.86,.10,54) + leg(1.42,.38,54) + leg(1.86,.38,54);
     if (style === "rugged"){
@@ -3184,14 +3407,12 @@
     h += polyP([P(1.36,.44,edgeLow),P(1.92,.44,edgeLow),P(1.92,.44,62),P(1.36,.44,62)], edgeFront);
     h += polyP([P(1.36,.04,62),P(1.92,.04,62),P(1.92,.44,62),P(1.36,.44,62)], topC);
     if (shape === "food"){
-      /* a checked cloth over the front of the top */
-      for (var i = 0; i < 7; i++) for (var j = 0; j < 2; j++){
-        if ((i + j) % 2) continue;
-        var u0 = 1.36 + i * .08, u1 = u0 + .08;
-        var v0 = .28 + j * .08, v1 = v0 + .08;
-        h += polyP([P(u0,v0,63),P(u1,v0,63),P(u1,v1,63),P(u0,v1,63)],
-                   accent, ' opacity=".5"');
-      }
+      /* one flat cloth over the front of the top, a single
+         plain colour surface with a paler inset */
+      h += polyP([P(1.36,.28,63),P(1.92,.28,63),P(1.92,.44,63),P(1.36,.44,63)],
+                 accent, ' opacity=".45"');
+      h += polyP([P(1.42,.31,63),P(1.86,.31,63),P(1.86,.41,63),P(1.42,.41,63)],
+                 soft, ' opacity=".55"');
     } else if (shape === "movement"){
       h += polyP([P(1.36,.04,63),P(1.92,.04,63),P(1.92,.44,63),P(1.36,.44,63)],
                  accent, ' opacity=".28"');
@@ -3206,57 +3427,29 @@
       var rp1 = P(1.38,.045,92), rp2 = P(1.90,.045,92);
       h += line(f1(rp1[0]), f1(rp1[1]), f1(rp2[0]), f1(rp2[1]), legC, 7);
     } else if (shape === "feelings"){
-      for (var fu = 1.40; fu <= 1.92; fu += .065){
-        var fp = P(fu, .44, 56);
-        h += aC(f1(fp[0]), f1(fp[1]), 8, topC);
-      }
-    } else if (shape === "nature"){
-      /* a wavy live edge along the front of the top */
-      var d = "";
-      for (var nu = 1.36; nu <= 1.921; nu += .07){
-        var np = P(nu, .44, 59 + Math.sin(nu * 22) * 2.4);
-        d += (d ? " L" : "M") + f1(np[0]) + " " + f1(np[1]);
-      }
-      h += aL(d, legC, 7);
+      /* a straight fabric band along the front edge */
+      h += polyP([P(1.36,.44,50),P(1.92,.44,50),
+                  P(1.92,.44,56),P(1.36,.44,56)], accent,
+                 ' opacity=".55"');
     } else if (shape === "other"){
-      var tp1 = P(1.40,.08,63), tp2 = P(1.88,.40,63);
-      var tp3 = P(1.88,.08,63), tp4 = P(1.40,.40,63);
-      h += line(f1(tp1[0]), f1(tp1[1]), f1(tp2[0]), f1(tp2[1]), "#fdf8ec", 11, ' opacity=".6"') +
-           line(f1(tp3[0]), f1(tp3[1]), f1(tp4[0]), f1(tp4[1]), "#fdf8ec", 11, ' opacity=".6"');
+      /* one flat tape strip across the top */
+      h += polyP([P(1.60,.04,63),P(1.68,.04,63),
+                  P(1.68,.44,63),P(1.60,.44,63)], "#fdf8ec",
+                 ' opacity=".6"');
     }
-    if (style === "rugged"){
-      /* wood grain along the thick slab top */
-      [.14, .24, .34].forEach(function(v){
-        var a = P(1.40, v, 63), b = P(1.88, v, 63);
-        h += line(f1(a[0]), f1(a[1]), f1(b[0]), f1(b[1]), legC, 3,
-                  ' opacity=".55"');
-      });
-    } else if (style === "antique"){
-      /* an arched apron under the front edge and a moulding
-         line around the top */
-      var ap1 = P(1.38,.45,52), ap2 = P(1.90,.45,52);
-      var apm = P(1.64,.45,40);
-      h += aD("M" + f1(ap1[0]) + " " + f1(ap1[1]) + " Q" + f1(apm[0]) +
-              " " + f1(apm[1]) + " " + f1(ap2[0]) + " " + f1(ap2[1]) +
-              " L" + f1(ap2[0]) + " " + f1(ap2[1] - 7) + " Q" + f1(apm[0]) +
-              " " + f1(apm[1] - 7) + " " + f1(ap1[0]) + " " +
-              f1(ap1[1] - 7) + "Z", legC);
-      var m1 = P(1.40,.08,63), m2 = P(1.88,.08,63);
-      var m3 = P(1.40,.40,63), m4 = P(1.88,.40,63);
-      h += line(f1(m1[0]), f1(m1[1]), f1(m2[0]), f1(m2[1]), legC, 3) +
-           line(f1(m3[0]), f1(m3[1]), f1(m4[0]), f1(m4[1]), legC, 3);
+    /* nature keeps the plain flat top: no wavy live edge */
+    if (style === "antique"){
+      /* a straight apron band under the front edge; the top
+         itself stays one flat colour surface, rugged too */
+      h += polyP([P(1.38,.45,45),P(1.90,.45,45),
+                  P(1.90,.45,52),P(1.38,.45,52)], legC);
     }
     function chairLeg(u,v){
       var a = P(u,v,28), b = P(u,v,0);
-      if (style === "antique"){
-        var bow = P(u + .03, v + .03, 14);
-        return aL("M" + f1(a[0]) + " " + f1(a[1]) + " Q" + f1(bow[0]) +
-                  " " + f1(bow[1]) + " " + f1(b[0]) + " " + f1(b[1]),
-                  legC, 8);
-      }
       return line(f1(a[0]),f1(a[1]),f1(b[0]),f1(b[1]),
                   shape === "movement" ? accent : legC,
-                  style === "rugged" ? 12 : style === "simple" ? 5 : 7);
+                  style === "rugged" ? 12 : style === "simple" ? 5
+                    : style === "antique" ? 8 : 7);
     }
     h += chairLeg(1.57,.57) + chairLeg(1.76,.57) + chairLeg(1.57,.73) + chairLeg(1.76,.73);
     if (shape === "movement"){
@@ -3281,54 +3474,67 @@
     h += polyP([P(1.54,.76,24),P(1.79,.76,24),P(1.79,.76,32),P(1.54,.76,32)], seatFront);
     h += polyP([P(1.54,.54,32),P(1.79,.54,32),P(1.79,.76,32),P(1.54,.76,32)],
                shape ? seatTop : "#f0d9ae");
-    if (!shape){
-      var g1 = P(1.56,.62,33), g2 = P(1.77,.62,33), g3 = P(1.56,.70,33), g4 = P(1.77,.70,33);
-      h += line(f1(g1[0]),f1(g1[1]),f1(g2[0]),f1(g2[1]),"#dec79c",2.4,' opacity=".8"') +
-           line(f1(g3[0]),f1(g3[1]),f1(g4[0]),f1(g4[1]),"#dec79c",2.4,' opacity=".8"');
-    }
-    /* the chair back: leaf, round, folding, cushion,
-       cardboard panel, or the default wooden rails */
-    var backC = P(1.665,.76,62);
-    if (style === "antique"){
-      /* an oval splat back */
-      h += aE(f1(backC[0]), f1(backC[1] - 4), 33, 29, legC, 24) +
-           aE(f1(backC[0]), f1(backC[1] - 4), 26, 22, soft, 24) +
-           aE(f1(backC[0]), f1(backC[1] - 4), 8, 15, legC, 24);
-    } else if (style === "simple" && !shape){
-      [1.56,1.77].forEach(function(u){
-        var a = P(u,.76,78), b = P(u,.76,24);
-        h += line(f1(a[0]),f1(a[1]),f1(b[0]),f1(b[1]),legC,5);
-      });
-      h += polyP([P(1.54,.76,70),P(1.79,.76,70),P(1.79,.76,78),P(1.54,.76,78)], drawerFront);
-    } else if (shape === "nature"){
-      h += aE(f1(backC[0]), f1(backC[1]), 36, 27, accent, 24) +
-           aE(f1(backC[0]), f1(backC[1]), 25, 18, soft, 24);
-    } else if (shape === "food"){
-      h += aC(f1(backC[0]), f1(backC[1]), 31, legC) +
-           aC(f1(backC[0]), f1(backC[1]), 22, soft);
-    } else if (shape === "feelings"){
-      h += aE(f1(backC[0]), f1(backC[1]), 38, 29, accent, 24) +
-           aE(f1(backC[0]), f1(backC[1]), 27, 20, soft, 24) +
-           aC(f1(backC[0]), f1(backC[1]), 4, accent);
-    } else if (shape === "other"){
-      h += polyP([P(1.54,.76,44),P(1.79,.76,44),P(1.79,.76,80),P(1.54,.76,80)], seatFront);
-      var op1 = P(1.56,.76,78), op2 = P(1.77,.76,46);
-      h += line(f1(op1[0]), f1(op1[1]), f1(op2[0]), f1(op2[1]),
-                "#fdf8ec", 10, ' opacity=".6"');
-    } else {
-      [1.56,1.77].forEach(function(u){
-        var a = P(u,.76,80), b = P(u,.76,24);
-        h += line(f1(a[0]),f1(a[1]),f1(b[0]),f1(b[1]),
+    /* the chair back: a plain board, slats, a lattice or a
+       flat cushion panel in every family and taste — never
+       an oval or round panel, with or without a centre dot,
+       which read as an eye. Straight posts and flat colour
+       surfaces only */
+    function backPost(u){
+      var a = P(u,.76,80), b = P(u,.76,24);
+      return line(f1(a[0]),f1(a[1]),f1(b[0]),f1(b[1]),
                   shape === "movement" ? accent : legC, 7);
+    }
+    function backPanel(u0,u1,h0,h1,fill,extra){
+      return polyP([P(u0,.76,h0),P(u1,.76,h0),
+                    P(u1,.76,h1),P(u0,.76,h1)], fill, extra);
+    }
+    if (style === "antique"){
+      /* a ladder back: two straight rails, the top one with
+         a flat inset panel */
+      h += backPost(1.56) + backPost(1.77);
+      h += backPanel(1.54,1.79,68,80,drawerFront);
+      h += backPanel(1.585,1.745,71,77,soft);
+      h += backPanel(1.54,1.79,50,58,seatFront);
+    } else if (style === "simple" && !shape){
+      h += backPost(1.56) + backPost(1.77);
+      h += backPanel(1.54,1.79,70,78,drawerFront);
+    } else if (shape === "nature"){
+      /* a slatted wooden back: top and mid rails with three
+         straight vertical slats between them */
+      h += backPost(1.56) + backPost(1.77);
+      h += backPanel(1.54,1.79,70,80,legC);
+      h += backPanel(1.54,1.79,44,50,legC);
+      [1.595,1.645,1.695].forEach(function(u){
+        h += backPanel(u,u+.028,50,70,accent);
       });
+    } else if (shape === "food"){
+      /* one flat cushion panel with a paler inset */
+      h += backPost(1.56) + backPost(1.77);
+      h += backPanel(1.545,1.785,46,79,accent);
+      h += backPanel(1.575,1.755,52,73,soft);
+    } else if (shape === "feelings"){
+      /* two stacked flat cushion panels with a plain gap */
+      h += backPost(1.56) + backPost(1.77);
+      h += backPanel(1.545,1.785,64,79,accent);
+      h += backPanel(1.575,1.755,67,76,soft);
+      h += backPanel(1.545,1.785,46,61,accent);
+      h += backPanel(1.575,1.755,49,58,soft);
+    } else if (shape === "other"){
+      /* a flat cardboard panel with one tape strip */
+      h += backPanel(1.54,1.79,44,80,seatFront);
+      h += backPanel(1.645,1.685,44,80,"#fdf8ec",' opacity=".6"');
+    } else {
+      h += backPost(1.56) + backPost(1.77);
       if (shape === "movement"){
+        /* a folding-chair lattice */
         var x1 = P(1.56,.76,78), x2 = P(1.77,.76,46);
         var x3 = P(1.77,.76,78), x4 = P(1.56,.76,46);
         h += line(f1(x1[0]), f1(x1[1]), f1(x2[0]), f1(x2[1]), accent, 5) +
              line(f1(x3[0]), f1(x3[1]), f1(x4[0]), f1(x4[1]), accent, 5);
+        h += backPanel(1.54,1.79,74,80,accent);
       } else {
-        h += polyP([P(1.54,.76,68),P(1.79,.76,68),P(1.79,.76,80),P(1.54,.76,80)], drawerFront);
-        h += polyP([P(1.54,.76,48),P(1.79,.76,48),P(1.79,.76,57),P(1.54,.76,57)], seatFront);
+        h += backPanel(1.54,1.79,68,80,drawerFront);
+        h += backPanel(1.54,1.79,48,57,seatFront);
       }
     }
     return h;
@@ -3477,10 +3683,12 @@
      one isometric frame: length along u (.72-1.48), depth
      along v (1.04-1.42), then shifted toward the viewer and
      scaled up. The dominant kind colours it in its family and
-     its taste variant rebuilds the silhouette — European with
-     rolled arms and button tufting, modern straight and low,
-     fluffy tall and soft, or a wooden bench — inside the same
-     footprint, with the seat top always at h50 */
+     its taste variant rebuilds the silhouette — European
+     high and wide-armed, modern straight and low, fluffy
+     tall, or a wooden bench — inside the same footprint,
+     with the seat top always at h50. The back and arms keep
+     a plain straight box silhouette in every variant: flat
+     cushion panels, no rolls, scallops, scrolls or buttons */
   function sofa(tint){
     var fam = furnitureFamily(), spec = famSpec(fam);
     var shape = fam.shape ? fam.kind : null;
@@ -3500,9 +3708,6 @@
       return polyP([P(u1,v0,h1),P(u1,v1,h1),P(u1,v1,h0),P(u1,v0,h0)], side) +
              polyP([P(u0,v1,h1),P(u1,v1,h1),P(u1,v1,h0),P(u0,v1,h0)], front) +
              polyP([P(u0,v0,h1),P(u1,v0,h1),P(u1,v1,h1),P(u0,v1,h1)], top);
-    }
-    function seam(a,b){
-      return line(f1(a[0]),f1(a[1]),f1(b[0]),f1(b[1]),SEAM,3,' opacity=".55"');
     }
     var h = '<g transform="translate(0 139.6) translate(424 600) scale(1.24) translate(-424 -600)">';
     /* legs: a metal sled for modern, turned legs for
@@ -3575,79 +3780,32 @@
     h += box(armL,armR,backV,1.42,36,50,CTOP,CFRONT,CSIDE);     /* seat slab, flush everywhere */
     if (!benchBack)
       h += box(armR,1.48,backV,1.42,36,armH,TOP,FRONT,SIDE);
-    /* the taste variant's finishing details, with the
-       family's motifs kept where they do not fight it */
-    if (style === "european" || style === "fluffy" ||
-        (!style && (shape === "nature" || shape === "feelings"))){
-      /* rounded rolls along the back and arm tops, and round
-         seat cushions */
-      var rollW = style === "fluffy" || shape === "feelings" ? 30 : 25;
-      var b1 = P(.74,backV,backH), b2 = P(1.46,backV,backH);
-      h += line(f1(b1[0]), f1(b1[1]), f1(b2[0]), f1(b2[1]), BTOP, rollW);
-      [[.72 + armW/2], [1.48 - armW/2]].forEach(function(r){
-        var a1 = P(r[0],backV + .02,armH), a2 = P(r[0],1.40,armH);
-        h += line(f1(a1[0]), f1(a1[1]), f1(a2[0]), f1(a2[1]), TOP, rollW - 4);
+    /* flat cushion panels in every non-bench variant: two
+       back cushions and two seat cushions, straight edges
+       with a plain gap between them, colour surfaces only.
+       No rolls along the back or arm tops, no scalloped
+       crest, no arm scrolls, no button tufting, no round
+       seat ellipses — those bulges broke the silhouette */
+    if (!benchBack){
+      [[armL + .03, 1.085], [1.115, armR - .03]].forEach(function(r){
+        h += polyP([P(r[0],backV,53),P(r[1],backV,53),
+                    P(r[1],backV,backH-5),P(r[0],backV,backH-5)], TOP);
+        h += polyP([P(r[0],backV+.03,51),P(r[1],backV+.03,51),
+                    P(r[1],1.39,51),P(r[0],1.39,51)], TOP);
       });
-      if (style === "fluffy" || (!style && shape === "feelings")){
-        for (var i = 0; i <= 8; i++){
-          var p = P(.76 + i * .085, backV, backH + 4);
-          h += aC(f1(p[0]), f1(p[1]), 15, BTOP);
-        }
-        [.84, .98, 1.12, 1.26, 1.38].forEach(function(u){
-          var f1p = P(u,1.42,34), f2p = P(u,1.42,13);
-          h += line(f1(f1p[0]), f1(f1p[1]), f1(f2p[0]), f1(f2p[1]),
-                    SEAM, 4, ' opacity=".35"');
-        });
-      }
-      if (style === "european"){
-        /* button tufting in a diamond grid on the back, and
-           scrolls on the arm fronts */
-        [.92, 1.04, 1.16, 1.28].forEach(function(u, i){
-          [62, 74].forEach(function(hh, j){
-            if (hh > backH - 10) return;
-            var p = P(u + (j % 2) * .05, backV, hh);
-            h += aC(f1(p[0]), f1(p[1]), 4.5, SEAM);
-          });
-        });
-        [[.72 + armW/2], [1.48 - armW/2]].forEach(function(r){
-          var c = P(r[0], 1.42, armH - 8);
-          h += aC(f1(c[0]), f1(c[1]), 13, TOP) +
-               aC(f1(c[0]), f1(c[1]), 7, FRONT) +
-               aC(f1(c[0]), f1(c[1]), 3.5, SEAM);
-        });
-      }
-      var seatRu = (armR - armL) / 4 - .015;
-      h += isoEllipse((armL + 1.10) / 2, (backV + 1.42) / 2, seatRu,
-                      (1.42 - backV) / 2 - .015, 51, CTOP) +
-           isoEllipse((1.10 + armR) / 2, (backV + 1.42) / 2, seatRu,
-                      (1.42 - backV) / 2 - .015, 51, CTOP);
     }
-    if (style === "modern"){
-      /* one straight seam across the low back, nothing soft */
-      var mp1 = P(armL + .02,backV,backH - 10), mp2 = P(armR - .02,backV,backH - 10);
-      h += line(f1(mp1[0]), f1(mp1[1]), f1(mp2[0]), f1(mp2[1]),
-                SEAM, 3.5, ' opacity=".6"');
-    }
-    if (shape === "food" && style !== "european" && style !== "fluffy"){
-      /* a checked seat cushion */
-      for (var ci = 0; ci < 5; ci++) for (var cj = 0; cj < 3; cj++){
-        if ((ci + cj) % 2) continue;
-        var u0 = armL + ci * (armR - armL) / 5, u1 = armL + (ci + 1) * (armR - armL) / 5;
-        var v0 = backV + cj * (1.42 - backV) / 3, v1 = backV + (cj + 1) * (1.42 - backV) / 3;
-        h += polyP([P(u0,v0,51),P(u1,v0,51),P(u1,v1,51),P(u0,v1,51)],
-                   "#ffffff", ' opacity=".5"');
-      }
-    } else if (shape === "movement" && !benchBack){
-      /* sporty stripes across the back and seat */
+    if (shape === "movement" && !benchBack){
+      /* sporty bands across the back and seat, flat strips
+         of colour rather than drawn lines */
       [58, 65].forEach(function(hh){
-        if (hh > backH - 6) return;
-        var p1 = P(armL + .02,backV,hh), p2 = P(armR - .02,backV,hh);
-        h += line(f1(p1[0]), f1(p1[1]), f1(p2[0]), f1(p2[1]),
-                  accent, 5, ' opacity=".75"');
+        if (hh > backH - 10) return;
+        h += polyP([P(armL+.02,backV,hh),P(armR-.02,backV,hh),
+                    P(armR-.02,backV,hh+4),P(armL+.02,backV,hh+4)],
+                   accent, ' opacity=".75"');
       });
-      var q1 = P(armL,1.30,51), q2 = P(armR,1.30,51);
-      h += line(f1(q1[0]), f1(q1[1]), f1(q2[0]), f1(q2[1]),
-                accent, 5, ' opacity=".6"');
+      h += polyP([P(armL,1.28,51),P(armR,1.28,51),
+                  P(armR,1.32,51),P(armL,1.32,51)],
+                 accent, ' opacity=".6"');
     } else if (shape === "making"){
       /* storage drawers in the base front, a tool pocket on
          the side */
@@ -3660,14 +3818,14 @@
       h += polyP([P(1.48,1.22,34),P(1.48,1.38,34),
                   P(1.48,1.38,16),P(1.48,1.22,16)], pattern);
       [1.26, 1.31, 1.36].forEach(function(v){
-        var p1 = P(1.48,v,40), p2 = P(1.48,v,30);
-        h += line(f1(p1[0]), f1(p1[1]), f1(p2[0]), f1(p2[1]), accent, 4);
+        h += polyP([P(1.48,v,30),P(1.48,v+.018,30),
+                    P(1.48,v+.018,40),P(1.48,v,40)], accent);
       });
     } else if (shape === "other"){
       /* packing tape down the front and a shipping label */
-      var t1 = P(1.10,1.42,50), t2 = P(1.10,1.42,10);
-      h += line(f1(t1[0]), f1(t1[1]), f1(t2[0]), f1(t2[1]),
-                "#fdf8ec", 13, ' opacity=".7"');
+      h += polyP([P(1.085,1.42,10),P(1.115,1.42,10),
+                  P(1.115,1.42,50),P(1.085,1.42,50)],
+                 "#fdf8ec", ' opacity=".7"');
       h += polyP([P(1.22,1.42,29),P(1.37,1.42,29),
                   P(1.37,1.42,15),P(1.22,1.42,15)], "#fdf8ec", ' opacity=".9"');
     } else if (shape === "nature" && style !== "european" && style !== "fluffy"){
@@ -3676,13 +3834,8 @@
         h += aE(f1(p[0]), f1(p[1]), 15, 7, pattern, -30 + i * 20);
       });
     }
-    /* centre seams: back cushion, seat top, seat front */
-    if (!benchBack && style !== "modern"){
-      h += seam(P(1.10,backV,backH),P(1.10,backV,52));
-      h += seam(P(1.10,1.04,backH),P(1.10,backV,backH));
-    }
-    h += seam(P(1.10,backV,50),P(1.10,1.42,50));
-    h += seam(P(1.10,1.42,50),P(1.10,1.42,37));
+    /* no centre seam lines: the gap between the flat
+       cushion panels is the division, in colour alone */
     return h + '</g>';
   }
 
@@ -3690,8 +3843,11 @@
      shifted toward the viewer with the sofa and scaled up to
      match. Its top takes earned items, so the top stays at
      h26 inside the same footprint whatever its taste variant
-     — wooden planks, a glass sheet on metal legs, a tiled
-     top, or a round top on a pedestal */
+     — plain wood, a glass sheet on metal legs, a tray top
+     with a flat inset, or a round top on a pedestal. The
+     top surface is one flat colour plane in every variant:
+     no plank lines, no tile grid, no checker, no graph
+     paper, nothing jagged drawn across it */
   function lowTable(){
     var fam = furnitureFamily(), spec = famSpec(fam);
     var shape = fam.shape ? fam.kind : null;
@@ -3714,14 +3870,7 @@
       h += isoEllipse(1.10, 1.66, .24, .14, 18, edgeSide);
       h += isoEllipse(1.10, 1.66, .24, .14, 26, topC);
       h += isoEllipse(1.10, 1.66, .185, .105, 27, soft, ' opacity=".65"');
-      if (shape === "food"){
-        for (var ci = 0; ci < 4; ci++) for (var cj = 0; cj < 2; cj++){
-          if ((ci + cj) % 2) continue;
-          var u0 = .98 + ci * .06, v0 = 1.60 + cj * .06;
-          h += polyP([P(u0,v0,28),P(u0+.06,v0,28),P(u0+.06,v0+.06,28),P(u0,v0+.06,28)],
-                     accent, ' opacity=".55"');
-        }
-      } else if (shape === "nature" || shape === "feelings"){
+      if (shape === "nature" || shape === "feelings"){
         [[1.0, 1.62], [1.12, 1.70], [1.20, 1.60]].forEach(function(q, i){
           var p = P(q[0], q[1], 28);
           h += shape === "nature"
@@ -3748,12 +3897,10 @@
          highlight running across it; the legs show through */
       h += polyP([P(.86,1.52,26),P(1.34,1.52,26),P(1.34,1.80,26),P(.86,1.80,26)],
                  "#dff2f7", ' opacity=".48"');
-      var g1 = P(.92,1.78,27), g2 = P(1.18,1.54,27);
-      var g3 = P(1.02,1.79,27), g4 = P(1.28,1.55,27);
-      h += line(f1(g1[0]), f1(g1[1]), f1(g2[0]), f1(g2[1]),
-                "#ffffff", 9, ' opacity=".55"') +
-           line(f1(g3[0]), f1(g3[1]), f1(g4[0]), f1(g4[1]),
-                "#ffffff", 5, ' opacity=".45"');
+      /* one flat translucent light patch lying on the glass */
+      h += polyP([P(.94,1.80,27),P(1.07,1.80,27),
+                  P(1.31,1.52,27),P(1.18,1.52,27)],
+                 "#ffffff", ' opacity=".35"');
       var f1p = P(.86,1.80,26), f2p = P(1.34,1.80,26);
       var f3p = P(1.34,1.52,26);
       h += line(f1(f1p[0]), f1(f1p[1]), f1(f2p[0]), f1(f2p[1]), accent, 6) +
@@ -3764,41 +3911,27 @@
     h += polyP([P(.86,1.80,18),P(1.34,1.80,18),P(1.34,1.80,26),P(.86,1.80,26)], edgeFront);
     h += polyP([P(.86,1.52,26),P(1.34,1.52,26),P(1.34,1.80,26),P(.86,1.80,26)], topC);
     if (style === "tile"){
-      /* a tiled top: glazed squares with grout between them,
-         in the family's colours */
-      var tileCols = [soft, accent, pattern, "#f2d492"];
-      for (var ti = 0; ti < 6; ti++) for (var tj = 0; tj < 4; tj++){
-        var tu0 = .875 + ti * .075, tv0 = 1.535 + tj * .0625;
-        h += polyP([P(tu0,tv0,27),P(tu0+.066,tv0,27),
-                    P(tu0+.066,tv0+.054,27),P(tu0,tv0+.054,27)],
-                   tileCols[(ti + tj * 2) % 4], ' opacity=".9"');
-      }
-    } else {
-      /* wooden planks along the top */
-      [1.59, 1.66, 1.73].forEach(function(v){
-        var a = P(.87, v, 27), b = P(1.33, v, 27);
-        h += line(f1(a[0]), f1(a[1]), f1(b[0]), f1(b[1]), legC, 3,
-                  ' opacity=".6"');
-      });
-      if (shape === "making"){
-        /* a graph-paper work mat on the top */
-        h += polyP([P(.92,1.56,28),P(1.28,1.56,28),P(1.28,1.76,28),P(.92,1.76,28)], soft);
-        for (var gu = .98; gu < 1.28; gu += .06){
-          var p1 = P(gu,1.56,28), p2 = P(gu,1.76,28);
-          h += line(f1(p1[0]), f1(p1[1]), f1(p2[0]), f1(p2[1]),
-                    pattern, 2, ' opacity=".6"');
-        }
-        for (var gv = 1.62; gv < 1.76; gv += .06){
-          var q1 = P(.92,gv,28), q2 = P(1.28,gv,28);
-          h += line(f1(q1[0]), f1(q1[1]), f1(q2[0]), f1(q2[1]),
-                    pattern, 2, ' opacity=".6"');
-        }
-      } else if (shape === "other"){
-        var tp1 = P(1.04,1.52,27), tp2 = P(1.16,1.52,27);
-        h += polyP([tp1,tp2,P(1.16,1.80,27),P(1.04,1.80,27)],
-                   "#fdf8ec", ' opacity=".6"');
-      }
+      /* a tray top: one flat inset panel in the family's
+         colours, no tile grid and no grout lines */
+      h += polyP([P(.90,1.56,27),P(1.30,1.56,27),
+                  P(1.30,1.76,27),P(.90,1.76,27)],
+                 accent, ' opacity=".55"');
+      h += polyP([P(.94,1.60,27),P(1.26,1.60,27),
+                  P(1.26,1.72,27),P(.94,1.72,27)],
+                 soft, ' opacity=".9"');
+    } else if (shape === "making"){
+      /* one plain flat work mat on the top, no graph grid */
+      h += polyP([P(.92,1.56,27),P(1.28,1.56,27),
+                  P(1.28,1.76,27),P(.92,1.76,27)], soft);
+      h += polyP([P(.96,1.60,27),P(1.24,1.60,27),
+                  P(1.24,1.72,27),P(.96,1.72,27)],
+                 pattern, ' opacity=".35"');
+    } else if (shape === "other"){
+      h += polyP([P(1.04,1.52,27),P(1.16,1.52,27),
+                  P(1.16,1.80,27),P(1.04,1.80,27)],
+                 "#fdf8ec", ' opacity=".6"');
     }
+    /* plain wood keeps the single flat top surface */
     return h + '</g>';
   }
 
@@ -4069,6 +4202,280 @@
                         [1.20, 1.79, 26], [.94, 1.78, 26]], .19)
       : patch(tablePt, [[.94, 1.61, 26], [1.34, 1.73, 26],
                         [1.34, 1.80, 26], [.90, 1.80, 26]], .19);
+    return h;
+  }
+
+  /* ---------- falling things: the air follows the main kind ----------
+     One quiet layer in the air, decided by the main kind of
+     the posts — nature sheds petals with a leaf among
+     them now and then, food glows with soft out-of-focus
+     orbs of warm light drifting slowly up, movement glides
+     paper planes diagonally across the room, feelings let
+     plain sparkles of yellowish light down, making sparkles
+     with star grains, and other — the unclassified rest —
+     floats soap bubbles, free rather than dusty. The mood
+     also changes what falls, not only how much: a happy
+     stretch (mood at least .3) fills the air with bright
+     yellow sparkles, a very happy one (at least .55) turns
+     them into pale translucent hearts, and an ordinary or
+     sad one (at most -.3) leaves only a few of them,
+     dimmer and greyer the sadder it runs. Nature
+     sheds mostly petals when happy and leaves only when
+     sad, the food orbs brighten or dim to a blue-grey,
+     the making sparkles turn vivid or dull, and the
+     bubbles take rainbow rims or go grey; the paper
+     planes simply come in greater or smaller numbers,
+     slower when sad, by the amount and pace below. Words that name
+     a falling thing （花びら, 紙飛行機, ハート, シャボン玉 …)
+     lean the choice when they keep appearing: one passing mention only tips a close race,
+     a habit of writing about hearts makes it hearts.
+     The recent feeling sets the amount and the pace, the
+     same mood that lights the room (see roomMoodValence):
+     a happy stretch fills the air a little more and moves
+     a little quicker, a sad stretch thins it out and slows
+     it right down. Positions come from a fixed pool hashed
+     from the earliest memos, so the same person's air keeps
+     its places and a happier week only adds a few more of
+     the same pool instead of reshuffling. Everything is
+     plain SVG shapes at a resting place, with the drift in
+     page CSS only (see .fall-particle), so the copied PNG
+     keeps them as a still frame and prefers-reduced-motion
+     simply leaves them hanging still. Nothing is stored:
+     the memo JSON and the dragged positions are untouched. */
+  var FALL_HINTS = {
+    nature:["花びら","はなびら","桜吹雪","落ち葉","葉っぱが舞","petal","petals","falling leaves"],
+    food:["湯気","ゆげ","蒸気","ほかほか","あつあつ","steam","steaming"],
+    movement:["紙飛行機","紙吹雪","風に舞","paper plane","paper airplane","confetti"],
+    feelings:["ハート","黄色い光","きらめく光","heart","hearts","yellow light","glowing sparkles"],
+    making:["キラキラ","きらきら","星粒","星屑","ほしくず","sparkle","sparkles","glitter","stardust"],
+    other:["シャボン玉","しゃぼん玉","泡が浮","soap bubble","bubbles"]
+  };
+  /* pace, travel and quietness per kind; the light orbs
+     and bubbles rise (negative dy), the rest come down —
+     the planes mostly across, gliding — and sparkles only
+     twinkle in place */
+  var FALL_PARAMS = {
+    nature:  { dur:12,   dy:150,  dx:46, rot:170, op:.95, many:.9 },
+    food:    { dur:13,   dy:-72,  dx:26, rot:0,   op:.95, many:.8 },
+    movement:{ dur:8.5,  dy:54,   dx:70, rot:14,  op:.98, many:.78 },
+    feelings:{ dur:14,   dy:120,  dx:58, rot:75,  op:.98, many:.8 },
+    making:  { dur:6.5,  dy:16,   dx:10, rot:38,  op:.92, many:1.1, twinkle:true },
+    other:   { dur:13,   dy:-95,  dx:34, rot:0,   op:.95, many:.9 }
+  };
+  var fallCache = null;
+  function fallKind(){
+    if (!memos.length) return "other";
+    var counts = {}, texts = memos.map(function(m){
+      var k = KINDS[m.kind] ? m.kind : "other";
+      counts[k] = (counts[k] || 0) + 1;
+      return normalizeMemoText(m.text);
+    });
+    var seed = memos.slice(0, 16).map(function(m){
+      return m.text;
+    }).join("\n");
+    var best = "other", bestScore = -1;
+    KIND_ORDER.forEach(function(k){
+      var score = (counts[k] || 0) / memos.length * 6 +
+        (hashStr(seed + "|fall|" + k) % 1000) / 1000 * .8;
+      var hints = FALL_HINTS[k], hintMemos = 0;
+      texts.forEach(function(tx){
+        for (var i = 0; i < hints.length; i++)
+          if (tx.indexOf(hints[i]) >= 0){ hintMemos++; break; }
+      });
+      score += Math.min(11, hintMemos * 2.2);
+      if (score > bestScore){ bestScore = score; best = k; }
+    });
+    return best;
+  }
+  function fallShape(kind, rand, i, mood){
+    if (kind === "nature"){
+      /* happy: petals mostly, a leaf now and then;
+         sad: leaves only, in duller greens */
+      var leaf = mood <= -.3 || (mood >= .3 ? i % 8 === 1 : i % 4 === 1);
+      if (leaf)
+        return '<path d="M0 -13 C9 -5 9 7 0 14 C-9 7 -9 -5 0 -13Z" fill="' +
+          pick(rand, mood <= -.3 ? ["#6f8f7d","#7d9a86","#5f7f6e"]
+                                 : ["#86ad94","#9dbfa6","#7da38f"]) + '"/>' +
+          '<path d="M0 -13 C4.5 -6 4.5 6 0 14 C1.2 6 1.2 -6 0 -13Z" ' +
+          'fill="#ffffff" opacity=".28"/>';
+      return '<path d="M0 -12 C8 -8 10 3 0 13 C-10 3 -8 -8 0 -12Z" fill="' +
+        pick(rand, ["#f0a8bc","#f6c3d0","#e894ac","#f9dbe2"]) + '"/>' +
+        '<path d="M0 -12 C5 -7 6 3 0 13 C2.5 4 2.5 -6 0 -12Z" ' +
+        'fill="#ffffff" opacity=".38"/>';
+    }
+    if (kind === "food"){
+      /* a pin-bokeh light: a warm white disc gone soft at
+         the edge, with the faint rim a blurred light keeps */
+      var br = 13 + rand() * 7;
+      if (mood <= -.3)
+        /* dimmed: the same blurred light, blue-grey and faint */
+        return '<circle r="' + f1(br) + '" fill="url(#bokehGradSad)"/>' +
+          '<circle r="' + f1(br * .62) + '" fill="#c3d2de" opacity=".28"/>' +
+          '<circle r="' + f1(br * .3) + '" fill="#dfe8f0" opacity=".4"/>';
+      var bright = mood >= .3;
+      return '<circle r="' + f1(br) + '" fill="url(#bokehGrad)"/>' +
+        '<circle r="' + f1(br * .62) + '" fill="#fff3d0" opacity="' +
+        (bright ? ".5" : ".38") + '"/>' +
+        '<circle r="' + f1(br * .3) + '" fill="#fffdf4" opacity="' +
+        (bright ? ".9" : ".68") + '"/>';
+    }
+    if (kind === "movement")
+      /* a paper plane, nose to the right; the far wing in
+         pale grey-blue so the white paper still reads
+         against the pale wall, and the glide below mirrors
+         it for planes that start on the right */
+      return '<path d="M20 0 L-8 2 L-14 14Z" fill="#b7cfdf"/>' +
+        '<path d="M20 0 L-18 -13 L-8 2Z" fill="#ffffff"/>' +
+        '<path d="M20 0 L-8 2 L-2 8Z" fill="#e6eff5"/>';
+    if (kind === "feelings"){
+      /* no outline on any of these: the shape is the fill,
+         and the detail inside is paler or deeper faces of
+         colour laid over it, never a drawn line */
+      if (mood >= .55)
+        /* only a very happy stretch earns these: round,
+           wider than tall, pale pink hearts instead of
+           sparkles — a soft fill and a paler patch of
+           light, no rim */
+        return '<path d="M0 11.5 C-4.5 6.5 -16.5 2.5 -16.5 -5.5 ' +
+          'C-16.5 -13 -9.5 -16.5 -4.8 -13.2 C-2.2 -11.4 0 -9.2 0 -7.6 ' +
+          'C0 -9.2 2.2 -11.4 4.8 -13.2 C9.5 -16.5 16.5 -13 16.5 -5.5 ' +
+          'C16.5 2.5 4.5 6.5 0 11.5Z" fill="#f4a9bf" fill-opacity=".5"/>' +
+          '<ellipse cx="-7" cy="-7.5" rx="4.6" ry="3" fill="#ffffff" ' +
+          'opacity=".45" transform="rotate(-24 -7 -7.5)"/>';
+      /* plain sparkles: a four-pointed star grain of
+         yellowish light over a soft round glow that
+         dissolves at the edge, with a pale core — faces
+         of colour only, no rim. A happy stretch gets
+         them bright gold and more of them; an ordinary
+         one gets them paler and a sad one dimmer and
+         duller, and fewer (see the count rule in
+         fallingParticles). Colour and size come from the
+         index, not rand, so the pool keeps its places */
+      var gc = mood >= .3
+        ? { grad:"feelSparkGrad",
+            cols:["#ffd34d","#ffce54","#ffe08a","#ffc93c"],
+            op:".95", core:"#fff8dd", coreOp:".95" }
+        : mood <= -.3
+        ? { grad:"feelSparkGradDim",
+            cols:["#b8a888","#a89f8c","#c0b498"],
+            op:".55", core:"#e8dfc8", coreOp:".55" }
+        : { grad:"feelSparkGrad",
+            cols:["#f0d98c","#eed9a0","#e8d194"],
+            op:".82", core:"#fff6d8", coreOp:".85" };
+      var col = gc.cols[i % gc.cols.length];
+      if (i % 4 === 3)
+        /* a small round grain of light among the stars */
+        return '<circle r="11" fill="url(#' + gc.grad + ')"/>' +
+          '<circle r="3.4" fill="' + col + '" fill-opacity="' +
+          gc.op + '"/>' +
+          '<circle r="1.5" fill="' + gc.core + '" fill-opacity="' +
+          gc.coreOp + '"/>';
+      var sr = [14, 11.5, 16][i % 3], sw = sr * .16;
+      return '<circle r="' + f1(sr * 1.35) + '" fill="url(#' +
+          gc.grad + ')"/>' +
+        '<path d="M0 ' + f1(-sr) + ' C' + f1(sw) + ' ' + f1(-sw) +
+          ' ' + f1(sw) + ' ' + f1(-sw) + ' ' + f1(sr) + ' 0 C' +
+          f1(sw) + ' ' + f1(sw) + ' ' + f1(sw) + ' ' + f1(sw) +
+          ' 0 ' + f1(sr) + ' C' + f1(-sw) + ' ' + f1(sw) + ' ' +
+          f1(-sw) + ' ' + f1(sw) + ' ' + f1(-sr) + ' 0 C' +
+          f1(-sw) + ' ' + f1(-sw) + ' ' + f1(-sw) + ' ' +
+          f1(-sw) + ' 0 ' + f1(-sr) + 'Z" fill="' + col +
+          '" fill-opacity="' + gc.op + '"/>' +
+        '<circle r="2.4" fill="' + gc.core + '" fill-opacity="' +
+          gc.coreOp + '"/>';
+    }
+    if (kind === "making"){
+      /* vivid when happy, dull grey-beige when sad */
+      var spark = mood >= .3 ? ["#ffd34d","#ff9ec4","#7fd4e8","#b49ae8","#ffffff"]
+                : mood <= -.3 ? ["#b8b0a0","#a8a8a4","#989aa2","#c2bcb0"]
+                : ["#f0d98c","#f6e3ae","#d8cdea","#ffffff"];
+      if (i % 4 === 3)
+        return '<circle r="3" fill="' + pick(rand, spark) + '"/>';
+      return '<path d="M0 -11 L2.8 -2.8 L11 0 L2.8 2.8 L0 11 L-2.8 2.8 ' +
+        'L-11 0 L-2.8 -2.8Z" fill="' + pick(rand, spark) + '"/>' +
+        '<circle r="1.8" fill="#ffffff"/>';
+    }
+    var r = 7 + rand() * 7;
+    /* a soap bubble as colour only: a translucent tinted
+       disc with soft highlights, no rim line */
+    var tint = "#ffffff", tintOp = ".22", hiOp = ".85";
+    if (mood >= .3){
+      /* rainbow tints when happy, by index not rand so
+         crossing into happy does not reshuffle the pool */
+      tint = ["#f2a7bb","#f6c177","#f0d98c",
+              "#9fd3a8","#8fc3e8","#b49ae8"][i % 6];
+      tintOp = ".3";
+    } else if (mood <= -.3){
+      tint = "#9aa4ae"; tintOp = ".26"; hiOp = ".5";
+    }
+    return '<circle r="' + f1(r) + '" fill="' + tint +
+      '" fill-opacity="' + tintOp + '"/>' +
+      '<ellipse cx="' + f1(-r * .34) + '" cy="' + f1(-r * .4) +
+      '" rx="' + f1(r * .3) + '" ry="' + f1(r * .18) +
+      '" fill="#ffffff" opacity="' + hiOp + '" transform="rotate(-32 ' +
+      f1(-r * .34) + ' ' + f1(-r * .4) + ')"/>' +
+      '<circle cx="' + f1(r * .38) + '" cy="' + f1(r * .42) + '" r="' +
+      f1(r * .13) + '" fill="#ffffff" opacity="' +
+      (mood <= -.3 ? ".3" : ".55") + '"/>';
+  }
+  function fallingParticles(){
+    var mood = roomMoodValence(), total = memos.length;
+    var key = total + "|" + (total ? memos[0].text : "") + "|" +
+      (total ? memos[total - 1].date + "|" + memos[total - 1].text : "") +
+      "|" + mood.toFixed(2);
+    if (fallCache && fallCache.key === key) return fallCache.html;
+    var kind = fallKind(), p = FALL_PARAMS[kind];
+    /* happy: more of them, a little quicker; sad: fewer,
+       and much slower — the air itself goes quiet */
+    var base = (7 + Math.min(9, total / 14)) * p.many;
+    var amount = mood >= 0 ? 1 + .75 * mood : 1 + .62 * mood;
+    var count = Math.max(3, Math.min(26, Math.round(base * amount)));
+    /* the feelings sparkles are only a few on an ordinary
+       or sad stretch; a happy stretch fills the air with
+       bright yellow ones and the pale hearts of a very
+       happy stretch keep the usual amount rule */
+    if (kind === "feelings" && mood < .3)
+      count = Math.max(3, Math.round(count * .55));
+    var pace = mood < 0 ? 1 + .95 * (-mood) : 1 - .28 * mood;
+    var seed = total ? memos.slice(0, 16).map(function(m){
+      return m.text;
+    }).join("\n") : "innerroom";
+    var rand = rng(hashStr(seed + "|falling|" + kind));
+    var rising = p.dy < 0, h = "";
+    for (var i = 0; i < 30; i++){
+      var x = 85 + rand() * 720;
+      var y = rising ? 190 + rand() * 540 : 15 + rand() * 660;
+      var scale = kind === "food" ? .65 + rand() * 1.25
+                : kind === "movement" ? 1.18 + rand() * .45
+                : kind === "nature" || kind === "feelings"
+                  ? 1.02 + rand() * .45
+                : .78 + rand() * .5;
+      /* a plane starts near level, nose tipped a little
+         down its glide; everything else tumbles freely */
+      var rot0 = kind === "movement" ? 10 + (rand() - .5) * 16
+                                     : (rand() - .5) * 70;
+      var flip = kind === "movement" && x > 470 ? -1 : 1;
+      var shape = fallShape(kind, rand, i, mood);
+      var dur = p.dur * (.8 + rand() * .45) * pace;
+      var delay = -rand() * dur;
+      var dx = kind === "movement" ? flip * (105 + rand() * 65)
+                                   : (rand() - .5) * 2 * p.dx;
+      var dy = kind === "movement" ? 36 + rand() * 36
+                                   : p.dy * (.75 + rand() * .5);
+      var rot = (rand() - .5) * 2 * p.rot;
+      var op = p.op * (.74 + rand() * .26);
+      if (i >= count) continue;
+      h += '<g transform="translate(' + f1(x) + ' ' + f1(y) + ') rotate(' +
+        f1(rot0) + ') scale(' + f1(flip * scale * 100) / 100 + ' ' +
+        f1(scale * 100) / 100 + ')" opacity="' +
+        op.toFixed(2) + '"><g class="' +
+        (p.twinkle ? "fall-twinkle" : "fall-particle") +
+        '" style="animation-duration:' + dur.toFixed(1) +
+        's;animation-delay:' + delay.toFixed(1) +
+        's;--fall-x:' + f1(dx) + 'px;--fall-y:' + f1(dy) +
+        'px;--fall-rot:' + f1(rot) + 'deg">' + shape + '</g></g>';
+    }
+    fallCache = { key:key, html:h };
     return h;
   }
 
@@ -4346,16 +4753,22 @@
     var col = mixHex("#e8b7c4", roomTheme().curtain, .18);
     var col2 = mixHex("#d8a0b2", roomTheme().curtain, .18);
     var h = "";
+    /* the thick curtains draw in and pull back with the
+       mood exactly as the thin ones under them do (see
+       curtainReach): neutral inner edge .105, .14 at the
+       saddest — the same .08 strip of light left open —
+       and .07 at the happiest, folds riding along */
+    var reach = curtainReach(.105, .14, .07);
     [WINDOWS[1], WINDOWS[2]].forEach(function(w){
       h += '<g class="curtain">' +
-             wallQuad(w.side, w.a0 - .01, w.a0 + .105, .30, .70, col,
+             wallQuad(w.side, w.a0 - .01, w.a0 + reach, .30, .70, col,
                       ' opacity=".9"') + '</g>' +
            '<g class="curtain curtain-late">' +
-             wallQuad(w.side, w.a1 - .105, w.a1 + .01, .30, .70, col,
+             wallQuad(w.side, w.a1 - reach, w.a1 + .01, .30, .70, col,
                       ' opacity=".9"') + '</g>' +
-           wallQuad(w.side, w.a0 + .04, w.a0 + .06, .32, .68, col2,
+           wallQuad(w.side, w.a0 + reach * .38, w.a0 + reach * .57, .32, .68, col2,
                     ' opacity=".5"') +
-           wallQuad(w.side, w.a1 - .06, w.a1 - .04, .32, .68, col2,
+           wallQuad(w.side, w.a1 - reach * .57, w.a1 - reach * .38, .32, .68, col2,
                     ' opacity=".5"') +
            wallQuad(w.side, w.a0 - .03, w.a1 + .03, .285, .36, col2,
                     ' opacity=".95"');
@@ -4571,6 +4984,217 @@
     return h;
   }
 
+  /* ---------- the ceiling lamp: whose light this is ----------
+     One lamp hangs from the top of the room, clear of the
+     FIX window, the head chip and ほし, in front of the
+     back corner. Six kinds — chandelier, modern pendant,
+     andon-style Japanese pendant, bare bulb, glass shade,
+     star lamp — and the choice is never the category
+     alone: three things are added together, the way the
+     floor and the falling things are decided. A hash of
+     the earliest memos gives every lamp a personal
+     preference, so two people with the same main kind can
+     still hang different lamps; the kinds' shares lean it
+     (feelings toward a chandelier, nature toward an
+     andon, food toward a glass shade, movement and other
+     toward a bare bulb, making toward modern or a star,
+     with smaller leans besides, so a mixed life mixes the
+     leans); and words that name a lamp — シャンデリア,
+     ゴスロリ, 和風, 畳, 裸電球, ステンドグラス, 星型 —
+     pull theirs up when they keep appearing, one mention
+     only tipping a close race. With no memos it is the
+     hash alone, so even an empty room is lit. Nothing is
+     stored: the memo JSON and the dragged places are
+     untouched, and the lamp is part of the room SVG, so
+     the copied PNG keeps it as a still frame.
+     It is drawn the way the room is drawn: faces of
+     colour, no outline — even the cord and the
+     chandelier's arms are filled shapes. That it is lit
+     is shown by a soft round halo of white light around
+     it — a circular blur, nothing cast downward — a
+     bright core, and a slow sway on its cord
+     (see .lamp-sway), the
+     halo breathing a little; prefers-reduced-motion
+     leaves it hanging still. When the recent words run
+     sad the halo stands a little stronger against the
+     quieter room, like the window light. */
+  var LAMP_STYLES = ["chandelier","modern","andon",
+                     "bulb","glass","star"];
+  /* how strongly each kind leans toward each lamp */
+  var LAMP_KIND_LEAN = {
+    chandelier:{ feelings:3, making:1, food:.5 },
+    modern:    { making:2.6, movement:1.4, other:1 },
+    andon:     { nature:2.8, feelings:1, food:.6 },
+    bulb:      { movement:2.2, other:2.2, making:.6 },
+    glass:     { food:2.8, nature:1.4, feelings:.6 },
+    star:      { making:2, feelings:1.6, nature:.6, other:.6 }
+  };
+  var LAMP_HINTS = {
+    chandelier:["シャンデリア","ゴスロリ","ゴシック","クリスタル",
+                "chandelier","gothic"],
+    modern:["モダンな照明","ペンダントライト","北欧インテリア",
+            "シンプルな照明","modern lamp","pendant light"],
+    andon:["行灯","あんどん","和風の照明","和室","畳","障子","和紙",
+           "andon","tatami"],
+    bulb:["裸電球","エジソン電球","フィラメント","電球",
+          "bare bulb","edison bulb"],
+    glass:["ガラスシェード","ガラスの照明","ガラスランプ",
+           "ステンドグラス","glass shade","stained glass"],
+    star:["星型ランプ","星のランプ","星型の照明","星空",
+          "star lamp","star light"]
+  };
+  var lampCache = null;
+  function lampStyle(){
+    var total = memos.length;
+    var key = total + "|" + (total ? memos[0].text : "") + "|" +
+      (total ? memos[total - 1].date + "|" + memos[total - 1].text : "");
+    if (lampCache && lampCache.key === key) return lampCache.style;
+    var seed = total ? memos.slice(0, 16).map(function(m){
+      return m.text;
+    }).join("\n") : "innerroom";
+    var counts = {}, texts = memos.map(function(m){
+      var k = KINDS[m.kind] ? m.kind : "other";
+      counts[k] = (counts[k] || 0) + 1;
+      return normalizeMemoText(m.text);
+    });
+    var best = "bulb", bestScore = -1;
+    LAMP_STYLES.forEach(function(v){
+      /* the person's own hash preference, up to 2.4 */
+      var score = (hashStr(seed + "|lamp|" + v) % 1000) / 1000 * 2.4;
+      /* the kinds' shares, leaning but never deciding alone */
+      if (total) KIND_ORDER.forEach(function(k){
+        score += (counts[k] || 0) / total *
+                 (LAMP_KIND_LEAN[v][k] || 0) * 2;
+      });
+      /* words that name this lamp, when they keep appearing */
+      var hints = LAMP_HINTS[v], hintMemos = 0;
+      texts.forEach(function(tx){
+        for (var i = 0; i < hints.length; i++)
+          if (tx.indexOf(hints[i]) >= 0){ hintMemos++; break; }
+      });
+      score += Math.min(9, hintMemos * 2.2);
+      if (score > bestScore){ bestScore = score; best = v; }
+    });
+    lampCache = { key:key, style:best };
+    return best;
+  }
+  function ceilingLamp(){
+    var style = lampStyle(), mood = roomMoodValence();
+    var th = roomTheme();
+    /* local coordinates: the pivot (where the cord meets
+       the top of the frame) is (0,0), the lamp body hangs
+       around y 92-178, the halo centred near y 140 */
+    var cord = function(toY, col){
+      return aR(-2, 0, 4, toY, 2, col || "#9aa7ae") +
+        aD("M-13 0 L13 0 L8 12 L-8 12Z", col || "#8b99a1");
+    };
+    var body = "", coreY = 140;
+    if (style === "chandelier"){
+      var gold = "#c9a86a", goldDeep = "#b08d52";
+      body = cord(74, goldDeep) +
+        '<g transform="translate(0 112) scale(1.28) translate(0 -112)">' +
+        aR(-3, 74, 6, 66, 3, gold) +
+        aC(0, 104, 8, gold) + aC(0, 146, 6.5, goldDeep);
+      /* arms as filled ribbons curving up to the candles,
+         two tiers, mirrored */
+      [-1, 1].forEach(function(side){
+        body += aD("M0 124 C" + (30*side) + " 124 " + (50*side) +
+            " 112 " + (55*side) + " 94 L" + (47*side) + " 92 C" +
+            (42*side) + " 106 " + (26*side) + " 114 0 114Z", gold) +
+          aD("M0 140 C" + (20*side) + " 140 " + (32*side) +
+            " 132 " + (36*side) + " 118 L" + (29*side) + " 116 C" +
+            (25*side) + " 127 " + (15*side) + " 131 0 131Z", goldDeep);
+      });
+      /* candles with soft flames, crystal drops below */
+      [[-51,84],[-32,108],[0,88],[32,108],[51,84]].forEach(function(c){
+        body += aR(c[0]-4, c[1], 8, 17, 3, "#fff8ea") +
+          aE(c[0], c[1]-7, 4.6, 7.5, "#eef4f6") +
+          aE(c[0], c[1]-5.5, 2.2, 4, "#ffffff");
+      });
+      [[-42,128],[-20,142],[0,156],[20,142],[42,128]].forEach(function(d){
+        body += aP(d[0] + "," + (d[1]-7) + " " + (d[0]+5) + "," + d[1] +
+          " " + d[0] + "," + (d[1]+9) + " " + (d[0]-5) + "," + d[1],
+          "#dceef5");
+      });
+      body += '</g>';
+      coreY = 112;
+    } else if (style === "modern"){
+      var shade = mixHex(th.curtain, "#5f7d8c", .45);
+      body = cord(92, "#7d8b93") +
+        aD("M-54 150 L-19 94 Q0 85 19 94 L54 150 Q0 163 -54 150Z",
+           shade) +
+        aD("M-54 150 L-19 94 Q-6 88 4 90 L-24 152 Q-42 152 -54 150Z",
+           mixHex(shade, "#ffffff", .22)) +
+        aE(0, 151, 54, 10.5, "#ffffff") +
+        aC(0, 158, 10.5, "#ffffff") + aC(0, 158, 5.5, "#ffffff");
+      coreY = 152;
+    } else if (style === "andon"){
+      var wood = "#b08a5e", woodDeep = "#96714a";
+      body = cord(88, woodDeep) +
+        aR(-40, 88, 80, 9, 4, wood) +
+        aD("M-38 97 L38 97 L42 158 Q0 168 -42 158Z", "#fff6df") +
+        aD("M-39.5 118 L39.5 118 L40.5 130 L-40.5 130Z", "#f3e2b8") +
+        aD("M-40.5 140 L40.5 140 L41.5 151 L-41.5 151Z", "#f3e2b8") +
+        aD("M-14 97 L-7 97 L-8 162 L-15 160Z", "#ecd9ae") +
+        aD("M7 97 L14 97 L15 160 L8 162Z", "#ecd9ae") +
+        aE(0, 128, 17, 21, "#fffdf2") +
+        aR(-42, 158, 84, 9, 4, wood) +
+        aP("-5,167 5,167 0,182", "#d8a7b8");
+      coreY = 128;
+    } else if (style === "bulb"){
+      body = cord(104, "#7d8b93") +
+        aR(-10, 104, 20, 17, 4, "#c9a86a") +
+        aR(-10, 111, 20, 4, 2, "#b08d52") +
+        aD("M-8 121 C-26 130 -30 150 -19 165 C-9 178 9 178 19 165 " +
+           "C30 150 26 130 8 121Z", "#f4f8fa") +
+        aP("-9,152 -5,140 -1,152 3,140 7,152 9,152 4,136 0,148 " +
+           "-4,136 -9,152", "#e8a34d") +
+        aC(0, 150, 6, "#ffffff") +
+        '<ellipse cx="-12" cy="140" rx="4.5" ry="8" fill="#ffffff" ' +
+        'opacity=".65" transform="rotate(-18 -12 140)"/>';
+      coreY = 148;
+    } else if (style === "glass"){
+      body = cord(90, "#8b99a1") +
+        aD("M-13 90 L13 90 L17 104 L-17 104Z", "#c9a86a") +
+        aD("M-17 104 C-40 112 -50 134 -48 152 Q0 166 48 152 " +
+           "C50 134 40 112 17 104Z", "#cfe8ec") +
+        aD("M-17 104 C-34 112 -42 132 -41 150 Q-28 156 -16 158 " +
+           "C-24 138 -22 118 -10 106Z", "#eaf6f7") +
+        aD("M12 106 C24 118 27 138 20 158 Q32 156 42 150 " +
+           "C43 132 35 112 17 104Z", "#b9dbe2") +
+        aC(0, 140, 15, "#ffffff") + aC(0, 140, 8, "#ffffff") +
+        aE(0, 154, 48, 8.5, "#eaf6f7") +
+        aC(-26, 126, 3, "#ffffff") + aC(24, 120, 2.4, "#ffffff") +
+        aC(30, 140, 2.8, "#ffffff");
+      coreY = 140;
+    } else { /* star */
+      body = cord(96, "#b08d52") +
+        aStar(0, 140, 47, "#f6d67c") +
+        aStar(0, 140, 34, "#ffe9a8") +
+        aC(0, 140, 11, "#ffffff") + aC(0, 140, 5.5, "#ffffff") +
+        aC(-58, 112, 3.4, "#f6d67c") + aC(58, 118, 2.8, "#ffe9a8") +
+        aC(52, 166, 3.2, "#f6d67c") + aC(-52, 168, 2.6, "#ffe9a8");
+      coreY = 140;
+    }
+    /* the lit-ness: a breathing round halo of white light
+       and a bright core, nothing cast downward; a sad
+       stretch lets the halo stand a little stronger, like
+       the window light */
+    var glowOp = mood < 0 ? .92 - mood * .35 : .9;
+    return '<g transform="translate(425 -30)" pointer-events="none">' +
+      '<g class="lamp-sway">' +
+      '<rect x="-92" y="0" width="184" height="340" fill="#ffffff" ' +
+        'opacity="0"/>' +
+      '<g class="lamp-glow"><circle cx="0" cy="' + coreY + '" r="88" ' +
+        'fill="url(#lampGlowGrad)" opacity="' + glowOp.toFixed(2) +
+        '"/><circle cx="0" cy="' + coreY + '" r="56" ' +
+        'fill="url(#lampGlowGrad)" opacity=".55"/></g>' +
+      body +
+      '<circle cx="0" cy="' + coreY + '" r="26" ' +
+        'fill="url(#lampGlowGrad)" opacity=".65"/>' +
+      '</g></g>';
+  }
+
   function building(tint, total){
     var wx = weather();
     var str = skeletonStrengths();
@@ -4631,6 +5255,10 @@
     /* shoes, signpost and storage boxes in the foreground */
     h += shiftSvgLightness(skeletonFront(str), mood);
     h += shiftSvgLightness(cornerPlant(), mood);
+    /* the ceiling lamp last, over the walls and furniture
+       but under the draggable items, the sunlight and the
+       falling things, which are their own layers */
+    h += ceilingLamp();
     return h;
   }
 
@@ -8809,6 +9437,7 @@
     fitRoom(total);
     document.getElementById("built").innerHTML = building(tint, total);
     document.getElementById("sunlight").innerHTML = sunlight();
+    document.getElementById("falling").innerHTML = fallingParticles();
 
     /* one small item per settings.perItem memos (5 unless
        changed in the settings). The group's majority kind
