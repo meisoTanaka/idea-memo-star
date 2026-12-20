@@ -27,7 +27,7 @@
   .room{position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none}
   /* small chip in the corner, clear of the room art, like the garden */
   .head{position:absolute; top:10px; left:10px; z-index:3; pointer-events:none;
-    display:flex; flex-wrap:wrap; align-items:baseline; gap:1px 8px; max-width:min(198px,58vw);
+    display:flex; flex-wrap:wrap; align-items:baseline; gap:1px 8px; max-width:min(176px,48vw);
     padding:6px 11px 7px; border-radius:14px; background:rgba(255,255,255,.78); backdrop-filter:blur(4px)}
   .head h1{margin:0; font-size:15px; font-weight:700; letter-spacing:.03em; line-height:1.25}
   .head p{margin:0; flex-basis:100%; font-size:10px; color:var(--muted); line-height:1.45}
@@ -37,16 +37,45 @@
   }
   .head .count b{color:var(--ink); font-size:13px}
   .copy-icon{
-    position:absolute; top:14px; right:14px; z-index:4;
+    position:absolute; top:14px; right:64px; z-index:4;
     width:42px; height:42px; min-height:42px; padding:0; border-radius:50%;
     background:rgba(255,255,255,.82); color:var(--ink);
     box-shadow:0 4px 16px rgba(51,80,94,.12);
     backdrop-filter:blur(4px);
   }
   .copy-icon svg{width:19px; height:19px; display:block}
+  /* small gear button, just to the right of the copy icon */
+  .settings-icon{
+    position:absolute; top:14px; right:14px; z-index:6;
+    width:42px; height:42px; min-height:42px; padding:0; border-radius:50%;
+    background:rgba(255,255,255,.82); color:var(--ink);
+    box-shadow:0 4px 16px rgba(51,80,94,.12);
+    backdrop-filter:blur(4px);
+  }
+  .settings-icon svg{width:20px; height:20px; display:block}
+  .settings-panel{
+    position:absolute; top:64px; right:14px; z-index:6;
+    width:min(284px,calc(100vw - 28px)); padding:14px 14px 12px;
+    border-radius:18px; background:rgba(255,255,255,.96);
+    box-shadow:0 12px 32px rgba(51,80,94,.18); backdrop-filter:blur(4px);
+  }
+  .settings-panel[hidden]{display:none}
+  .set-section + .set-section{margin-top:14px}
+  .set-section p{margin:0 0 8px; font-size:12px; color:var(--muted)}
+  .set-opts{display:flex; flex-wrap:wrap; gap:6px}
+  .set-opt{
+    min-height:36px; padding:0 12px; border-radius:999px;
+    border:1.5px solid transparent; background:#f2f6f6; color:var(--ink);
+    font-size:13px; font-weight:400; gap:6px;
+  }
+  .set-opt[aria-pressed="true"]{background:var(--accent); color:var(--accent-ink)}
+  .set-opt .swatch{
+    width:14px; height:14px; border-radius:50%; flex:none;
+    box-shadow:inset 0 0 0 1px rgba(61,74,86,.14);
+  }
   /* small language toggle, tucked beside the copy icon */
   .lang-toggle{
-    position:absolute; top:20px; right:64px; z-index:4;
+    position:absolute; top:20px; right:114px; z-index:4;
     min-height:30px; padding:0 11px; border-radius:999px;
     background:rgba(255,255,255,.82); color:var(--muted);
     font-size:11.5px; font-weight:500; letter-spacing:.02em;
@@ -142,8 +171,10 @@
   @media (min-width:561px){ .meta{flex-wrap:nowrap} }
   @media (max-width:560px){
     .head{top:10px; left:10px}
-    .copy-icon{top:10px; right:10px}
-    .lang-toggle{top:16px; right:60px}
+    .copy-icon{top:10px; right:60px}
+    .settings-icon{top:10px; right:10px}
+    .settings-panel{top:60px; right:10px}
+    .lang-toggle{top:16px; right:110px}
     .bar{padding:8px 10px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
     .bar-card{gap:6px}
     form{flex-direction:row}
@@ -233,8 +264,16 @@
     animation-play-state:paused}
   @keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
   @keyframes pulse{0%,100%{opacity:.4; transform:scale(1)}50%{opacity:.8; transform:scale(1.18)}}
-  .cloud{animation:drift 40s ease-in-out infinite alternate}
-  @keyframes drift{from{transform:translateX(-7px)}to{transform:translateX(9px)}}
+  /* clouds flow slowly left to right across every window.
+     The cloud pattern repeats every window-width (copies are
+     drawn one period to each side, clipped by the pane), so
+     shifting by exactly one period loops seamlessly. The
+     copied PNG has no page CSS, so it keeps the still frame. */
+  .cloud{animation:cloudFlow linear infinite; will-change:transform}
+  @keyframes cloudFlow{
+    from{transform:translateX(calc(var(--cloud-shift,120px) * -1))}
+    to{transform:translateX(0)}
+  }
   /* curtains stir a little in the breeze from the open
      lower windows: a slow, quiet sway from the top edge,
      the two sides slightly out of step */
@@ -259,7 +298,7 @@
 <body>
   <div class="room-wrap" id="roomWrap">
     <svg class="room" id="roomSvg" viewBox="50 -30 800 880" preserveAspectRatio="xMidYMid meet" role="img"
-         aria-label="画面の端まで淡い青い壁と木の床が広がる部屋。右の壁の高いところに格子のない横長のフィックス窓があり、太陽はそこから見えます。左の壁と右の壁の下の方の窓は引き違いで開いていて、カーテンが少し揺れています。白いシーツのベッドにメイスターが座っています。左に横長の棚、右に机と木の椅子、手前に大きくソファとローテーブルがあり、右手前には観葉植物が常設されていて（12月1日から25日まではクリスマスツリーになります）、ほしが部屋の中に浮かんで小さく光っています。メモ5つごとに小物がひとつ増え、小物とメイスターはドラッグで動かせます">
+         aria-label="画面の端まで壁と木の床が広がる部屋。右の壁の高いところに格子のない横長のフィックス窓があり、太陽はそこから見え、雲がゆっくり流れています。左の壁と右の壁の下の方の窓は引き違いで開いていて、カーテンが少し揺れています。白いシーツのベッドにメイスターが座っています。左に横長の棚、右に机と木の椅子、手前に大きくソファとローテーブルがあり、右手前には観葉植物が常設されていて（12月1日から25日まではクリスマスツリーになります）、ほしが部屋の中に浮かんで小さく光っています。メモがたまると小物が増え、小物とメイスターはドラッグで動かせます">
       <defs>
         <radialGradient id="lampGrad"><stop offset="0" stop-color="#eed9a4" stop-opacity=".55"/><stop offset="1" stop-color="#eed9a4" stop-opacity="0"/></radialGradient>
         <clipPath id="winClipFix"><polygon points="510,-14.4 710,77.6 710,213.6 510,121.6"/></clipPath>
@@ -271,7 +310,7 @@
           <stop offset="1" stop-color="#FFD0B4"/>
         </linearGradient>
       </defs>
-      <rect x="-1600" y="-1600" width="4200" height="4200" fill="#d9eaf8"/>
+      <rect id="bgRect" x="-1600" y="-1600" width="4200" height="4200" fill="#d9eaf8"/>
       <g id="roomGeo"><g id="built"></g></g>
       <g id="objects"></g>
       <g id="ripples"></g>
@@ -342,6 +381,30 @@
     <button type="button" id="pngCopyBtn" class="copy-icon" aria-label="画像をコピー" title="画像をコピー">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4.5A2.5 2.5 0 0 1 2 12.5v-8A2.5 2.5 0 0 1 4.5 2h8A2.5 2.5 0 0 1 15 4.5V5"/></svg>
     </button>
+    <button type="button" id="settingsBtn" class="settings-icon" aria-label="設定" title="設定" aria-expanded="false" aria-controls="settingsPanel">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.6"/><circle cx="12" cy="12" r="2.6"/><path d="M12 2.6v2.8M12 18.6v2.8M2.6 12h2.8M18.6 12h2.8M5.4 5.4l2 2M16.6 16.6l2 2M18.6 5.4l-2 2M7.4 16.6l-2 2"/></svg>
+    </button>
+    <div class="settings-panel" id="settingsPanel" hidden role="dialog" aria-label="設定">
+      <div class="set-section">
+        <p id="setFreqLabel">アイテムが増える頻度</p>
+        <div class="set-opts" id="freqOpts">
+          <button type="button" class="set-opt" data-per="1" aria-pressed="false">1メモごと</button>
+          <button type="button" class="set-opt" data-per="3" aria-pressed="false">3メモごと</button>
+          <button type="button" class="set-opt" data-per="5" aria-pressed="true">5メモごと</button>
+          <button type="button" class="set-opt" data-per="10" aria-pressed="false">10メモごと</button>
+        </div>
+      </div>
+      <div class="set-section">
+        <p id="setThemeLabel">部屋の色調</p>
+        <div class="set-opts" id="themeOpts">
+          <button type="button" class="set-opt" data-theme="ao" aria-pressed="true"><span class="swatch" style="background:linear-gradient(135deg,#b9d4f0 55%,#79b491 55%)"></span><span class="set-name">あお</span></button>
+          <button type="button" class="set-opt" data-theme="momo" aria-pressed="false"><span class="swatch" style="background:linear-gradient(135deg,#f5cfd4 55%,#8fbc9c 55%)"></span><span class="set-name">もも</span></button>
+          <button type="button" class="set-opt" data-theme="midori" aria-pressed="false"><span class="swatch" style="background:linear-gradient(135deg,#c3dfc2 55%,#f0d98c 55%)"></span><span class="set-name">みどり</span></button>
+          <button type="button" class="set-opt" data-theme="cream" aria-pressed="false"><span class="swatch" style="background:linear-gradient(135deg,#f6e3b8 55%,#93b8c9 55%)"></span><span class="set-name">くりーむ</span></button>
+          <button type="button" class="set-opt" data-theme="murasaki" aria-pressed="false"><span class="swatch" style="background:linear-gradient(135deg,#d2c4ea 55%,#e8a7b8 55%)"></span><span class="set-name">むらさき</span></button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <div class="bar">
@@ -411,10 +474,75 @@
   var LANG_KEY = STORAGE_KEY + "-lang-v1";
   var lang = "ja";
   try{ if (localStorage.getItem(LANG_KEY) === "en") lang = "en"; }catch(e){}
+  /* ---------- settings: item frequency + room colours ----------
+     Kept in their own storage entry, apart from the memos:
+     the memo JSON shape, the records and the dragged
+     positions are untouched by either setting. perItem is
+     how many memos make one item (the grouping follows it);
+     theme recolours the walls, floor, sofa, rug, bed throw
+     and curtains as one harmonised set. */
+  var SETTINGS_KEY = STORAGE_KEY + "-settings-v1";
+  var THEMES = {
+    ao:{ wallL:"#d9eaf8", wallR:"#b9d4f0", floor:"#ecd9b4",
+      plank:"#dec79c", plank2:"#e4d0a8", tint:"#8fb8ad",
+      curtain:"#79b491", frame:"#f3e3c2", ui:"#5f8fb4",
+      sofa:{ top:"#cfe4d2", front:"#a9c8ae", side:"#8fb596",
+        ctop:"#dcefe0", cfront:"#bcd8c0", cside:"#a3c4a9",
+        btop:"#c2dcc6", bside:"#84ad8f", seam:"#7fae8c" } },
+    momo:{ wallL:"#fbe7e1", wallR:"#f5cfd4", floor:"#f2dec2",
+      plank:"#e6cba6", plank2:"#ecd8b8", tint:"#e3a7b4",
+      curtain:"#8fbc9c", frame:"#f8ead6", ui:"#bf7184",
+      sofa:{ top:"#f2d0d6", front:"#e2aab6", side:"#d194a4",
+        ctop:"#f8e2e6", cfront:"#eec0c9", cside:"#dda3b0",
+        btop:"#ecc7ce", bside:"#c9899a", seam:"#bd7f92" } },
+    midori:{ wallL:"#e2f0dc", wallR:"#c3dfc2", floor:"#eedcb6",
+      plank:"#dfc99c", plank2:"#e7d6ae", tint:"#93b79b",
+      curtain:"#f0d98c", frame:"#f3e9c8", ui:"#63906f",
+      sofa:{ top:"#f6ecd6", front:"#ecd9b4", side:"#dec79c",
+        ctop:"#fdf6e3", cfront:"#f2e3c2", cside:"#e6d2a8",
+        btop:"#f0dcbc", bside:"#d3b98c", seam:"#c9a877" } },
+    cream:{ wallL:"#fdf4dc", wallR:"#f6e3b8", floor:"#e9d2a4",
+      plank:"#dcc08e", plank2:"#e3cb9c", tint:"#dfc084",
+      curtain:"#93b8c9", frame:"#f8ecd2", ui:"#a87f3d",
+      sofa:{ top:"#f0d3b8", front:"#dfb083", side:"#cf9a6d",
+        ctop:"#f6e0c8", cfront:"#eac49c", cside:"#dda87e",
+        btop:"#ecc9a8", bside:"#c98f62", seam:"#bd8557" } },
+    murasaki:{ wallL:"#eae3f5", wallR:"#d2c4ea", floor:"#eeddc0",
+      plank:"#e0cba6", plank2:"#e8d8ba", tint:"#b3a6c6",
+      curtain:"#e8a7b8", frame:"#f3e8d8", ui:"#8577b5",
+      sofa:{ top:"#ded3ef", front:"#c6b4de", side:"#ab97cb",
+        ctop:"#eae2f6", cfront:"#d6c8ea", cside:"#bda9d6",
+        btop:"#d2c2e6", bside:"#9d88bf", seam:"#937fb8" } }
+  };
+  var settings = { perItem:5, theme:"ao" };
+  try{
+    var savedSettings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null");
+    if (savedSettings){
+      if ([1,3,5,10].indexOf(savedSettings.perItem) !== -1)
+        settings.perItem = savedSettings.perItem;
+      if (THEMES[savedSettings.theme]) settings.theme = savedSettings.theme;
+    }
+  }catch(e){}
+  function roomTheme(){ return THEMES[settings.theme] || THEMES.ao; }
+  function saveSettings(){
+    try{ localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); }catch(e){}
+  }
+  function applyThemeVars(){
+    var th = roomTheme(), root = document.documentElement;
+    root.style.setProperty("--bg", th.wallL);
+    root.style.setProperty("--accent", th.ui);
+    var bg = document.getElementById("bgRect");
+    if (bg) bg.setAttribute("fill", th.wallL);
+  }
   var STR = {
     ja:{
       desc:"メモが部屋に反映されます。", countLabel:"メモ",
       copyImage:"画像をコピー", memo:"メモ", record:"記録",
+      settings:"設定", freqLabel:"アイテムが増える頻度",
+      themeLabel:"部屋の色調",
+      freqOption:function(n){ return n + "メモごと"; },
+      themeNames:{ ao:"あお", momo:"もも", midori:"みどり",
+        cream:"くりーむ", murasaki:"むらさき" },
       sns:"SNS連携",
       snsNote:"Mastodonの公開投稿と「ひかえめ」な投稿（返信・ブースト・フォロワー限定・ダイレクトを除く）を、メモとして取り込みます。初回は最新40件、次からは新しい投稿だけを取り込みます。連携後は、開くたびに自動で確認します。ログインは不要です。",
       mastodonAccount:"Mastodonアカウント",
@@ -429,7 +557,7 @@
       roomImage:"部屋の画像", share:"共有", download:"ダウンロード",
       close:"閉じる",
       pngNoteFail:"コピーできませんでした。画像を長押しして保存・共有するか、ダウンロードしてください。",
-      roomAria:"画面の端まで淡い青い壁と木の床が広がる部屋。右の壁の高いところに格子のない横長のフィックス窓があり、太陽はそこから見えます。左の壁と右の壁の下の方の窓は引き違いで開いていて、カーテンが少し揺れています。白いシーツのベッドにメイスターが座っています。左に横長の棚、右に机と木の椅子、手前に大きくソファとローテーブルがあり、右手前には観葉植物が常設されていて（12月1日から25日まではクリスマスツリーになります）、ほしが部屋の中に浮かんで小さく光っています。メモ5つごとに小物がひとつ増え、小物とメイスターはドラッグで動かせます",
+      roomAria:"画面の端まで壁と木の床が広がる部屋。右の壁の高いところに格子のない横長のフィックス窓があり、太陽はそこから見え、雲がゆっくり流れています。左の壁と右の壁の下の方の窓は引き違いで開いていて、カーテンが少し揺れています。白いシーツのベッドにメイスターが座っています。左に横長の棚、右に机と木の椅子、手前に大きくソファとローテーブルがあり、右手前には観葉植物が常設されていて（12月1日から25日まではクリスマスツリーになります）、ほしが部屋の中に浮かんで小さく光っています。メモがたまると小物が増え、小物とメイスターはドラッグで動かせます",
       meisterAria:"メイスター。ドラッグで移動できます",
       dragSuffix:"。ドラッグで移動できます", item:"アイテム",
       saveFail:"保存できませんでした。再読み込みで消えるかもしれません",
@@ -494,6 +622,13 @@
     en:{
       desc:"Your memos show up in the room.", countLabel:"Memos",
       copyImage:"Copy image", memo:"Memo", record:"Record",
+      settings:"Settings", freqLabel:"How often items appear",
+      themeLabel:"Room color",
+      freqOption:function(n){
+        return n === 1 ? "Every memo" : "Every " + n + " memos";
+      },
+      themeNames:{ ao:"Blue", momo:"Peach", midori:"Green",
+        cream:"Cream", murasaki:"Lavender" },
       sns:"Mastodon",
       snsNote:"Imports your public and unlisted Mastodon posts as memos (replies, boosts, followers-only and direct posts are excluded). The first import takes the latest 40 posts; after that, only new posts are imported. Once linked, it checks automatically each time you open the page. No login needed.",
       mastodonAccount:"Mastodon account",
@@ -508,7 +643,7 @@
       roomImage:"Picture of the room", share:"Share", download:"Download",
       close:"Close",
       pngNoteFail:"Couldn't copy. Long-press the image to save or share it, or download it.",
-      roomAria:"A room with pale blue walls and a wooden floor reaching to the edges of the screen. High on the right wall is a long fixed window with no lattice, and the sun is visible through it. The lower windows on the left and right walls are sliding windows, open, with curtains swaying a little. Meister sits on a bed with white sheets. There is a long shelf on the left, a desk and wooden chair on the right, a large sofa and low table in front, and a houseplant in the front right corner (it becomes a Christmas tree from December 1 to 25). Hoshi floats inside the room, glowing softly. A small item appears for every five memos, and the items and Meister can be dragged.",
+      roomAria:"A room with walls and a wooden floor reaching to the edges of the screen. High on the right wall is a long fixed window with no lattice, the sun is visible through it, and clouds drift slowly past. The lower windows on the left and right walls are sliding windows, open, with curtains swaying a little. Meister sits on a bed with white sheets. There is a long shelf on the left, a desk and wooden chair on the right, a large sofa and low table in front, and a houseplant in the front right corner (it becomes a Christmas tree from December 1 to 25). Hoshi floats inside the room, glowing softly. Small items appear as memos add up, and the items and Meister can be dragged.",
       meisterAria:"Meister. Drag to move",
       dragSuffix:". Drag to move", item:"Item",
       saveFail:"Couldn't save. It may be gone after reloading",
@@ -594,6 +729,26 @@
     el("countLabel").textContent = t("countLabel");
     el("pngCopyBtn").setAttribute("aria-label", t("copyImage"));
     el("pngCopyBtn").title = t("copyImage");
+    el("settingsBtn").setAttribute("aria-label", t("settings"));
+    el("settingsBtn").title = t("settings");
+    el("settingsPanel").setAttribute("aria-label", t("settings"));
+    el("setFreqLabel").textContent = t("freqLabel");
+    el("setThemeLabel").textContent = t("themeLabel");
+    Array.prototype.forEach.call(
+      el("freqOpts").querySelectorAll("[data-per]"), function(btn){
+        var n = parseInt(btn.getAttribute("data-per"), 10);
+        btn.textContent = t("freqOption", n);
+        btn.setAttribute("aria-pressed",
+          n === settings.perItem ? "true" : "false");
+      });
+    Array.prototype.forEach.call(
+      el("themeOpts").querySelectorAll("[data-theme]"), function(btn){
+        var id = btn.getAttribute("data-theme");
+        btn.querySelector(".set-name").textContent =
+          STR[lang].themeNames[id] || id;
+        btn.setAttribute("aria-pressed",
+          id === settings.theme ? "true" : "false");
+      });
     el("memoInput").placeholder = t("memo");
     el("memoInput").setAttribute("aria-label", t("memo"));
     el("recordBtn").textContent = t("record");
@@ -623,6 +778,42 @@
     toggle.title = toggleLabel;
   }
   applyLanguage();
+  applyThemeVars();
+  /* the gear opens the settings panel; choosing an option
+     applies and saves it at once and leaves the panel open,
+     so colours and frequency can be tried in the room
+     behind it. A tap elsewhere, or Escape, closes it. */
+  (function wireSettings(){
+    var btn = el("settingsBtn"), panel = el("settingsPanel");
+    function setOpen(open){
+      panel.hidden = !open;
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+    btn.addEventListener("click", function(){ setOpen(panel.hidden); });
+    document.addEventListener("click", function(ev){
+      if (!panel.hidden && !panel.contains(ev.target) &&
+          !btn.contains(ev.target)) setOpen(false);
+    });
+    document.addEventListener("keydown", function(ev){
+      if (ev.key === "Escape" && !panel.hidden){
+        setOpen(false); btn.focus();
+      }
+    });
+    el("freqOpts").addEventListener("click", function(ev){
+      var opt = ev.target.closest ? ev.target.closest("[data-per]") : null;
+      if (!opt) return;
+      settings.perItem = parseInt(opt.getAttribute("data-per"), 10);
+      saveSettings(); applyLanguage();
+      if (typeof renderRoom === "function") renderRoom();
+    });
+    el("themeOpts").addEventListener("click", function(ev){
+      var opt = ev.target.closest ? ev.target.closest("[data-theme]") : null;
+      if (!opt) return;
+      settings.theme = opt.getAttribute("data-theme");
+      saveSettings(); applyLanguage(); applyThemeVars();
+      if (typeof renderRoom === "function") renderRoom();
+    });
+  })();
   el("langToggle").addEventListener("click", function(){
     lang = lang === "en" ? "ja" : "en";
     try{ localStorage.setItem(LANG_KEY, lang); }catch(e){}
@@ -1099,7 +1290,7 @@
   function polyP(list, fill, extra){ return poly(pts(list), fill, extra); }
 
   /* ---------- the room: walls and floor to the screen edges ----------
-     Pale blue walls, light wood floor, a high FIX window on
+     Walls and a light wood floor in the chosen room colours, a high FIX window on
      the right wall with the sun in it, a 4-pane window on
      the left wall and one lower on the right wall above the
      desk, white-sheet bed. No stairs, no loft. A long empty
@@ -1159,13 +1350,26 @@
     }
     /* in the FIX pane the cloud drifts lower and toward the
        front (right) end, clear of the sun; a small flat pill
-       cloud keeps it company. Both are the one solid colour. */
+       cloud keeps it company. Both are the one solid colour.
+       The pair repeats one window-width to each side and the
+       whole track flows left to right by exactly that width
+       (see .cloud), so clouds keep entering from the left
+       and leaving on the right, slowly, in every window;
+       each pane starts at its own point in the flow. The
+       sun stays fixed in the FIX pane. */
     var cloudFill = wx.precip || wx.cloudy ? "#e8eff1" : "#ffffff";
-    out += '<g class="cloud">' +
-      flatCloud(x + w*(fix ? .62 : .46), y + h*(fix ? .56 : .4),
+    var cloudDur = w / 4.5;
+    var cloudDelay = -((hashStr(clipId) % 100) / 100) * cloudDur;
+    out += '<g class="cloud" style="--cloud-shift:' + f1(w) +
+      'px;animation-duration:' + f1(cloudDur) +
+      's;animation-delay:' + f1(cloudDelay) + 's">';
+    [-w, 0, w].forEach(function(off){
+      out += flatCloud(x + off + w*(fix ? .62 : .46), y + h*(fix ? .56 : .4),
                 w*(fix ? .52 : .66), fix ? 27 : 17, cloudFill) +
-      flatCloud(x + w*(fix ? .82 : .68), y + h*(fix ? .38 : .62),
-                w*(fix ? .3 : .4), fix ? 17 : 12, cloudFill) + '</g>';
+             flatCloud(x + off + w*(fix ? .82 : .68), y + h*(fix ? .38 : .62),
+                w*(fix ? .3 : .4), fix ? 17 : 12, cloudFill);
+    });
+    out += '</g>';
     if (wx.precip){
       var pr = rng(hashStr(wx.dateKey + "precip" + x));
       for (var k=0;k<18;k++){
@@ -1205,7 +1409,8 @@
     return [wallPt(w.side,w.a0,t0), wallPt(w.side,w.a1,t0),
             wallPt(w.side,w.a1,t1), wallPt(w.side,w.a0,t1)];
   }
-  function drawWindow(w, tint, wx, curtains){
+  function drawWindow(w, curtain, wx, curtains){
+    var frame = roomTheme().frame;
     var s = windowShape(w), am = (w.a0 + w.a1) / 2;
     var xs = s.map(function(p){ return p[0]; }), ys = s.map(function(p){ return p[1]; });
     var h = skyScene(wx, Math.min.apply(null,xs), Math.min.apply(null,ys),
@@ -1214,7 +1419,7 @@
     if (w.fix){
       /* one plain pane and a simple frame — no lattice,
          nothing to open, no sheen over the flat sky */
-      h += polyP(s, "none", ' stroke="#f3e3c2" stroke-width="6" stroke-linejoin="round"');
+      h += polyP(s, "none", ' stroke="' + frame + '" stroke-width="6" stroke-linejoin="round"');
       return h;
     }
     /* the lower windows stand open, sliding-sash style: the
@@ -1228,39 +1433,40 @@
                 wallPt(w.side,am,.66),wallPt(w.side,w.a0,.66)],
                "#ffffff", ' opacity=".14"');
     var c = wallPt(w.side,am,.50), d = wallPt(w.side,w.a1,.50);
-    h += line(c[0],c[1],d[0],d[1],"#f3e3c2",5);
+    h += line(c[0],c[1],d[0],d[1],frame,5);
     var inward = w.side === "L" ? [5,2.5] : [-5,2.5];
     var sash = [wallPt(w.side,am,.34),wallPt(w.side,w.a1,.34),
                 wallPt(w.side,w.a1,.66),wallPt(w.side,am,.66)]
                .map(function(p){ return [p[0]+inward[0], p[1]+inward[1]]; });
     h += polyP(sash, "#ffffff",
-               ' fill-opacity=".16" stroke="#f3e3c2" stroke-width="5" stroke-linejoin="round"');
+               ' fill-opacity=".16" stroke="' + frame + '" stroke-width="5" stroke-linejoin="round"');
     var a = wallPt(w.side,am,.34), b = wallPt(w.side,am,.66);
-    h += line(a[0],a[1],b[0],b[1],"#f3e3c2",6);
+    h += line(a[0],a[1],b[0],b[1],frame,6);
     var h1 = wallPt(w.side,am+.025,.455), h2 = wallPt(w.side,am+.025,.545);
     h += line(f1(h1[0]+inward[0]),f1(h1[1]+inward[1]),
               f1(h2[0]+inward[0]),f1(h2[1]+inward[1]),"#c9a877",3.5);
-    h += polyP(s, "none", ' stroke="#f3e3c2" stroke-width="7" stroke-linejoin="round"');
+    h += polyP(s, "none", ' stroke="' + frame + '" stroke-width="7" stroke-linejoin="round"');
     if (curtains){
       var l1 = wallPt(w.side,w.a0,.32), l2 = wallPt(w.side,w.a0+.09,.32);
       var l3 = wallPt(w.side,w.a0+.07,.68), l4 = wallPt(w.side,w.a0,.68);
       var r1 = wallPt(w.side,w.a1-.09,.32), r2 = wallPt(w.side,w.a1,.32);
       var r3 = wallPt(w.side,w.a1,.68), r4 = wallPt(w.side,w.a1-.07,.68);
-      h += '<g class="curtain">' + polyP([l1,l2,l3,l4], tint, ' opacity=".5"') + '</g>' +
-           '<g class="curtain curtain-late">' + polyP([r1,r2,r3,r4], tint, ' opacity=".5"') + '</g>';
+      h += '<g class="curtain">' + polyP([l1,l2,l3,l4], curtain, ' opacity=".5"') + '</g>' +
+           '<g class="curtain curtain-late">' + polyP([r1,r2,r3,r4], curtain, ' opacity=".5"') + '</g>';
     }
     return h;
   }
 
   function planks(u0,u1,v0,v1,h,clipId){
+    var th = roomTheme();
     var out = '<g clip-path="url(#' + clipId + ')">';
     for (var v=v0+.18; v<v1; v+=.18){
       var a = P(u0,v,h), b = P(u1,v,h);
-      out += line(f1(a[0]),f1(a[1]),f1(b[0]),f1(b[1]),"#dec79c",2,' opacity=".55"');
+      out += line(f1(a[0]),f1(a[1]),f1(b[0]),f1(b[1]),th.plank,2,' opacity=".55"');
     }
     for (var u=u0+.36; u<u1; u+=.36){
       var c = P(u,v0,h), d = P(u,v1,h);
-      out += line(f1(c[0]),f1(c[1]),f1(d[0]),f1(d[1]),"#e4d0a8",1.6,' opacity=".4"');
+      out += line(f1(c[0]),f1(c[1]),f1(d[0]),f1(d[1]),th.plank2,1.6,' opacity=".4"');
     }
     return out + '</g>';
   }
@@ -1272,7 +1478,7 @@
      no floor thickness — the floor meets the screen edges. */
   function floorOnly(){
     var h = "";
-    h += poly("-1600,1343 450,400 2600,1389 2600,2600 -1600,2600", "#ecd9b4");
+    h += poly("-1600,1343 450,400 2600,1389 2600,2600 -1600,2600", roomTheme().floor);
     h += planks(0,7,0,7,0,"lvlC");
     return h;
   }
@@ -1384,7 +1590,7 @@
     return h;
   }
 
-  /* two-seat sofa in soft green, built as solid boxes on one
+  /* two-seat sofa in the theme colour, built as solid boxes on one
      isometric frame: length along u (.72-1.48), depth along
      v (1.04-1.42). The backrest is one full-width block whose
      front face IS the back cushions (a seam line marks the
@@ -1399,9 +1605,10 @@
      foreground of the enlarged frame, its front near the
      bottom of the core view. */
   function sofa(tint){
-    var TOP = "#cfe4d2", FRONT = "#a9c8ae", SIDE = "#8fb596";
-    var CTOP = "#dcefe0", CFRONT = "#bcd8c0", CSIDE = "#a3c4a9";
-    var BTOP = "#c2dcc6", BSIDE = "#84ad8f", SEAM = "#7fae8c";
+    var sf = roomTheme().sofa;
+    var TOP = sf.top, FRONT = sf.front, SIDE = sf.side;
+    var CTOP = sf.ctop, CFRONT = sf.cfront, CSIDE = sf.cside;
+    var BTOP = sf.btop, BSIDE = sf.bside, SEAM = sf.seam;
     function box(u0,u1,v0,v1,h0,h1,top,front,side){
       return polyP([P(u1,v0,h1),P(u1,v1,h1),P(u1,v1,h0),P(u1,v0,h0)], side) +
              polyP([P(u0,v1,h1),P(u1,v1,h1),P(u1,v1,h0),P(u0,v1,h0)], front) +
@@ -1545,13 +1752,13 @@
        slightly deeper, meeting at the corner line. However the
        viewBox is fitted to the screen, wall and floor meet
        every screen edge — no plate, margin or frame. */
-    h += poly("-1600,-1600 450,-1600 450,400 -1600,1343", "#d9eaf8");
-    h += poly("450,-1600 2600,-1600 2600,1389 450,400", "#b9d4f0");
+    h += poly("-1600,-1600 450,-1600 450,400 -1600,1343", roomTheme().wallL);
+    h += poly("450,-1600 2600,-1600 2600,1389 450,400", roomTheme().wallR);
     h += line(450,-1600,450,400,"#ffffff",3,' opacity=".55"');
-    WINDOWS.forEach(function(w){ h += drawWindow(w, tint, wx, true); });
+    WINDOWS.forEach(function(w){ h += drawWindow(w, roomTheme().curtain, wx, true); });
     h += floorOnly();
-    /* skirting along the wall bases, tinted by the dominant
-       memo kind once there are memos */
+    /* skirting along the wall bases, tinted by the theme
+       once there are memos */
     if (total){
       h += line(-1600,1343,450,400,tint,8,' opacity=".3"') +
            line(450,400,2600,1389,tint,8,' opacity=".3"');
@@ -5714,13 +5921,10 @@
 
   /* ---------- render ---------- */
   function renderRoom(newIndex){
-    var counts = { nature:0, food:0, movement:0, feelings:0, making:0, other:0 };
-    memos.forEach(function(m){ counts[KINDS[m.kind] ? m.kind : "other"]++; });
-    var dominant = "other", best = -1;
-    Object.keys(KINDS).forEach(function(k){
-      if (k !== "other" && counts[k] > best){ best = counts[k]; dominant = k; }
-    });
-    var tint = memos.length ? KINDS[dominant].color : "#8fb8ad";
+    /* the rug, bed throw and skirting follow the chosen
+       room colours, not the memos, so nothing in the room
+       changes colour as memos arrive */
+    var tint = roomTheme().tint;
     var total = memos.length;
     /* the count reflects the same memos list before any
        drawing happens, so it can never sit at a stale 0
@@ -5730,20 +5934,23 @@
     fitRoom(total);
     document.getElementById("built").innerHTML = building(tint, total);
 
-    /* one small item per five memos. The group's majority kind picks
-       the genre; the five memos together hash to the variant, color
-       and place — same five memos, same item. Items never move
-       as the room grows, unless dragged by hand (itemPos).
-       The variant choice prefers shapes not yet in the room:
-       within a kind, a shape only repeats once every shape of
-       that kind has appeared, and repeats then go to the
-       least-shown shapes first, so the room fills with
-       different things instead of many of the same. */
+    /* one small item per settings.perItem memos (5 unless
+       changed in the settings). The group's majority kind
+       picks the genre; the group's memos together hash to
+       the variant, color and place — same group, same item.
+       Items never move as the room grows, unless dragged by
+       hand (itemPos). The variant choice prefers shapes not
+       yet in the room: within a kind, a shape only repeats
+       once every shape of that kind has appeared, and
+       repeats then go to the least-shown shapes first, so
+       the room fills with different things instead of many
+       of the same. */
+    var perItem = settings.perItem;
     var occupied = {}, items = [], newPos = null, usedShapes = {};
-    var itemCount = Math.floor(total / 5);
+    var itemCount = Math.floor(total / perItem);
     var limit = Math.min(itemCount, MAX_RENDERED);
     for (var g=0;g<limit;g++){
-      var group = memos.slice(g*5, g*5 + 5);
+      var group = memos.slice(g*perItem, g*perItem + perItem);
       var gCounts = {}, gLast = {};
       group.forEach(function(m, gi){
         var k = KINDS[m.kind] ? m.kind : "other";
@@ -5777,7 +5984,7 @@
       var allowedTypes = SPOT_TYPES[variant[1]];
       var allowed = [];
       for (var s=0;s<SPOTS.length;s++){
-        if (allowedTypes.indexOf(SPOTS[s].type) !== -1 && SPOTS[s].min <= (g+1)*5) allowed.push(s);
+        if (allowedTypes.indexOf(SPOTS[s].type) !== -1 && SPOTS[s].min <= (g+1)*perItem) allowed.push(s);
       }
       var start = allowed.length ? (seed >>> 8) % allowed.length : 0;
       var chosen = -1, layer = 0;
@@ -5899,7 +6106,8 @@
     var before = memos.length;
     memos.push({ date:new Date().toISOString(), text:text, kind:detectKind(text) });
     var savedOk = save();
-    var beforeItems = Math.floor(before / 5), afterItems = Math.floor(memos.length / 5);
+    var beforeItems = Math.floor(before / settings.perItem),
+        afterItems = Math.floor(memos.length / settings.perItem);
     renderRoom(afterItems > beforeItems ? afterItems - 1 : -1);
     if (!savedOk) showToast(t("saveFail"));
     else if (afterItems > beforeItems) showToast(t("itemAdded"));
