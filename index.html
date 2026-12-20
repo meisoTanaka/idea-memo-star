@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
 <link rel="icon" href="data:," />
-<title>InsideRoom</title>
+<title>InnerRoom</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -324,7 +324,7 @@
     </svg>
 
     <div class="head">
-      <h1>InsideRoom</h1>
+      <h1>InnerRoom</h1>
       <p>メモが部屋に反映されます。</p>
       <div class="count">メモ <b id="totalCount">0</b></div>
     </div>
@@ -381,7 +381,7 @@
       <img id="pngImg" alt="部屋の画像" />
       <div class="png-actions">
         <button type="button" id="pngShare" hidden>共有</button>
-        <a id="pngDownload" class="png-download" download="inside-room.png" href="#">ダウンロード</a>
+        <a id="pngDownload" class="png-download" download="inner-room.png" href="#">ダウンロード</a>
         <button type="button" id="pngClose" class="ghost-btn">閉じる</button>
       </div>
     </div>
@@ -4603,7 +4603,7 @@
       URL.revokeObjectURL(url);
       var sansFont = "'Noto Sans JP','Hiragino Sans',sans-serif";
       var d = new Date();
-      var label = "InsideRoom ・ メモ " + memos.length + " ・ " +
+      var label = "InnerRoom ・ メモ " + memos.length + " ・ " +
         d.getFullYear() + "." + (d.getMonth()+1) + "." + d.getDate();
       ctx.font = "500 30px " + sansFont;
       var tw = ctx.measureText(label).width;
@@ -4657,7 +4657,7 @@
     var canShareFile = false;
     try{
       canShareFile = !!(navigator.canShare && navigator.share &&
-        navigator.canShare({ files:[new File([blob], "inside-room.png", { type:"image/png" })] }));
+        navigator.canShare({ files:[new File([blob], "inner-room.png", { type:"image/png" })] }));
     }catch(e){ canShareFile = false; }
     pngShareBtn.hidden = !canShareFile;
     pngOverlay.hidden = false;
@@ -4673,8 +4673,8 @@
   });
   pngShareBtn.addEventListener("click", function(){
     if (!pngBlob || !navigator.share) return;
-    var file = new File([pngBlob], "inside-room.png", { type:"image/png" });
-    navigator.share({ files:[file], title:"InsideRoom" }).then(
+    var file = new File([pngBlob], "inner-room.png", { type:"image/png" });
+    navigator.share({ files:[file], title:"InnerRoom" }).then(
       function(){ showToast("共有しました"); },
       function(err){
         if (err && err.name === "AbortError") return;
@@ -4736,7 +4736,7 @@
     var a = document.createElement("a");
     var d = new Date();
     a.href = url;
-    a.download = "inside-room-" + d.getFullYear() + "-" +
+    a.download = "inner-room-" + d.getFullYear() + "-" +
       String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0") + ".json";
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function(){ URL.revokeObjectURL(url); }, 800);
