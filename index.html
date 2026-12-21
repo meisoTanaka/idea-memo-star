@@ -559,7 +559,7 @@
             <button type="button" id="clearBtn" class="danger">部屋をまっさらに</button>
           </div>
           <p class="status" id="status" role="status"></p>
-          <p class="credit-note">ジャンル判定には分類語彙表 新旧コード対応表（国立国語研究所、CC BY 4.0）の語彙とアプリ独自のキーワード2490語を併用しています。小物の選択も同対応表の分類（代表語の分類項目）に基づきます。固有名詞（車・バイク、ラーメン屋、鉄道、山、アニメ）はWikidata（CC0）から分野ごとに人気順（sitelinks数順）で最大800語ずつ（計3273語、ラーメン屋は73語）を取り込み、当たるとその分野の系統の小物になります。アプリ独自キーワードの一部: 日本語ワードネット（2.1版）© 2009-2011 NICT, 2012-2015 Francis Bond and 2016-2024 Francis Bond, Takayuki Kuribayashi <a href="https://bond-lab.github.io/wnja/" target="_blank" rel="noopener">https://bond-lab.github.io/wnja/</a></p>
+          <p class="credit-note">ジャンル判定には分類語彙表 新旧コード対応表（国立国語研究所、CC BY 4.0）の語彙とアプリ独自のキーワード2490語を併用しています。小物の選択も同対応表の分類（代表語の分類項目）に基づきます。固有名詞（車・バイク、ラーメン屋、鉄道、山、アニメ）はWikidata（CC0）から分野ごとに人気順（sitelinks数順）で最大800語ずつ（計3273語、ラーメン屋は73語）を取り込み、当たるとその分野の系統の小物になります。ラーメン・カフェ・鉄道の言葉（とんこつ、スタバ、特急など）はアプリ独自のリストで拾い、その系統の小物になります。アプリ独自キーワードの一部: 日本語ワードネット（2.1版）© 2009-2011 NICT, 2012-2015 Francis Bond and 2016-2024 Francis Bond, Takayuki Kuribayashi <a href="https://bond-lab.github.io/wnja/" target="_blank" rel="noopener">https://bond-lab.github.io/wnja/</a></p>
         </div>
       </details>
       <div class="menu-sec">
@@ -1092,12 +1092,12 @@
       dashOriginUnknown:"不明",
       dashPos:"ポジ", dashNeg:"ネガ", dashDiff:"差",
       dashEmpty:"メモがまだありません。",
-      dashGenreCredit:"出典：分類語彙表 新旧コード対応表（国立国語研究所、CC BY 4.0）の語彙＋このアプリ独自のキーワード2490語（一部は日本語ワードネット由来）＋Wikidata（CC0）の固有名詞3273語（車・バイク、ラーメン屋、鉄道、山、アニメ。分野ごとに人気順（sitelinks数順）で最大800語、ラーメン屋は73語）。当たった言葉の数で数え、複数ジャンルに当たったら分けて、気持ちは他と重なると半分にします。部屋の小物は、代表語の分類（同対応表の分類項目）で系統を決めて選ばれます（だるい→飢渇・酔い・疲労・睡眠など→休息系、のように）。固有名詞が代表語のときは、その分野の系統（車・バイク置物系、ラーメン系、鉄道系、山系、アニメ系）から選ばれます。同じ言葉なら同じ小物になります。家具の変化もこの判定です。",
+      dashGenreCredit:"出典：分類語彙表 新旧コード対応表（国立国語研究所、CC BY 4.0）の語彙＋このアプリ独自のキーワード2490語（一部は日本語ワードネット由来）＋Wikidata（CC0）の固有名詞3273語（車・バイク、ラーメン屋、鉄道、山、アニメ。分野ごとに人気順（sitelinks数順）で最大800語、ラーメン屋は73語）。当たった言葉の数で数え、複数ジャンルに当たったら分けて、気持ちは他と重なると半分にします。部屋の小物は、代表語の分類（同対応表の分類項目）で系統を決めて選ばれます（だるい→飢渇・酔い・疲労・睡眠など→休息系、のように）。固有名詞が代表語のときは、その分野の系統（車・バイク置物系、ラーメン系、電車系、山系、アニメ系）から選ばれます。ラーメン・カフェ・鉄道の言葉（とんこつ、スタバ、特急など）もアプリ独自のリストで拾い、その系統の小物になります。同じ言葉なら同じ小物になります。家具の変化もこの判定です。",
       dashPolarityCredit:"出典：日本語評価極性辞書 ver.1.0（東北大学 乾・岡崎研究室）小林ほか2005／東山ほか2008。名詞編は高村大也氏『単語感情極性対応表』の一部をシードデータとして利用。",
       dashHoursCredit:"出典：メモの時刻（マストドンから取り込んだものは投稿時刻、手で記録したものは記録時刻）。",
       dashOpen:"ダッシュボードを開く",
       dashInfoLabel:function(name){ return name + "の説明"; },
-      dashGenreInfo:"メモごとに、当たった言葉の数で自然・たべもの・動き・気持ち・つくる・その他の割合を分けています。複数のジャンルに当たったら、その分だけ分けて数えます（1メモの合計は1です）。気持ちは、他のジャンルにも当たっているときだけ半分の重さで数えます。部屋の小物は、メモ群で当たった言葉のうち割合の合計が一番大きい代表語で決まります。代表語を分類語彙表 新旧コード対応表の分類項目に当て、その分類に合う系統の小物から選びます（だるい→飢渇・酔い・疲労・睡眠など→休息系、うれしい→快・喜び→祝い・明るい系、猫→哺乳類→哺乳類系、のように）。同じ言葉なら同じ小物になり、小物をタップすると代表語と分類と系統が見られます（当たった言葉がない群は従来の選び方です）。車・バイクの名前、ラーメン屋、鉄道の駅・路線、山、アニメの固有名詞（Wikidata、CC0）も数え、代表語になるとその分野の系統の小物（車・バイク置物系、ラーメン系、鉄道系、山系、アニメ系）になります。家具の変化もこの割合をもとにしています。「はーー」のような感嘆や「しよう」「ほしい」は気持ちとして数えます。動詞・形容詞は活用形（がんばろう等）でも元の言葉として数えます。「かも」「しか」のような短いかなの言葉は、文の切れ目に立っているときだけ数えるので、「かもしれない」「ありがとう」の中では数えません。当てはまる言葉がないメモは「その他」になります。文の意味までは読めないので、目安として見てください。",
+      dashGenreInfo:"メモごとに、当たった言葉の数で自然・たべもの・動き・気持ち・つくる・その他の割合を分けています。複数のジャンルに当たったら、その分だけ分けて数えます（1メモの合計は1です）。気持ちは、他のジャンルにも当たっているときだけ半分の重さで数えます。部屋の小物は、メモ群で当たった言葉のうち割合の合計が一番大きい代表語で決まります。代表語を分類語彙表 新旧コード対応表の分類項目に当て、その分類に合う系統の小物から選びます（だるい→飢渇・酔い・疲労・睡眠など→休息系、うれしい→快・喜び→祝い・明るい系、猫→哺乳類→哺乳類系、のように）。同じ言葉なら同じ小物になり、小物をタップすると代表語と分類と系統が見られます（当たった言葉がない群は従来の選び方です）。車・バイクの名前、ラーメン屋、鉄道の駅・路線、山、アニメの固有名詞（Wikidata、CC0）も数え、代表語になるとその分野の系統の小物（車・バイク置物系、ラーメン系、電車系、山系、アニメ系）になります。ラーメン・カフェ・鉄道の言葉（とんこつ、みそ、しょうゆ、しお、まぜそば、スタバ、フラペチーノ、タンブラー、特急、通勤電車、蒸気機関車など）も数え、代表語になると言葉ごとに決まった小物（丼の色や具の違うラーメン、緑のカップやタンブラー、色違いの電車など）になります。駅・路線名は電車系の小物だけから選ばれ、代表的な駅・路線はそれぞれ違う色・種類の電車になります。家具の変化もこの割合をもとにしています。「はーー」のような感嘆や「しよう」「ほしい」は気持ちとして数えます。動詞・形容詞は活用形（がんばろう等）でも元の言葉として数えます。「かも」「しか」のような短いかなの言葉は、文の切れ目に立っているときだけ数えるので、「かもしれない」「ありがとう」の中では数えません。当てはまる言葉がないメモは「その他」になります。文の意味までは読めないので、目安として見てください。",
       dashCoverageInfo:"極性語（良い・悪い印象の言葉）が1つでも入っていたメモの割合です。低いと、ネガポジ推移は一部のメモだけで見ていることになります。当たらなかった＝普通・中立、ではありません。",
       dashTrendInfo:"期間ごとに、明るい言葉（ポジ）と、つらい・悪い印象の言葉（ネガ）が何回出たかを数えています。ポジが多ければ明るい言葉が多かった時期、ネガが多ければつらい言葉が多かった時期です。「差」はどちらがどれだけ多いかで、プラスならポジ多め、マイナスならネガ多め、0に近いほど半々です。言葉の数だけで、気持ちそのものの判定ではありません。",
       dashHoursInfo:"メモの時刻を時間帯ごとに数えたものです。マストドンから取り込んだものは投稿した時刻、手で記録したものは記録した時刻で、色分けしています。由来を記録していない分（これまでの分やJSONから読み込んだ分）は「不明」です。",
@@ -1208,12 +1208,12 @@
       dashOriginUnknown:"Unknown",
       dashPos:"Pos", dashNeg:"Neg", dashDiff:"Diff",
       dashEmpty:"No memos yet.",
-      dashGenreCredit:"Source: Bunrui Goihyo code correspondence table (NINJAL, CC BY 4.0) vocabulary + this app's own list of 2,490 keywords, some derived from Japanese WordNet, + 3,273 proper nouns from Wikidata (CC0): cars and motorbikes, ramen shops, railways, mountains and anime, taken in popularity order (by sitelink count) and capped at 800 per field (ramen shops 73). Matched words are counted, a memo matching several kinds is split between them, and feelings counts half when it overlaps another kind. Each item is chosen by its representative word's category in the same correspondence table, which decides the family of items it comes from (だるい → 飢渇・酔い・疲労・睡眠など → a rest item), so the same word always gives the same item; a proper noun as the representative word gives an item from its field’s family instead. The furniture follows this same matching.",
+      dashGenreCredit:"Source: Bunrui Goihyo code correspondence table (NINJAL, CC BY 4.0) vocabulary + this app's own list of 2,490 keywords, some derived from Japanese WordNet, + 3,273 proper nouns from Wikidata (CC0): cars and motorbikes, ramen shops, railways, mountains and anime, taken in popularity order (by sitelink count) and capped at 800 per field (ramen shops 73). Matched words are counted, a memo matching several kinds is split between them, and feelings counts half when it overlaps another kind. Each item is chosen by its representative word's category in the same correspondence table, which decides the family of items it comes from (だるい → 飢渇・酔い・疲労・睡眠など → a rest item), so the same word always gives the same item; a proper noun as the representative word gives an item from its field’s family instead. Ramen, café and railway words (とんこつ, スタバ, 特急…) are matched from the app's own list and bring items from those families. The furniture follows this same matching.",
       dashPolarityCredit:"Source: Japanese Sentiment Polarity Dictionary ver.1.0 (Tohoku University, Inui-Okazaki Lab), Kobayashi et al. 2005 / Higashiyama et al. 2008. The noun volume used part of Hiroya Takamura's word sentiment polarity table as seed data.",
       dashHoursCredit:"Source: memo times — posting time for imported Mastodon posts, recording time for memos recorded by hand.",
       dashOpen:"Open the dashboard",
       dashInfoLabel:function(name){ return "About: " + name; },
-      dashGenreInfo:"Each memo is split among nature, food, movement, feelings, making and other by the number of matched words. If several kinds match, the memo is divided between them (each memo adds up to 1). Feelings counts at half weight only when another kind also matches. Each item in the room is chosen by the representative matched word for its group of memos (the word with the greatest total share): the word is looked up in the Bunrui Goihyo code correspondence table's categories, and the item comes from the family that fits that category (だるい → 飢渇・酔い・疲労・睡眠など → a rest item; うれしい → 快・喜び → a bright, celebratory item; 猫 → 哺乳類 → a mammal item). The same word always gives the same item, and tapping an item shows its representative word, category and family; a group with no matched word keeps the previous way of choosing. Proper nouns — car and motorbike names, ramen shops, railway stations and lines, mountains and anime titles (Wikidata, CC0) — also count, and as the representative word they bring an item from their field’s family (car and motorbike, ramen, railway, mountain or anime). The furniture follows the same shares. Cries like 「はーー」, intentions (しよう) and ほしい count as feelings. Verbs and adjectives also match in their conjugated forms (がんばろう counts as がんばる). Short kana words such as かも or しか only count when they stand at a clause boundary, so they do not fire inside かもしれない or ありがとう. A memo with no matching word counts as other. It cannot read the meaning of a sentence, so take it as a rough guide.",
+      dashGenreInfo:"Each memo is split among nature, food, movement, feelings, making and other by the number of matched words. If several kinds match, the memo is divided between them (each memo adds up to 1). Feelings counts at half weight only when another kind also matches. Each item in the room is chosen by the representative matched word for its group of memos (the word with the greatest total share): the word is looked up in the Bunrui Goihyo code correspondence table's categories, and the item comes from the family that fits that category (だるい → 飢渇・酔い・疲労・睡眠など → a rest item; うれしい → 快・喜び → a bright, celebratory item; 猫 → 哺乳類 → a mammal item). The same word always gives the same item, and tapping an item shows its representative word, category and family; a group with no matched word keeps the previous way of choosing. Proper nouns — car and motorbike names, ramen shops, railway stations and lines, mountains and anime titles (Wikidata, CC0) — also count, and as the representative word they bring an item from their field’s family (car and motorbike, ramen, trains, mountain or anime). Ramen, café and railway words (とんこつ, みそ, しょうゆ, しお, まぜそば, スタバ, フラペチーノ, タンブラー, 特急, 通勤電車, 蒸気機関車…) also count, and as the representative word each brings its own item — a ramen bowl in its own colours and toppings, a green cup or tumbler, a train in its own livery; a station or line name brings only a train item, and the major stations and lines each bring a different colour or kind of train. The furniture follows the same shares. Cries like 「はーー」, intentions (しよう) and ほしい count as feelings. Verbs and adjectives also match in their conjugated forms (がんばろう counts as がんばる). Short kana words such as かも or しか only count when they stand at a clause boundary, so they do not fire inside かもしれない or ありがとう. A memo with no matching word counts as other. It cannot read the meaning of a sentence, so take it as a rough guide.",
       dashCoverageInfo:"The share of memos containing at least one polarity word (a word with a good or bad impression). If this is low, the trend is based on only some of your memos. No match does not mean neutral.",
       dashTrendInfo:"For each period, this counts bright words (positive) and hard or bad-impression words (negative). More positive means more bright words that period; more negative means more hard words. “Diff” shows which side is ahead and by how much: plus means more positive, minus means more negative, and near 0 means about half and half. It only counts words — it is not a judgment of how you actually felt.",
       dashHoursInfo:"Memos counted by time of day, coloured by where they came from. Imported Mastodon posts use the time they were posted; memos recorded by hand use the time they were recorded. Memos with no recorded origin (older ones, and ones read in from JSON) are shown as unknown.",
@@ -3731,6 +3731,75 @@
       "DEATH NOTE"
     ]
   };
+  /* Topic words for the three subjects people post
+     about a lot — ramen, cafe drinks (スタバ and
+     friends) and railways — matched through the same
+     field mechanism as the Wikidata proper nouns
+     above, but from the app's own list: a topic word
+     belongs to one kind and one item family, and the
+     word itself picks its item inside that family
+     (とんこつ brings the とんこつラーメン bowl, みそ
+     the みそラーメン, スタバ a green paper cup,
+     フラペチーノ a whipped cold drink, 特急 an
+     express train), so the same word always brings
+     the same thing and different words bring
+     different things. Unlike the Wikidata words, a
+     topic word wins over an ordinary keyword of the
+     same spelling (特急, カフェ, ココア), while a
+     longer ordinary word still wins over a topic
+     word inside it (みそ汁 over みそ, カフェラテ
+     over ラテ) — see dropSubsumedByProperNouns.
+     Station and line names keep coming from the
+     Wikidata railway field and bring trains only: the
+     representative names each have their own colour or
+     kind of train, and every other name hashes into
+     the trains left over (see RAILWAY_NAME_TITLES).
+     No trademark artwork is drawn: the cafe
+     items are plain green cups, tumblers and mugs. */
+  var TOPIC_FIELDS = {
+    ramen_topic:{ kind:"food", pool:"ramen",
+      labelJa:"ラーメン", labelEn:"ramen" },
+    cafe_topic:{ kind:"food", pool:"cafe",
+      labelJa:"スタバ・カフェ", labelEn:"cafe drinks" },
+    railway_topic:{ kind:"movement", pool:"railway",
+      labelJa:"鉄道", labelEn:"railways" }
+  };
+  var TOPIC_WORDS = {
+    ramen_topic:[
+      "とんこつ", "豚骨", "みそ", "みそラーメン", "味噌ラーメン",
+      "しょうゆ", "しょうゆラーメン", "醤油ラーメン",
+      "しお", "しおラーメン", "塩ラーメン",
+      "まぜそば", "台湾まぜそば", "つけ麺", "魚介つけ麺", "辛つけ麺",
+      "担々麺", "汁なし担々麺", "油そば",
+      "家系", "家系ラーメン", "二郎系", "二郎系ラーメン",
+      "背脂", "背脂ラーメン", "チャーシュー", "チャーシュー麺",
+      "味玉", "味玉ラーメン", "辛味噌ラーメン", "カレーラーメン",
+      "中華そば", "鶏白湯", "鶏白湯ラーメン", "塩バターラーメン",
+      "ネギラーメン", "ワンタンメン", "酸辣湯麺", "辛麺",
+      "黒マー油ラーメン", "屋台ラーメン", "替え玉", "メンマ",
+      "ラーメン屋", "らーめん", "らぁ麺", "ラーメンセット"
+    ],
+    cafe_topic:[
+      "スタバ", "スターバックス", "フラペチーノ",
+      "抹茶フラペチーノ", "いちごフラペチーノ",
+      "タンブラー", "マグカップ", "湯呑み", "湯のみ",
+      "ラテ", "カフェラテ", "キャラメルラテ", "アイスラテ",
+      "ソイラテ", "抹茶ラテ", "チャイラテ", "ほうじ茶ラテ",
+      "さくらラテ", "モカ", "カフェモカ", "ホワイトモカ",
+      "アメリカーノ", "ドリップコーヒー", "エスプレッソ",
+      "カプチーノ", "ココア", "紙カップ", "ストロー",
+      "カフェ", "チャイ", "アイスコーヒー"
+    ],
+    railway_topic:[
+      "電車", "列車", "新幹線", "特急", "通勤電車", "路面電車",
+      "蒸気機関車", "貨物", "貨物列車", "寝台", "寝台列車",
+      "気動車", "ワンマン", "地下鉄", "モノレール",
+      "ケーブルカー", "ロープウェイ", "快速", "各駅停車",
+      "機関車", "電気機関車", "ディーゼル機関車", "リニア",
+      "トロッコ", "トロッコ列車", "夜行", "夜行列車",
+      "観光列車", "ドクターイエロー"
+    ]
+  };
   var wikidataByPrefix = null;
   function buildWikidataIndex(){
     var existing = Object.create(null);
@@ -3745,11 +3814,29 @@
       });
     });
     wikidataByPrefix = Object.create(null);
+    /* topic words (see TOPIC_WORDS) are indexed first
+       and are not skipped for already being a keyword:
+       the topic reading wins over the ordinary one */
+    var indexed = Object.create(null);
+    Object.keys(TOPIC_WORDS).forEach(function(field){
+      var kind = TOPIC_FIELDS[field].kind;
+      TOPIC_WORDS[field].forEach(function(word){
+        var key = normalizeMemoText(word);
+        if (!key || indexed[key]) return;
+        indexed[key] = true;
+        var prefix = key.slice(0, 2);
+        if (!wikidataByPrefix[prefix])
+          wikidataByPrefix[prefix] = [];
+        wikidataByPrefix[prefix].push(
+          { w:key, display:word, kind:kind, field:field,
+            topic:true });
+      });
+    });
     Object.keys(WIKIDATA_WORDS).forEach(function(field){
       var kind = WIKIDATA_FIELDS[field].kind;
       WIKIDATA_WORDS[field].forEach(function(word){
         var key = normalizeMemoText(word);
-        if (!key || existing[key]) return;
+        if (!key || existing[key] || indexed[key]) return;
         existing[key] = true;
         var prefix = key.slice(0, 2);
         if (!wikidataByPrefix[prefix])
@@ -3769,12 +3856,12 @@
       if (!candidates) continue;
       for (var j = 0; j < candidates.length; j++){
         var entry = candidates[j];
-        if (!counted[entry.w] &&
+        if ((!counted[entry.w] || entry.topic) &&
             normalized.substr(i, entry.w.length) === entry.w){
           counted[entry.w] = true;
           hits.push({ w:entry.w, display:entry.display,
                       kind:entry.kind, field:entry.field,
-                      pos:i });
+                      topic:entry.topic, pos:i });
         }
       }
     }
@@ -3794,22 +3881,36 @@
     var spans = propers.map(function(hit){
       return [hit.pos, hit.pos + hit.w.length];
     });
-    function inside(pos, len, skip){
+    function inside(pos, len, skip, allowEqual){
       return spans.some(function(span, i){
         return i !== skip && pos >= span[0] &&
                pos + len <= span[1] &&
-               len < span[1] - span[0];
+               (len < span[1] - span[0] || allowEqual);
       });
     }
+    var plainSpans = hits.filter(function(hit){ return !hit.field; })
+      .map(function(hit){ return [hit.pos, hit.pos + hit.w.length]; });
     return hits.filter(function(hit){
       if (hit.field){
         var at = propers.indexOf(hit);
-        return !inside(hit.pos, hit.w.length, at);
+        if (inside(hit.pos, hit.w.length, at)) return false;
+        /* a field word that only stands inside a longer
+           ordinary word gives way to it (みそ inside
+           みそ汁, ラテ inside カフェラテ), so the
+           longer, more specific word is the mention */
+        return !plainSpans.some(function(span){
+          return hit.pos >= span[0] &&
+                 hit.pos + hit.w.length <= span[1] &&
+                 hit.w.length < span[1] - span[0];
+        });
       }
-      if (!inside(hit.pos, hit.w.length, -1)) return true;
+      /* an ordinary word of the same spelling as a
+         topic word gives way to the topic reading
+         (特急 the express train, カフェ the cafe) */
+      if (!inside(hit.pos, hit.w.length, -1, true)) return true;
       var from = 0, idx;
       while ((idx = normalized.indexOf(hit.w, from)) !== -1){
-        if (!inside(idx, hit.w.length, -1)) return true;
+        if (!inside(idx, hit.w.length, -1, true)) return true;
         from = idx + 1;
       }
       return false;
@@ -3926,6 +4027,28 @@
   }
   function dropShortKanaFalseHits(normalized, hits){
     return hits.filter(function(hit){
+      /* a short topic word counts at a clause
+         boundary even before a particle plus hiragana
+         (みそがいい, しおが好き), but not inside a
+         longer kana word (しおり, しおれた); a longer
+         ordinary word around it still wins later, in
+         dropSubsumedByProperNouns */
+      if (hit.topic && hit.w.length <= 2 &&
+          /^[ぁ-んー]+$/.test(hit.w)){
+        var from = 0, idx;
+        while ((idx = normalized.indexOf(hit.w, from)) !== -1){
+          var before = idx === 0 ? "" : normalized.charAt(idx - 1);
+          var after = normalized.charAt(idx + hit.w.length);
+          if (!/[ぁ-んァ-ヶー]/.test(before) &&
+              (after === "" ||
+               /[、。！？!?\s」』…]/.test(after) ||
+               /[一-龯ァ-ヶ]/.test(after) ||
+               "はがをにへとのもでやかねよな".indexOf(after) !== -1))
+            return true;
+          from = idx + 1;
+        }
+        return false;
+      }
       if (hit.w.length <= 2 && /^[ぁ-んー]+$/.test(hit.w))
         return keepShortHira(normalized, hit.w);
       if (hit.w.length <= 2 && /^[ァ-ヶー]+$/.test(hit.w))
@@ -8145,8 +8268,8 @@
     return aD("M" + (-w/2) + " 0 L" + (-w/2 + 3) + " " + (-h) + " L" + (w/2 - 3) + " " + (-h) +
               " L" + (w/2) + " 0 Q0 4 " + (-w/2) + " 0Z", f || A_POT);
   }
-  /* ---------- title items: the 1360 named things ----------
-     Every item is one of the 1360 titles agreed in words
+  /* ---------- title items: the 1541 named things ----------
+     Every item is one of the 1541 titles agreed in words
      first (176-277 per kind; feelings, food and movement
      each gained 100 more, appended after their first 177
      so every earlier title keeps its place), drawn as a concrete, readable
@@ -8163,7 +8286,14 @@
      before, and dragged places are saved under that same
      key, so each placed item simply becomes its new title
      where it already stood. Memos and their JSON shape are
-     untouched. */
+     untouched. The last 94 movement titles (from index
+     309, STATION_TRAIN_FIRST_INDEX) are colour variants
+     of trains appended for station and line names (see
+     RAILWAY_NAME_TITLES): they are chosen only by those
+     names, so they stay out of the general movement
+     variants below and no item already placed shifts
+     its spot because they arrived. */
+  var STATION_TRAIN_FIRST_INDEX = 309;
   var TITLES = {
     nature: [
       "盆栽の桜","盆栽の松","鉢植えの竹","盆栽のもみじ","盆栽のいちょう","盆栽の杉",
@@ -8245,6 +8375,16 @@
       "トマトジュース","野菜ジュース","青汁","コーンスープ","かぼちゃスープ","じゃがいもスープ",
       "玉ねぎスープ","酸辣湯","冷麺","担々麺","味噌ラーメン","醤油ラーメン",
       "塩ラーメン","豚骨ラーメン","つけ麺","油そば",
+      "とんこつラーメン","みそラーメン","しょうゆラーメン","しおラーメン","まぜそば","家系ラーメン",
+      "二郎系ラーメン","背脂ラーメン","チャーシュー麺","味玉ラーメン","辛味噌ラーメン","カレーラーメン",
+      "魚介つけ麺","辛つけ麺","台湾まぜそば","中華そば","鶏白湯ラーメン","塩バターラーメン",
+      "ネギラーメン","ワンタンメン","酸辣湯麺","汁なし担々麺","辛麺","黒マー油ラーメン",
+      "屋台ラーメン","替え玉の小皿","メンマ盛り","ラーメンセット","ラーメン屋の暖簾","緑の紙カップ",
+      "緑のタンブラー","ホイップの冷たいドリンク","抹茶の冷たいドリンク","いちごの冷たいドリンク","キャラメルラテ","アイスラテ",
+      "ソイラテ","抹茶ラテ","チャイラテ","ほうじ茶ラテ","カフェモカ","ホワイトモカ",
+      "アメリカーノ","ドリップコーヒー","エスプレッソカップ","ラテアートのマグカップ","緑のマグカップ","桜色のタンブラー",
+      "透明なタンブラー","ステンレスタンブラー","スリーブ付きカップ","湯呑み","湯のみ","マシュマロココア",
+      "カフェのトレー",
     ],
     movement: [
       "ミニチュアの自転車","ミニチュアの三輪車","ミニチュアの一輪車","ミニチュアのバイク","ミニチュアのスクーター","ミニチュアの自動車",
@@ -8294,6 +8434,28 @@
       "管制塔の模型","格納庫の模型","駅舎の模型","ホームの模型","車止めの置物","駅名看板",
       "行き先表示板の模型","つり革の置物","座席の模型","寝台の模型","食堂車の模型","車掌帽",
       "駅員帽","汽笛","発車メロディーオルゴール","オルゴール",
+      "青い新幹線","緑の新幹線","赤い新幹線","黄色い新幹線","特急電車","青い特急電車",
+      "通勤電車","緑の通勤電車","オレンジの通勤電車","水色の通勤電車","赤い通勤電車","黄色い通勤電車",
+      "緑の路面電車","レトロな路面電車","蒸気機関車","貨物列車","青い貨物機関車","寝台列車",
+      "気動車","ワンマン列車","赤い地下鉄","緑の地下鉄","空色のモノレール","観光列車",
+      "トロッコ列車","山のケーブルカー","リニアモーターカー","夜行列車","快速電車","各駅停車",
+      "電気機関車","ディーゼル機関車",
+      "紫の新幹線","桃色の新幹線","水色の新幹線","オレンジの新幹線","黄緑の新幹線","茶色の新幹線",
+      "紺色の新幹線","空色の新幹線","緑の特急電車","赤い特急電車","黄色い特急電車","紫の特急電車",
+      "桃色の特急電車","水色の特急電車","オレンジの特急電車","黄緑の特急電車","茶色の特急電車","紺色の特急電車",
+      "青い通勤電車","紫の通勤電車","桃色の通勤電車","黄緑の通勤電車","茶色の通勤電車","紺色の通勤電車",
+      "空色の通勤電車","青い地下鉄","黄色い地下鉄","紫の地下鉄","桃色の地下鉄","水色の地下鉄",
+      "オレンジの地下鉄","黄緑の地下鉄","茶色の地下鉄","紺色の地下鉄","空色の地下鉄","青い路面電車",
+      "赤い路面電車","黄色い路面電車","紫の路面電車","桃色の路面電車","水色の路面電車","オレンジの路面電車",
+      "黄緑の路面電車","茶色の路面電車","空色の路面電車","青い気動車","緑の気動車","黄色い気動車",
+      "紫の気動車","桃色の気動車","水色の気動車","青いワンマン列車","緑のワンマン列車","赤いワンマン列車",
+      "黄色いワンマン列車","紫のワンマン列車","桃色のワンマン列車","青い観光列車","緑の観光列車","赤い観光列車",
+      "紫の観光列車","桃色の観光列車","水色の観光列車","青い夜行列車","緑の夜行列車","赤い夜行列車",
+      "紫の夜行列車","緑の寝台列車","赤い寝台列車","紫の寝台列車","桃色の寝台列車","青い快速電車",
+      "緑の快速電車","赤い快速電車","紫の快速電車","オレンジの快速電車","緑の貨物機関車","赤い貨物機関車",
+      "黄色い貨物機関車","紫の貨物機関車","青い電気機関車","緑の電気機関車","赤い電気機関車","黄色い電気機関車",
+      "青いディーゼル機関車","緑のディーゼル機関車","黄色いディーゼル機関車","紫のディーゼル機関車","青い蒸気機関車","緑の蒸気機関車",
+      "赤い蒸気機関車","青いトロッコ列車","赤いトロッコ列車","黄色いトロッコ列車",
     ],
     feelings: [
       "手紙","封筒","絵はがき立て","花束型の置物","伝言ボード","交換日記",
@@ -8459,6 +8621,12 @@
       "table","table","table","table","table","table","table","table","table","table",
       "table","table","table","table","table","table","table","table","table","table",
       "table","table","table","table","table","table","table","table","table","table",
+      "table","table","table","table","table","table","table","table","table","table",
+      "table","table","table","table","table","table","table","table","table","table",
+      "table","table","table","table","table","table","table","table","table","table",
+      "table","table","table","table","table","table","table","table","table","table",
+      "table","table","table","table","table","table","table","table","table","table",
+      "table","table","table","table","table",
     ],
     movement: [
       "floor","wall","wall","floor","floor","table","floor","wall","floor","floor",
@@ -8489,6 +8657,20 @@
       "wall","wall","wall","wall","table","floor","floor","floor","floor","floor",
       "floor","floor","floor","floor","floor","floor","floor","floor","floor","wall",
       "wall","wall","floor","floor","floor","table","table","table","table","table",
+      "floor","floor","floor","floor","floor","floor","floor","floor","floor","floor",
+      "floor","floor","floor","floor","floor","floor","floor","floor","floor","floor",
+      "floor","floor","floor","floor","floor","floor","floor","floor","floor","floor",
+      "floor","floor",
+      "floor","floor","floor","floor","floor","floor","floor","floor","floor","floor",
+      "floor","floor","floor","floor","floor","floor","floor","floor","floor","floor",
+      "floor","floor","floor","floor","floor","floor","floor","floor","floor","floor",
+      "floor","floor","floor","floor","floor","floor","floor","floor","floor","floor",
+      "floor","floor","floor","floor","floor","floor","floor","floor","floor","floor",
+      "floor","floor","floor","floor","floor","floor","floor","floor","floor","floor",
+      "floor","floor","floor","floor","floor","floor","floor","floor","floor","floor",
+      "floor","floor","floor","floor","floor","floor","floor","floor","floor","floor",
+      "floor","floor","floor","floor","floor","floor","floor","floor","floor","floor",
+      "floor","floor","floor","floor",
     ],
     feelings: [
       "wall","floor","table","wall","table","floor","table","table","wall","wall",
@@ -8564,6 +8746,12 @@
   var VARIANTS = { nature:[], food:[], movement:[], feelings:[], making:[], other:[] };
   Object.keys(TITLES).forEach(function(kind){
     TITLES[kind].forEach(function(title, i){
+      /* station/line-name trains (see
+         STATION_TRAIN_FIRST_INDEX) are not general
+         movement shapes: leaving them out keeps every
+         existing item's spot choice exactly as it was */
+      if (kind === "movement" &&
+          i >= STATION_TRAIN_FIRST_INDEX) return;
       TITLE_SPOTS[kind][i].split("|").forEach(function(spot){
         VARIANTS[kind].push(["t-" + kind + "-" + i, spot]);
       });
@@ -11100,9 +11288,10 @@
     var ho=houseTitle(t,c); if(ho) return ho;
     return null;
   }
-  /* ---- extra 300 titles: feelings / food / travel ----
-     The 100+100+100 titles appended after the first 177 of
-     feelings, food and movement. Each is drawn as the
+  /* ---- extra titles: feelings / food / travel ----
+     The titles appended after the first 177 of
+     feelings, food and movement (100 each, then the
+     ramen, cafe and railway variants). Each is drawn as the
      concrete thing itself (a model, a dish, a travel good),
      fill only, no outline, no shadow, in the same pale
      palette; grey/black stay lifted by softenItemColors. */
@@ -11142,7 +11331,314 @@
     else s += aStar(0,-15,6,A_YELLOW);
     return s;
   }
+  /* ---- ramen and cafe variants ----
+     The bowls differ by broth, bowl colour and shape
+     and toppings, so とんこつ / みそ / しょうゆ /
+     しお / まぜそば and friends each look like
+     themselves; the cafe things are plain green cups,
+     tumblers, mugs and whipped cold drinks, with no
+     trademark artwork. Fill only, no outline, in the
+     same pale palette as the rest. */
+  function xChashu(x,y){
+    return aE(x,y,7,5,A_ROSE) + aE(x,y,4.2,2.9,"#f2c4a7") +
+      aL("M"+(x-2.4)+" "+y+" q2.4 -2.4 4.8 0","#d98a8a",1.8);
+  }
+  function xNaruto(x,y){
+    return aC(x,y,4.6,A_WHITE) +
+      aL("M"+x+" "+y+" q3 -3 4.6 -.6 q-.8 3.8 -4.6 3.2",A_ROSE,2);
+  }
+  function xEggHalf(x,y){
+    return aE(x,y,6,4.6,A_WHITE) + aC(x,y,2.8,"#e8a56b");
+  }
+  function xNegi(x,y){
+    return aL("M"+x+" "+y+" l-3 -7 M"+(x+4)+" "+y+" l1 -8 M"+
+      (x+8)+" "+y+" l4 -6",A_LEAF,2.8);
+  }
+  function xRamen(broth, bowlCol, top, shape){
+    var noodles =
+      aL("M-14 -26 q5 -5 10 0 q5 5 10 0 q5 -5 10 0","#f6e3a1",3.2);
+    if (shape === "flat")
+      return aE(0,-22,25,7,broth) + noodles + top +
+        aD("M-27 -22 L27 -22 Q24 -6 0 -4 Q-24 -6 -27 -22Z",bowlCol) +
+        aL("M-23 -14 Q0 -9 23 -14",A_WHITE,3) +
+        aL("M13 -28 L27 -44 M18 -26 L30 -40",A_WOOD2,3);
+    var s = bowlFood(broth, noodles + top, bowlCol);
+    if (shape === "big")
+      s = '<g transform="translate(0 5) scale(1.13)">' + s + '</g>';
+    return s + aL("M12 -30 L26 -48 M17 -28 L30 -44",A_WOOD2,3) +
+      steam(-8,-38);
+  }
+  function ramenVariantTitle(t){
+    if (t === "とんこつラーメン") return xRamen(A_CREAM,"#7d8f99",
+      xChashu(-11,-28) +
+      aL("M-2 -31 q4 -4 8 0 M0 -27 q4 -4 8 0",A_RED,2.6) +
+      aL("M11 -32 l3 6 M15 -31 l2 6","#8a97a3",3) + xNegi(1,-29));
+    if (t === "みそラーメン") return xRamen("#e0a96b",A_BLUE,
+      aC(-12,-29,2.8,A_YELLOW) + aC(-6,-31,2.8,A_YELLOW) +
+      aC(0,-29,2.6,A_YELLOW) + aR(7,-34,9,7,2,"#f6e3a1") +
+      aL("M-16 -26 q5 -4 10 0 M2 -26 q5 -4 10 0",A_WHITE,2.6));
+    if (t === "しょうゆラーメン") return xRamen("#c98a5f","#e6f3f7",
+      xChashu(-11,-28) + xNaruto(11,-29) +
+      aC(-2,-30,3.4,A_DGREEN) + aC(3,-28,3,A_LEAF) +
+      aR(-5,-34,4,9,2,"#d9a86b"));
+    if (t === "しおラーメン") return xRamen("#f2ecd8",A_SKY,
+      aE(-10,-28,7,4.6,A_WHITE) + aE(-3,-30,6,4,"#f2e8dc") +
+      aC(11,-29,4.4,A_YELLOW) + aC(11,-29,2.4,A_CREAM) +
+      aL("M-16 -26 q5 -4 10 0 M4 -26 q5 -4 10 0",A_WHITE,2.4));
+    if (t === "まぜそば") return xRamen("#f0d9ae",A_POT,
+      aC(0,-27,5,"#e8a56b") + aC(-12,-27,4,"#b08256") +
+      aC(12,-26,3.6,"#b08256") +
+      aC(-6,-30,1.8,"#a8895f") + aC(7,-30,1.8,"#a8895f") +
+      xNegi(-5,-28), "flat");
+    if (t === "家系ラーメン") return xRamen("#b08256","#7d8f99",
+      aR(-20,-46,9,20,2,"#5f7a68") + aR(-10,-44,9,18,2,"#6d8a76") +
+      xChashu(3,-28) + aC(-13,-27,3.6,A_DGREEN) +
+      aC(13,-28,3.4,A_WHITE));
+    if (t === "二郎系ラーメン") return xRamen("#d9a86b","#e6f3f7",
+      aD("M-18 -26 Q-11 -45 0 -45 Q12 -45 18 -26Z",A_WHITE) +
+      aC(-8,-38,2.6,A_LEAF) + aC(2,-42,2.6,A_MINT) +
+      aC(9,-36,2.4,A_LEAF) + xChashu(11,-29) +
+      aC(-13,-30,2.2,"#f6e3a1") + aC(-4,-33,2.2,"#f6e3a1"), "big");
+    if (t === "背脂ラーメン") return xRamen("#e0b184",A_RED,
+      xChashu(-11,-28) + xNegi(5,-29) +
+      aC(-4,-31,2.2,A_WHITE) + aC(2,-28,2.4,A_WHITE) +
+      aC(9,-31,2.2,A_WHITE) + aC(-8,-26,2,A_WHITE) +
+      aC(14,-27,2,A_WHITE));
+    if (t === "チャーシュー麺") return xRamen("#c98a5f",A_TEAL,
+      xChashu(-13,-28) + xChashu(-2,-30) + xChashu(10,-28));
+    if (t === "味玉ラーメン") return xRamen("#e8b96b",A_BLUE,
+      xEggHalf(-8,-29) + xEggHalf(7,-30) + xNegi(-17,-27));
+    if (t === "辛味噌ラーメン") return xRamen("#d98a6b",A_RED,
+      aD("M-14 -34 Q-4 -38 -2 -30 Q-8 -26 -14 -29Z",A_RED) +
+      aL("M-13 -34 q-2 -5 3 -7",A_DGREEN,2.6) +
+      aC(4,-30,2.8,A_YELLOW) + aC(10,-28,2.6,A_YELLOW) +
+      xNegi(0,-27));
+    if (t === "カレーラーメン") return xRamen("#d9a75f",A_POT,
+      xChashu(9,-28) + aC(-13,-28,2.6,A_RED) + aC(-8,-31,2.4,A_RED) +
+      aC(-4,-27,2.4,"#d98a8a") + xNegi(-1,-29));
+    if (t === "魚介つけ麺" || t === "辛つけ麺"){
+      var dip = t === "辛つけ麺" ? "#d97a5f" : "#b08256";
+      return '<g transform="translate(-7 0)">' +
+        bowlFood("#f6e3a1",
+          aL("M-14 -27 q5 -6 10 0 q5 6 10 0 q5 -6 10 0","#e8c96b",4.4) +
+          xChashu(-10,-29) + aC(11,-29,4.4,A_LEAF) +
+          aC(11,-29,2.4,A_MINT) +
+          (t === "辛つけ麺" ? aC(0,-31,2.6,A_RED) + aC(5,-28,2.2,A_RED)
+                            : xNegi(-3,-29)),
+          A_BLUE) + '</g>' +
+        aD("M13 -21 L29 -21 L26 -4 Q21 -1 16 -4Z","#8a97a3") +
+        aE(21,-21,8,3,dip) +
+        aL("M4 -30 L18 -47 M9 -28 L23 -43",A_WOOD2,3);
+    }
+    if (t === "台湾まぜそば") return xRamen("#f0d9ae","#7d8f99",
+      aC(0,-27,5,"#e8a56b") + aC(-13,-27,4.2,"#b08256") +
+      aC(13,-26,3.8,"#b08256") +
+      aL("M-9 -31 l3 6 M-4 -32 l2 6 M7 -31 l3 5",A_DGREEN,2.8) +
+      aR(-18,-30,5,4,1.4,"#5f7a68") + aR(15,-31,5,4,1.4,"#5f7a68"),
+      "flat");
+    if (t === "中華そば") return xRamen("#d9a86b",A_TEAL,
+      xChashu(-11,-28) + xNaruto(11,-29) +
+      aR(-3,-34,4,9,2,"#d9a86b") + aR(2,-33,4,8,2,"#c9a877") +
+      xNegi(-8,-26));
+    if (t === "鶏白湯ラーメン") return xRamen(A_CREAM,"#f2d7de",
+      aE(-10,-28,7,4.6,A_WHITE) + aE(-2,-30,6.4,4.2,"#f2e8dc") +
+      aL("M6 -31 q5 -4 10 0 M7 -27 q5 -4 9 0",A_LILAC,2.6) +
+      xNegi(3,-29));
+    if (t === "塩バターラーメン") return xRamen("#f2e3c2",A_YELLOW,
+      aR(-5,-36,11,8,2.4,"#f6e3a1") +
+      aL("M-5 -29 q5 4 11 0","#e8c96b",2.6) +
+      aC(-13,-28,2.8,A_YELLOW) + aC(12,-28,2.8,A_YELLOW) +
+      xNegi(6,-27));
+    if (t === "ネギラーメン") return xRamen("#c98a5f",A_BLUE,
+      aD("M-17 -26 Q-9 -42 0 -42 Q11 -42 17 -26Z",A_MINT) +
+      aL("M-12 -34 l4 6 M-3 -38 l3 7 M6 -36 l4 6",A_LEAF,2.8) +
+      xChashu(12,-28));
+    if (t === "ワンタンメン") return xRamen("#e8c49a",A_ROSE,
+      aD("M-17 -27 Q-12 -37 -6 -28 Q-11 -24 -17 -27Z","#f2e3c2") +
+      aD("M-5 -29 Q1 -39 7 -30 Q1 -25 -5 -29Z","#f6ecd6") +
+      aD("M7 -27 Q12 -36 17 -28 Q12 -24 7 -27Z","#f2e3c2") +
+      xNegi(-4,-26));
+    if (t === "酸辣湯麺") return xRamen("#d98a6b",A_POT,
+      aL("M-14 -30 q6 -5 12 0 q6 5 12 0",A_YELLOW,3) +
+      aL("M-11 -33 l3 6 M12 -33 l2 6","#8a97a3",3) +
+      aC(-5,-27,2,A_RED) + aC(6,-26,2,A_RED) + xNegi(0,-29));
+    if (t === "汁なし担々麺") return xRamen("#e0a96b",A_RED,
+      aC(-11,-27,4.2,"#b08256") + aC(11,-26,3.8,"#b08256") +
+      aE(-3,-30,4.4,3,"#f2e3c2",-18) + aE(5,-29,4.4,3,"#f2e3c2",16) +
+      aC(-16,-26,3.2,A_DGREEN) + aC(0,-26,2,A_RED) +
+      aC(7,-31,1.8,"#8a6a4a"), "flat");
+    if (t === "辛麺") return xRamen("#d97a5f",A_RED,
+      aL("M-15 -33 l5 7 M-8 -35 l4 8 M9 -34 l4 7",A_DGREEN,3.2) +
+      aL("M-12 -28 q6 -5 12 0 q6 5 12 0",A_YELLOW,3) +
+      aC(-4,-31,3.4,"#b08256") + aC(5,-30,3,"#b08256"));
+    if (t === "黒マー油ラーメン") return xRamen(A_CREAM,"#7d8f99",
+      xChashu(-12,-28) +
+      aL("M-6 -31 q7 -6 14 0 q6 5 11 1","#6b7a85",3.8) +
+      aC(2,-27,2,"#8a97a3") + aC(11,-28,2,"#8a97a3") +
+      xNegi(-2,-26));
+    if (t === "屋台ラーメン")
+      return aR(-27,-58,54,17,3,A_TEAL) +
+        aL("M-18 -58 L-18 -41 M-6 -58 L-6 -41 M6 -58 L6 -41 M18 -58 L18 -41",
+           A_WHITE,2.6) + aC(24,-50,6,A_YELLOW) +
+        '<g transform="translate(-3 7) scale(.92)">' +
+        xRamen("#e8b96b",A_RED, xEggHalf(9,-29) + xChashu(-10,-28) +
+          xNaruto(0,-30)) + '</g>';
+    if (t === "替え玉の小皿")
+      return aE(0,-6,24,7,A_WHITE) + aE(0,-7,18,5.4,"#e6f3f7") +
+        aD("M-15 -10 Q-8 -27 0 -27 Q10 -27 15 -10Z","#f6e3a1") +
+        aL("M-11 -16 q5 -5 10 0 q5 5 10 0 M-8 -22 q4 -4 9 0","#e8c96b",3) +
+        aL("M8 -30 L24 -48 M13 -28 L28 -44",A_WOOD2,3) +
+        aL("M10 -29 q-2 8 1 14 M15 -27 q-1 7 2 12","#f6e3a1",2.8);
+    if (t === "メンマ盛り")
+      return '<g transform="translate(0 2) scale(.92)">' +
+        bowlFood("#d9a86b",
+          aR(-14,-35,5,11,2.4,"#c9a877") + aR(-7,-37,5,12,2.4,"#d9a86b") +
+          aR(0,-36,5,11,2.4,"#c9a877") + aR(7,-34,5,10,2.4,"#d9a86b") +
+          xNegi(-4,-28), A_TEAL) + '</g>' + steam(-6,-42);
+    if (t === "ラーメンセット")
+      return '<g transform="translate(-11 2) scale(.86)">' +
+        xRamen("#e8b96b",A_RED, xEggHalf(9,-29) + xChashu(-10,-28)) +
+        '</g>' + aE(21,-6,13,4.6,A_WHITE) +
+        aD("M11 -9 Q15 -18 20 -10 Q15 -6 11 -9Z","#e8c49a") +
+        aD("M20 -9 Q25 -18 30 -10 Q25 -6 20 -9Z","#f0d9ae") +
+        aL("M13 -13 q3 -3 6 0 M22 -13 q3 -3 6 0","#c9a877",2.2);
+    if (t === "ラーメン屋の暖簾")
+      return aL("M-26 -2 L-26 -56 M26 -2 L26 -56",A_WOOD2,4.4) +
+        aL("M-29 -56 L29 -56",A_WOOD2,4) +
+        aR(-24,-54,15,30,2.4,A_TEAL) + aR(-7,-54,15,30,2.4,"#8fc1b5") +
+        aR(10,-54,15,30,2.4,A_TEAL) +
+        aC(0,-40,5.4,A_WHITE) + aC(0,-40,3.2,A_TEAL) +
+        aC(-26,-62,5.4,A_YELLOW) + aC(26,-62,5.4,A_YELLOW) +
+        aL("M-26 -57 L-26 -56 M26 -57 L26 -56",A_GREY,2.4);
+    return null;
+  }
+  function xPaperCup(band, motif){
+    return aR(-13,-53,26,7,3,A_GREY) +
+      aD("M-14 -46 L14 -46 L11 -2 Q0 1 -11 -2Z",A_WHITE) +
+      aD("M-13 -35 L13 -35 L12 -16 L-12 -16Z",band) + (motif || "");
+  }
+  function xTumbler(col, lid, motif){
+    return aR(-12,-51,24,8,3.4,lid) +
+      aD("M-13 -43 L13 -43 L11 -2 Q0 1 -11 -2Z",col) +
+      aL("M-12 -37 L12 -37",A_WHITE,3) + (motif || "");
+  }
+  function xColdDrink(col, drizzle, extra){
+    return aL("M7 -40 L16 -59",A_DGREEN,4.4) +
+      aP("-13,-40 13,-40 10,0 -10,0","#dcefe8") +
+      aP("-12,-34 12,-34 10,-2 -10,-2",col) +
+      aC(-7,-42,6.4,A_WHITE) + aC(3,-46,7.4,A_WHITE) +
+      aC(11,-41,5.4,A_WHITE) +
+      aL("M-9 -45 q5 5 10 0 q5 -5 10 0",drizzle,2.8) + (extra || "");
+  }
+  function xCafeMug(col, surface, extra){
+    return aL("M13 -24 Q26 -22 24 -13 Q22 -4 13 -6",col,4.6) +
+      aD("M-14 -30 L14 -30 L12 -3 Q0 1 -12 -3Z",col) +
+      aE(0,-30,14,4.2,surface) + (extra || "") +
+      steam(-5,-39) + steam(6,-39);
+  }
+  function xIcedGlass(topCol, botCol, extra){
+    return aL("M6 -38 L15 -57",A_DGREEN,4.4) +
+      aP("-13,-42 13,-42 10,0 -10,0","#dcefe8") +
+      aP("-12,-36 12,-36 11,-20 -11,-20",topCol) +
+      aP("-11,-20 11,-20 10,-2 -10,-2",botCol) +
+      aR(-8,-32,8,8,2,A_WHITE) + aR(2,-24,8,8,2,"#f2e8dc") +
+      (extra || "");
+  }
+  function cafeVariantTitle(t){
+    if (t === "緑の紙カップ") return xPaperCup(A_DGREEN,
+      aC(0,-25,5.4,A_WHITE) + aC(0,-25,3.2,A_DGREEN));
+    if (t === "緑のタンブラー") return xTumbler(A_DGREEN,"#5f8f6e",
+      aC(0,-24,5.6,A_WHITE) + aC(0,-24,3.4,A_DGREEN) +
+      aL("M-11 -10 L11 -10",A_WHITE,3));
+    if (t === "ホイップの冷たいドリンク")
+      return xColdDrink("#e8c49a","#c98a5f");
+    if (t === "抹茶の冷たいドリンク")
+      return xColdDrink("#9cc4a4",A_DGREEN,
+        leafAt(-11,-43,7,3.4,-26,A_DGREEN));
+    if (t === "いちごの冷たいドリンク")
+      return xColdDrink(A_PINK,A_RED,
+        aC(-12,-41,5,A_RED) + leafAt(-9,-47,6,3,-24,A_DGREEN));
+    if (t === "キャラメルラテ")
+      return xIcedGlass("#c98a5f","#f2e3c2",
+        aL("M-11 -39 q6 5 11 0 q6 -5 11 0","#c98a5f",3));
+    if (t === "アイスラテ") return xIcedGlass("#b08256",A_CREAM);
+    if (t === "ソイラテ") return xCafeMug("#e8c49a",A_CREAM,
+      aHeart(0,-16,.85,"#c98a5f"));
+    if (t === "抹茶ラテ") return xCafeMug(A_MINT,"#a9c8ae",
+      aHeart(0,-16,.85,A_WHITE));
+    if (t === "チャイラテ") return xCafeMug("#e0b184","#f0d0a0",
+      aL("M8 -33 L17 -49",A_BROWN,3.6) + aC(-6,-17,2.4,A_ORANGE) +
+      aC(3,-13,2.2,A_BROWN));
+    if (t === "ほうじ茶ラテ") return xCafeMug("#c9a877","#e8c49a",
+      aHeart(0,-16,.85,A_WHITE));
+    if (t === "カフェモカ") return xCafeMug("#b08256","#8a6a4a",
+      aC(-6,-34,5.4,A_WHITE) + aC(4,-36,6,A_WHITE) +
+      aL("M-9 -37 q5 4 10 0 q4 -4 8 0","#8a6a4a",2.6));
+    if (t === "ホワイトモカ") return xCafeMug(A_CREAM,"#f2e3c2",
+      aC(-6,-34,5.4,A_WHITE) + aC(4,-36,6,A_WHITE) +
+      aL("M-9 -37 q5 4 10 0 q4 -4 8 0","#e0b96b",2.6));
+    if (t === "アメリカーノ") return xCafeMug(A_GREY,"#7a5c42",
+      aL("M-9 -16 L9 -16",A_WHITE,3));
+    if (t === "ドリップコーヒー")
+      return aP("-12,-24 12,-24 7,-4 -7,-4","#dcefe8") +
+        aP("-10,-16 10,-16 7,-5 -7,-5","#b08256") +
+        aD("M-16 -46 L16 -46 L5 -26 L-5 -26Z",A_POT) +
+        aE(0,-46,16,4.6,"#8a6a4a") + aL("M0 -25 L0 -17","#b08256",3) +
+        aL("M16 -42 Q26 -40 24 -32",A_POT,4);
+    if (t === "エスプレッソカップ")
+      return aE(0,-4,20,5,A_WHITE) + aE(0,-5,14,3.6,"#e6f3f7") +
+        aL("M10 -18 Q20 -17 18 -11 Q16 -6 10 -8",A_WHITE,4) +
+        aD("M-11 -24 L11 -24 L9 -7 Q0 -4 -9 -7Z",A_WHITE) +
+        aE(0,-24,11,3.6,"#c98a5f") + aC(0,-24,4.4,"#e0b96b") +
+        aL("M12 -6 L24 -10",A_GREY,3) + steam(0,-32);
+    if (t === "ラテアートのマグカップ")
+      return xCafeMug(A_ROSE,"#c98a5f", aHeart(0,-31,.55,A_WHITE));
+    if (t === "緑のマグカップ") return xCafeMug(A_DGREEN,"#7a5c42",
+      aC(0,-16,5.4,A_WHITE) + aC(0,-16,3.2,A_DGREEN));
+    if (t === "桜色のタンブラー") return xTumbler(A_PINK,"#e3a7b8",
+      petals(-5,-26,5.4,A_WHITE,A_ROSE,5) +
+      petals(6,-18,3.8,"#f2d7de",A_ROSE,5));
+    if (t === "透明なタンブラー")
+      return aL("M6 -44 L15 -62",A_DGREEN,4.4) +
+        aR(-12,-51,24,8,3.4,A_GREY) +
+        aD("M-13 -43 L13 -43 L11 -2 Q0 1 -11 -2Z","#dcefe8") +
+        aD("M-11 -34 L11 -34 L10 -4 Q0 -1 -10 -4Z","#c98a5f") +
+        aR(-7,-29,7,7,2,A_WHITE) + aR(2,-19,7,7,2,"#f2e8dc");
+    if (t === "ステンレスタンブラー")
+      return xTumbler(A_GREY,"#8a97a3",
+        aL("M-6 -40 L-5 -6",A_WHITE,3.4) +
+        aL("M-11 -14 L11 -14","#8a97a3",3.4));
+    if (t === "スリーブ付きカップ")
+      return aR(-13,-53,26,7,3,A_GREY) +
+        aD("M-14 -46 L14 -46 L11 -2 Q0 1 -11 -2Z",A_WHITE) +
+        aD("M-13 -33 L13 -33 L12 -15 L-12 -15Z","#c9a877") +
+        aHeart(0,-24,.8,A_WHITE);
+    if (t === "湯呑み")
+      return aD("M-13 -34 L13 -34 L10 -3 Q0 1 -10 -3Z",A_BLUE) +
+        aE(0,-34,13,4,A_LEAF) +
+        aL("M-12 -24 L12 -24 M-11 -15 L11 -15",A_WHITE,2.8) +
+        aC(-6,-19.5,1.8,A_WHITE) + aC(0,-19.5,1.8,A_WHITE) +
+        aC(6,-19.5,1.8,A_WHITE) + steam(-4,-42) + steam(5,-42);
+    if (t === "湯のみ")
+      return aD("M-13 -34 L13 -34 L10 -3 Q0 1 -10 -3Z",A_ROSE) +
+        aE(0,-34,13,4,"#c98a5f") + aC(0,-19,5,A_WHITE) +
+        aC(0,-19,2.8,A_ROSE) + steam(-4,-42) + steam(5,-42);
+    if (t === "マシュマロココア")
+      return xCafeMug("#b08256","#8a6a4a",
+        aR(-11,-40,9,8,3,A_WHITE) + aR(-2,-42,9,8,3,"#fdf8ec") +
+        aR(6,-39,8,7,3,A_WHITE));
+    if (t === "カフェのトレー")
+      return aR(-28,-10,56,9,4,A_WOOD) + aL("M-28 -6 L28 -6",A_WOOD2,3) +
+        '<g transform="translate(-14 -8) scale(.72)">' +
+        xPaperCup(A_DGREEN, aC(0,-25,5.4,A_WHITE)) + '</g>' +
+        aD("M8 -10 L26 -10 L23 -24 L11 -24Z","#e8c49a") +
+        aC(12,-26,5.4,"#c98a5f") + aC(18,-28,6,"#b08256") +
+        aC(24,-25,5,"#c98a5f") + aC(17,-24,2.2,A_RED);
+    return null;
+  }
   function extraFoodTitle(t,c){
+    var rv = ramenVariantTitle(t); if (rv) return rv;
+    var cv = cafeVariantTitle(t); if (cv) return cv;
     /* drinks */
     if (/甘酒/.test(t)) return xMug(A_CREAM,A_WHITE,true) + aC(0,-31,3,A_YELLOW);
     if (/豆乳ラテ|カフェラテ|カプチーノ/.test(t))
@@ -11658,7 +12154,265 @@
     }
     return null;
   }
+  /* ---- railway variants ----
+     Shinkansen, limited expresses, commuter trains in
+     their stripe colours, trams, steam and freight,
+     sleepers, subways and the rest, each in its own
+     colours so a station or line name hashing into
+     this family lands on a recognisable train. Fill
+     only, no outline, same pale palette. */
+  function xRailWheels(){
+    return wheels(-17,17,-8,6.4) + aL("M-30 -2 L30 -2",A_GREY,3) +
+      aL("M-22 -5 L-22 1 M-8 -5 L-8 1 M7 -5 L7 1 M21 -5 L21 1",
+         A_WOOD2,3);
+  }
+  function xRailCar(body, stripe, opts){
+    opts = opts || {};
+    var win = opts.lit ? "#f6e3a1" : "#cfe8ef", s = "";
+    if (opts.panto)
+      s += aL("M-8 -40 L0 -50 L8 -40 M-12 -50 L12 -50",A_GREY,2.8);
+    s += aR(-28,-40,56,28,8,body);
+    s += aR(-23,-35,10,11,3,win) + aR(-9,-35,10,11,3,win) +
+         aR(5,-35,10,11,3,win) + aR(18,-35,7,11,3,win);
+    if (opts.doors)
+      s += aL("M-14 -36 L-14 -14 M12 -36 L12 -14",A_WHITE,2.6);
+    s += aL("M-28 -18 L28 -18",stripe,5);
+    if (opts.headlight) s += aC(24,-27,3.4,A_YELLOW);
+    return s + xRailWheels();
+  }
+  function xShinkansen(stripe, body){
+    return aD("M-30 -36 L8 -36 Q26 -34 31 -22 L31 -13 L-30 -13Z",
+              body || A_WHITE) +
+      aL("M-30 -21 L30 -19",stripe,5) +
+      aR(-24,-33,8,5.4,2.6,"#cfe8ef") + aR(-12,-33,8,5.4,2.6,"#cfe8ef") +
+      aR(0,-33,8,5.4,2.6,"#cfe8ef") +
+      aD("M14 -33 Q24 -31 27 -24 L14 -24Z","#cfe8ef") + xRailWheels();
+  }
+  function xLoco(body, stripe, extra){
+    return aL("M-6 -42 L2 -52 L10 -42 M-10 -52 L14 -52",A_GREY,2.8) +
+      aR(-28,-42,56,30,7,body) +
+      aR(16,-37,9,10,3,"#cfe8ef") + aR(-23,-37,8,10,3,"#cfe8ef") +
+      aL("M-28 -19 L28 -19",stripe,5) +
+      aL("M-12 -36 L-12 -24 M-4 -36 L-4 -24 M4 -36 L4 -24",A_WHITE,2.6) +
+      aC(25,-27,3.4,A_YELLOW) + (extra || "") + xRailWheels();
+  }
+  function railVariantTitle(t){
+    if (t === "青い新幹線") return xShinkansen(A_BLUE);
+    if (t === "緑の新幹線") return xShinkansen(A_DGREEN);
+    if (t === "赤い新幹線") return xShinkansen(A_RED);
+    if (t === "黄色い新幹線") return xShinkansen(A_GREY,"#f0d98c");
+    if (t === "特急電車")
+      return xRailCar(A_WHITE,A_ROSE,{headlight:true}) +
+        aStar(-18,-46,5,A_YELLOW);
+    if (t === "青い特急電車")
+      return xRailCar(A_WHITE,A_BLUE,{headlight:true});
+    if (t === "通勤電車")
+      return xRailCar("#d7dee2",A_BLUE,{doors:true,panto:true});
+    if (t === "緑の通勤電車")
+      return xRailCar("#d7dee2",A_DGREEN,{doors:true,panto:true});
+    if (t === "オレンジの通勤電車")
+      return xRailCar("#d7dee2",A_ORANGE,{doors:true,panto:true});
+    if (t === "水色の通勤電車")
+      return xRailCar("#d7dee2",A_SKY,{doors:true,panto:true});
+    if (t === "赤い通勤電車")
+      return xRailCar("#d7dee2",A_RED,{doors:true,panto:true});
+    if (t === "黄色い通勤電車")
+      return xRailCar("#d7dee2","#e8c96b",{doors:true,panto:true});
+    if (t === "緑の路面電車")
+      return '<g transform="translate(0 2) scale(.94)">' +
+        xRailCar(A_DGREEN,A_WHITE,{panto:true,headlight:true}) +
+        '</g>' + aC(0,-50,3.4,A_GOLD);
+    if (t === "レトロな路面電車")
+      return aL("M-8 -44 L0 -54 L8 -44 M-12 -54 L12 -54",A_GREY,2.8) +
+        aR(-27,-44,54,32,10,A_CREAM) + aR(-27,-44,54,9,4.5,A_POT) +
+        aC(-17,-29,5.4,"#cfe8ef") + aC(-4,-29,5.4,"#cfe8ef") +
+        aC(9,-29,5.4,"#cfe8ef") + aC(21,-29,4.4,A_YELLOW) +
+        aL("M-27 -18 L27 -18",A_POT,5) + xRailWheels();
+    if (t === "蒸気機関車")
+      return aR(-28,-34,36,20,7,"#7d8f99") +
+        aR(9,-45,18,31,5,"#6b7a85") + aR(13,-40,10,10,3,"#cfe8ef") +
+        aP("-27,-34 -18,-34 -20,-49 -25,-49","#6b7a85") +
+        aC(-8,-37,5,A_GOLD) + aP("-28,-14 -35,-6 -28,-6",A_RED) +
+        aC(-19,-8,6,A_GREY) + aC(-19,-8,2.6,A_WHITE) +
+        aC(1,-9,8.4,A_RED) + aC(1,-9,3.4,A_WHITE) +
+        aC(18,-8,6,A_GREY) + aC(18,-8,2.6,A_WHITE) +
+        aC(-23,-58,6,A_WHITE) + aC(-14,-64,7.4,"#f2f8f6") +
+        aC(-3,-68,5.6,A_WHITE) + aL("M-30 -1 L30 -1",A_GREY,3);
+    if (t === "貨物列車")
+      return aR(-29,-38,20,26,4,A_ORANGE) + aR(-7,-38,20,26,4,A_TEAL) +
+        aL("M-24 -38 L-24 -12 M-14 -38 L-14 -12 M-2 -38 L-2 -12 M8 -38 L8 -12",
+           A_WHITE,2.8) +
+        aR(15,-40,14,28,4,A_BLUE) + aR(18,-36,8,9,2.6,"#cfe8ef") +
+        aL("M15 -19 L29 -19",A_WHITE,4) + xRailWheels();
+    if (t === "青い貨物機関車") return xLoco(A_BLUE,A_WHITE);
+    if (t === "寝台列車")
+      return xRailCar("#8aa8c4",A_YELLOW,{lit:true}) +
+        aD("M20 -56 A7 7 0 1 0 20 -42 A5.6 5.6 0 1 1 20 -56Z",A_YELLOW) +
+        aStar(-20,-52,4,A_YELLOW);
+    if (t === "気動車")
+      return xRailCar(A_CREAM,A_RED,{headlight:true}) +
+        aC(-24,-48,4.4,"#e6f3f7") + aC(-17,-54,5.4,A_WHITE);
+    if (t === "ワンマン列車")
+      return '<g transform="translate(0 4) scale(.82)">' +
+        xRailCar(A_TEAL,A_WHITE,{headlight:true}) + '</g>' +
+        aR(-9,-52,18,10,3,A_WHITE) + aC(0,-47,3,A_TEAL);
+    if (t === "赤い地下鉄" || t === "緑の地下鉄"){
+      var stripe = t === "赤い地下鉄" ? A_RED : A_DGREEN;
+      return aD("M-31 -2 L-31 -34 A31 26 0 0 1 31 -34 L31 -2 L24 -2 L24 -32 A24 20 0 0 0 -24 -32 L-24 -2Z",
+                "#c3d2da") +
+        '<g transform="translate(0 3) scale(.88)">' +
+        xRailCar("#d7dee2",stripe,{doors:true}) + '</g>' +
+        aC(0,-54,6,A_WHITE) + aC(0,-54,4,stripe);
+    }
+    if (t === "空色のモノレール") return trainShape("モノレール",A_SKY);
+    if (t === "観光列車")
+      return xRailCar(A_WOOD,A_POT,{lit:true}) +
+        aC(-18,-29,3.4,A_PEACH) + aC(-4,-29,3.4,A_PEACH) +
+        aC(10,-29,3.4,A_PEACH) +
+        aP("-4,-52 12,-47 -4,-42",A_ROSE) +
+        aL("M-4 -52 L-4 -40",A_GREY,3);
+    if (t === "トロッコ列車")
+      return aP("-30,-38 -16,-58 -4,-38",A_MINT) +
+        aP("2,-38 16,-56 29,-38",A_LEAF) +
+        aR(-27,-28,54,17,5,A_DGREEN) +
+        aL("M-27 -19 L27 -19 M-13 -28 L-13 -11 M1 -28 L1 -11 M15 -28 L15 -11",
+           A_WHITE,3) +
+        aC(-14,-35,5.6,A_PEACH) + aC(9,-35,5.6,A_PEACH) +
+        aD("M-20 -29 Q-14 -36 -8 -29Z",A_TEAL) +
+        aD("M3 -29 Q9 -36 15 -29Z",A_ROSE) + xRailWheels();
+    if (t === "山のケーブルカー")
+      return aP("-32,-2 -12,-52 8,-2",A_MINT) +
+        aP("-2,-2 16,-44 32,-2",A_LEAF) +
+        aC(-24,-14,6,A_DGREEN) + aC(24,-12,5.4,A_DGREEN) +
+        trainShape("ケーブルカー",A_RED);
+    if (t === "リニアモーターカー")
+      return aD("M-30 -34 L6 -34 Q26 -32 31 -22 L31 -16 L-30 -16Z",A_WHITE) +
+        aL("M-30 -23 L30 -21",A_BLUE,4.6) +
+        aR(-23,-31,8,5,2.4,"#cfe8ef") + aR(-11,-31,8,5,2.4,"#cfe8ef") +
+        aR(1,-31,8,5,2.4,"#cfe8ef") +
+        aR(-30,-12,61,7,3,A_GREY) + aL("M-30 -8.5 L31 -8.5",A_WHITE,2.6) +
+        aL("M-34 -28 L-26 -28 M-36 -20 L-27 -20",A_SKY,3);
+    if (t === "夜行列車")
+      return xRailCar("#7d94b8",A_LILAC,{lit:true}) +
+        aStar(-22,-54,4.4,A_YELLOW) + aStar(-6,-60,3.6,A_WHITE) +
+        aStar(12,-55,4,A_YELLOW) +
+        aD("M24 -62 A6 6 0 1 0 24 -50 A4.8 4.8 0 1 1 24 -62Z",A_YELLOW);
+    if (t === "快速電車")
+      return xRailCar("#d7dee2",A_ORANGE,{doors:true,panto:true}) +
+        aL("M-28 -24 L28 -24",A_DGREEN,3.4);
+    if (t === "各駅停車")
+      return '<g transform="translate(-4 0) scale(.92)">' +
+        xRailCar("#d7dee2","#e8c96b",{doors:true}) + '</g>' +
+        aL("M26 -2 L26 -38",A_GREY,4) + aR(17,-50,18,13,3.4,A_WHITE) +
+        aL("M17 -43.5 L35 -43.5",A_TEAL,4) + aC(22,-43.5,2.8,A_TEAL);
+    if (t === "電気機関車") return xLoco(A_NAVY,A_YELLOW);
+    if (t === "ディーゼル機関車")
+      return aR(-28,-42,56,30,7,A_RED) +
+        aR(16,-37,9,10,3,"#cfe8ef") + aR(-23,-37,8,10,3,"#cfe8ef") +
+        aL("M-28 -19 L28 -19",A_WHITE,5) +
+        aL("M-12 -36 L-12 -24 M-4 -36 L-4 -24 M4 -36 L4 -24",A_WHITE,2.6) +
+        aC(25,-27,3.4,A_YELLOW) + aR(-16,-48,8,7,2.6,"#8a97a3") +
+        aC(-14,-55,4.6,"#e6f3f7") + aC(-7,-60,5.6,A_WHITE) +
+        xRailWheels();
+    /* the colour variants appended for station and line
+       names (see STATION_TRAIN_FIRST_INDEX): the colour
+       word picks the stripe or body, the rest of the
+       title picks the kind of train */
+    var railColors = [
+      ["青い", A_BLUE], ["緑の", A_DGREEN], ["赤い", A_RED],
+      ["黄色い", "#e8c96b"], ["紫の", "#a99bc4"],
+      ["桃色の", A_PINK], ["水色の", A_SKY],
+      ["オレンジの", A_ORANGE], ["黄緑の", "#aec98a"],
+      ["茶色の", A_POT], ["紺色の", A_NAVY],
+      ["空色の", "#bcd9e8"]
+    ];
+    var railColor = null, railType = t;
+    for (var ci = 0; ci < railColors.length; ci++){
+      if (t.indexOf(railColors[ci][0]) === 0){
+        railColor = railColors[ci][1];
+        railType = t.slice(railColors[ci][0].length);
+        break;
+      }
+    }
+    if (!railColor) return null;
+    if (railType === "新幹線") return xShinkansen(railColor);
+    if (railType === "特急電車")
+      return xRailCar(A_WHITE, railColor, {headlight:true});
+    if (railType === "通勤電車" || railType === "快速電車")
+      return xRailCar("#d7dee2", railColor,
+                      {doors:true, panto:true}) +
+        (railType === "快速電車"
+          ? aL("M-28 -24 L28 -24", A_WHITE, 3.4) : "");
+    if (railType === "地下鉄")
+      return aD("M-31 -2 L-31 -34 A31 26 0 0 1 31 -34 L31 -2 L24 -2 L24 -32 A24 20 0 0 0 -24 -32 L-24 -2Z",
+                "#c3d2da") +
+        '<g transform="translate(0 3) scale(.88)">' +
+        xRailCar("#d7dee2", railColor, {doors:true}) + '</g>' +
+        aC(0,-54,6,A_WHITE) + aC(0,-54,4,railColor);
+    if (railType === "路面電車")
+      return '<g transform="translate(0 2) scale(.94)">' +
+        xRailCar(railColor, A_WHITE,
+                 {panto:true, headlight:true}) +
+        '</g>' + aC(0,-50,3.4,A_GOLD);
+    if (railType === "気動車")
+      return xRailCar(A_CREAM, railColor, {headlight:true}) +
+        aC(-24,-48,4.4,"#e6f3f7") + aC(-17,-54,5.4,A_WHITE);
+    if (railType === "ワンマン列車")
+      return '<g transform="translate(0 4) scale(.82)">' +
+        xRailCar(railColor, A_WHITE, {headlight:true}) +
+        '</g>' + aR(-9,-52,18,10,3,A_WHITE) +
+        aC(0,-47,3,railColor);
+    if (railType === "観光列車")
+      return xRailCar(A_WOOD, railColor, {lit:true}) +
+        aC(-18,-29,3.4,A_PEACH) + aC(-4,-29,3.4,A_PEACH) +
+        aC(10,-29,3.4,A_PEACH) +
+        aP("-4,-52 12,-47 -4,-42", railColor) +
+        aL("M-4 -52 L-4 -40", A_GREY, 3);
+    if (railType === "夜行列車")
+      return xRailCar("#7d94b8", railColor, {lit:true}) +
+        aStar(-22,-54,4.4,A_YELLOW) +
+        aStar(-6,-60,3.6,A_WHITE) +
+        aStar(12,-55,4,A_YELLOW) +
+        aD("M24 -62 A6 6 0 1 0 24 -50 A4.8 4.8 0 1 1 24 -62Z",
+           A_YELLOW);
+    if (railType === "寝台列車")
+      return xRailCar("#8aa8c4", railColor, {lit:true}) +
+        aD("M20 -56 A7 7 0 1 0 20 -42 A5.6 5.6 0 1 1 20 -56Z",
+           A_YELLOW) + aStar(-20,-52,4,A_YELLOW);
+    if (railType === "貨物機関車")
+      return xLoco(railColor, A_WHITE);
+    if (railType === "電気機関車")
+      return xLoco(railColor, A_YELLOW);
+    if (railType === "ディーゼル機関車")
+      return xLoco(railColor, A_WHITE) +
+        aR(-16,-48,8,7,2.6,"#8a97a3") +
+        aC(-14,-55,4.6,"#e6f3f7") + aC(-7,-60,5.6,A_WHITE);
+    if (railType === "蒸気機関車")
+      return aR(-28,-34,36,20,7,railColor) +
+        aR(9,-45,18,31,5,railColor) +
+        aR(13,-40,10,10,3,"#cfe8ef") +
+        aP("-27,-34 -18,-34 -20,-49 -25,-49", "#6b7a85") +
+        aC(-8,-37,5,A_GOLD) +
+        aP("-28,-14 -35,-6 -28,-6", A_RED) +
+        aC(-19,-8,6,A_GREY) + aC(-19,-8,2.6,A_WHITE) +
+        aC(1,-9,8.4,A_RED) + aC(1,-9,3.4,A_WHITE) +
+        aC(18,-8,6,A_GREY) + aC(18,-8,2.6,A_WHITE) +
+        aC(-23,-58,6,A_WHITE) + aC(-14,-64,7.4,"#f2f8f6") +
+        aC(-3,-68,5.6,A_WHITE) +
+        aL("M-30 -1 L30 -1", A_GREY, 3);
+    if (railType === "トロッコ列車")
+      return aP("-30,-38 -16,-58 -4,-38", A_MINT) +
+        aP("2,-38 16,-56 29,-38", A_LEAF) +
+        aR(-27,-28,54,17,5,railColor) +
+        aL("M-27 -19 L27 -19 M-13 -28 L-13 -11 M1 -28 L1 -11 M15 -28 L15 -11",
+           A_WHITE, 3) +
+        aC(-14,-35,5.6,A_PEACH) + aC(9,-35,5.6,A_PEACH) +
+        aD("M-20 -29 Q-14 -36 -8 -29Z", A_TEAL) +
+        aD("M3 -29 Q9 -36 15 -29Z", A_ROSE) + xRailWheels();
+    return null;
+  }
   function extraMovementTitle(t,c){
+    var rv = railVariantTitle(t); if (rv) return rv;
     if (/模型|置物/.test(t) && /列車|機関車|ローカル線|トロッコ/.test(t)){
       if (/蒸気機関車/.test(t))
         return aR(-27,-34,34,20,6,A_GREY) + aR(8,-44,18,30,5,c) + aR(12,-39,10,10,3,"#cfe8ef") +
@@ -12113,7 +12867,7 @@
      one; いたわり is 好悪・愛憎, so an affection item —
      where hashing the whole feelings kind used to land
      だるい on a wind chime). The families below are the
-     existing 1360 titles regrouped by meaning — a title
+     existing titles regrouped by meaning — a title
      may sit in several families, and a family may draw
      on several kinds (a rest item can be a feelings
      cushion or a nature cloud cushion); "kind:a-b" in a
@@ -12632,10 +13386,12 @@
       "nature:0-39", "nature:140-154", "雲型クッション", "虹色の傘", "雪だるま", "星型の置物", "三日月型ランプ", "太陽型の壁掛け時計",
       "貝殻", "どんぐり", "松ぼっくり", "木の実", "葉っぱの冠", "巣箱"
     ] },
-    /* the Wikidata proper-noun fields (see
-       WIKIDATA_FIELDS): each field's own family, drawn
-       from the existing titles so a car name brings a
-       car, a station name brings a train, and so on */
+    /* the Wikidata proper-noun fields and the topic
+       fields (see WIKIDATA_FIELDS and TOPIC_FIELDS):
+       each field's own family, so a car name brings a
+       car, a station name brings a train of its own
+       colour, とんこつ brings its bowl and スタバ a
+       green cup */
     carBike:{ ja:"車・バイク置物系", en:"car and motorbike", titles:[
       "movement:3-19", "movement:183-191",
       "ミニチュアの宅配バイク", "ミニチュアのキッチンカー",
@@ -12644,16 +13400,50 @@
     ramen:{ ja:"ラーメン系", en:"ramen", titles:[
       "ラーメン", "味噌ラーメン", "醤油ラーメン", "塩ラーメン",
       "豚骨ラーメン", "担々麺", "つけ麺", "油そば", "冷麺",
-      "冷やし中華", "ミニチュアの屋台"
+      "冷やし中華", "ミニチュアの屋台",
+      "とんこつラーメン", "みそラーメン", "しょうゆラーメン",
+      "しおラーメン", "まぜそば", "家系ラーメン", "二郎系ラーメン",
+      "背脂ラーメン", "チャーシュー麺", "味玉ラーメン",
+      "辛味噌ラーメン", "カレーラーメン", "魚介つけ麺", "辛つけ麺",
+      "台湾まぜそば", "中華そば", "鶏白湯ラーメン",
+      "塩バターラーメン", "ネギラーメン", "ワンタンメン",
+      "酸辣湯麺", "汁なし担々麺", "辛麺", "黒マー油ラーメン",
+      "屋台ラーメン", "替え玉の小皿", "メンマ盛り",
+      "ラーメンセット", "ラーメン屋の暖簾"
     ] },
-    railway:{ ja:"鉄道系", en:"railway", titles:[
-      "movement:20-27", "movement:177-182",
-      "駅の模型", "駅舎の模型", "ホームの模型", "駅前の模型",
-      "改札の模型", "踏切の模型", "線路の模型", "枕木型の置物",
-      "車止めの置物", "駅の時計", "駅名標の置物", "駅名看板",
-      "行き先表示板の模型", "つり革の置物", "座席の模型",
-      "寝台の模型", "食堂車の模型", "車掌帽", "駅員帽", "汽笛",
-      "路線図ポスター", "駅弁の模型", "切符入れ", "定期入れ"
+    cafe:{ ja:"カフェ系", en:"cafe drinks", titles:[
+      "緑の紙カップ", "緑のタンブラー", "ホイップの冷たいドリンク",
+      "抹茶の冷たいドリンク", "いちごの冷たいドリンク",
+      "キャラメルラテ", "アイスラテ", "ソイラテ", "抹茶ラテ",
+      "チャイラテ", "ほうじ茶ラテ", "カフェモカ", "ホワイトモカ",
+      "アメリカーノ", "ドリップコーヒー", "エスプレッソカップ",
+      "ラテアートのマグカップ", "緑のマグカップ", "桜色のタンブラー",
+      "透明なタンブラー", "ステンレスタンブラー", "スリーブ付きカップ",
+      "湯呑み", "湯のみ", "マシュマロココア", "カフェのトレー",
+      "カフェラテ", "カプチーノ", "エスプレッソ", "アイスコーヒー",
+      "チャイ", "ホットチョコレート", "コーヒーカップ", "抹茶茶碗"
+    ] },
+    /* trains only: no station models, signs, monorails,
+       cable cars or ropeways, so a station or line name
+       can only ever bring a train (the words モノレール /
+       ケーブルカー / ロープウェイ themselves still bring
+       their own miniature through TITLE_ALIASES).
+       movement:20-23 are the miniature train, shinkansen,
+       subway and tram; movement:309-402 are the colour
+       variants appended for station and line names (see
+       STATION_TRAIN_FIRST_INDEX and RAILWAY_NAME_TITLES) */
+    railway:{ ja:"電車系", en:"trains", titles:[
+      "movement:20-23",
+      "青い新幹線", "緑の新幹線", "赤い新幹線", "黄色い新幹線",
+      "特急電車", "青い特急電車", "通勤電車", "緑の通勤電車",
+      "オレンジの通勤電車", "水色の通勤電車", "赤い通勤電車",
+      "黄色い通勤電車", "緑の路面電車", "レトロな路面電車",
+      "蒸気機関車", "貨物列車", "青い貨物機関車", "寝台列車",
+      "気動車", "ワンマン列車", "赤い地下鉄", "緑の地下鉄",
+      "観光列車", "トロッコ列車",
+      "リニアモーターカー", "夜行列車",
+      "快速電車", "各駅停車", "電気機関車", "ディーゼル機関車",
+      "movement:309-402"
     ] },
     mountain:{ ja:"山系", en:"mountain", titles:[
       "登山用リュック", "登山用ロープ", "クライミングシューズ",
@@ -12809,7 +13599,25 @@
     "魚":"さかなの置物", "虫":"てんとう虫の置物",
     "月":"三日月型ランプ", "雨":"雨粒型のモビール",
     "山":"登山用リュック", "カレー":"カレーライス",
-    "絵":"絵の具パレット"
+    "絵":"絵の具パレット",
+    "らーめん":"屋台ラーメン", "らぁ麺":"中華そば",
+    "スタバ":"緑の紙カップ", "スターバックス":"緑のタンブラー",
+    "フラペチーノ":"ホイップの冷たいドリンク",
+    "抹茶フラペチーノ":"抹茶の冷たいドリンク",
+    "いちごフラペチーノ":"いちごの冷たいドリンク",
+    "タンブラー":"ステンレスタンブラー",
+    "ラテ":"ラテアートのマグカップ",
+    "エスプレッソ":"エスプレッソカップ",
+    "紙カップ":"スリーブ付きカップ",
+    "ストロー":"透明なタンブラー", "カフェ":"カフェのトレー",
+    "さくらラテ":"桜色のタンブラー",
+    "電車":"ミニチュアの電車", "列車":"観光列車",
+    "新幹線":"ミニチュアの新幹線", "地下鉄":"ミニチュアの地下鉄",
+    "路面電車":"ミニチュアの路面電車",
+    "モノレール":"ミニチュアのモノレール",
+    "ケーブルカー":"ミニチュアのケーブルカー",
+    "ロープウェイ":"ミニチュアのロープウェイ",
+    "機関車":"電気機関車", "ドクターイエロー":"黄色い新幹線"
   };
   var bunruiCodeByWord = null;
   function bunruiCategoryOf(word){
@@ -12875,14 +13683,84 @@
     if (!entry) return null;
     var entries = VARIANTS_BY_KIND[entry.kind]
       .byName["t-" + entry.kind + "-" + entry.index];
-    return entries ? entries[0] : null;
+    if (entries) return entries[0];
+    /* a station/line-name train, kept out of the general
+       variants (see STATION_TRAIN_FIRST_INDEX) */
+    return ["t-" + entry.kind + "-" + entry.index,
+            (TITLE_SPOTS[entry.kind][entry.index] || "floor")
+              .split("|")[0]];
   }
+  /* Representative station and line names, each with its
+     own train: no two of these names bring the same item.
+     Shinkansen lines bring shinkansen colours, subway
+     lines subway colours, and the rest a colour or kind
+     of train of their own. Every other station or line
+     name hashes into the trains of the railway pool that
+     are left over (see wordDrivenVariant), so it never
+     takes a representative name's train either. Keys are
+     the normalised names, as repWord.w carries them. */
+  var RAILWAY_NAME_TITLES = {
+    "東海道新幹線":"青い新幹線", "東北新幹線":"緑の新幹線",
+    "山陽新幹線":"黄色い新幹線", "九州新幹線":"赤い新幹線",
+    "北陸新幹線":"茶色の新幹線", "北海道新幹線":"紫の新幹線",
+    "上越新幹線":"水色の新幹線", "中央新幹線":"リニアモーターカー",
+    "東京メトロ銀座線":"オレンジの地下鉄", "東京メトロ丸ノ内線":"赤い地下鉄",
+    "東京メトロ日比谷線":"空色の地下鉄", "東京メトロ東西線":"水色の地下鉄",
+    "東京メトロ千代田線":"緑の地下鉄", "東京メトロ有楽町線":"黄色い地下鉄",
+    "東京メトロ半蔵門線":"紫の地下鉄", "東京メトロ南北線":"黄緑の地下鉄",
+    "東京メトロ副都心線":"茶色の地下鉄", "都営地下鉄浅草線":"桃色の地下鉄",
+    "都営地下鉄三田線":"青い地下鉄", "都営地下鉄大江戸線":"紺色の地下鉄",
+    "御堂筋線":"ミニチュアの地下鉄", "都電荒川線":"レトロな路面電車",
+    "江の島線":"緑の路面電車", "山手線":"緑の通勤電車",
+    "中央本線":"オレンジの通勤電車", "中央線":"オレンジの快速電車",
+    "京浜東北線":"水色の通勤電車", "東海道本線":"青い通勤電車",
+    "埼京線":"緑の快速電車", "京葉線":"赤い通勤電車",
+    "南武線":"黄色い通勤電車", "横須賀線":"紺色の通勤電車",
+    "常磐線":"青い快速電車", "宇都宮線":"黄緑の通勤電車",
+    "高崎線":"茶色の通勤電車", "東急東横線":"赤い特急電車",
+    "京王線":"桃色の特急電車", "東京駅":"青い特急電車",
+    "新宿駅":"緑の特急電車", "渋谷駅":"紫の通勤電車",
+    "池袋駅":"桃色の通勤電車", "上野駅":"空色の通勤電車",
+    "品川駅":"通勤電車", "秋葉原駅":"黄色い特急電車",
+    "原宿駅":"桃色の観光列車", "浅草駅":"赤い路面電車",
+    "新橋駅":"蒸気機関車", "横浜駅":"水色の特急電車",
+    "新横浜駅":"空色の新幹線", "川崎駅":"青い貨物機関車",
+    "大宮駅":"特急電車", "千葉駅":"青い気動車",
+    "船橋駅":"紫の特急電車", "鎌倉駅":"緑の気動車",
+    "小田原駅":"青い観光列車", "熱海駅":"水色の観光列車",
+    "吉祥寺駅":"黄緑の特急電車", "立川駅":"茶色の特急電車",
+    "名古屋駅":"オレンジの路面電車", "静岡駅":"青い路面電車",
+    "浜松駅":"紫の路面電車", "岐阜駅":"黄緑の路面電車",
+    "新潟駅":"茶色の路面電車", "長野駅":"紺色の特急電車",
+    "金沢駅":"桃色の新幹線", "京都駅":"オレンジの新幹線",
+    "大阪駅":"紫の観光列車", "新大阪駅":"黄緑の新幹線",
+    "天王寺駅":"緑の観光列車", "神戸駅":"赤い観光列車",
+    "姫路駅":"夜行列車", "奈良駅":"観光列車",
+    "岡山駅":"各駅停車", "広島駅":"快速電車",
+    "福山駅":"ワンマン列車", "博多駅":"寝台列車",
+    "鹿児島中央駅":"気動車", "熊本駅":"トロッコ列車",
+    "仙台駅":"貨物列車", "盛岡駅":"電気機関車",
+    "秋田駅":"ディーゼル機関車", "青森駅":"ミニチュアの電車",
+    "福島駅":"ミニチュアの路面電車", "札幌駅":"赤い快速電車",
+    "函館駅":"紫の快速電車", "旭川駅":"青いワンマン列車",
+    "高崎駅":"緑のワンマン列車", "宇都宮駅":"赤いワンマン列車",
+    "水戸駅":"黄色いワンマン列車",
+  };
+  var RAILWAY_NAME_TITLE_SET = {};
+  Object.keys(RAILWAY_NAME_TITLES).forEach(function(name){
+    RAILWAY_NAME_TITLE_SET[RAILWAY_NAME_TITLES[name]] = true;
+  });
+  var railwayFallbackEntries = null;
   function wordDrivenVariant(repWord){
-    /* a Wikidata proper noun brings its field's family
-       (see WIKIDATA_FIELDS), and the tap card names the
-       field instead of a Bunrui category */
-    var field = repWord.field && WIKIDATA_FIELDS[repWord.field]
-      ? WIKIDATA_FIELDS[repWord.field] : null;
+    /* a Wikidata proper noun or a topic word brings
+       its field's family (see WIKIDATA_FIELDS and
+       TOPIC_FIELDS), and the tap card names the field
+       instead of a Bunrui category */
+    var field = repWord.field &&
+        (WIKIDATA_FIELDS[repWord.field] ||
+         TOPIC_FIELDS[repWord.field])
+      ? (WIKIDATA_FIELDS[repWord.field] ||
+         TOPIC_FIELDS[repWord.field]) : null;
     var code = field ? null : bunruiCategoryOf(repWord.w);
     var poolName = field ? field.pool
       : (code ? poolForCode(code) : null);
@@ -12898,6 +13776,28 @@
       poolJa:ITEM_POOLS[poolName].ja,
       poolEn:ITEM_POOLS[poolName].en
     } : null)) : null;
+    if (repWord.field === "railway"){
+      /* a station or line name: trains only, the
+         representative names each with their own (see
+         RAILWAY_NAME_TITLES), and every other name hashed
+         into the trains left over, so the same name always
+         brings the same train and never a representative
+         name's one */
+      var namedTitle = RAILWAY_NAME_TITLES[repWord.w];
+      if (namedTitle)
+        return { variant:variantOf(titleEntry(namedTitle)),
+                 category:category };
+      if (!railwayFallbackEntries)
+        railwayFallbackEntries = poolEntries(poolName)
+          .filter(function(entry){
+            return !RAILWAY_NAME_TITLE_SET[entry.title];
+          });
+      var fallbackTrain = railwayFallbackEntries[
+        hashStr("railway|" + repWord.w) %
+        railwayFallbackEntries.length];
+      return { variant:variantOf(fallbackTrain),
+               category:category };
+    }
     var exact = titleEntry(TITLE_ALIASES[repWord.w] || repWord.w);
     if (exact) return { variant:variantOf(exact), category:category };
     if (poolName){
@@ -12913,6 +13813,10 @@
       return { variant:variantOf(chosen), category:category };
     }
     var titles = TITLES[repWord.kind];
+    if (repWord.kind === "movement")
+      /* station/line-name trains are not general
+         movement shapes (see STATION_TRAIN_FIRST_INDEX) */
+      titles = titles.slice(0, STATION_TRAIN_FIRST_INDEX);
     if (!titles || !titles.length) return null;
     var bestIndex = -1;
     for (var i = 0; i < titles.length; i++){
