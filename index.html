@@ -989,12 +989,11 @@
     }
     var counts = {}, total = memos.length;
     memos.forEach(function(m){
-      var k = KINDS[m.kind] ? m.kind : "other";
-      counts[k] = (counts[k] || 0) + 1;
+      addMemoKindShares(counts, m);
     });
     var mood = roomMoodValence();
     var key = settings.theme + "|" + Object.keys(KINDS).map(function(k){
-      return counts[k] || 0;
+      return (counts[k] || 0).toFixed(4);
     }).join(",") + "|" + mood.toFixed(3);
     if (key === themeCacheKey && themeCache) return themeCache;
     var r = 0, g = 0, b = 0;
@@ -1073,12 +1072,12 @@
       dashOriginUnknown:"不明",
       dashPos:"ポジ", dashNeg:"ネガ", dashDiff:"差",
       dashEmpty:"メモがまだありません。",
-      dashGenreCredit:"出典：分類語彙表 新旧コード対応表（国立国語研究所、CC BY 4.0）の語彙＋このアプリ独自のキーワード2490語（一部は日本語ワードネット由来）。部屋の小物は、この判定で当たった言葉の代表語（言葉の長さ×当たったメモ数が大きいもの）で決まり、同じ言葉なら同じ小物になります。家具の変化もこの判定です。",
+      dashGenreCredit:"出典：分類語彙表 新旧コード対応表（国立国語研究所、CC BY 4.0）の語彙＋このアプリ独自のキーワード2490語（一部は日本語ワードネット由来）。当たった言葉の数で数え、複数ジャンルに当たったら分けて、気持ちは他と重なると半分にします。部屋の小物は代表語で決まり、同じ言葉なら同じ小物になります。家具の変化もこの判定です。",
       dashPolarityCredit:"出典：日本語評価極性辞書 ver.1.0（東北大学 乾・岡崎研究室）小林ほか2005／東山ほか2008。名詞編は高村大也氏『単語感情極性対応表』の一部をシードデータとして利用。",
       dashHoursCredit:"出典：メモの時刻（マストドンから取り込んだものは投稿時刻、手で記録したものは記録時刻）。",
       dashOpen:"ダッシュボードを開く",
       dashInfoLabel:function(name){ return name + "の説明"; },
-      dashGenreInfo:"メモごとに、分類語彙表 新旧コード対応表（国立国語研究所、CC BY 4.0）の語彙と、このアプリ独自のキーワード2490語（一部は日本語ワードネット由来）に含まれる言葉から、自然・たべもの・動き・気持ち・つくる・その他のどれに近いかを判定し、その割合を出したものです。部屋の小物は、メモ群で当たった言葉の代表語（言葉の長さ×当たったメモ数が大きいもの）とそのジャンルで決まり、同じ言葉なら同じ小物になります（当たった言葉がない群は従来の選び方です）。家具の変化もこの判定をもとにしています。当てはまる言葉がないメモは「その他」になります。文の意味までは読めないので、目安として見てください。",
+      dashGenreInfo:"メモごとに、当たった言葉の数で自然・たべもの・動き・気持ち・つくる・その他の割合を分けています。複数のジャンルに当たったら、その分だけ分けて数えます（1メモの合計は1です）。気持ちは、他のジャンルにも当たっているときだけ半分の重さで数えます。部屋の小物は、メモ群で当たった言葉のうち割合の合計が一番大きい代表語とそのジャンルで決まり、同じ言葉なら同じ小物になります（当たった言葉がない群は従来の選び方です）。家具の変化もこの割合をもとにしています。当てはまる言葉がないメモは「その他」になります。文の意味までは読めないので、目安として見てください。",
       dashCoverageInfo:"極性語（良い・悪い印象の言葉）が1つでも入っていたメモの割合です。低いと、ネガポジ推移は一部のメモだけで見ていることになります。当たらなかった＝普通・中立、ではありません。",
       dashTrendInfo:"期間ごとに、明るい言葉（ポジ）と、つらい・悪い印象の言葉（ネガ）が何回出たかを数えています。ポジが多ければ明るい言葉が多かった時期、ネガが多ければつらい言葉が多かった時期です。「差」はどちらがどれだけ多いかで、プラスならポジ多め、マイナスならネガ多め、0に近いほど半々です。言葉の数だけで、気持ちそのものの判定ではありません。",
       dashHoursInfo:"メモの時刻を時間帯ごとに数えたものです。マストドンから取り込んだものは投稿した時刻、手で記録したものは記録した時刻で、色分けしています。由来を記録していない分（これまでの分やJSONから読み込んだ分）は「不明」です。",
@@ -1183,12 +1182,12 @@
       dashOriginUnknown:"Unknown",
       dashPos:"Pos", dashNeg:"Neg", dashDiff:"Diff",
       dashEmpty:"No memos yet.",
-      dashGenreCredit:"Source: Bunrui Goihyo code correspondence table (NINJAL, CC BY 4.0) vocabulary + this app's own list of 2,490 keywords, some derived from Japanese WordNet. Each item in the room is chosen by the representative matched word for its group of memos (the word with the greatest length × number of memos it matched in), so the same word always gives the same item; the furniture follows this same matching.",
+      dashGenreCredit:"Source: Bunrui Goihyo code correspondence table (NINJAL, CC BY 4.0) vocabulary + this app's own list of 2,490 keywords, some derived from Japanese WordNet. Matched words are counted, a memo matching several kinds is split between them, and feelings counts half when it overlaps another kind. Each item is chosen by its representative word, so the same word always gives the same item; the furniture follows this same matching.",
       dashPolarityCredit:"Source: Japanese Sentiment Polarity Dictionary ver.1.0 (Tohoku University, Inui-Okazaki Lab), Kobayashi et al. 2005 / Higashiyama et al. 2008. The noun volume used part of Hiroya Takamura's word sentiment polarity table as seed data.",
       dashHoursCredit:"Source: memo times — posting time for imported Mastodon posts, recording time for memos recorded by hand.",
       dashOpen:"Open the dashboard",
       dashInfoLabel:function(name){ return "About: " + name; },
-      dashGenreInfo:"Each memo is matched against the Bunrui Goihyo code correspondence table (NINJAL, CC BY 4.0) vocabulary and this app's own list of 2,490 keywords (some derived from Japanese WordNet) for nature, food, movement, feelings, making and other, and this is the share of each. Each item in the room is chosen by the representative matched word for its group of memos (the word with the greatest length × number of memos it matched in) and that word's kind, so the same word always gives the same item; a group with no matched word keeps the previous way of choosing. The furniture follows the same matching. A memo with no matching word counts as other. It cannot read the meaning of a sentence, so take it as a rough guide.",
+      dashGenreInfo:"Each memo is split among nature, food, movement, feelings, making and other by the number of matched words. If several kinds match, the memo is divided between them (each memo adds up to 1). Feelings counts at half weight only when another kind also matches. Each item in the room is chosen by the representative matched word for its group of memos (the word with the greatest total share) and that word's kind, so the same word always gives the same item; a group with no matched word keeps the previous way of choosing. The furniture follows the same shares. A memo with no matching word counts as other. It cannot read the meaning of a sentence, so take it as a rough guide.",
       dashCoverageInfo:"The share of memos containing at least one polarity word (a word with a good or bad impression). If this is low, the trend is based on only some of your memos. No match does not mean neutral.",
       dashTrendInfo:"For each period, this counts bright words (positive) and hard or bad-impression words (negative). More positive means more bright words that period; more negative means more hard words. “Diff” shows which side is ahead and by how much: plus means more positive, minus means more negative, and near 0 means about half and half. It only counts words — it is not a judgment of how you actually felt.",
       dashHoursInfo:"Memos counted by time of day, coloured by where they came from. Imported Mastodon posts use the time they were posted; memos recorded by hand use the time they were recorded. Memos with no recorded origin (older ones, and ones read in from JSON) are shown as unknown.",
@@ -1432,10 +1431,12 @@
      majority-vote mode to switch back to. A group is not
      settled by majority vote.
      The item's colour is the group's kind palettes blended
-     in the group's own proportions — three food memos and
-     two feelings memos make a colour that is three-fifths
-     food palette and two-fifths feelings palette, so the
-     minority stays in the colour instead of disappearing.
+     in the group's own proportions — the shares of the
+     group's memos (see memoKindShares) added up, so a
+     group that is three-fifths food and two-fifths
+     feelings by share makes a colour in that blend, and
+     the minority stays in the colour instead of
+     disappearing.
      Every kind contributes the palette entry at the same
      index the majority colour would have used, so a group
      of one kind keeps exactly its old colour, and the same
@@ -1801,7 +1802,7 @@
       hours.push({ mastodon:0, manual:0, unknown:0, total:0 });
     KIND_ORDER.forEach(function(k){ kindCounts[k] = 0; });
     memos.forEach(function(m){
-      kindCounts[KINDS[m.kind] ? m.kind : "other"]++;
+      addMemoKindShares(kindCounts, m);
       var scan = scanPolarity(m.text);
       if (scan.pos + scan.neg > 0) covered++;
       var d = new Date(m.date);
@@ -1830,7 +1831,8 @@
         KINDS[k].color + '"></span><span class="g-name">' +
         dashEscape(STR[lang].kindNames[k]) + '</span><span class="g-pct">' +
         (kindCounts[k] / total * 100).toFixed(1) +
-        '%</span><span class="g-n">' + kindCounts[k] + "</span></div>";
+        '%</span><span class="g-n">' +
+        (Math.round(kindCounts[k] * 10) / 10) + "</span></div>";
     });
     html += "</div>" + dashCredit("dashGenreCredit") + "</div>";
     /* coverage, always shown */
@@ -2020,9 +2022,14 @@
     });
   })();
 
-  /* Classification is plain keyword matching, no AI: the
-     kind whose words appear most (by total word length)
-     wins, and a memo matching nothing is "other". Two
+  /* Classification is plain keyword matching, no AI: a
+     memo is split among the kinds by how many distinct
+     words hit in each (word length plays no part), with
+     feelings counting at half weight when another kind
+     also hits, and a memo matching nothing is "other"
+     (see memoKindShares). The stored kind is the largest
+     share, a tie going to a kind other than feelings.
+     Two
      word lists are matched together: this app's own
      keywords below, and the Bunrui Goihyo vocabulary
      after them (see BUNRUI_WORDS). The
@@ -2132,8 +2139,9 @@
      headwords kept, and words spanning several kinds are
      left out. Scoring is the same as the app keywords:
      substring matching, each matched word counted once
-     however often it appears, adding its length to its
-     kind. A word that is already an app keyword is left
+     however often it appears, adding one to its kind's
+     count (see memoKindShares for how the counts become
+     shares). A word that is already an app keyword is left
      out of this index entirely, so it is counted once,
      under the app keyword's kind — never twice, and
      never under the Bunrui kind when the two disagree.
@@ -2188,7 +2196,7 @@
           entry = singles[j];
           if (!counted[entry.w]){
             counted[entry.w] = true;
-            scores[entry.kind] += entry.w.length;
+            scores[entry.kind] += 1;
             if (hits) hits.push({ w:entry.w, kind:entry.kind, pos:i });
           }
         }
@@ -2201,7 +2209,7 @@
         if (!counted[entry.w] &&
             normalized.substr(i, entry.w.length) === entry.w){
           counted[entry.w] = true;
-          scores[entry.kind] += entry.w.length;
+          scores[entry.kind] += 1;
           if (hits) hits.push({ w:entry.w, kind:entry.kind, pos:i });
         }
       }
@@ -2245,32 +2253,33 @@
   }
 
   /* One scan of a memo against both word lists (the app
-     keywords and the Bunrui Goihyo vocabulary): the kind
-     scores detectKind has always used, plus the words
-     that actually hit, each once per kind, with where it
-     first appeared. The hit words are what the room's
-     items are now chosen by (see groupRepresentativeWord),
-     so the item follows the same matching as the kind —
-     a Bunrui word that is also an app keyword still hits
-     once, under the app keyword's kind, exactly as it
-     scores. */
+     keywords and the Bunrui Goihyo vocabulary): how many
+     distinct words hit in each kind — each word counted
+     once however often it appears, and never under two
+     kinds (feelings is scanned last, so a word listed
+     under feelings and another kind counts under the
+     other kind; a Bunrui word that is also an app keyword
+     is left out of the Bunrui index, so it counts once,
+     under the app keyword's kind) — plus the words that
+     actually hit, with where each first appeared. The
+     counts become shares in kindSharesFromHits, and the
+     hit words are what the room's items are chosen by
+     (see groupRepresentativeWord), so the item follows
+     the same matching as the kind. */
   function scanKindWords(text){
     var normalized = normalizeMemoText(text);
-    var order = ["nature","food","movement","feelings","making"];
+    var order = ["nature","food","movement","making","feelings"];
     var scores = { nature:0, food:0, movement:0, feelings:0, making:0 };
     var hits = [], seen = Object.create(null);
     for (var i=0;i<order.length;i++){
       var kind = order[i], words = KEYWORDS[kind];
       for (var j=0;j<words.length;j++){
-        if (matchesKeyword(normalized, words[j])){
-          scores[kind] += words[j].length;
-          var key = kind + "|" + words[j];
-          if (!seen[key]){
-            seen[key] = true;
-            var pos = normalized.indexOf(words[j]);
-            hits.push({ w:words[j], kind:kind,
-                        pos:pos === -1 ? normalized.length : pos });
-          }
+        if (!seen[words[j]] && matchesKeyword(normalized, words[j])){
+          seen[words[j]] = true;
+          scores[kind] += 1;
+          var pos = normalized.indexOf(words[j]);
+          hits.push({ w:words[j], kind:kind,
+                      pos:pos === -1 ? normalized.length : pos });
         }
       }
     }
@@ -2278,16 +2287,62 @@
     return { scores:scores, hits:hits };
   }
 
-  function detectKind(text){
-    var order = ["nature","food","movement","feelings","making"];
-    var scores = scanKindWords(text).scores;
-    var best = "other", bestScore = 0;
-    for (var k=0;k<order.length;k++){
-      if (scores[order[k]] > bestScore){
-        bestScore = scores[order[k]];
-        best = order[k];
-      }
+  /* One memo's shares of the kinds, adding up to 1: each
+     kind's weight is its hit-word count, except feelings,
+     which counts at half weight per word when another
+     kind also hit (feelings vocabulary is thick and
+     everyday words land in it easily, so it would
+     otherwise swallow mixed memos) and at full weight
+     when feelings is the only kind that hit. A memo
+     where nothing hit is wholly its fallback kind —
+     "other", or the kind an imported memo already
+     carries, so a stored kind with no matching word is
+     not silently reclassified by the shares. */
+  function kindSharesFromHits(hits, fallbackKind){
+    var order = ["nature","food","movement","feelings","making","other"];
+    var counts = { nature:0, food:0, movement:0,
+                   feelings:0, making:0 };
+    var seen = Object.create(null), totalHits = 0;
+    (hits || []).forEach(function(hit){
+      if (!hit || seen[hit.w] || counts[hit.kind] === undefined) return;
+      seen[hit.w] = true;
+      counts[hit.kind]++;
+      totalHits++;
+    });
+    var shares = {};
+    order.forEach(function(k){ shares[k] = 0; });
+    if (!totalHits){
+      shares[order.indexOf(fallbackKind) !== -1
+        ? fallbackKind : "other"] = 1;
+      return shares;
     }
+    var feelingsWeight = counts.feelings *
+      (totalHits > counts.feelings ? .5 : 1);
+    var totalWeight = totalHits - counts.feelings + feelingsWeight;
+    order.forEach(function(k){
+      if (k === "other") return;
+      shares[k] = (k === "feelings" ? feelingsWeight : counts[k]) /
+                  totalWeight;
+    });
+    return shares;
+  }
+
+  /* The one kind stored for a memo: its largest share,
+     with feelings never winning a tie — another kind at
+     the same share is stored instead. The shares
+     themselves are not stored; the memo JSON stays
+     {date, text, kind} and the shares are worked out
+     from the text whenever they are needed. */
+  function detectKind(text){
+    var shares = kindSharesFromHits(memoMatchedWords(text), "other");
+    var order = ["nature","food","movement","making","feelings","other"];
+    var best = "other", bestShare = -1;
+    order.forEach(function(k){
+      if (shares[k] > bestShare + 1e-12){
+        bestShare = shares[k];
+        best = k;
+      }
+    });
     return best;
   }
 
@@ -2298,6 +2353,10 @@
   var matchedWordsCache = Object.create(null),
       matchedWordsCacheSize = 0;
   function memoMatchedWords(text){
+    if (!matchedWordsCache){
+      matchedWordsCache = Object.create(null);
+      matchedWordsCacheSize = 0;
+    }
     var key = String(text);
     var hits = matchedWordsCache[key];
     if (!hits){
@@ -2312,40 +2371,106 @@
     return hits;
   }
 
+  /* A memo's kind shares (see kindSharesFromHits),
+     remembered in memory only like the hit words, keyed
+     by the fallback kind and the text. Callers only read
+     the shares; nothing here is stored. */
+  var kindSharesCache = Object.create(null),
+      kindSharesCacheSize = 0;
+  function memoKindShares(m){
+    var text = typeof m === "string" ? m
+      : String((m && m.text) || "");
+    var fallback = (m && typeof m === "object" &&
+        typeof KINDS !== "undefined" && KINDS[m.kind])
+      ? m.kind : "other";
+    if (typeof KEYWORDS === "undefined" ||
+        typeof BUNRUI_WORDS === "undefined"){
+      var only = { nature:0, food:0, movement:0, feelings:0,
+                   making:0, other:0 };
+      only[fallback] = 1;
+      return only;
+    }
+    if (!kindSharesCache){
+      kindSharesCache = Object.create(null);
+      kindSharesCacheSize = 0;
+    }
+    var key = fallback + "|" + text;
+    var shares = kindSharesCache[key];
+    if (!shares){
+      if (kindSharesCacheSize > 2000){
+        kindSharesCache = Object.create(null);
+        kindSharesCacheSize = 0;
+      }
+      shares = kindSharesFromHits(memoMatchedWords(text), fallback);
+      kindSharesCache[key] = shares;
+      kindSharesCacheSize++;
+    }
+    return shares;
+  }
+  /* Add one memo's shares into a counts object, so every
+     aggregate in the room and the dashboard is in the
+     same units as before — one memo still adds up to 1,
+     it is just split among the kinds it hit. */
+  function addMemoKindShares(counts, m){
+    var shares = memoKindShares(m);
+    ["nature","food","movement","feelings","making","other"]
+      .forEach(function(k){
+        if (shares[k]) counts[k] = (counts[k] || 0) + shares[k];
+      });
+  }
+
   /* The representative word of one item's group of memos:
      among the words that hit in the group, the one with
-     the greatest length × number of memos it hit in —
-     the same length weighting the kind scores use, so a
-     long specific word in one memo can outweigh a short
-     generic word in a few, and a word the group keeps
-     returning to outweighs a passing one. Ties go to the
-     longer word, then the earliest memo and position,
-     then kind order and the word itself, so the choice
-     is fully determined by the group's texts. A group
-     where nothing hit has no representative word and
-     keeps the previous way of choosing its item. */
+     the greatest total share. In each memo, a kind's
+     share is divided among that kind's hit words in the
+     memo, so one memo contributes 1 in all, split the
+     same way its kind shares are split — a word in a
+     memo that is wholly its kind counts for more than a
+     word in a memo shared with other kinds, feelings
+     words carry their halved weight when they overlap
+     another kind, and word length plays no part. Ties
+     go to the word hit in more memos, then to a kind
+     other than feelings, then the earliest memo and
+     position, then kind order and the word itself, so
+     the choice is fully determined by the group's texts.
+     A group where nothing hit has no representative word
+     and keeps the previous way of choosing its item. */
   function groupRepresentativeWord(group){
     var byKey = Object.create(null), list = [];
     group.forEach(function(m, gi){
-      var seen = Object.create(null);
-      memoMatchedWords(m.text).forEach(function(hit){
+      var hits = memoMatchedWords(m.text);
+      if (!hits.length) return;
+      var shares = memoKindShares(m);
+      var kindHitCounts = {}, seen = Object.create(null);
+      hits.forEach(function(hit){
+        if (seen[hit.w]) return;
+        seen[hit.w] = true;
+        kindHitCounts[hit.kind] = (kindHitCounts[hit.kind] || 0) + 1;
+      });
+      seen = Object.create(null);
+      hits.forEach(function(hit){
+        if (seen[hit.w]) return;
+        seen[hit.w] = true;
         var key = hit.kind + "|" + hit.w;
-        if (seen[key]) return;
-        seen[key] = true;
         var entry = byKey[key];
         if (!entry){
           entry = byKey[key] = { w:hit.w, kind:hit.kind, memos:0,
-                                 firstMemo:gi, firstPos:hit.pos };
+                                 score:0, firstMemo:gi,
+                                 firstPos:hit.pos };
           list.push(entry);
         }
         entry.memos++;
+        entry.score += (shares[hit.kind] || 0) /
+                       (kindHitCounts[hit.kind] || 1);
       });
     });
     if (!list.length) return null;
     list.sort(function(a, b){
-      var scoreDiff = b.w.length * b.memos - a.w.length * a.memos;
-      if (scoreDiff) return scoreDiff;
-      if (b.w.length !== a.w.length) return b.w.length - a.w.length;
+      var scoreDiff = b.score - a.score;
+      if (Math.abs(scoreDiff) > 1e-12) return scoreDiff;
+      if (b.memos !== a.memos) return b.memos - a.memos;
+      if ((a.kind === "feelings") !== (b.kind === "feelings"))
+        return a.kind === "feelings" ? 1 : -1;
       if (a.firstMemo !== b.firstMemo) return a.firstMemo - b.firstMemo;
       if (a.firstPos !== b.firstPos) return a.firstPos - b.firstPos;
       var kindDiff = KIND_ORDER.indexOf(a.kind) -
@@ -2979,8 +3104,7 @@
         return m.text;
       }).join("\n");
       var counts = {}, texts = memos.map(function(m){
-        var k = KINDS[m.kind] ? m.kind : "other";
-        counts[k] = (counts[k] || 0) + 1;
+        addMemoKindShares(counts, m);
         return m.text.toLowerCase();
       });
       var best = "palewood", bestScore = -1;
@@ -3302,11 +3426,14 @@
     var counts = {}, total = memos.length;
     if (!total) return { kind:null, s:0, shape:false, alpha:0 };
     memos.forEach(function(m){
-      var k = KINDS[m.kind] ? m.kind : "other";
-      counts[k] = (counts[k] || 0) + 1;
+      addMemoKindShares(counts, m);
     });
     var order = KIND_ORDER.slice().sort(function(a, b){
-      return (counts[b] || 0) - (counts[a] || 0);
+      var diff = (counts[b] || 0) - (counts[a] || 0);
+      if (Math.abs(diff) > 1e-12) return diff;
+      if ((a === "feelings") !== (b === "feelings"))
+        return a === "feelings" ? 1 : -1;
+      return KIND_ORDER.indexOf(a) - KIND_ORDER.indexOf(b);
     });
     var top = order[0];
     var share = (counts[top] || 0) / total;
@@ -3416,8 +3543,7 @@
         return m.text;
       }).join("\n");
       var counts = {}, texts = memos.map(function(m){
-        var k = KINDS[m.kind] ? m.kind : "other";
-        counts[k] = (counts[k] || 0) + 1;
+        addMemoKindShares(counts, m);
         return m.text.toLowerCase();
       });
       var map = {};
@@ -5005,15 +5131,15 @@
   function fallKind(){
     if (!memos.length) return "other";
     var counts = {}, texts = memos.map(function(m){
-      var k = KINDS[m.kind] ? m.kind : "other";
-      counts[k] = (counts[k] || 0) + 1;
+      addMemoKindShares(counts, m);
       return normalizeMemoText(m.text);
     });
     var seed = memos.slice(0, 16).map(function(m){
       return m.text;
     }).join("\n");
     var best = "other", bestScore = -1;
-    KIND_ORDER.forEach(function(k){
+    ["nature","food","movement","making","feelings","other"]
+      .forEach(function(k){
       var score = (counts[k] || 0) / memos.length * 6 +
         (hashStr(seed + "|fall|" + k) % 1000) / 1000 * .8;
       var hints = FALL_HINTS[k], hintMemos = 0;
@@ -5261,8 +5387,7 @@
     KIND_ORDER.forEach(function(k){ out[k] = 0; });
     if (!memos.length) return out;
     memos.forEach(function(m){
-      var k = KINDS[m.kind] ? m.kind : "other";
-      counts[k] = (counts[k] || 0) + 1;
+      addMemoKindShares(counts, m);
     });
     KIND_ORDER.forEach(function(k){
       /* cumulative count only, on a square-root curve so
@@ -5792,8 +5917,7 @@
       return m.text;
     }).join("\n") : "innerroom";
     var counts = {}, texts = memos.map(function(m){
-      var k = KINDS[m.kind] ? m.kind : "other";
-      counts[k] = (counts[k] || 0) + 1;
+      addMemoKindShares(counts, m);
       return normalizeMemoText(m.text);
     });
     var best = "bulb", bestScore = -1;
@@ -10275,15 +10399,23 @@
       var group = memos.slice(g*perItem, g*perItem + perItem);
       var gCounts = {}, gLast = {}, gValence = 0;
       group.forEach(function(m, gi){
-        var k = KINDS[m.kind] ? m.kind : "other";
-        gCounts[k] = (gCounts[k] || 0) + 1;
-        gLast[k] = gi;
+        var shares = memoKindShares(m);
+        KIND_ORDER.forEach(function(k){
+          if (!shares[k]) return;
+          gCounts[k] = (gCounts[k] || 0) + shares[k];
+          gLast[k] = gi;
+        });
         gValence += memoValence(m.text);
       });
       var kind = "other", kindBest = -1, kindLast = -1;
       Object.keys(gCounts).forEach(function(k){
-        if (gCounts[k] > kindBest || (gCounts[k] === kindBest && gLast[k] > kindLast)){
-          kind = k; kindBest = gCounts[k]; kindLast = gLast[k];
+        var diff = gCounts[k] - kindBest;
+        var tieWin = Math.abs(diff) <= 1e-12 &&
+          ((k !== "feelings" && kind === "feelings") ||
+           ((k === "feelings") === (kind === "feelings") &&
+            (gLast[k] || 0) > kindLast));
+        if (diff > 1e-12 || tieWin){
+          kind = k; kindBest = gCounts[k]; kindLast = gLast[k] || 0;
         }
       });
       var seedStr = group.map(function(m){ return m.date + "|" + m.text; }).join("||");
