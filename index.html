@@ -44,22 +44,35 @@
     backdrop-filter:blur(4px);
   }
   .copy-icon svg{width:19px; height:19px; display:block}
-  /* small gear button, just to the right of the copy icon */
-  .settings-icon{
+  /* hamburger button, just to the right of the copy icon:
+     everything except the copy icon lives in this menu */
+  .menu-icon{
     position:absolute; top:14px; right:14px; z-index:6;
     width:42px; height:42px; min-height:42px; padding:0; border-radius:50%;
     background:rgba(255,255,255,.82); color:var(--ink);
     box-shadow:0 4px 16px rgba(51,80,94,.12);
     backdrop-filter:blur(4px);
   }
-  .settings-icon svg{width:20px; height:20px; display:block}
-  .settings-panel{
+  .menu-icon svg{width:20px; height:20px; display:block}
+  .menu-panel{
     position:absolute; top:64px; right:14px; z-index:6;
-    width:min(284px,calc(100vw - 28px)); padding:14px 14px 12px;
-    border-radius:18px; background:rgba(255,255,255,.96);
+    width:min(320px,calc(100vw - 28px));
+    max-height:calc(100% - 76px); overflow:auto;
+    padding:8px;
+    border-radius:18px; background:rgba(255,255,255,.97);
     box-shadow:0 12px 32px rgba(51,80,94,.18); backdrop-filter:blur(4px);
   }
-  .settings-panel[hidden]{display:none}
+  .menu-panel[hidden]{display:none}
+  .menu-row{
+    width:100%; min-height:46px; padding:0 12px; border-radius:12px;
+    background:transparent; color:var(--ink);
+    font-size:14px; font-weight:400; justify-content:flex-start;
+    text-align:left;
+  }
+  .menu-row:active{background:#f2f6f6; opacity:1}
+  .menu-panel>details{border-top:1px solid var(--line)}
+  .menu-sec{padding:12px 12px 8px; border-top:1px solid var(--line)}
+  .menu-sec-title{margin:0 0 10px; font-size:14px; color:var(--ink)}
   .set-section + .set-section{margin-top:14px}
   .set-section p{margin:0 0 8px; font-size:12px; color:var(--muted)}
   .set-opts{display:flex; flex-wrap:wrap; gap:6px}
@@ -72,15 +85,6 @@
   .set-opt .swatch{
     width:14px; height:14px; border-radius:50%; flex:none;
     box-shadow:inset 0 0 0 1px rgba(61,74,86,.14);
-  }
-  /* small language toggle, tucked beside the copy icon */
-  .lang-toggle{
-    position:absolute; top:20px; right:114px; z-index:4;
-    min-height:30px; padding:0 11px; border-radius:999px;
-    background:rgba(255,255,255,.82); color:var(--muted);
-    font-size:11.5px; font-weight:500; letter-spacing:.02em;
-    box-shadow:0 4px 16px rgba(51,80,94,.12);
-    backdrop-filter:blur(4px);
   }
   .sink-chip{
     position:absolute; left:50%; top:24%; transform:translate(-50%,0); z-index:4;
@@ -122,28 +126,20 @@
     display:inline-flex; align-items:center; justify-content:center; white-space:nowrap;
   }
   button:active,.file-label:active{opacity:.82}
-  .meta{
-    position:relative;
-    display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:6px 8px;
-    font-size:11.5px; color:var(--muted);
-  }
-  .ghost-btn,summary{
+  .ghost-btn{
     min-height:32px; padding:0 13px; border:1.5px solid var(--line); border-radius:999px;
     background:#fff; color:var(--ink); font-size:12px; font-weight:400;
   }
-  details{position:relative}
-  summary{
-    display:flex; align-items:center; cursor:pointer;
-    list-style:none; color:var(--muted);
+  .menu-panel summary{
+    display:flex; align-items:center; min-height:46px; padding:0 12px;
+    border-radius:12px; cursor:pointer; list-style:none;
+    color:var(--ink); font-size:14px;
   }
-  summary::-webkit-details-marker{display:none}
-  summary::after{content:"＋"; margin-left:5px; color:var(--accent)}
-  details[open] summary::after{content:"－"}
-  .json-box{
-    position:absolute; right:0; bottom:calc(100% + 10px); width:min(320px,86vw);
-    padding:14px; background:var(--card); border:1px solid var(--line); border-radius:16px;
-    box-shadow:0 12px 32px rgba(51,80,94,.14);
-  }
+  .menu-panel summary::-webkit-details-marker{display:none}
+  .menu-panel summary::after{content:"＋"; margin-left:auto; color:var(--accent)}
+  .menu-panel details[open] summary::after{content:"－"}
+  /* SNS / JSON open inline inside the menu, not as popovers */
+  .json-box{padding:4px 12px 12px}
   .json-actions{display:flex; flex-wrap:wrap; gap:8px}
   .json-actions button,.json-actions .file-label{
     min-height:38px; padding:0 14px; border-radius:999px; font-size:13px;
@@ -161,31 +157,21 @@
   .sns-input::placeholder{color:var(--muted)}
   .sns-actions .primary{background:var(--accent); color:var(--accent-ink)}
   .sns-actions button:disabled{opacity:.55; cursor:default}
-  /* the SNS popover anchors to the whole meta row's right
-     edge, like the JSON one — anchored to its own summary
-     it would run off the left of a phone screen */
-  details.sns-details{position:static}
   .sns-actions button[hidden],.sns-linked[hidden]{display:none}
   input[type="file"]{position:absolute; width:1px; height:1px; opacity:0; overflow:hidden}
   .status{margin:10px 2px 0; font-size:12.5px; color:var(--muted); min-height:1.3em}
   .credit-note{margin:8px 2px 0; font-size:10.5px; line-height:1.55; color:var(--muted); word-break:break-word}
   .credit-note a{color:inherit}
-  @media (min-width:561px){ .meta{flex-wrap:nowrap} }
   @media (max-width:560px){
     .head{top:10px; left:10px}
     .copy-icon{top:10px; right:60px}
-    .settings-icon{top:10px; right:10px}
-    .settings-panel{top:60px; right:10px}
-    .lang-toggle{top:16px; right:110px}
+    .menu-icon{top:10px; right:10px}
+    .menu-panel{top:60px; right:10px; max-height:calc(100% - 70px)}
     .bar{padding:8px 10px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
     .bar-card{gap:6px}
     form{flex-direction:row}
     textarea{height:54px; min-height:54px; padding:13px 14px}
     form button[type="submit"]{width:auto; min-height:54px; padding:0 24px}
-    .meta{flex-direction:row; justify-content:flex-end; gap:8px}
-    .meta details{width:auto}
-    .meta summary{width:auto; min-height:36px; justify-content:center; padding:0 13px}
-    .json-box{left:auto; right:0; width:min(320px,86vw)}
   }
 
   /* PNG fallback: when the clipboard refuses the image, the
@@ -217,6 +203,92 @@
   }
   .png-actions .png-download{background:var(--accent); color:var(--accent-ink)}
   .png-actions .ghost-btn{background:#fff}
+
+
+  /* dashboard: a sheet over the room, flat colour faces,
+     no outlines on the bars */
+  .dash-overlay{
+    position:fixed; inset:0; z-index:18; display:flex;
+    align-items:flex-end; justify-content:center;
+    background:rgba(51,65,78,.38);
+  }
+  .dash-overlay[hidden]{display:none}
+  .dash-card{
+    width:min(640px,100%); max-height:88dvh; overflow:auto;
+    padding:16px 18px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:var(--card); border-radius:20px 20px 0 0;
+    box-shadow:0 -8px 36px rgba(51,80,94,.22);
+  }
+  @media (min-width:700px){
+    .dash-overlay{align-items:center; padding:24px}
+    .dash-card{border-radius:20px; max-height:calc(100dvh - 48px)}
+  }
+  .dash-head{display:flex; align-items:center; justify-content:space-between; gap:10px}
+  .dash-head h2{margin:0; font-size:16px; font-weight:700; letter-spacing:.03em}
+  .dash-close{min-height:36px; padding:0 16px; border-radius:999px;
+    background:#f2f6f6; color:var(--ink); font-size:13px}
+  .dash-sec{margin-top:20px}
+  .dash-sec-head{display:flex; align-items:center; gap:6px; margin-bottom:10px}
+  .dash-sec h3{margin:0; font-size:13px; font-weight:500; color:var(--muted)}
+  /* a small i beside each heading; tapping it opens a short
+     note on what the chart counts and how it is judged */
+  .dash-info-btn{
+    width:24px; height:24px; min-height:24px; padding:0; flex:none;
+    border-radius:50%; background:#eef3f5; color:var(--muted);
+    font-size:12.5px; font-style:italic; font-weight:700; line-height:1;
+  }
+  .dash-info-btn[aria-expanded="true"]{background:var(--accent); color:var(--accent-ink)}
+  .dash-info{
+    margin:0 0 12px; padding:10px 12px; border-radius:12px;
+    background:#f4f7f8; font-size:12.5px; line-height:1.65; color:var(--ink);
+  }
+  .dash-info[hidden]{display:none}
+  .dash-empty{margin:0; font-size:13.5px; color:var(--muted); line-height:1.6}
+  .genre-bar{display:flex; height:22px; border-radius:8px; overflow:hidden; background:#f2f6f6}
+  .genre-seg{height:100%; min-width:0}
+  .genre-legend{margin-top:10px; display:grid; gap:5px}
+  .genre-row{display:flex; align-items:center; gap:8px; font-size:13px}
+  .genre-dot{width:12px; height:12px; border-radius:4px; flex:none}
+  .genre-row .g-name{flex:1}
+  .genre-row .g-pct{font-weight:700; min-width:52px; text-align:right}
+  .genre-row .g-n{color:var(--muted); min-width:56px; text-align:right}
+  .cov-num{font-size:34px; font-weight:700; line-height:1.1}
+  .cov-note{margin:4px 0 0; font-size:12.5px; color:var(--muted)}
+  .cov-bar{margin-top:10px; height:12px; border-radius:6px; background:#f2f6f6; overflow:hidden}
+  .cov-fill{height:100%; background:var(--accent)}
+  .trend-row{display:grid; grid-template-columns:56px 1fr auto; gap:10px;
+    align-items:center; padding:5px 0; font-size:12.5px}
+  .trend-label{color:var(--muted); white-space:nowrap}
+  .trend-bars{display:grid; gap:3px}
+  .trend-bar{height:9px; border-radius:5px; min-width:0}
+  .trend-pos{background:#e9b26b}
+  .trend-neg{background:#8fb4d4}
+  .trend-nums{white-space:nowrap; color:var(--muted)}
+  .trend-nums b{color:var(--ink); font-weight:700}
+  .hours{display:flex; align-items:flex-end; gap:2px; height:76px}
+  .hour-col{flex:1; display:flex; flex-direction:column; justify-content:flex-end;
+    align-items:center; height:100%; min-width:0}
+  .hour-bar{width:100%; max-width:16px; display:flex; flex-direction:column;
+    border-radius:4px 4px 0 0; overflow:hidden}
+  .hour-seg{width:100%; flex:none}
+  .hour-mastodon{background:#7d86c9}
+  .hour-manual{background:#e0a458}
+  .hour-unknown{background:#c9d2d6}
+  .hour-label{margin-top:4px; font-size:9.5px; color:var(--muted); height:12px; line-height:12px}
+  .hours-legend{display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:8px;
+    font-size:11px; color:var(--muted)}
+  .hours-legend-item{display:inline-flex; align-items:center; gap:5px}
+  .hours-dot{width:10px; height:10px; border-radius:3px; flex:none}
+  /* the source sits small under its own graph, never
+     gathered at the end where it could be misread as
+     covering the whole dashboard */
+  .dash-credit{margin:10px 0 0; font-size:10.5px; line-height:1.6; color:var(--muted)}
+  /* the framed chart on the left wall is the way into the
+     dashboard; its hit area is wider than the frame so it
+     is easy to tap, and only shows on keyboard focus */
+  .dash-sign{cursor:pointer; outline:none}
+  .dash-sign .hit{fill:#ffffff; opacity:0; pointer-events:all}
+  .dash-sign:hover .hit,.dash-sign:focus-visible .hit{opacity:.16}
 
   .drag-item{cursor:grab; touch-action:none; outline:none;
     -webkit-user-select:none; user-select:none; -webkit-touch-callout:none}
@@ -330,8 +402,8 @@
 </head>
 <body>
   <div class="room-wrap" id="roomWrap">
-    <svg class="room" id="roomSvg" viewBox="50 -30 800 880" preserveAspectRatio="xMidYMid meet" role="img"
-         aria-label="画面の端まで壁と床が広がる部屋。床は投稿に応じて大理石、中央に敷いた葉の縁取りの丸い編みラグ（端は木の床）、濃い茶色の木、今みたいな淡い木、灰色のタイルカーペット、中央に敷いたピンクと白のヨーロピアンな絨毯（端は木の床）のどれかになります。右の壁の高いところに格子のない横長のフィックス窓があり、太陽はそこから見え、雲がゆっくり流れ、光が部屋に差し込んで床に光だまりを作っています。左の壁と右の壁の下の方の窓は引き違いで開いていて、カーテンが少し揺れ、悲しい投稿が続くと少しずつ閉じて開きが狭くなり（完全には閉じず、白い光が残ります）、嬉しい投稿が続くと開きます。白いシーツのベッドにメイスターが座っています。左に横長の棚、右に机と木の椅子、手前に大きくソファとローテーブルがあり、右手前には観葉植物が常設されていて（12月1日から25日まではクリスマスツリーになります）、ほしが部屋の中に浮かんで小さく光っています。天井からは投稿に応じた照明（シャンデリア、モダンなペンダント、和風の行灯風、裸電球、ガラスシェード、星型ランプのどれか）が吊るされ、丸く白くぼんやり光ってゆっくり揺れています。ジャンルごとのメモの累計で、窓辺の緑、キッチン棚、地図と玄関マット、厚いカーテンとクッション、作業台、積み重ねた箱などが増えて消えずに同居し、主ジャンルがはっきりするとソファ・棚・ベッド・机・ラグ・ローテーブルの形や素材もそのジャンルらしく変わり、家具ごとのテイスト（気持ちの白い猫足の棚や自然の木製の猫足の棚、パイプの棚、アンティークや武骨な机、ガラスやトレイ天板のローテーブル、ヨーロピアンやモダンなソファなど）も投稿の内容で人ごとに変わります。空気の中には主ジャンルに応じた花びらと葉、ピンぼけのような丸い光、紙飛行機、黄色く光るキラキラや薄いハート、星粒、シャボン玉のどれかが静かに漂い、嬉しい投稿が続くと増えて花びらや虹色のシャボン玉などが鮮やかになり、嬉しい投稿が多いときは黄色いキラキラが増えて降り、すごく嬉しいときは薄いハートが降り、普段や悲しい投稿が続くときはキラキラが少なく暗めになり、葉っぱだけになったりします。メモがたまると小物も増え、小物とメイスターはドラッグで動かせます">
+    <svg class="room" id="roomSvg" viewBox="50 -30 800 880" preserveAspectRatio="xMidYMid meet" role="group"
+         aria-label="画面の端まで壁と床が広がる部屋。床は投稿に応じて大理石、中央に敷いた葉の縁取りの丸い編みラグ（端は木の床）、濃い茶色の木、今みたいな淡い木、灰色のタイルカーペット、中央に敷いたピンクと白のヨーロピアンな絨毯（端は木の床）のどれかになります。右の壁の高いところに格子のない横長のフィックス窓があり、太陽はそこから見え、雲がゆっくり流れ、光が部屋に差し込んで床に光だまりを作っています。左の壁と右の壁の下の方の窓は引き違いで開いていて、カーテンが少し揺れ、悲しい投稿が続くと少しずつ閉じて開きが狭くなり（完全には閉じず、白い光が残ります）、嬉しい投稿が続くと開きます。白いシーツのベッドにメイスターが座っています。左に横長の棚、右に机と木の椅子、手前に大きくソファとローテーブルがあり、右手前には観葉植物が常設されていて（12月1日から25日まではクリスマスツリーになります）、ほしが部屋の中に浮かんで小さく光っています。天井からは投稿に応じた照明（シャンデリア、モダンなペンダント、和風の行灯風、裸電球、ガラスシェード、星型ランプのどれか）が吊るされ、丸く白くぼんやり光ってゆっくり揺れています。ジャンルごとのメモの累計で、窓辺の緑、キッチン棚、地図と玄関マット、厚いカーテンとクッション、作業台、積み重ねた箱などが増えて消えずに同居し、主ジャンルがはっきりするとソファ・棚・ベッド・机・ラグ・ローテーブルの形や素材もそのジャンルらしく変わり、家具ごとのテイスト（気持ちの白い猫足の棚や自然の木製の猫足の棚、パイプの棚、アンティークや武骨な机、ガラスやトレイ天板のローテーブル、ヨーロピアンやモダンなソファなど）も投稿の内容で人ごとに変わります。空気の中には主ジャンルに応じた花びらと葉、ピンぼけのような丸い光、紙飛行機、黄色く光るキラキラや薄いハート、星粒、シャボン玉のどれかが静かに漂い、嬉しい投稿が続くと増えて花びらや虹色のシャボン玉などが鮮やかになり、嬉しい投稿が多いときは黄色いキラキラが増えて降り、すごく嬉しいときは薄いハートが降り、普段や悲しい投稿が続くときはキラキラが少なく暗めになり、葉っぱだけになったりします。メモがたまると小物も増え、小物とメイスターはドラッグで動かせます。左の壁の上の方に棒グラフの小さな額がかかっていて、押すとダッシュボードが開きます">
       <defs>
         <radialGradient id="lampGlowGrad"><stop offset="0" stop-color="#ffffff" stop-opacity=".92"/><stop offset=".42" stop-color="#ffffff" stop-opacity=".46"/><stop offset=".75" stop-color="#ffffff" stop-opacity=".16"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
         <radialGradient id="feelSparkGrad"><stop offset="0" stop-color="#ffedb0" stop-opacity=".62"/><stop offset=".55" stop-color="#ffd970" stop-opacity=".3"/><stop offset="1" stop-color="#ffd970" stop-opacity="0"/></radialGradient>
@@ -432,33 +504,67 @@
       <p id="headDesc">マストドンの投稿が部屋に反映されます。</p>
       <div class="count"><span id="countLabel">メモ</span> <b id="totalCount">0</b></div>
     </div>
-    <button type="button" id="langToggle" class="lang-toggle" aria-label="Switch to English" title="Switch to English">EN</button>
     <button type="button" id="pngCopyBtn" class="copy-icon" aria-label="画像をコピー" title="画像をコピー">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15H4.5A2.5 2.5 0 0 1 2 12.5v-8A2.5 2.5 0 0 1 4.5 2h8A2.5 2.5 0 0 1 15 4.5V5"/></svg>
     </button>
-    <button type="button" id="settingsBtn" class="settings-icon" aria-label="設定" title="設定" aria-expanded="false" aria-controls="settingsPanel">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.6"/><circle cx="12" cy="12" r="2.6"/><path d="M12 2.6v2.8M12 18.6v2.8M2.6 12h2.8M18.6 12h2.8M5.4 5.4l2 2M16.6 16.6l2 2M18.6 5.4l-2 2M7.4 16.6l-2 2"/></svg>
+    <button type="button" id="menuBtn" class="menu-icon" aria-label="メニュー" title="メニュー" aria-expanded="false" aria-controls="menuPanel">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
-    <div class="settings-panel" id="settingsPanel" hidden role="dialog" aria-label="設定">
-      <div class="set-section">
-        <p id="setFreqLabel">アイテムが増える頻度</p>
-        <div class="set-opts" id="freqOpts">
-          <button type="button" class="set-opt" data-per="1" aria-pressed="false">1メモごと</button>
-          <button type="button" class="set-opt" data-per="3" aria-pressed="false">3メモごと</button>
-          <button type="button" class="set-opt" data-per="5" aria-pressed="true">5メモごと</button>
-          <button type="button" class="set-opt" data-per="10" aria-pressed="false">10メモごと</button>
+    <div class="menu-panel" id="menuPanel" hidden role="dialog" aria-label="メニュー">
+      <button type="button" id="dashBtn" class="menu-row">ダッシュボード</button>
+      <details class="sns-details">
+        <summary id="snsSummary">SNS連携</summary>
+        <div class="json-box sns-box">
+          <p class="sns-note" id="snsNote">Mastodonの公開投稿と「ひかえめ」な投稿（返信・ブースト・フォロワー限定・ダイレクトを除く）を、メモとして取り込みます。初回は最新40件、次からは新しい投稿だけを取り込みます。連携後は、開くたびに自動で確認します。ログインは不要です。</p>
+          <p class="sns-linked" id="snsLinked" hidden></p>
+          <input class="sns-input" id="snsAccount" type="text"
+                 placeholder="@user@instance.example" aria-label="Mastodonアカウント"
+                 autocomplete="off" autocapitalize="none" autocorrect="off"
+                 spellcheck="false" enterkeyhint="go" />
+          <div class="json-actions sns-actions">
+            <button type="button" id="snsSyncBtn" class="primary">連携して取り込む</button>
+            <button type="button" id="snsUnlinkBtn" hidden>解除</button>
+          </div>
+          <p class="status" id="snsStatus" role="status"></p>
+        </div>
+      </details>
+      <details>
+        <summary id="jsonSummary">過去のメモ（JSON）</summary>
+        <div class="json-box">
+          <div class="json-actions">
+            <button type="button" id="downloadBtn">JSONをダウンロード</button>
+            <button type="button" id="copyBtn">JSONをコピー</button>
+            <button type="button" id="importBtn">JSONを読み込む</button>
+            <input type="file" id="importFile" />
+            <button type="button" id="clearBtn" class="danger">部屋をまっさらに</button>
+          </div>
+          <p class="status" id="status" role="status"></p>
+          <p class="credit-note">ジャンル判定には分類語彙表 新旧コード対応表（国立国語研究所、CC BY 4.0）の語彙とアプリ独自のキーワード2490語を併用しています。アプリ独自キーワードの一部: 日本語ワードネット（2.1版）© 2009-2011 NICT, 2012-2015 Francis Bond and 2016-2024 Francis Bond, Takayuki Kuribayashi <a href="https://bond-lab.github.io/wnja/" target="_blank" rel="noopener">https://bond-lab.github.io/wnja/</a></p>
+        </div>
+      </details>
+      <div class="menu-sec">
+        <p class="menu-sec-title" id="settingsTitle">設定</p>
+        <div class="set-section">
+          <p id="setFreqLabel">アイテムが増える頻度</p>
+          <div class="set-opts" id="freqOpts">
+            <button type="button" class="set-opt" data-per="1" aria-pressed="false">1メモごと</button>
+            <button type="button" class="set-opt" data-per="3" aria-pressed="false">3メモごと</button>
+            <button type="button" class="set-opt" data-per="5" aria-pressed="true">5メモごと</button>
+            <button type="button" class="set-opt" data-per="10" aria-pressed="false">10メモごと</button>
+          </div>
+        </div>
+        <div class="set-section">
+          <p id="setThemeLabel">部屋の色調</p>
+          <div class="set-opts" id="themeOpts">
+            <button type="button" class="set-opt" data-theme="ao" aria-pressed="true"><span class="swatch" style="background:linear-gradient(135deg,#b9d4f0 55%,#79b491 55%)"></span><span class="set-name">あお</span></button>
+            <button type="button" class="set-opt" data-theme="momo" aria-pressed="false"><span class="swatch" style="background:linear-gradient(135deg,#f5cfd4 55%,#8fbc9c 55%)"></span><span class="set-name">もも</span></button>
+            <button type="button" class="set-opt" data-theme="midori" aria-pressed="false"><span class="swatch" style="background:linear-gradient(135deg,#c3dfc2 55%,#f0d98c 55%)"></span><span class="set-name">みどり</span></button>
+            <button type="button" class="set-opt" data-theme="cream" aria-pressed="false"><span class="swatch" style="background:linear-gradient(135deg,#f6e3b8 55%,#93b8c9 55%)"></span><span class="set-name">くりーむ</span></button>
+            <button type="button" class="set-opt" data-theme="murasaki" aria-pressed="false"><span class="swatch" style="background:linear-gradient(135deg,#d2c4ea 55%,#e8a7b8 55%)"></span><span class="set-name">むらさき</span></button>
+          </div>
         </div>
       </div>
-      <div class="set-section">
-        <p id="setThemeLabel">部屋の色調</p>
-        <div class="set-opts" id="themeOpts">
-          <button type="button" class="set-opt" data-theme="ao" aria-pressed="true"><span class="swatch" style="background:linear-gradient(135deg,#b9d4f0 55%,#79b491 55%)"></span><span class="set-name">あお</span></button>
-          <button type="button" class="set-opt" data-theme="momo" aria-pressed="false"><span class="swatch" style="background:linear-gradient(135deg,#f5cfd4 55%,#8fbc9c 55%)"></span><span class="set-name">もも</span></button>
-          <button type="button" class="set-opt" data-theme="midori" aria-pressed="false"><span class="swatch" style="background:linear-gradient(135deg,#c3dfc2 55%,#f0d98c 55%)"></span><span class="set-name">みどり</span></button>
-          <button type="button" class="set-opt" data-theme="cream" aria-pressed="false"><span class="swatch" style="background:linear-gradient(135deg,#f6e3b8 55%,#93b8c9 55%)"></span><span class="set-name">くりーむ</span></button>
-          <button type="button" class="set-opt" data-theme="murasaki" aria-pressed="false"><span class="swatch" style="background:linear-gradient(135deg,#d2c4ea 55%,#e8a7b8 55%)"></span><span class="set-name">むらさき</span></button>
-        </div>
-      </div>
+      <button type="button" id="langToggle" class="menu-row" aria-label="Switch to English" title="Switch to English">言語　English</button>
     </div>
   </div>
 
@@ -470,38 +576,17 @@
           <button type="submit" id="recordBtn">記録</button>
         </form>
       </div>
-      <div class="meta">
-        <details class="sns-details">
-          <summary id="snsSummary">SNS連携</summary>
-          <div class="json-box sns-box">
-            <p class="sns-note" id="snsNote">Mastodonの公開投稿と「ひかえめ」な投稿（返信・ブースト・フォロワー限定・ダイレクトを除く）を、メモとして取り込みます。初回は最新40件、次からは新しい投稿だけを取り込みます。連携後は、開くたびに自動で確認します。ログインは不要です。</p>
-            <p class="sns-linked" id="snsLinked" hidden></p>
-            <input class="sns-input" id="snsAccount" type="text"
-                   placeholder="@user@instance.example" aria-label="Mastodonアカウント"
-                   autocomplete="off" autocapitalize="none" autocorrect="off"
-                   spellcheck="false" enterkeyhint="go" />
-            <div class="json-actions sns-actions">
-              <button type="button" id="snsSyncBtn" class="primary">連携して取り込む</button>
-              <button type="button" id="snsUnlinkBtn" hidden>解除</button>
-            </div>
-            <p class="status" id="snsStatus" role="status"></p>
-          </div>
-        </details>
-        <details>
-          <summary id="jsonSummary">過去のメモ（JSON）</summary>
-          <div class="json-box">
-            <div class="json-actions">
-              <button type="button" id="downloadBtn">JSONをダウンロード</button>
-              <button type="button" id="copyBtn">JSONをコピー</button>
-              <button type="button" id="importBtn">JSONを読み込む</button>
-              <input type="file" id="importFile" />
-              <button type="button" id="clearBtn" class="danger">部屋をまっさらに</button>
-            </div>
-            <p class="status" id="status" role="status"></p>
-            <p class="credit-note">分類語彙の一部: 日本語ワードネット（2.1版）© 2009-2011 NICT, 2012-2015 Francis Bond and 2016-2024 Francis Bond, Takayuki Kuribayashi <a href="https://bond-lab.github.io/wnja/" target="_blank" rel="noopener">https://bond-lab.github.io/wnja/</a></p>
-          </div>
-        </details>
+    </div>
+  </div>
+
+
+  <div class="dash-overlay" id="dashOverlay" hidden role="dialog" aria-modal="true" aria-label="ダッシュボード">
+    <div class="dash-card">
+      <div class="dash-head">
+        <h2 id="dashTitle">ダッシュボード</h2>
+        <button type="button" id="dashClose" class="dash-close">閉じる</button>
       </div>
+      <div id="dashBody"></div>
     </div>
   </div>
 
@@ -970,11 +1055,35 @@
     ja:{
       desc:"マストドンの投稿が部屋に反映されます。", countLabel:"メモ",
       copyImage:"画像をコピー", memo:"メモ", record:"記録",
-      settings:"設定", freqLabel:"アイテムが増える頻度",
+      menu:"メニュー", settings:"設定", freqLabel:"アイテムが増える頻度",
       themeLabel:"部屋の色調",
       freqOption:function(n){ return n + "メモごと"; },
       themeNames:{ ao:"あお", momo:"もも", midori:"みどり",
         cream:"くりーむ", murasaki:"むらさき" },
+      dashboard:"ダッシュボード",
+      dashGenre:"ジャンル割合",
+      dashTrendWeek:"ネガポジ推移（週ごと）",
+      dashTrendMonth:"ネガポジ推移（月ごと）",
+      dashCoverage:"判定カバー率",
+      dashCoverageNote:function(a, b){
+        return "極性語（良い・悪い印象の言葉）が当たったメモ " + a + " / " + b + "件";
+      },
+      dashHours:"投稿時間帯",
+      dashOriginMastodon:"マストドン", dashOriginManual:"メモ",
+      dashOriginUnknown:"不明",
+      dashPos:"ポジ", dashNeg:"ネガ", dashDiff:"差",
+      dashEmpty:"メモがまだありません。",
+      dashGenreCredit:"出典：分類語彙表 新旧コード対応表（国立国語研究所、CC BY 4.0）の語彙＋このアプリ独自のキーワード2490語（一部は日本語ワードネット由来）。部屋の小物は、この判定で当たった言葉の代表語（言葉の長さ×当たったメモ数が大きいもの）で決まり、同じ言葉なら同じ小物になります。家具の変化もこの判定です。",
+      dashPolarityCredit:"出典：日本語評価極性辞書 ver.1.0（東北大学 乾・岡崎研究室）小林ほか2005／東山ほか2008。名詞編は高村大也氏『単語感情極性対応表』の一部をシードデータとして利用。",
+      dashHoursCredit:"出典：メモの時刻（マストドンから取り込んだものは投稿時刻、手で記録したものは記録時刻）。",
+      dashOpen:"ダッシュボードを開く",
+      dashInfoLabel:function(name){ return name + "の説明"; },
+      dashGenreInfo:"メモごとに、分類語彙表 新旧コード対応表（国立国語研究所、CC BY 4.0）の語彙と、このアプリ独自のキーワード2490語（一部は日本語ワードネット由来）に含まれる言葉から、自然・たべもの・動き・気持ち・つくる・その他のどれに近いかを判定し、その割合を出したものです。部屋の小物は、メモ群で当たった言葉の代表語（言葉の長さ×当たったメモ数が大きいもの）とそのジャンルで決まり、同じ言葉なら同じ小物になります（当たった言葉がない群は従来の選び方です）。家具の変化もこの判定をもとにしています。当てはまる言葉がないメモは「その他」になります。文の意味までは読めないので、目安として見てください。",
+      dashCoverageInfo:"極性語（良い・悪い印象の言葉）が1つでも入っていたメモの割合です。低いと、ネガポジ推移は一部のメモだけで見ていることになります。当たらなかった＝普通・中立、ではありません。",
+      dashTrendInfo:"期間ごとに、明るい言葉（ポジ）と、つらい・悪い印象の言葉（ネガ）が何回出たかを数えています。ポジが多ければ明るい言葉が多かった時期、ネガが多ければつらい言葉が多かった時期です。「差」はどちらがどれだけ多いかで、プラスならポジ多め、マイナスならネガ多め、0に近いほど半々です。言葉の数だけで、気持ちそのものの判定ではありません。",
+      dashHoursInfo:"メモの時刻を時間帯ごとに数えたものです。マストドンから取り込んだものは投稿した時刻、手で記録したものは記録した時刻で、色分けしています。由来を記録していない分（これまでの分やJSONから読み込んだ分）は「不明」です。",
+      kindNames:{ nature:"自然", food:"たべもの", movement:"動き",
+        feelings:"気持ち", making:"つくる", other:"その他" },
       sns:"SNS連携",
       snsNote:"Mastodonの公開投稿と「ひかえめ」な投稿（返信・ブースト・フォロワー限定・ダイレクトを除く）を、メモとして取り込みます。初回は最新40件、次からは新しい投稿だけを取り込みます。連携後は、開くたびに自動で確認します。ログインは不要です。",
       mastodonAccount:"Mastodonアカウント",
@@ -989,7 +1098,7 @@
       roomImage:"部屋の画像", share:"共有", download:"ダウンロード",
       close:"閉じる",
       pngNoteFail:"コピーできませんでした。画像を長押しして保存・共有するか、ダウンロードしてください。",
-      roomAria:"画面の端まで壁と床が広がる部屋。床は投稿に応じて大理石、中央に敷いた葉の縁取りの丸い編みラグ（端は木の床）、濃い茶色の木、今みたいな淡い木、灰色のタイルカーペット、中央に敷いたピンクと白のヨーロピアンな絨毯（端は木の床）のどれかになります。右の壁の高いところに格子のない横長のフィックス窓があり、太陽はそこから見え、雲がゆっくり流れ、光が部屋に差し込んで床に光だまりを作っています。左の壁と右の壁の下の方の窓は引き違いで開いていて、カーテンが少し揺れ、悲しい投稿が続くと少しずつ閉じて開きが狭くなり（完全には閉じず、白い光が残ります）、嬉しい投稿が続くと開きます。白いシーツのベッドにメイスターが座っています。左に横長の棚、右に机と木の椅子、手前に大きくソファとローテーブルがあり、右手前には観葉植物が常設されていて（12月1日から25日まではクリスマスツリーになります）、ほしが部屋の中に浮かんで小さく光っています。天井からは投稿に応じた照明（シャンデリア、モダンなペンダント、和風の行灯風、裸電球、ガラスシェード、星型ランプのどれか）が吊るされ、丸く白くぼんやり光ってゆっくり揺れています。ジャンルごとのメモの累計で、窓辺の緑、キッチン棚、地図と玄関マット、厚いカーテンとクッション、作業台、積み重ねた箱などが増えて消えずに同居し、主ジャンルがはっきりするとソファ・棚・ベッド・机・ラグ・ローテーブルの形や素材もそのジャンルらしく変わり、家具ごとのテイスト（気持ちの白い猫足の棚や自然の木製の猫足の棚、パイプの棚、アンティークや武骨な机、ガラスやトレイ天板のローテーブル、ヨーロピアンやモダンなソファなど）も投稿の内容で人ごとに変わります。空気の中には主ジャンルに応じた花びらと葉、ピンぼけのような丸い光、紙飛行機、黄色く光るキラキラや薄いハート、星粒、シャボン玉のどれかが静かに漂い、嬉しい投稿が続くと増えて花びらや虹色のシャボン玉などが鮮やかになり、嬉しい投稿が多いときは黄色いキラキラが増えて降り、すごく嬉しいときは薄いハートが降り、普段や悲しい投稿が続くときはキラキラが少なく暗めになり、葉っぱだけになったりします。メモがたまると小物も増え、小物とメイスターはドラッグで動かせます",
+      roomAria:"画面の端まで壁と床が広がる部屋。床は投稿に応じて大理石、中央に敷いた葉の縁取りの丸い編みラグ（端は木の床）、濃い茶色の木、今みたいな淡い木、灰色のタイルカーペット、中央に敷いたピンクと白のヨーロピアンな絨毯（端は木の床）のどれかになります。右の壁の高いところに格子のない横長のフィックス窓があり、太陽はそこから見え、雲がゆっくり流れ、光が部屋に差し込んで床に光だまりを作っています。左の壁と右の壁の下の方の窓は引き違いで開いていて、カーテンが少し揺れ、悲しい投稿が続くと少しずつ閉じて開きが狭くなり（完全には閉じず、白い光が残ります）、嬉しい投稿が続くと開きます。白いシーツのベッドにメイスターが座っています。左に横長の棚、右に机と木の椅子、手前に大きくソファとローテーブルがあり、右手前には観葉植物が常設されていて（12月1日から25日まではクリスマスツリーになります）、ほしが部屋の中に浮かんで小さく光っています。天井からは投稿に応じた照明（シャンデリア、モダンなペンダント、和風の行灯風、裸電球、ガラスシェード、星型ランプのどれか）が吊るされ、丸く白くぼんやり光ってゆっくり揺れています。ジャンルごとのメモの累計で、窓辺の緑、キッチン棚、地図と玄関マット、厚いカーテンとクッション、作業台、積み重ねた箱などが増えて消えずに同居し、主ジャンルがはっきりするとソファ・棚・ベッド・机・ラグ・ローテーブルの形や素材もそのジャンルらしく変わり、家具ごとのテイスト（気持ちの白い猫足の棚や自然の木製の猫足の棚、パイプの棚、アンティークや武骨な机、ガラスやトレイ天板のローテーブル、ヨーロピアンやモダンなソファなど）も投稿の内容で人ごとに変わります。空気の中には主ジャンルに応じた花びらと葉、ピンぼけのような丸い光、紙飛行機、黄色く光るキラキラや薄いハート、星粒、シャボン玉のどれかが静かに漂い、嬉しい投稿が続くと増えて花びらや虹色のシャボン玉などが鮮やかになり、嬉しい投稿が多いときは黄色いキラキラが増えて降り、すごく嬉しいときは薄いハートが降り、普段や悲しい投稿が続くときはキラキラが少なく暗めになり、葉っぱだけになったりします。メモがたまると小物も増え、小物とメイスターはドラッグで動かせます。左の壁の上の方に棒グラフの小さな額がかかっていて、押すとダッシュボードが開きます",
       meisterAria:"メイスター。ドラッグで移動できます",
       dragSuffix:"。ドラッグで移動できます", item:"アイテム",
       saveFail:"保存できませんでした。再読み込みで消えるかもしれません",
@@ -1054,13 +1163,37 @@
     en:{
       desc:"Your Mastodon posts become a room.", countLabel:"Memos",
       copyImage:"Copy image", memo:"Memo", record:"Record",
-      settings:"Settings", freqLabel:"How often items appear",
+      menu:"Menu", settings:"Settings", freqLabel:"How often items appear",
       themeLabel:"Room color",
       freqOption:function(n){
         return n === 1 ? "Every memo" : "Every " + n + " memos";
       },
       themeNames:{ ao:"Blue", momo:"Peach", midori:"Green",
         cream:"Cream", murasaki:"Lavender" },
+      dashboard:"Dashboard",
+      dashGenre:"Kinds",
+      dashTrendWeek:"Positive / negative by week",
+      dashTrendMonth:"Positive / negative by month",
+      dashCoverage:"Coverage",
+      dashCoverageNote:function(a, b){
+        return a + " of " + b + " memos matched a polarity word (a word with a good or bad impression)";
+      },
+      dashHours:"Time of day",
+      dashOriginMastodon:"Mastodon", dashOriginManual:"By hand",
+      dashOriginUnknown:"Unknown",
+      dashPos:"Pos", dashNeg:"Neg", dashDiff:"Diff",
+      dashEmpty:"No memos yet.",
+      dashGenreCredit:"Source: Bunrui Goihyo code correspondence table (NINJAL, CC BY 4.0) vocabulary + this app's own list of 2,490 keywords, some derived from Japanese WordNet. Each item in the room is chosen by the representative matched word for its group of memos (the word with the greatest length × number of memos it matched in), so the same word always gives the same item; the furniture follows this same matching.",
+      dashPolarityCredit:"Source: Japanese Sentiment Polarity Dictionary ver.1.0 (Tohoku University, Inui-Okazaki Lab), Kobayashi et al. 2005 / Higashiyama et al. 2008. The noun volume used part of Hiroya Takamura's word sentiment polarity table as seed data.",
+      dashHoursCredit:"Source: memo times — posting time for imported Mastodon posts, recording time for memos recorded by hand.",
+      dashOpen:"Open the dashboard",
+      dashInfoLabel:function(name){ return "About: " + name; },
+      dashGenreInfo:"Each memo is matched against the Bunrui Goihyo code correspondence table (NINJAL, CC BY 4.0) vocabulary and this app's own list of 2,490 keywords (some derived from Japanese WordNet) for nature, food, movement, feelings, making and other, and this is the share of each. Each item in the room is chosen by the representative matched word for its group of memos (the word with the greatest length × number of memos it matched in) and that word's kind, so the same word always gives the same item; a group with no matched word keeps the previous way of choosing. The furniture follows the same matching. A memo with no matching word counts as other. It cannot read the meaning of a sentence, so take it as a rough guide.",
+      dashCoverageInfo:"The share of memos containing at least one polarity word (a word with a good or bad impression). If this is low, the trend is based on only some of your memos. No match does not mean neutral.",
+      dashTrendInfo:"For each period, this counts bright words (positive) and hard or bad-impression words (negative). More positive means more bright words that period; more negative means more hard words. “Diff” shows which side is ahead and by how much: plus means more positive, minus means more negative, and near 0 means about half and half. It only counts words — it is not a judgment of how you actually felt.",
+      dashHoursInfo:"Memos counted by time of day, coloured by where they came from. Imported Mastodon posts use the time they were posted; memos recorded by hand use the time they were recorded. Memos with no recorded origin (older ones, and ones read in from JSON) are shown as unknown.",
+      kindNames:{ nature:"Nature", food:"Food", movement:"Movement",
+        feelings:"Feelings", making:"Making", other:"Other" },
       sns:"Mastodon",
       snsNote:"Imports your public and unlisted Mastodon posts as memos (replies, boosts, followers-only and direct posts are excluded). The first import takes the latest 40 posts; after that, only new posts are imported. Once linked, it checks automatically each time you open the page. No login needed.",
       mastodonAccount:"Mastodon account",
@@ -1075,7 +1208,7 @@
       roomImage:"Picture of the room", share:"Share", download:"Download",
       close:"Close",
       pngNoteFail:"Couldn't copy. Long-press the image to save or share it, or download it.",
-      roomAria:"A room with walls and a floor reaching to the edges of the screen; the floor is marble, a round woven rug with a leaf border laid in the middle with wood floor round its edges, dark brown wood, pale wood, grey tile carpet, or a pink-and-white European rug laid in the middle with wood floor round its edges, depending on the posts. High on the right wall is a long fixed window with no lattice, the sun is visible through it, clouds drift slowly past, and sunlight streams into the room, pooling on the floor. The lower windows on the left and right walls are sliding windows, open, with curtains swaying a little, drawing gradually in when recent posts run sad (never fully closed, white light always left in the middle) and opening when they run happy. Meister sits on a bed with white sheets. There is a long shelf on the left, a desk and wooden chair on the right, a large sofa and low table in front, and a houseplant in the front right corner (it becomes a Christmas tree from December 1 to 25). Hoshi floats inside the room, glowing softly. A ceiling lamp — a chandelier, a modern pendant, a Japanese andon-style pendant, a bare bulb, a glass shade, or a star lamp, depending on the posts — hangs glowing in a soft round white light and swaying slowly. As memos of each kind add up, greenery at the window, a kitchen shelf, a map and entry mat, thicker curtains and cushions, a work table, and stacked boxes appear and stay, several kinds coexisting in one room, and when one kind clearly dominates, the sofa, shelf, bed, desk, rug and low table themselves change shape and material to match it, and each piece's taste — a white cat-leg shelf for feelings, a wooden cat-leg shelf for nature, a pipe shelf, an antique or rugged desk, a glass or tray-top low table, a European or modern sofa — also varies from person to person with what they post. Petals and leaves, soft out-of-focus orbs of light, paper planes, yellow sparkles of light or pale hearts, star grains or soap bubbles drift quietly in the air depending on the main kind of post; when recent posts are happy there are more of them and they turn vivid, happy posts let more yellow sparkles fall, very happy posts let pale hearts fall, and ordinary or sad posts leave only a few dimmer sparkles, thin the rest out, slow them down, or leave only leaves. Small items also appear as memos add up, and the items and Meister can be dragged.",
+      roomAria:"A room with walls and a floor reaching to the edges of the screen; the floor is marble, a round woven rug with a leaf border laid in the middle with wood floor round its edges, dark brown wood, pale wood, grey tile carpet, or a pink-and-white European rug laid in the middle with wood floor round its edges, depending on the posts. High on the right wall is a long fixed window with no lattice, the sun is visible through it, clouds drift slowly past, and sunlight streams into the room, pooling on the floor. The lower windows on the left and right walls are sliding windows, open, with curtains swaying a little, drawing gradually in when recent posts run sad (never fully closed, white light always left in the middle) and opening when they run happy. Meister sits on a bed with white sheets. There is a long shelf on the left, a desk and wooden chair on the right, a large sofa and low table in front, and a houseplant in the front right corner (it becomes a Christmas tree from December 1 to 25). Hoshi floats inside the room, glowing softly. A ceiling lamp — a chandelier, a modern pendant, a Japanese andon-style pendant, a bare bulb, a glass shade, or a star lamp, depending on the posts — hangs glowing in a soft round white light and swaying slowly. As memos of each kind add up, greenery at the window, a kitchen shelf, a map and entry mat, thicker curtains and cushions, a work table, and stacked boxes appear and stay, several kinds coexisting in one room, and when one kind clearly dominates, the sofa, shelf, bed, desk, rug and low table themselves change shape and material to match it, and each piece's taste — a white cat-leg shelf for feelings, a wooden cat-leg shelf for nature, a pipe shelf, an antique or rugged desk, a glass or tray-top low table, a European or modern sofa — also varies from person to person with what they post. Petals and leaves, soft out-of-focus orbs of light, paper planes, yellow sparkles of light or pale hearts, star grains or soap bubbles drift quietly in the air depending on the main kind of post; when recent posts are happy there are more of them and they turn vivid, happy posts let more yellow sparkles fall, very happy posts let pale hearts fall, and ordinary or sad posts leave only a few dimmer sparkles, thin the rest out, slow them down, or leave only leaves. Small items also appear as memos add up, and the items and Meister can be dragged. High on the left wall hangs a small framed bar chart; pressing it opens the dashboard.",
       meisterAria:"Meister. Drag to move",
       dragSuffix:". Drag to move", item:"Item",
       saveFail:"Couldn't save. It may be gone after reloading",
@@ -1161,9 +1294,10 @@
     el("countLabel").textContent = t("countLabel");
     el("pngCopyBtn").setAttribute("aria-label", t("copyImage"));
     el("pngCopyBtn").title = t("copyImage");
-    el("settingsBtn").setAttribute("aria-label", t("settings"));
-    el("settingsBtn").title = t("settings");
-    el("settingsPanel").setAttribute("aria-label", t("settings"));
+    el("menuBtn").setAttribute("aria-label", t("menu"));
+    el("menuBtn").title = t("menu");
+    el("menuPanel").setAttribute("aria-label", t("menu"));
+    el("settingsTitle").textContent = t("settings");
     el("setFreqLabel").textContent = t("freqLabel");
     el("setThemeLabel").textContent = t("themeLabel");
     Array.prototype.forEach.call(
@@ -1184,6 +1318,13 @@
     el("memoInput").placeholder = t("memo");
     el("memoInput").setAttribute("aria-label", t("memo"));
     el("recordBtn").textContent = t("record");
+    el("dashBtn").textContent = t("dashboard");
+    el("dashTitle").textContent = t("dashboard");
+    el("dashOverlay").setAttribute("aria-label", t("dashboard"));
+    el("dashClose").textContent = t("close");
+    if (!el("dashOverlay").hidden &&
+        typeof renderDashboard === "function" &&
+        typeof memos !== "undefined") renderDashboard();
     el("snsSummary").textContent = t("sns");
     el("snsNote").textContent = t("snsNote");
     el("snsAccount").setAttribute("aria-label", t("mastodonAccount"));
@@ -1204,19 +1345,21 @@
     el("roomSvg").setAttribute("aria-label", t("roomAria"));
     el("meisterPos").setAttribute("aria-label", t("meisterAria"));
     var toggle = el("langToggle");
-    toggle.textContent = lang === "en" ? "日本語" : "EN";
+    toggle.textContent = lang === "en" ? "Language　日本語" : "言語　English";
     var toggleLabel = lang === "en" ? "日本語に切り替え" : "Switch to English";
     toggle.setAttribute("aria-label", toggleLabel);
     toggle.title = toggleLabel;
   }
   applyLanguage();
   applyThemeVars();
-  /* the gear opens the settings panel; choosing an option
-     applies and saves it at once and leaves the panel open,
-     so colours and frequency can be tried in the room
-     behind it. A tap elsewhere, or Escape, closes it. */
-  (function wireSettings(){
-    var btn = el("settingsBtn"), panel = el("settingsPanel");
+  /* the hamburger opens the menu — dashboard, SNS, JSON,
+     settings and language all live in there; only the copy
+     icon stays out. Choosing a setting applies and saves
+     it at once and leaves the menu open, so colours and
+     frequency can be tried in the room behind it. A tap
+     elsewhere, or Escape, closes it. */
+  (function wireMenu(){
+    var btn = el("menuBtn"), panel = el("menuPanel");
     function setOpen(open){
       panel.hidden = !open;
       btn.setAttribute("aria-expanded", open ? "true" : "false");
@@ -1298,12 +1441,15 @@
      of one kind keeps exactly its old colour, and the same
      group of memos always melts to the same colour (the
      blend is arithmetic on the counts, never a fresh roll).
-     The shape's kind is chosen the same way proportions
-     work elsewhere: a deterministic value hashed from the
-     group's memos falls into the kinds' shares, so a kind
-     with two of five memos supplies the shape about two
-     times in five — sometimes the minority thing is what
-     is sitting in the room, tinted by everything else.
+     The shape is chosen by the representative word that
+     actually hit in the group (see
+     groupRepresentativeWord / wordDrivenVariant): the
+     same word always brings the same thing, tinted by
+     everything else in the group. Only a group where no
+     word hit falls back to proportions: a deterministic
+     value hashed from the group's memos falls into the
+     kinds' shares, so a kind with two of five memos
+     supplies the shape about two times in five.
      Layout is deliberately not melted: the spot, jitter,
      scale and dragged positions are worked out from the
      majority kind exactly as before (a minority shape is
@@ -1521,9 +1667,365 @@
     return valence;
   }
 
+
+  /* ---------- dashboard ----------
+     A sheet over the room, opened from the framed chart
+     on the left wall (see dashSign) or the dashboard row
+     in the hamburger menu.
+     Sentiment here is counted with an outside dictionary,
+     not the room's own valence words: the Japanese
+     Sentiment Polarity Dictionary ver.1.0 (Tohoku
+     University, Inui-Okazaki Lab), verb and noun volumes
+     together, words of two or more characters containing
+     Japanese, embedded below exactly as distributed
+     (pos 3801 words, neg 5592 words, space-separated).
+     The noun volume was built using part of Hiroya
+     Takamura's word sentiment polarity table as seed
+     data; the source line under each polarity graph
+     says so, and each graph carries its own source so
+     none can be misread as covering the others. A memo is
+     scanned left to right taking the longest dictionary
+     word at each position, never overlapping, and a
+     following negation (ない and its kin, as in the
+     room's mood) flips that word's sign. Coverage — the
+     share of memos where at least one polarity word
+     matched — is always shown, so the reach of the
+     dictionary is never hidden. Nothing is stored: the
+     panel recomputes from the memos each time it opens,
+     and the JSON shape, records and room are untouched. */
+  var POLARITY_POS = "あう あか抜ける あく抜け あこがれ あこがれる あざやか あじわう あたたかさ あっぱれ あでやか あどけなさ あなたらしさ ありがたさ ありがたみ いい いい気分 いい気持ち いい気持ち／気分 いかす いじらしい いじらしさ いたわり いとおしい いとしさ いのち うきうき うってつけ うっとり うなづける うまい うまさ うまみ うま味 うれしさ おいしい おいしさ おかげ おかぼれ おこづかい おしゃれ おだやか おまけ おめでた おもしろさ おカネ おニュー お上手 お人柄 お便り お墨付き お客様 お小遣い お布施 お年玉 お得 お得感 お手ごろ価格 お手頃価格 お楽しみ お洒落 お知恵 お祭り気分 お笑い お給料 お色気 お返し お金 お陰 お陰さま お陰様 かいがいしい かしこい かっこよさ かっちり かなう かわいさ かわいらしい かわいらしさ きずな きっちり きびきび きめ細かい きめ細かさ きらびやか きらめく きりりと きりん児 きれい くじ運 くそ力 くつろぎ くつろげる けなげ こく こころよい こなす こなせる こなれる こまめ こらえ性 ご好評 ご機嫌 ご活躍 ご満足 ご縁 ご興味 ご褒美 さかしい さすが さっぱり さばさば さわやか さわやかさ しあわせ しおらしい したう したしい しっかり しっくり しっとり しとやか しなやか しなやかさ しのぐ しゃれる しゃれ男 しんなり すかっと すがすがしい すきっと すすどい すすめる すっきり すっと すてき すばやい すばやさ すばらしい すばらしさ すべすべ すらり ずばぬける ずば抜ける そこはかとない そそる それなり そろう ぞっこん たおやか たくましい たくましさ たしなみ たたずまい たっぷり ため たやすい ちゃめっ気 ちゃんと つつましやか つながり つましい つや つやつや つわもの ていねい てんこ盛り できあがる ときめき どんぴしゃり ど根性 なおる なじむ なじめる なだらか なつかしい なつかしさ なまめかしい なめらか なめらかさ にぎにぎしい にぎやか にぎわい にこにこ顔 ぬくもり ぬぐえる ねぎらい のぞみ のびのび はえる はかどる はがせる はしこい はずせる はたせる はたらき はつらつ はまり役 ばか力 ひきしまる ひさしぶり ひとり立ち ぴか一 ぴちぴち ぴったり ふくよか ふさわしい ふっくら ふんわり ぷりぷり べたぼれ べた褒め べっぴん ほくほく顔 ほっそり ほのぼの ほの字 ほほえましい ほほ笑み ほめる ほれぼれ ほれる ほれ込む ほろ酔い気分 まごころ まじめ まずまず まっさら まとまる まとも まどらか まどろみ まぬがれる まばゆい まめ まろやか みずみずしい みずみずしさ みたす みめよい めきめき めざましい めずらしい めでたい めでたさ もうけ仕事 もうけ口 もの珍しい やさしい やさしさ やすやす やせる やりがい やる気 やわらかい やわらかさ やんごとない やんわり ゆかしい ゆったり ゆとり よさ よろこぶ よろしい らしさ りりしい わかりやすさ わくわく わざ わび アイデア アイディア アイデンティティ アイデンティティー アクセス制御機能 アクティブ アットホーム アップグレード アフターサービス アミューズメント アンティーク イイ イマジネーション イメージアップ インスピレーション インセンティブ インテリジェンス インパクト インフォームドコンセント インフォームド・コンセント ウイット ウケる ウデ ウルトラＣ エキスパート エクセレント エネルギッシュ エネルギー エリート エレガンス エレガント エレガントさ エール オシャレ オリジナリティ オリジナリティー オーラ オールマイティー カタルシス カッコよさ カッコ良さ カラフル カリスマ カンタン ガッツ キビキビ キャッシュバック キャッチー キャリア キュート キレ キレイ ギャラ クォリティー クオリティ クリア クリエイティビティ クリエイティブ クリスマスプレゼント クリーン クール グッドルッキング グラマー グランドスラム ゲット ゲーム性 コイン コク コツ コミニュケーション コミュニケーション コミュニケーションスキル コミュニケーション力 コミュニケーション能力 コンセプト コンディション コンパクト コンパクトさ コンビニエンス コンプライアンス サクセス サヨナラ勝ち サービス サービス提供 サービス水準 シアワセ シェイプアップ シック シャレる シャープ シャープさ シンプルさ ジェントル スキル スキルアップ スケール スケール感 スゲーッ スゴクイイ スタイリッシュ スタミナ スター スター選手 ステイタス ステキ ステータス ストレス発散 ストレス解消 スピーディー スピード感 スペクタクル スペシャリスト スペシャル スペック スペッシャル スポーツマンシップ スポーティー スマイル スマート スマートさ スムース スムーズ スリム スリル セキュリティ セキュリティー セクシー セクシーさ セミプロ セミプロフェッショナル センス セーフ セーフティ セーフティー セールスポイント ゼロ敗 ソフィスティケート ソフト ゾッコン タフ タフさ ダイナミズム ダイナミック ダイナミックレンジ ダントツ チェック機能 チャレンジ精神 チャンス チャンピオン チャームポイント チームワーク ツヤ テイスト テキサスヒット テク テクニシャン テクニック テンション ディスク容量 デザイン性 デリカシー デリシャス デート トップクラス トップランナー トライ トルク トルクフル ドキドキ感 ドラマティック ドレスアップ ナイス ニュアンス ニーズ ノスタルジック ノーヒットノーラン ノーベル賞 ハイスピード ハイパワー ハッピー ハネムーン ハリ ハングリー精神 ハードボイルド バイタリティー バツグン バブル景気 バランス感覚 バージョンアップ パイオニア パッション パワフル パワー パンチ力 パーフェクト ヒット ヒット曲 ヒント ヒーロー ビギナーズラック ビッグ ビッグチャンス ビューティフル ビンゴ ピッタリ ファイト ファッション性 ファン ファンキー ファンタスチック ファンタスティック フィードバック フェア フェアプレー フェロモン フットワーク フルスピード フレッシュ フレッシュさ フレンドリー ブランドイメージ ブランド品 ブーム プライバシー プラス プラスアルファ プリンス プレゼント プロ プロフェッショナル プロ意識 ヘルシー ベスト ベストセラー ベストチョイス ベスト１６ ベテラン ベースアップ ホメオスタシス ボリューム感 ボーナス ポイント ポップ ポテンシャル マイペース マイルド マキシマム マシンパワー マドンナ マネジメント能力 マネー マンパワー ミネラル ミュージシャン ミラクル メガヒット メキメキ メダル メディアリテラシー メリット メリハリ メーカー保証 モダン モチベーション モチモチ感 モラル ヤル気 ユニークさ ユーザビリティ ライフ ラッキー ラブ リアリズム リアリティ リアル リアルタイム性 リスペクト リズム感 リゾート リゾート気分 リッチ リテラシー リフレッシュ リベンジ リラックス リラックスムード リラックス感 リーズナブル リーダーシップ レア レクリエーション レジャー レスキュー レトロ レパートリー レベルアップ レヴェル レーダー ロマン ロマンス ロマンティック ワイルドさ ワンダフル ヴィジョン 一つ一つ 一体感 一利 一助 一命 一安心 一押し 一押し・一推し 一推し 一撃必殺 一杯 一杯機嫌 一流 一生 一生懸命 一番 一級 一緒 一線級 一臂の力 一貫性 一途 一騎当千 丁寧 丁寧さ 丁重 万万歳 万全 万福 万能 万謝 丈夫 丈夫さ 三哲 三嘆 三国一 三景 上の上 上り調子 上作 上向き 上向く 上品 上品さ 上手 上手い 上手さ 上根 上機嫌 上質 上質感 上達 不偏 不動 不可欠 不屈 不幸中の幸い 不戦勝 不敗 不死 不死身 不老 不老不死 不老長寿 世界一 世界一周 世界平和 世界新 世界進出 世評 両全 両立 両雄 並外れる 中庸 中立性 丹念 丹青 主従関係 主恩 主神 主題歌 乾杯 予防 予防措置 事実 事細か 事足りる 二枚目 互換性 五穀豊穣 亜聖 交じらい 交わり 交友 交流 交誼 交通安全 交遊 享受 人交わり 人付き合い 人傑 人命 人員 人妻 人徳 人情 人情味 人懐っこい 人手 人擦れ 人望 人格 人権 人気 人気商品 人気者 人生 人間らしさ 人間力 人間味 人間性 人間的魅力 人類愛 仁徳 仁恕 仁恵 仁愛 仁慈 仁義 仁者 介助 介抱 介護サービス 介護報酬 仏心 仕合わせ 付き合い 付き合う 代役 代表作 代表選手 代謝 令名 仲人 仲直り 仲良し 仲間 仲間意識 企業イメージ 企画力 伊達 休憩 会える 会心 会心の作 伝統 伝統文化 伝統美 伸ばせる 伸びやか 伸びる 伸び伸び 似あわしい 似つかわしい 似合う 似合しい 低コスト 低価格 低消費電力 住める 体内時計 体力 体力気力 何気ない 何気無い 余徳 余栄 余裕 作り 作業効率 佳人 佳什 佳作 佳味 佳景 佳編 使い勝手 使用量 使用頻度 価する 価値 価格競争力 便利 便利さ 便宜 俊傑 俊才 俊才・駿才 俊秀 俊英 俊足 保つ 保存性 保持 保水力 保温 保温性 保湿効果 保証 保証付き 保護 信じる 信仰心 信奉 信実 信心 信念 信憑 信憑性 信望 信用 信義 信頼 信頼回復 信頼性 信頼感 信頼関係 修める 修士 修好 修好・修交 俳優 個性 倍速 値ごろ 値する 値打ち 倫理 倫理観 偉い 偉人 偉効 偉大 偉大さ 偉才 偉材 偉材・異材 偉業 偉物 偉観 偏差値 偕老同穴 健やか 健全 健全化 健全性 健全育成 健勝 健在 健在ぶり 健康 健康美 健康長寿 健筆 健闘 傑人 傑作 傑物 備え 備わる 働き 働きかけ 僥倖 優しさ 優る 優れる 優位 優位性 優勝 優勝者 優勢 優秀 優秀賞 優等 優美 優美さ 優越 優越感 優遇措置 優雅 優雅さ 儲かる 元気 元気さ 充実 充実感 充溢 充足 先制ゴール 先制点 先勝 先哲 先見 先見の明 先見性 先覚者 先賢 先進性 先駆者 光明 光栄 光沢 光量 克服 免れる 免疫 免疫力 免疫機能 免許皆伝 入り用 入念 全力 全勝 全国制覇 全快 全盛 全知 全知全能 全精力 全能 全速 全速力 八幡 八景 公共心 公共性 公平 公平さ 公平性 公徳 公明 公明正大 公正 公正さ 公益 公益性 公衆衛生 六波羅蜜 共存共栄 共感 共通理解 共通認識 具体性 典麗 兼ね備える 内祝言 円満 円滑 円滑化 円転滑脱 再燃 再現性 再生 再生能力 再興 再起 再選 冒険心 冥利 冥加 冴え 冴える 冷やせる 冷徹 冷静 冷静さ 冷静沈着 凄艶 凌ぐ 凌駕 凛々しい 凛と 几帳面 処理能力 処理速度 出世 出世作 出会い 出来 出来る 出来上がる 出番 出色 出荷量 出藍の誉れ 出資 分け前 分明 分析力 切れ味 切れ者 初々しさ 初体験 初勝利 初恋 判断力 判断能力 別段 利く 利す 利便 利便性 利回り 利幅 利得 利権 利潤 利点 利用価値 利用効率 利用時間 利用権 利用者 利用頻度 利益 利益率 利運 制球力 制覇 前途 前進 剛の者 剛強 剛性 剛球 剛球・豪球 剛直 剣豪 剥せる 副賞 割安 創作意欲 創意工夫 創業者 創見 創造力 創造性 力作 力強い 力強さ 力戦 力編 力量 力闘 功徳 功績 加勢 加工性 加護 加速性能 助かる 助け 助け船 助成金 努力の結晶 努力義務 励まし 励み 労働力 労働意欲 効き目 効力 効果 効果的 効率 効率性 効用 効能 効験 勃興 勇ましい 勇健 勇名 勇戦 勇敢 勇気 勇猛 勇者 勇躍 勇退 勉強時間 動ける 動作速度 勝ち 勝ち戦 勝ち残り 勝ち越し 勝つ 勝てる 勝る 勝れる 勝利 勝報 勝機 勝率 勝者 勝負強さ 勝運 勢い 勢力 勤労意欲 勤勉 勧める 勧善 勲章 匂う 包容力 医療サービス 医療費助成 十二分 十全 十分 千人力 卒業資格 卓出 卓抜 卓絶 卓識 卓越 協力 協力者 協調性 南国気分 博学 博愛 博聞 博覧強記 博識 博雅 印象深い 危なげない 即戦力 厚志 厚情 厚意 厚生 厚生年金 厚誼 厳密さ 参会 参加者 友人 友好 友好親善 友好関係 友情 友愛 友誼 友達 反戦平和 反骨 収まる 収入 収攬 収益 収益力 収益性 収穫 収穫期 収穫祭 取り柄 取り消せる 取り除ける 取締役 受給 受賞 受領 叙情性 叡智 口腹 古つわもの 古豪 可愛い 可愛さ 可愛らしい 可愛らしさ 可憐 可決 可用性 可笑しい 可能性 史実 叶う 合う 合格 合格者 合格者数 合理 合理性 合理的 吉事 吉兆 吉報 吉日 吉相 吉祥 同感 同慶 名うて 名だたる 名セリフ 名乗り 名人 名代 名作 名利 名勝 名勝負 名匠 名医 名台詞 名品 名場面 名声 名家 名工 名店 名所 名手 名曲 名案 名流 名演 名物 名聞 名花 名言 名誉 名門 名馬 名高い 向上 向上心 向心力 君恩 吸い込める 吸える 吸収性 吹ける 周到 周密 味わい 味わい深い 味わう 味わえる 味方 味方・身方 味覚 呵呵大笑 命がけ 命冥加 命脈 和らぐ 和らげる 和平 和気 和魂漢才 品位 品性 品格 品質 哲学 商取引 商品価値 商品券 商売繁盛 商況 商運 問題意識 問題解決 問題解決能力 善意 善戦 善政 善美 善行 喜ばしい 喜び 喜ぶ 喜悦 喜捨 喜色 嗅覚 嗟嘆 嘆美 嘉賞 器用 器用さ 器量よし 器量人 四季折々 四恩 四聖 回天の力 回復 回復傾向 回復力 回復基調 団欒 団結力 国交 国力 国益 国運 国際交流 国際人 国際性 国際的視野 国際競争力 土付かず 土産 圧勝 在宅医療 地位 地力 地域性 垢抜ける 基本機能 基盤 基礎 基礎代謝 基礎体力 基礎基本 基礎学力 基礎知識 堂々たる 堅固 堅実 堅牢 堅牢性 堅調 堪能 報奨金 報酬 塞げる 塩蔵 増やせる 増収 増産 士気 壮健 壮快 壮美 壮観 声援 売り上げ 売れ行き 売上 売上げ 外せる 外観 夙成 多幸 多彩 多情仏心 多様性 多機能 多謝 多面的機能 夢寐 大いなる 大にぎわい 大ヒット 大丈夫 大事 大人しい 大人物 大仕事 大企業 大作 大切 大力 大勝 大勝利 大吉 大和心 大和魂 大喜び 大器晩成 大国 大多数 大好き 大好評 大家 大往生 大恩 大悦 大慶 大成 大成功 大技 大漁 大物 大盛況 大盤石 大福 大笑い 大統領 大義 大聖 大胆 大胆さ 大自然 大賢 大金 天にも昇る心地 天下一 天下一品 天佑 天使 天助 天国 天地神明 天恩 天恵 天才 天然温泉 天皇杯 天真爛漫 天祐 天衣無縫 天道 太っ腹 太平 太平楽 失業給付 奇跡 奇跡・奇蹟 奇蹟 奇麗 奉加 奉祝 奏功 奏効 奥ゆかしい 奥ゆかしさ 奥床しい 奥深い 奥深さ 奥義 奥行き 奨める 奨励賞 奨励金 奪回 奮励 奮迅 女の子らしさ 女らしい 女らしさ 女傑 女冥利 女性らしさ 好い 好き 好く 好ましい 好み 好む 好もしい 好事 好人物 好個 好印象 好味 好奇 好奇心 好学 好意 好感 好感度 好成績 好打 好投 好捕 好敵手 好景気 好機 好況 好男子 好結果 好評 好誼 好調 好調さ 好転 好運 好都合 妖美 妙手 妙技 妙案 始まり 威信 威力 威厳 威容 娯楽 娯楽性 婚約 婦徳 嬉しい 嬉しさ 嬉し涙 子供らしさ 子孫繁栄 子守歌 子種 子育て支援 存在意義 存在感 存生 孝行 孝養 季節感 学べる 学位 学力 学徳 学歴 学習効果 学習意欲 学習機会 学習能力 学識 守備力 安さ 安らか 安らかさ 安らぎ 安上がり 安価 安全 安全安心 安全性 安全第一 安堵 安堵感 安定 安定化 安定性 安定感 安寧 安心 安心安全 安心感 安息 安楽 安泰 安眠 安穏 完ぺき 完全 完全性 完全無欠 完勝 完封 完成 完成度 完投 完治 完璧 完走 官能 定番 定着 定評 宜しい 宝刀 宝物 宝石 実り 実る 実例 実利 実力 実力主義 実力派 実力者 実効 実効性 実務能力 実現 実用性 実益 実績 実行力 実行速度 実話 実践力 家事援助 家庭 容易 容易い 寄附 富む 富力 富国 富国強兵 富強 寛ぐ 寛げる 寛厚 寛容 寛容さ 寡黙 審美眼 寵愛 寸志 対応力 封殺 専門 専門医 専門性 専門的知識 専門的能力 専門知識 専門能力 将来 将来性 将軍 尊い 尊さ 尊信 尊厳 尊崇 尊敬 尊重 導ける 小型 小型軽量 小技 小気味よい 小遣い 尤物 居住性 屈強 屈指 屋号 履ける 山紫水明 崇拝 崇敬 工賃 左うちわ 巧み 巧妙 巧打 巧者 巨匠 巻き返し 市場シェア 布施 希代 希少 希少価値 希望 師匠 師恩 帯域幅 帳消し 常勝 常識 常識的 干せる 平和 平和主義 平和的解決 平安 平明 平易 平気 平然たる 平然と 平穏 平等 平等性 平静 平静さ 年収 年季 年賀 年金 幸い 幸せ 幸せ・仕合わせ 幸せ感 幸甚 幸福 幸福感 幸運 幸運・好運 幽寂 幽遠 幽邃 広々 広がり 広さ 広め 床しい 底上げ 底力 廉価 延性 引き伸ばせる 引き受け 引き立て 張り 張り合い 強さ 強み 強健 強剛 強力 強固 強壮 強大 強度 強者 強豪 強豪・強剛 強運 強靱 弾力 弾力性 当たり 当たり役 当意即妙 当選 形式美 形成 形質 彩り 影響力 役だつ 役に立つ 役立つ 役者が一枚上 待ち遠しい 待遠しい 後ろ盾 後押し 後援 従順 従順・柔順 得るところ 得分 得分・徳分 得意 得手 得点 得点力 得用 得票 得策 得難い 御の字 御利益 御支援 御機嫌 御神火 御言葉 復原力 復帰 復権 復活 復習 復調 微笑ましい 微笑み 徳分 徳性 徳操 徳用 徳用・得用 徳義 徹底的 心づよい 心地よい 心地よさ 心地好い 心地良さ 心安い 心尽くし 心強い 心強さ 心待ち 心意気 心憎い 心掛ける 心服 心構え 心温まる 心祝い 心遣い 心配り 必備 忍耐力 志操 志気 応力 応募者 応用力 忠勤 忠実 忠心 忠節 忠義 忠誠 忠誠心 忠霊 忠魂 快事 快勝 快報 快感 快打 快投 快晴 快楽 快気祝い 快活 快眠 快調 快速 快適 快適さ 快適性 念入り 思いやり 思い出 思い切り 思わしい 思考力 思考能力 性根 性能 怪傑 怪力 恋しさ 恋人 恋人気分 恋心 恋情 恋愛 恋愛感情 恋着 恋風 恍惚感 恐れなし 恩恵 恩情 恩愛 恩沢 恩義 恭しい 恭敬 恭賀 恭順 息吹 息災 恵まれる 恵み 悟り 悟性 悠悠自適 悠然と 悦ばしい 悦び 悦楽 情け深い 情合い 情報 情報処理能力 情報活用能力 情報満載 情愛 情感 情深い 情熱 情緒 情誼 惚れこむ 惚れる 惚れ惚れ 惚れ込む 想い 想像力 愉しい 愉快 愉悦 意匠 意匠性 意味 意志 意志疎通 意思疎通 意思統一 意思能力 意欲 意気 意気込み 意義 意識 愛くるしい 愛くるしさ 愛しい 愛らしい 愛らしさ 愛国心 愛妻 愛嬌 愛情 愛憐 愛着 愛郷 感動 感受性 感嘆 感度 感心 感性 感悦 感慨 感慨無量 感服 感涙 感激 感謝 感謝状 感銘 感銘・肝銘 慇懃 慈しみ 慈悲 慈悲深さ 慈愛 慎ましい 慎重さ 慕わしい 慣れる 慰め 慶事 慶祝 慶賀 憂えなし 憧れる 憧憬 憬れる 懇志 懇情 懇意 懇親 懐かしさ 懸賞 成仏 成功 成功体験 成功報酬 成功者 成就 成就感 成果 成業 成熟 成熟期 成績 成長 成長ぶり 成長力 成長性 戦力 戦功 戦勝 戦意 戦果 戦略性 戦績 戦闘力 戦闘能力 所得 所持金 所領 手がかり 手がたい 手がるい 手ごたえ 手だれ 手っとり早い 手っ取り早い 手ばやい 手びろい 手利き 手助け 手厚い 手堅い 手広い 手掛かり 手早い 手柄 手段 手練 手腕 手軽 手軽い 手軽さ 手速い 手造り 手頃 才人 才俊 才力 才女 才媛 才子 才気 才物 才知 才能 才色兼備 扱える 批判精神 技あり 技巧 技能 技術 技術力 技術向上 技術者 技量 投票権 投資効率 抗張力 折り合い 折り紙 折り紙付き 抜きんでる 抜群 抵抗力 抵抗性 拍手 拍手喝采 招待券 拠り所 拡充 拡張性 拭ける 持ち味 持ち歩ける 持ち運べる 持ち金 持久力 持続 持続性 指導力 指導者 指針 振興 捗る 掃ける 授かる 授賞式 掌握 掘り出し物 採用 採用数 採用枠 探せる 探検気分 探求心 探究心 接点 接着性 控え目 推力 推薦 推薦状 推賞・推称 掻き立てる 揃う 提供 提携関係 握力 揺るぎない 携帯性 撞着 撥水性 操作性 擢んでる 支え 支払える 支持 支援 支援体制 支給 支配力 支配権 改める 改善 改心 改正 改良 攻め 攻撃力 敏い 敏捷 敏捷性 敏腕 敏速 救い 救う 救出 救助 救済措置 教育改革 教養 敢然 敢闘 散歩 散策 敬う 敬仰 敬意 敬慕 敬服 敬神 数少ない 整う 整備充実 整合性 整然と 敵失 文人 文化 文化人 文句なし 文名 文武両道 文殊の知恵 文章力 斬新さ 断ち切る 断トツ 断切る 断熱性 新しさ 新味 新品 新歓 新築祝い 新緑 新規性 新車 新鋭 新陳代謝 新鮮 新鮮さ 新鮮味 方法 旅情 旅行 旅行気分 既得権益 日光浴 日差し 日本一 旧恩 旨い 旨さ 旨み 旨味 早寝早起き 早期完成 早期実現 早期成立 早期発見 早期発見早期治療 早業 旺盛 昂揚 昇進 明るい 明るさ 明媚 明快 明敏 明日 明明白白 明晰 明朗 明瞭 明瞭度 明確 明解 明鏡止水 易さ 易易 星空 映えばえしい 映える 春らしさ 春風駘蕩 時事ネタ 晩成 普及 普遍性 景仰 景勝 景品 景気 景気回復 景気対策 景色 景観 晴れやか 晴れる 晴れ晴れ 晴天 智恵 智慧 暖かい 暖かさ 暖まる 暖める 曲線美 更新意欲 更生 書き味 書き込み数 最善 最大限 最強 最愛 最新 最盛 最良 最適 最適化 最高 最高得点 最高記録 有り余る 有り難い 有り難さ 有休 有利 有力 有力選手 有効 有効性 有効成分 有効打 有名 有名どころ 有彩色 有情 有意義 有望 有用 有用性 有益 有給 有識 有難い 有難さ 朗報 朗色 望ましい 望み 望む 望める 朝恩 期待 期待感 未来 末広がり 末頼もしい 本分 本塁打 本尊 本当 本格 本気 本然 本物 本調子 朴訥 条理 果報 果敢 柔かい 柔らかい 柔らかさ 柔和 柔軟 柔軟さ 柔軟性 柔順 栄え 栄光 栄冠 栄華 栄誉 栄養 栄養価 栄養分 栄養素 株数 核兵器廃絶 根強さ 根性 根拠 根気 格上げ 格好いい 格好よさ 格好良さ 格安 格式 格調 森林浴 楚々たる 業績 極める 極上 極意 極楽往生 楽々 楽しい 楽しさ 楽しみ 楽しむ 楽しめる 楽勝 楽園 楽楽 構想力 構成力 様式美 権利 権力 権勢 権威 権益 権限 機会 機動力 機動性 機動的 機敏 機能 機能強化 機能性 機能美 次善 欣喜 欣喜雀躍 欣幸 欣快 歌唱力 歌心 歌手 歓び 歓ぶ 歓喜 歓声 歓心 歓迎 正しさ 正善 正常 正当 正当性 正月気分 正直 正確 正確さ 正確性 正統 正統性 正義 正義感 正規 正解 正調 正論 正銘 武力 武勇 武勇伝 武名 武運 歩み 歯ごたえ 歴史文化 歴歴 歴然 歴然たる 殊勝 残暑見舞い 殖やせる 段違い 殷賑 殺菌 殿堂入り 毀誉褒貶 毅然たる 毅然と 母性愛 比翼連理 民主化 気さく 気づよい 気にいる 気に入る 気丈 気分一新 気分転換 気力 気勢 気合 気合い 気品 気安い 気密性 気強い 気持ち 気持ちいい 気持ちよさ 気持ち良い 気持ち良さ 気楽 気概 気構え 気炎 気軽 気迫 気風 気骨 気高い 水入らず 水際立つ 永住権 永遠 求心力 汎愛 汎用性 決まり手 決め手 決勝ゴール 決勝点 決定力 決断力 沈静 治せる 治る 治安 治療効果 治癒 法典 法力 法悦 法曹 法的根拠 注げる 注意力 泳力 洒落 洒落る 洗い流せる 洗える 洗浄力 洗練 洞察力 洪恩 活かす 活きる 活き活き 活力 活動 活動力 活動資金 活性 活性化 活気 活況 活発 活発化 活躍 流せる 流石 流行 流行る 浄土 浄財 消せる 涙ぐましい 涼しい 涼しげ 涼しさ 涼感 淑徳 淡彩 深甚 深謝 混じり 清々 清々しい 清々しさ 清い 清らか 清冽 清楚 清水 清流 清浄無垢 清涼感 清清 清清しい 清潔 清潔さ 清潔感 清澄 清祥 清純 清貧 渇仰 済度 渋さ 渋め 温かさ 温かみ 温まる 温もり 温厚 温和 温情 温柔 温良 温順 満ち足りる 満作 満喫 満塁 満悦 満点 満腹 満腹感 満足 満足度 満足感 満載 満開 源泉 準優勝 溢美 溶かせる 滑らか 滑らかさ 漁況 漁獲量 演技力 潔い 潔さ 潔白 潤い 潤う 潤沢 潤滑 澄む 激励 激安 激情 激甚 激闘 濃彩 火力 点数 為替 無事 無事故 無傷 無垢 無害 無心 無敗 無敵 無料 無病息災 無邪気 焼きたて 煮汁 熟練 熟練者 熱心 熱意 熱愛 熱戦 熱望 熱気 熱血 熱賛 熱量 燃やせる 燦然 爽やか 爽やかさ 爽快 爽快感 牢乎 牢乎・牢固 牢固 物堅い 物柔らか 物静か 特典 特効 特恵 特技 特権 特殊能力 特段 特許 特質 特選 狂喜 独創 独創性 独立 独立心 独立性 独立独歩 独自性 独自路線 猫かわいがり 猶予期間 獅子奮迅 獲得 玄人 玉の緒 玉石 王族 王権 王者 王道 珍しい 珍しさ 現世利益 現実味 現実性 現実感 現実感覚 現金 現金収入 球威 球速 理屈抜き 理念 理性 理想 理想郷 理知 理解 理解力 瑞々しい 瑞瑞しい 甘え 生きがい 生き仏 生き残り 生き生き 生き甲斐 生き返り 生まれ変わり 生命 生命倫理 生命力 生存 生存者 生彩 生徒たち 生殖機能 生気 生活保護 生活力 生活費 生涯現役 生産力 生産効率 生産性 生産意欲 生産能力 生産量 生還 生長 産める 産業 甦生 用意周到 用途 申し込める 男々しい 男らしい 男冥利 男前 男女共同参画 男女同権 男女平等 男手 男気 男神 画力 画質 畏敬 異国情緒 疾走感 疾風 痛快 癒す 発展 発展性 発想力 発揮 発言力 発達 白砂青松 百人力 百戦百勝 的中 的確 皆勤賞 皇帝 盛り 盛りあがる 盛りだくさん 盛り上がり 盛り上がる 盛り上げる 盛ん 盛大 盛況 盛者 盛運 目出度い 目利き 目新しい 目映い 目標 目標達成 目的意識 目的達成 目立つ 目途 直る 直線美 相乗効果 相互運用性 相応しい 相思相愛 相愛 省ける 省エネ 省エネルギー 省スペース 省スペース性 眉目秀麗 真作 真価 真剣 真善美 真実 真実味 真実性 真心 真情 真打ち 真新しい 真理 真直ぐ 真面目 真骨頂 真髄 眠り 督励 睦まじい 瞬発力 矜持 知る権利 知・智 知力 知勇 知名 知名度 知徳 知性 知恵 知恵袋 知的 知的好奇心 知的所有権 知的興奮 知能 知行 知識 知識人 知識経験 砂金 研ける 研げる 研究成果 研究能力 研究費 破壊力 破顔一笑 硬派 確保 確信 確実さ 確実性 確然 磨ける 礼儀 社会性 社会正義 社会的合意 社会的地位 社会的評価 祖先 祖国統一 祝い 祝儀 祝勝 祝意 祝福 祝言 祝賀 祝辞 神々しい 神々しさ 神助 神品 神器 神妙 神徳 神性 神明 神智 神格 神神しい 神秘 神秘性 神通力 神速 祭日 禁煙 福の神 福徳 福祉 福祉サービス 福福しい 福運 秀でる 秀作 秀悦 秀才 秀抜 秀美 秀逸 私徳 科学性 科研費 秩序 称号 称揚 称揚・賞揚 称美 称賛 移せる 程々 程よい 税収 税収入 稚い 積み込める 積める 積極的 穏やか 穏やかさ 穏便 穏健 穏和 穏当 空き 空想 空間 立体感 立派 競争力 竹林の七賢 笑い 笑い事 笑い声 笑い顔 笑み 笑声 笑顔 第一人者 第一流 筆まめ 等級 筋力 筋肉 節度 節操 節義 篤い 篤学 篤志 簡便 簡単 簡捷 簡明 簡易 簡潔 簡素 粘り 粘り強い 粘り強さ 精しい 精力 精力的 精力絶倫 精励 精妙 精密 精密さ 精巧 精強 精悍さ 精気 精確 精神力 精神性 精緻 精美 精華 精進 精鋭 精霊 紀律 納まる 純情 純愛 純朴 純正 純潔 純真 純真無垢 純粋 純粋さ 素地 素敵 素早い 素早さ 素晴らしい 素晴らしさ 素朴 素直 素質 素養 細やか 細身 経営能力 経済力 経済効果 経済効率 経済合理性 経済性 経済成長 経済政策 経済活力 経済活性化 経済発展 経済的利益 結婚 結婚披露宴 結果オーライ 結構 結構ずくめ 統一性 統一感 絶佳 絶倫 絶勝 絶好 絶好調 絶妙 絶対音感 絶景 絶美 絶賛 絶頂 継続性 継続的改善 綺羅 綺麗 緊迫感 総て 総なめ 総合力 編める 緩衝 緻密 緻密さ 縫える 繁栄 繁盛 繁華 繊細 繊細さ 繋がり 罨法 美々しい 美しい 美しさ 美丈夫 美人 美名 美味 美味い 美味しい 美味しさ 美声 美女 美妙 美学 美少女 美少年 美形 美徳 美景 美果 美点 美男 美男子 美男美女 美的感覚 美肌 美観 美貌 美質 美食 美麗 義人 義勇 義援 義理人情 義理堅い 義賊 羽子板 羽翼 習得 翡翠 翼賛 老婆心 老獪 老練 老舗 老齢基礎年金 耐久力 耐久性 耐候性 耐圧 耐性 耐水性 耐熱性 耐衝撃性 耐震性 耐食性 耕せる 聖徳 聖恩 聖母マリア 聖賢 聖霊 聞き上手 聞き巧者 聡明 聴き手 聴力 職人 職人芸 職業能力 肉体美 肉感 肝銘 育つ 背筋力 能力 脚力 脚線美 脱却 腕こき 腕こき・腕っこき 腕っこき 腕利き 腕力 腹太 膂力 臣節 臨場感 自主 自主性 自主性自律性 自主財源 自信 自分らしさ 自在 自室 自家撞着 自尊心 自己教育力 自己決定権 自己決定能力 自己治癒力 自己管理能力 自己表現力 自彊 自律性 自意識 自我 自明 自治権 自然体 自然光 自然治癒力 自然淘汰 自然食 自由 自由度 自由自在 自発性 自立 自立心 自立性 自覚 自覚症状 自負心 自重 至れり尽くせり 至上 至妙 至情 至極 至福 至芸 興味 興味深い 興味関心 興国 興隆 舌鼓 良い 良さ 良作 良品 良型 良好 良心 良智良能 良材 良縁 良能 良識 良質 色っぽい 色っぽさ 色女 色彩 色彩感覚 色感 色気 色男 色調 色鮮やか 花園 花芽 芳しい 芳志 芳情 芳醇 芸域 芸能 芸術 芸術性 芸達者 若々しい 若々しさ 若い 若さ 若者 若若しい 若返り 英俊 英傑 英名 英哲 英気 英知 英語力 英語能力 英雄 英霊 茶気 荘厳 荘厳さ 菩提心 華々しい 華やか 華やかさ 華美 華華しい 華麗 華麗さ 落ちつき 落ち着き 落ち着く 落ち着ける 著名 著名人 蓄え 蓄える 薄らぐ 薦める 薫り 薫る 薬効 薬師如来 融和 血気盛ん 血行 行ける 行動力 表彰 表徳 表情 表敬 表現力 表現能力 衷情 被写界深度 裕福 補える 補充 補填 補給 複製権 西哲 要件 要職 覇気 見どころ 見やすい 見やすさ 見よい 見事 見巧者 見応え 見所 見易い 見易さ 見物 見目好い 見識 見込む 見返り 規律 規模 視力 視野 覗ける 親しい 親しさ 親しみ 親しむ 親の恩 親ぼく 親切 親切さ 親友 親和 親善 親孝行 親密 親密さ 親密感 親心 親愛 親睦 親衛 親身 親近感 親類付き合い 観光 観光客 観客動員数 観察力 観察眼 観衆 解放感 解決 解決策 解消 解脱 言い分 言うもおろか 言わずもがな 言語感覚 言語能力 計算力 記念品 記憶力 記憶容量 記録 設備 許せる 許容 診療報酬 評判 評点 詠嘆 試せる 詩情 詩興 話し上手 話題 話題性 誇らしい 誇り 誇れる 誉れ 認める 認可 認定 認証 認識 誕生 誕生日 誕生日プレゼント 誕生日祝い 誕生石 誕生祝い 誘い 語学力 語彙力 誠実 誠実さ 誠意 説得力 読解力 調う 調和 調法 論旨 論理 論理性 論理的 論理的思考 論理的思考力 謙虚 謙虚さ 講師 謝恩 謝意 謝礼 謹賀 識別力 識字力 讚える 豁然 豊か 豊かさ 豊作 豊富 豊年 豊年満作 豊漁 豊穣 豊艶 豊饒 豊麗 豪い 豪傑 豪快 豪球 豪華 豪華さ 豪華キャスト 豪華賞品 豪速球 貞操 貞淑 貞潔 貞節 負けじ魂 負けん気 財力 財宝 財政再建 財政力 財政措置 財政支援 財源 貢献 販路 貫ける 責任感 貯える 貯める 貯金 貴い 貴ぶ 貴意 貴重 買い戻せる 賀寿 賃上げ 賃金 賄える 資力 資本 資本力 資源 資産 資質 資金 資金援助 資金需要 賑やか 賑やかさ 賑わい 賑わしい 賛仰 賛助 賛同 賛嘆 賛意 賛成 賛美 賛辞 賞品 賞嘆 賞揚 賞状 賞美 賞美・称美 賞賛 賞賛・称賛 賞金 賢い 賢さ 賢人 賢俊 賢哲 賢女 賢明 賢者 質実 質感 質朴 質的向上 購入意欲 購買力 購買意欲 贈る 赤い羽根 走力 起死回生 起源 超人 超能力 超越 趣き 趣向 足りる 足る 跳べる 躍動感 躍進 身だしなみ 身命 身方 身状 身軽 軍事力 軍神 軟かい 軟らかい 軽さ 軽め 軽やか 軽便 軽労働 軽妙 軽度 軽快 軽快さ 軽易 軽減 軽軽 軽量 輝かしい 輝き 轟かせる 辛抱強い 辣腕 迅速 近代化 返り咲き 返事 返信 返済 返還 返金 迫力 迫力満点 迫真 追加効果 追加点 退院祝い 逆転勝利 透明性 透明感 通える 通気性 逞しい 速さ 速やか 速力 速効 速報性 速球 逢瀬 連勝 連帯意識 連帯感 連戦連勝 連続性 連覇 進化 進展 進捗 進歩 進歩性 進運 逸品 逸材 逸物 逸足 遂げる 遊び心 遊べる 運動性 運動性能 運動神経 運動能力 運気 運転技術 道徳 道徳性 道義 達人 達成 達成感 達者 達識 遠足気分 適う 適する 適任 適切 適合 適度 適役 適応 適応力 適応性 適性 適時打 適材適所 適正 適法 適職 適評 遵守 選べる 選奨 遺徳 遺愛 遺産 部材 郷土愛 郷愁 都市機能 配偶者特別控除 配当 酔える 酵素 醇美 醍醐味 醵金 釈迦 重厚 重厚さ 重宝 重宝・調法 重恩 重点化 重重 重量感 野性味 量感 金の卵 金メダル 金一封 金剛力 金回り 金甌無欠 金運 金銀 金銭力 釣り合う 釣合う 釣果 鋭さ 鋭敏 鋭気 鍾愛 鎧袖一触 鑽仰 長ける 長命 長寿 長寿命化 長所 長打 長打力 長持ち 長生 長生き 長者 開墾 開拓者 開放 開放性 開放感 開花 開運 間に合う 関心 闘志 闘気 闘魂 防ぐ 防げる 防御力 防止 防水性 陽気 隆昌 隆盛 随一 随喜 際だつ 際立つ 障害基礎年金 雄々しい 雄健 雄大 雄雄しい 雅味 集中力 雇える 雇用創出 離せる 難攻不落 雰囲気 零敗 雷名 電力 需給 需要 霊力 霊験 青春 青空 静かさ 静けさ 静穏 静粛性 非凡 面白い 面白さ 面白み 面白味 面目 革命児 靭性 音感 音楽性 音質 順応 順良 順調 頌徳 預貯金 頑丈 頑健 頑張り 頑張る 頑張れる 頭脳 頼もしい 頼もしさ 願い事 願ったり叶ったり 願わしい 願望 顧客 顧客満足 風光明媚 風合い 風味 風情 風格 風流 風流韻事 風評 風雲児 風靡 飛び抜ける 飛行機 飛距離 食い気 食べもの 食思 食感 食欲 食通 食道楽 飲み干せる 飲み込める 飽満 養分 香り 香る 馬力 馴染む 馴染める 駆動力 駿才 驍名 驚き 驚喜 骨董 高まる 高める 高価 高信号 高僧 高効率化 高可用性 高品質 高庇 高度 高度医療 高得点 高徳 高性能 高恩 高恩・洪恩 高校生活 高機能 高点 高率 高画質 高等 高精度 高級 高級感 高給 高評 高誼 高速 高速性 高音質 鬼に金棒 鬼才 魅する 魅せる 魅了 魅力 鮮やか 鮮やかさ 鮮度 鮮明 鮮烈 麗しい 麗人 黄金時代 黒字 １位 １勝 １周年記念 １番 ＡＴフィールド";
+  var POLARITY_NEG = "あいまい あからさま あがく あきらめ あきらめる あきる あきれる あくどい あざとい あせも あせる あだ あだおろそか あだおろそか・あだやおろそか あだやおろそか あなどる あほらしい あやしい あやしむ あやぶむ あやまる あらい あらっぽい ありがた迷惑 ありふれる あわてる いかがわしい いかがわしさ いかさま いかつい いぎたない いけ図々しい いけ好かない いさかい いざこざ いじいじ いじける いじましい いじめ いたずら いたずら電話 いたたまれない いたみ いたむ いつわる いばらの道 いびき いびり いぶかしい いぼ いまいち いまいましい いまひとつ いまわしい いま一つ いやがる いやしい いやらしい いやらしさ いらいら いらだたしい いらだち いら立つ いろあせる いんちき うかうか うかつ うさ うさんくささ うじうじ うす汚い うずき うそ うそっぱち うそ偽り うそ八百 うたぐり うだうだ うっかり うっぷん うっ血 うつ うつうつ うつ状態 うつ病 うとい うなだれる うなる うらみ うらむ うらめしい うらやみ うら寂しい うら悲しい うるささ うんざり えぐみ えげつない えん罪 おいてきぼり おいてけぼり おこがましい おざなり おしい おしさ おじけ おせっかい おそい おそれ おぞましい おぞましさ おたふく おたふく風邪 おだぶつ おちいる おちおち おっかない おっくう おでき おなら おねしょ おびやかす おぼれる おもはゆい おもらし おろそか お仕置き お化け お咎め お家騒動 お役所仕事 お手上げ お疲れ お説教 お邪魔 お門違い お隠れ かぎ裂き かげり かさばる かさ上げ かすり傷 かぜ かったるい かっぱらい かなしみ かなしむ かぶれ かゆさ かゆみ かわいそう かん高い がた がたつく がた落ち がっかり がっくり がつがつ がめつい がん がん細胞 ききにくい きちきち きつい きつさ きびしい きゃしゃ きゅうきゅう きれい事 ぎくしゃく ぎこちない ぎこちなさ ぎすぎす ぎちぎち ぎっくり腰 ぎゅうぎゅう ぎょうぎょうしい ぎょっと ぎりぎり くさる くしゃくしゃ くずれる くたくた くたびれ くたびれもうけ くたびれる くだらない くだらなさ くどい くどさ くも膜下出血 くやしさ くやむ くるしむ くる病 ぐしゃぐしゃ ぐずぐず ぐずる ぐちゃぐちゃ ぐにゃぐにゃ ぐらぐら ぐらつく けが けがらわしい けがれ けが人 けだるい けだるさ けち けちけち けったい けばけば けばけばしい けわしい けんか けんか腰 げっそり げんなり こじらせる こすい こせこせ こそばゆい こそ泥 こちこち こっぴどい こっ酷い こび こぼす こまる こりる こわさ こんとん ごしゃごしゃ ごたごた ごたまぜ ごちゃごちゃ ごちゃまぜ ごてごて ごまかし ごまのはえ ごみ ごみごみ ご不便 ご利益 ご心配 ご病気 ご苦労 ご迷惑 ご都合主義 さび さびしさ さみしさ さもしい ざらつき ざわめき しかつめらしい しがらみ しくじり しくじる しこめ しこり したい放題 したたか しっぺ返し しつこい しつこさ しびれ しみ しみったれる しゃっくり しょっぱさ しょぼい しょぼしょぼ しょんぼり しらじらしい しらふ しり切れ しわ しわしわ しわ寄せ しんどい しんどさ しんねり しんみり し損ない じじむさい じり貧 じり高 じれったい すかんぴん すきだらけ すげない すたれる すったもんだ すってんてん すっぽかし すり ずうずうしい ずぶ濡れ ずぼら ずる ずるい ずれる せかせか せき せき払い せこい せせこましい せせら笑い せつなさ せわしい せわしない せんない ぜんそく ぜん息 そぐわない そしり そそっかしい そねみ その場しのぎ その場逃れ そらぞらしい それきり それきり・それっきり それっきり ぞっと たおれる たけだけしい たじたじ ただれ ただれ目 たどたどしい ためらい傷 ためらう ため息 たらい回し たるみ だぶつく だます だみ声 だらしなさ だらだら だらっと だらりと だらんと だるい だるさ だれる だれ気味 ちがう ちまちま ちゃらんぽらん ちょい役 ちょっかい ちょんぼ ちんまり つじ強盗 つたない つっけんどん つぶす つぶれる つまずき つまずく つまらない つまらなさ つらい つらさ つれない つわり てんかん てんやわんや できもの でこぼこ でしゃばる でたらめ でっち上げ とがめ とがめる とがり声 とげとげしい とどめ とばっちり とぼける とまどい とろい とんがる どぎつい どぎまぎ どさくさ どす黒い どたキャン どら声 どんでん返し どん底 なごりおしい なぶり殺し なまくら なまぬるい なやむ なよなよ ならず者 なれなれしい にきび にちゃにちゃ にぶい ぬかるみ ぬか喜び ぬめり ねじれる ねたましい ねたましさ ねたみ ねちねち ののしり のぼせる のみの心臓 のらくら のらりくらり のろい のろくさい のろのろ のんべんだらり はかばかしい はげる はしか はしたない はずかしい はずみ はた迷惑 はちゃめちゃ はやり目 はやり風邪 はらはら はれ物 ばい菌 ばか ばかくさい ばかばかしさ ばっちい ばつ ばらつき ひがみ ひきつる ひき逃げ ひっかかる ひったくり ひとりよがり ひとり相撲 ひと事 ひどさ ひび割れ ひもじい ひもじさ ひやひや ひょう疽 ひょっとこ ひょろひょろ ひ弱 ひ弱い びくびく びびる びんた ふがいない ふがいなさ ふさぎの虫 ふしだら ふてぶてしい ふにゃふにゃ ふらつく ふらふら ふん ふんぞり返る ぶおとこ ぶおんな ぶきっちょ ぶす ぶっきらぼう ぶつかる ぶよぶよ ぶれる へいこら へったくれ へっぽこ へなちょこ へなへな へぼ へま へんちくりん へんてこ へんとう炎 べとつく べとべと ぺしゃんこ ほこり ほころび ほとぼり ほど遠い ぼけ ぼける ぼさっと ぼやける ぼやぼや ぼろい ぼんやり ぽか まがまがしい まごつく まごまご まじり まずさ まだるっこい まちがい ままならない まやかし まゆつば物 まん延 みすぼらしい みっともない みにくい みみずばれ みみっちい むかっと むかつく むかむか むくみ むごい むごたらしい むさい むさくるしい むし歯 むずかしさ むせる むせ返る むだ むちゃくちゃ むち打ち むっと むなぐるしい むなしい むなしさ むやみ むやみやたら めそめそ めちゃ めちゃくちゃ めちゃめちゃ めったやたら めまい めんどう めんどうくさい めんどくさい もうろく もたつく もだえ もだえる もっさり もったいない もつれる もてあます もどかしい もどかしさ ものうい ものぐさ ものすさまじい ものたりない もの凄まじい もの悲しい もの悲しさ もの狂おしい もめ事 もやもや もろさ やかましい やきもき やくざ やけ やけくそ やけっぱち やけっ腹 やけど やっつけ仕事 やつれる やにっこい やばい やぶ蛇 やぼったい やましい やむない やむをえない ややこしい やりきれない やりきれなさ やりたい放題 やり切れない やり過ぎ やるせない やるせなさ やわい ゆがみ ゆがむ ゆきづまる ゆゆしい ゆるい よこしま よごす よごれる よそよそしい よそ事 よそ者 よどみ よれる よわい よんどころない らい ろくすっぽ ろくろく わいせつ行為 わがまま わき役 わざとらしい わすれる わずらわしい わずらわしさ わだかまり わびしい アウト アオコ アオリ アカ アクシデント アデノイド アトピー アトピー性皮膚炎 アナクロ アバウト アパルトヘイト アフガン戦争 アブノーマル アホ アルコール中毒 アルコール依存症 アルツハイマー アルツハイマー病 アル中 アレルギー アレルギー体質 アレルギー性疾患 アレルギー性鼻炎 アレルギー疾患 アレルゲン アンバランス アンフェア イエローカード イカサマ イジメ イタズラ イビキ イボ イマイチ イメージダウン イヤ イラク侵攻 イラク戦争 イラク攻撃 イレギュラ イレギュラー インチキ インテリ インフルエンザ インフルエンザウイルス インフレ インポ インポテンツ イージーミス ウィルス ウィルスメール ウィークポイント ウイルス ウイルスメール ウイルス感染 ウイルス病 ウイークポイント ウソ ウツ ウワサ エイズ エゴ エゴイズム エネルギー不足 エマージェンシー エラー エラーメッセージ エラーログ エリート意識 エルボー エンスト オイルショック オイル漏れ オカルト オーバーフロー カウンターパンチ カオス カサカサ カサブタ カス カゼ カビ カユミ カリエス カルシウム不足 カルチャーショック カルマ カンニング ガス漏れ ガソリン代 ガタ落ち ガックリ ガン ガン細胞 ガーゴイル キズ キツイ キツイ言葉 キャンセル ギクシャク ギックリ腰 ギブス ギャグ ギャング クビ クモ膜下出血 クラッシュ クラミジア クロイツフェルト・ヤコブ病 クーデター グチ グルーミー ケアレスミス ケガ ケガレ ケガ人 ケチ ケンカ ゲットー ゲリラ ゲロ コスト コストアップ コスト面 コスト高 コップの中のあらし コマ落ち コリ コレステロール コレラ コワい コンパイルエラー コンピュータウイルス コンピューターウィルス コンフリクト コンプレックス コースアウト ゴキブリ ゴジラ ゴブリン ゴミ サスペンス サディズム サラ金 サーバダウン サーバーエラー サーバーダウン サービス残業 シックハウス シックハウス症候群 シビア シミ シミソバカス ショック シワ シンナー ジェラシー ジフテリア ジャミング ジレンマ スイングアウト スカ スキ スキャンダル スギ花粉症 スコンク ステレオタイプ ステータス異常 スト ストイック ストップ ストレス ストーカー ストーカー行為 ストーカー被害 スパイ スパイ容疑 スパムメール スポーツ障害 スモッグ スラム スラム街 スランプ スリップ スリップ事故 ズレ ズレる セキュリティホール セクシュアルハラスメント セクハラ セルライト ゾンビ タイプミス タイムラグ タイムロス タックル タッチアウト タブー タルミ ダイオキシン ダウン ダサい ダニ ダブり ダブルパンチ ダミ声 ダメ ダメだし ダメージ ダメ人間 ダメ出し ダーティ ダーティー チェーンメール チフス チャチ チャラチャラ チョップ チンピラ チープさ ツケ ツライ ヅラ テクニカルノックアウト テスト テロ テロリスト テロリズム テロル テロ事件 テロ攻撃 テロ行為 ディプレッション デコピン デコボコ デッドボール デッドロック デフレ デフレ不況 デブ デプレッション デマ デマゴギー デメリット デーモン トラウマ トラコーマ トラブル トラブル等 トラホーム トーンダウン ドジ ドタキャン ドライアイ ドロ ドロップ ドロップアウト ナショナリズム ナンセンス ニキビ ニキビ跡 ニコチン中毒 ヌメリ ネタバレ ネタ切れ ネック ノイジー ノイズ ノイローゼ ノックダウン ノルマ ノーコントロール ノーフィッシュ ハズレ ハンセン病 ハンデ ハンディ ハンディキャップ ハンデキャップ ハードル バイオレンス バイク事故 バカ バカバカしさ バグ バケモノ バセドー病 バタくさい バタ臭い バッシング バッファオーバーフロー バツ バラツキ バンパイア バンプ バーバリズム パクリ パケットロス パスミス パニック パニック障害 パラドックス パラノイア パワーダウン パワー不足 パンク パンチ パーキンソン病 パージ ヒステリー ヒスノイズ ヒビ ヒポコンデリア ヒヤヒヤ ヒール ビタミン不足 ビビる ビンタ ピッキング ピンぼけ ピンチ ファウル ファジー フィラリア フラストレーション フリーズ フリーター フン ブラック ブランク ブリザード ブレ ブーイング プライバシー侵害 プレッシャー ヘタ ヘタレ ヘドロ ヘマ ヘルニア ヘルペス ヘン ベタ ベトナム戦争 ペケ ペスト ペナルティ ペナルティー ペーソス ホコリ ホモ ホームシック ボケ ボツ ボディブロー ボディーブロー ボヤ ボロボロ ボーク ポイ捨て ポシャる ポリープ ポルノ マイナス マイナスイメージ マイナス幅 マイナス点 マイナス要因 マイナス面 マイナー マグマ マゾヒズム マネ マヒ マフィア マラリア マンネリ マンネリズム マンネリ化 ミサイル ミス ミステーク ミスマッチ ミニマム ムダ ムチャ ムラ ムリ メッタ打ち メモリリーク メモリ不足 メランコリック メランコリー モノマニア モラルハザード ヤケ ヤニ ヤバさ ラッシュ リウマチ リコール リスク リストラ リバウンド リュウマチ リューマチ リューマチ熱 リンク切れ リンチ ルーズ ループ レイプ レジオネラ症 レジスタンス レッテル レッドパージ ロス ローン ワイルドピッチ ワガママ ワキガ ワナ ワンパターン ワースト ワーム 一喝 一因 一大事 一揆 一撃 一敗 一文なし 一斉射撃 一時しのぎ 一時逃れ 一本調子 一死 一緒くた 一苦労 一辺倒 一過性 一酸化炭素中毒 一難 一騎討ち 七難 七難八苦 七面倒 七面倒臭い 万引 万引き 万死 万病 万難 三すくみ 三悪道 三振 三流 下げ 下げ渋り 下の下 下らない 下り坂 下ネタ 下品 下心 下手 下手くそ 下方修正 下火 下痢 下落 下血 下野 不一致 不人情 不人気 不仲 不作 不便 不便さ 不信 不信任 不信感 不倫 不倶戴天 不倶戴天の敵 不健全 不健康 不備 不全 不公平 不公平感 不具合 不出来 不利 不利益 不勉強 不十分 不十分さ 不協和音 不参 不参加 不可 不可能 不合格 不合理 不吉 不同沈下 不名誉 不向き 不味 不味い 不和 不品行 不器用 不器量 不在 不均衡 不埒 不妊 不妊症 不始末 不安 不安定 不安定さ 不安感 不完全 不完全燃焼 不定愁訴 不実 不審 不審者 不届き 不平 不平不満 不平等 不幸 不幸せ 不当 不当労働行為 不得意 不得手 不徳 不徳義 不心得 不必要 不快 不快さ 不快感 不急 不愉快 不愍 不感症 不慣れ 不憫 不憫・不愍 不成功 不所存 不手際 不振 不摂生 不敬 不整合 不整脈 不敵 不明点 不明確 不景気 不服 不条理 不案内 不機嫌 不正 不正アクセス 不正使用 不正利用 不正確 不正行為 不毛 不気味 不気味さ 不治の病 不況 不法 不法侵入 不法投棄 不法滞在 不法行為 不法行為責任 不注意 不浄 不渡り 不満 不満点 不満足 不漁 不潔 不熱心 不用 不用意 不甲斐ない 不眠 不眠症 不確か 不確かさ 不確定 不確定要素 不確実 不祝儀 不祥 不祥事 不精 不精・無精 不純 不細工 不経済 不美人 不義 不義理 不能 不自然 不自然さ 不自由 不自由さ 不興 不良 不良債権 不良債権処理 不良在庫 不行き届き 不行状 不行跡 不要 不規則 不規律 不覚 不親切 不評 不評判 不調 不調法 不調法・無調法 不貞 不賛成 不足 不足分 不身持ち 不軌 不透明さ 不逞 不遇 不運 不道徳 不適任 不適格 不都合 不釣り合い 不順 不風流 世俗 世界大戦 世界戦争 世界支配 世知辛い 世襲 世間知らず 中だるみ 中傷 中古 中性脂肪 中断 中止 中毒 中絶 中耳炎 中途 中途半端 丸出し 丸損 丸見え 丹毒 主導権争い 主従 主罪 乏しい 乏しさ 乖離 乗り物酔い 乗り遅れる 乞食 乱れ 乱れる 乱撃 乱文 乱暴 乱気流 乱獲 乱用 乱発 乱発・濫発 乱立 乱行 乱視 乱調 乱費 乱費・濫費 乱開発 乱闘 乱雑 乱高下 乳がん 乳ガン 乳房炎 乳癌 乳腺炎 乳臭い 乾き目 乾燥肌 乾癬 亀レス 亀裂 予後 争い 争う 争乱 争奪戦 事件 事件事故 事変 事実無根 事実誤認 事後承諾 事態 事故 事故死 事故発生 事故等 事犯 二の足 二律背反 二心 二日酔い 二枚舌 二次感染 二次災害 二次被害 二次障害 二流 五月病 些事 亡くす 亡くする 亡びる 亡失 亡羊の嘆 亡霊 亡骸 亡魂 交通事故 交通戦争 交通死亡事故 交通混雑 交通渋滞 交通麻痺 人おじ 人ごみ 人でなし 人事不省 人口減少 人員削減 人嫌い 人工妊娠中絶 人恋しい 人恋しさ 人手不足 人材不足 人権侵害 人権問題 人混み 人的被害 人種差別 人見知り 人身事故 人間嫌い 人非人 人面獣心 人類滅亡 仇敵 今ひとつ 仏罰 仕打ち 仕置き 仕返し 他殺 他界 付かぬ事 付け 付け景気 代償 仮構 仮病 仰々しい 仰仰しい 休刊 休学 休日出勤 休電 伝染 伝染病 伝線 伸び悩み 似非 低下 低利 低落 低血圧 低血圧症 低調 低迷 低迷期 低迷状態 住宅ローン 住宅難 体刑 体力不足 体力低下 体力差 体罰 体脂肪 体脂肪率 体調不良 体重 体重増加 余儀ない 余寒 余念 余殃 余波 余罪 余震 作り事 作り声 作り笑い 作り話 作為 併殺 使いすぎ 使役 使用制限 使用感 使用料 侘しい 供給不足 依存 依存症 価格 価格下落 侮る 侵す 侵入 侵入者 侵害 侵害行為 侵攻 侵略 侵略戦争 侵略行為 侵食 便便 便秘 係争 俗っぽい 俗世 俗世間 俗化 俗念 俗情 保菌者 信用不安 修正点 修正箇所 修羅 修羅場 俺様 倉庫荒し 倒れる 倒壊 倒産 借り 借財 借金 値上げ 値崩れ 値段 倦怠 倦怠感 倭寇 倭寇・和寇 偏り 偏る 偏向 偏執 偏執狂 偏執病 偏差 偏見 偏頭痛 偏食 停学 停学処分 停戦 停滞 停滞感 停滞期 停職 停電 停頓 健康問題 健康被害 健康障害 健忘症 偽り 偽る 偽善 偽物 偽者 偽装 偽言 偽証 偽造 傍若無人 傲慢 傲慢さ 債券 債務 債務超過 債権 債権放棄 傷だらけ 傷つける 傷み 傷む 傷付ける 傷口 傷害 傷害事件 傷害致死 傷心 傷病 傷病兵 傷痕 傷者 傷跡 傾国 僅か 働き過ぎ 僻見 優柔不断 優男 充血 先入観 先制パンチ 先太り 先細り 先行き不透明感 光化学スモッグ 光害 光熱費 克己 免疫不全 児童ポルノ 児童虐待 児童買春 入力ミス 入定 入寂 入滅 全壊 全損 全敗 全滅 全面戦争 八方ふさがり 八方破れ 公傷 公害 公害問題 共倒れ 共犯 共謀 内ゲバ 内乱 内争 内出血 内憂外患 内戦 内気 内紛 内臓疾患 内臓脂肪 内訌 内輪げんか 内輪もめ 内輪争い 内部分裂 内部結露 円形脱毛症 再犯 再生不良性貧血 再発 再発率 冒す 冗談 冠水 冤罪 冥福 冷え性 冷え症 冷たさ 冷ややか 冷や冷や 冷夏 冷害 冷戦 冷汗 冷笑 冷罵 冷血 冷血漢 冷評 凋落 凍える 凍傷 凍死 凍瘡 凍結 凝滞 凡ミス 凡作 凡戦 凡打 凡退 処分 処理落ち 処罰 凶事 凶作 凶器 凶報 凶変 凶弾 凶悪 凶悪事件 凶悪犯罪 凶荒 凶行 凶賊 凸凹 凹凸 出っ歯 出不精 出入り禁止 出場停止 出来損ない 出来物 出来過ぎ 出水 出癖 出血多量 出血量 出費 出遅れ 出過ぎ 刃こぼれ 刃傷ざた 刃向かい 分別臭い 分損 分裂病 分裂症 切ない 切なさ 切り傷 切り捨て 切れ端 切実 切腹 切迫 刑事事件 刑事罰 刑務 刑務所 刑罰 列車事故 初学者 初感染 初犯 判断ミス 別れ 別れる 別居 別離 利用制限 利用条件 制圧 制度疲労 制止 制約 制約条件 制裁 刺々しい 刺さる 刺傷 刺刺しい 刺客 前科 前立腺がん 前立腺癌 前立腺肥大 前立腺肥大症 剣戟 剥離 副作用 副鼻腔炎 割高 割高感 劇痛 力ずく 力不足 力落とし 加害 加害者 加担・荷担 加虐 劣る 劣勢 劣化 劣化ウラン弾 劣弱 劣性 劣悪 劣情 劣等 劣等感 助長 労しい 労働争議 労働力不足 労働災害 労咳 労災 労苦 勇み足 勉強不足 動乱 動作不良 動悸 動揺 動脈瘤 動脈硬化 動脈硬化症 勘ぐり 勘当 勘気 勘違い 勝手 勝手次第 勝手気まま 勢力争い 勿体ない 包囲 包茎 化け物 化学物質過敏症 化膿 匪賊 医療ミス 医療不信 十二指腸潰瘍 千慮の一失 千編一律 千辛万苦 半信半疑 半壊 半死 半死半生 半殺し 半病人 半端 卑しい 卑屈 卑怯 卑見 卒中 卒倒 卒去 単独犯 単調 単調さ 占領 危うい 危うさ 危ない 危なげ 危なっかしい 危ぶむ 危地 危害 危急 危機 危機感 危殆 危篤 危篤状態 危険 危険性 危険箇所 危難 却下 卵巣嚢腫 厄介 厄難 厚かましい 厚ぼったい 原因 原爆投下 原爆症 原罪 厭う 厭わしい 厭世 厭悪 厭戦 厭戦気分 厭軍 厳しさ 厳つい 厳刑 厳寒 厳格 厳禁 厳罰 反乱 反体制 反則 反吐 反対 反対運動 反感 反抗 反発 反目 反省点 反米感情 反落 反論 反逆 反騰 収容所 取りこぼし 取り消し 取り越し苦労 取り逃がす 取引 取消 受動喫煙 受難 受験戦争 受験競争 叛乱 口げんか 口内炎 口呼吸 口喧嘩 口惜しい 口癖 口臭 口論 口蹄疫 古めかしい 古拙 古臭い 古臭さ 叩き 可哀想 台無し 台風 叱咤 叱声 叱責 吃音 合併症 吉凶 吊るし上げ 同憂 同時多発テロ 同病 名残 名残り 名残惜しい 名誉毀損 吐き出す 吐き気 吐息 吐瀉物 吐血 向こう意気 含み声 含み損 含み笑い 含むところ 含羞 吸い殻 吸血鬼 吹き出もの 吹き出物 呆れる 呆気 呆然 告発 呪い 呪わしい 呪縛 呪術 呪詛 呵責 呼吸不全 呼吸停止 呼吸器疾患 呼吸器病 命取り 命終 咆哮 和姦 和寇 咎める 咬傷 哀しい 哀しさ 哀しみ 哀しむ 哀れ 哀れさ 哀れみ 哀れむべき 哀傷 哀切 哀感 哀歓 哀調 品不足 品切れ 品薄 唾棄 商業主義 問責 問題 問題点 問題行動 喀血 喘息 喘鳴 喧しい 喧嘩 喧噪 喧騒・喧噪 喪失 喪失感 喪心 喪心・喪神 喪神 喫煙 喫煙者 喫緊 営業停止 嗤笑 嘆かわしい 嘆かわしさ 嘆き 嘆く 嘔吐 嘗める 嘘つき 嘲笑 嘲罵 器用貧乏 噴火 噴火口 噴飯 噴飯物 嚥下障害 囚人 四苦八苦 回り道 因果 因業 因縁 困る 困却 困惑 困憊 困窮 困苦 困難 困難さ 困難性 図々しい 図星 固執 固定観念 固持 国事犯 国外追放 国家主権 国禁 国難 土気色 土石流 土砂崩れ 土砂災害 土臭い 圧伏 圧制 圧政 圧服 圧服・圧伏 圧迫感 在庫切れ 地ばれ 地下鉄サリン事件 地味 地域差 地域格差 地域紛争 地獄 地盤沈下 地雷 地震 坐骨神経痛 型破り 埋もれる 埓埒 執心 執念 執念深い 執拗 執着 堅苦しい 堆積 堕ちる 堕落 堪えがたい 堪える 堪え難い 堪忍 報復 報復攻撃 報道被害 場つなぎ 場所ふさぎ 場打て 場違い 塗炭の苦しみ 塩害 塩素臭 塩辛さ 塵肺 墓地 増悪 増水 増税 墜ちる 墜落 墜落事故 壊れる 壊乱 壊死 壊滅 壊滅的打撃 壊疽 壊血病 壮絶 売り切れ 売れ残り 売春 売笑 変わり者 変事 変人 変動 変態 変態性欲 変死 変異 変約 変色 変調 変質 夏ばて 夏バテ 夏風邪 外れ 外傷 外反母趾 外敵 外耳炎 外道 外面如菩薩内心如夜叉 多動 多尿 多忙 多血質 多重債務 夜叉 夜尿症 夜泣き 夜盗 夜盲症 夜襲 夜這い 夜遊び 夢中遊行症 夢遊病 夢魔 大げさ 大ざっぱ 大まか 大ダメージ 大ブーイング 大事故 大便 大儀 大凶 大厄 大味 大喝 大喧嘩 大地震 大型倒産 大変 大失態 大失敗 大怪我 大恐慌 大患 大惨事 大戦 大戦争 大打撃 大損 大損害 大敗 大敵 大東亜戦争 大気汚染 大水 大水害 大泣き 大津波 大洪水 大渋滞 大火災 大災害 大爆発 大病 大盗 大目玉 大破 大罪 大腸がん 大腸ガン 大腸癌 大腸菌 大虐殺 大袈裟 大被害 大迷惑 大逆 大過 大量失点 大間違い 大雑把 大難 大雪 大震災 大風 大飢饉 天候不順 天敵 天災 天然痘 天罰 天罰てきめん 天誅 太りすぎ 太る 太刀打ち 夫婦げんか 夫婦喧嘩 失う 失効 失当 失心 失恋 失意 失態 失投 失政 失敗 失敬 失明 失望 失望感 失格 失業 失業者 失点 失着 失礼 失神 失神・失心 失笑 失策 失脚 失血 失言 失語症 失調 失速 奇人 奇効 奇問 奇声 奇妙 奇形 奇怪 奇特 奇異 奇病 奇禍 奇襲 奇観 奔騰 奢る 奪い合い 女女しい 女性差別 女日照り 女癖 奸知 奸計 好き勝手 好き嫌い 好き放題 如何わしい 妄信 妄執 妄念 妄想 妄評 妊娠中毒症 妖しい 妖しさ 妖怪 妖気 妥協 妨げ 妨げる 妨害 妬む 妬心 始末 始末書 姦淫 威嚇 威圧 威圧感 婦人病 婦女暴行 嫁いびり 嫉妬 嫉視 嫌い 嫌う 嫌がらせ 嫌がる 嫌味 嫌忌 嫌悪 嫌悪感 嫌気 嫌煙 嫌疑 嬌声 嬌笑 子供っぽさ 子宮内膜症 子宮筋腫 孤独 孤独感 孤立 孤立化 孤立感 孤軍奮闘 学力低下 学歴詐称 学級崩壊 学習障害 宇宙人 安っぽい 安っぽさ 安易 安楽死 安直 安請け合い 安逸 完全失業率 完封負け 完敗 官僚主義 定員割れ 実刑 実害 実損 宣戦布告 宮刑 害悪 害毒 害虫 家庭内暴力 家賃 容疑 容量不足 宿便 宿怨 宿敵 宿題 寂しい 寂しさ 寂れる 寂声 寂寥 寂寥感 寂滅 寒々 寒さ 寒ざむ 寒寒 寒心 寒村 寒気 寝たきり 寝たきり老人 寝ばれ 寝不足 寝坊 寝汗 寝癖 寝苦しい 寝言 対人恐怖 対人恐怖症 対岸の火事 対抗 対空砲火 対立 対陣 専横 将来不安 小じわ 小事 小味 小変 小太り 小径 小憎らしい 小敵 小汚い 小物 小競り合い 小細工 小言 小賢しい 小過 小難 小面憎い 少年犯罪 就職難 尻ごみ 尻込み 尿失禁 尿毒症 尿路結石 屁理屈 居直り強盗 居眠り 屈伏 屈服 屈託 屈辱 屈辱感 屏息 山気 山火事 山賊 峰打ち 島流し 崖崩れ 崩す 崩れ 崩れる 崩壊 崩御 崩落 嵩張る 巣窟 左利き 差し出がましい 差し戻し 差し支え 差し支える 差し込み 差し障り 差別 差別意識 差押 差支える 巻き添え 市街戦 帯状疱疹 帰らぬ旅 常識外れ 干からびる 干ばつ 干ぼし 干犯 平凡 平手 平手打ち 平謝り 幻影 幻滅 幻聴 幻覚 幼弱 幼稚 幽愁 床ずれ 店じまい 度し難い 座礁 廃り 廃れる 廃人 廃校 廃棄物 廃業 廃止 廃液 廃物 廃疾 廃絶 廃車 廃退 廃部 延び延び 延引 延焼 弁膜症 弁解 弊害 弔い 引かれ者の小唄 引き立て役 引け目 引ったくり 引っ掛かる 引っ繰り返る 弱々しい 弱さ 弱み 弱る 弱体 弱化 弱小 弱敵 弱気 弱点 弱者 弱腰 弱音 張りつめる 強がり 強制 強制使用 強制労働 強制終了 強制送還 強力犯 強圧 強奪 強姦 強引 強引さ 強情 強打 強敵 強盗 強盗事件 強行軍 強襲 強風 弾圧 当たり障り 当座しのぎ 当惑 彙報 形式 役不足 往復ビンタ 往生 待ちぼうけ 待ち時間 後れ 後ろめたい 後ろめたさ 後回し 後悔 後手 後知恵 後継者不足 後腐れ 後退 後遺症 後難 後顧 後顧の憂い 徒刑 徒労感 徒手空拳 徒費 得手勝手 御免 御難 循環障害 微熱 微罪 徴収 徴用 心不全 心停止 心労 心得違い 心憂い 心懸かり 心拍数 心残り 心気症 心無い 心疾患 心痛 心神喪失 心神耗弱 心筋梗塞 心細い 心細さ 心置き 心肥大 心臓マヒ 心臓疾患 心臓病 心臓発作 心臓麻痺 心苦しい 心許ない 心許無い 心身症 心配 心配事 心配性 心霊写真 忌まわしい 忌み嫌う 忌わしい 忌諱 忌避 忍び笑い 志なかば 忘れ 忘れる 忘れ物 忘失 忙しい 怒り 怒りっぽさ 怒る 怒号 怒声 怒気 怒鳴り声 怖さ 怖気 怖気付く 思い込み 思い過ごし 思い違い 思わしくない 思案投げ首 怠け 怠け者 怠る 怠惰 怠慢 急ぎ 急場しのぎ 急変 急性アルコール中毒 急性心不全 急性心筋梗塞 急性期 急性肝炎 急患 急死 急病 急落 急迫 急逝 急難 性同一性障害 性差別 性感染症 性暴力 性犯罪 性病 性的興奮 性能低下 怨み 怨む 怨めしい 怨嗟 怨念 怨恨 怨敵 怨霊 怪しい 怪しさ 怪しむ 怪事件 怪人 怪我 怪我人 怪文書 怪気炎 怪漢 怪物 怪盗 怪聞 恋煩い 恐さ 恐る 恐るべき 恐れ 恐れる 恐れ多い 恐ろしさ 恐喝 恐怖 恐怖心 恐怖感 恐怖政治 恐怖症 恐惶 恐慌 恐竜 恣意 恣意性 恥さらし 恥ずかしい 恥ずかしさ 恥辱 恥部 恨み 恨みっこ 恨みつらみ 恨む 恨めしい 恨めしさ 恨事 息の根 息切れ 息苦しい 息苦しさ 悔い 悔しい 悔しさ 悔やむ 患い 患う 患者 患部 悩ましい 悩ましさ 悩み 悩む 悪い 悪さ 悪事 悪人 悪代官 悪党 悪化 悪口 悪口雑言 悪名 悪声 悪夢 悪女 悪寒 悪巧み 悪影響 悪循環 悪徳 悪徳商法 悪徳業者 悪性 悪性リンパ腫 悪性腫瘍 悪意 悪感情 悪態 悪戦苦闘 悪戯 悪政 悪業 悪気 悪法 悪漢 悪玉 悪玉コレステロール 悪玉菌 悪疫 悪疾 悪病 悪癖 悪相 悪知恵 悪神 悪罵 悪習 悪習慣 悪者 悪臭 悪行 悪評 悪賢い 悪質 悪趣 悪趣味 悪逆 悪運 悪道 悪酔い 悪鬼 悪魔 悲しい 悲しさ 悲しみ 悲しむ 悲傷 悲劇 悲哀 悲嘆 悲報 悲壮感 悲惨 悲惨さ 悲愁 悲愴感 悲痛 悲観 悲観論 悲運 悲鳴 悶着 悶絶 悼み 悼む 情けない 情けなさ 情け無用 情け知らず 情ない 情報不足 情報操作 情報漏洩 情欲 情痴 情緒障害 惜しい 惜しくも 惜敗 惨い 惨たらしい 惨め 惨事 惨劇 惨害 惨敗 惨状 惨禍 惨苦 惨落 惰性 惰性的 愁い 愁い・愁え 愁え 愁傷 愁嘆 愁悲 愁訴 愍然 意地 意地悪 意地汚い 意気消沈 意気阻喪 意識不明 意識障害 愚か 愚かさ 愚かしい 愚作 愚問 愚挙 愚痴 愚行 愚見 愛別離苦 愛想尽かし 愛想笑い 愛憎 感傷 感冒 感染 感染ルート 感染症 感染経路 感染者 感電 慇懃無礼 態とらしい 慌しい 慌ただしい 慌ただしさ 慌てる 慎み 慎独 慢性 慢性疾患 慢性病 慢性肝炎 慢性関節リウマチ 慨世 慨嘆 憂い 憂い・憂え 憂え 憂き目 憂さ 憂国 憂患 憂悶 憂愁 憂慮 憂苦 憂鬱 憎々しい 憎い 憎さ 憎しみ 憎たらしい 憎まれ役 憎らしさ 憎悪 憎憎しさ 憤慨 憤懣 憫然 憫笑 憾む 懇願 懊悩 懲らしめ 懲りる 懲役 懲戒 懲戒処分 懲罰 懶い 懶惰 懸念 懸濁 成人病 成敗 我侭 我儘 我執 我慢 戒厳令 戒告 戒慎 戒飭 戦争 戦争犯罪 戦争責任 戦場 戦敗 戦死 戦死者 戦没 戦火 戦災 戦犯 戦禍 戦費 戦闘 戯言 戸惑い 戸惑う 所払い 手ぬるい 手ひどい 手ブレ 手一杯 手不足 手刀 手前勝手 手厳しい 手口 手向かい 手抜かり 手抜き 手数 手数料 手痛い 手癖 手緩い 手荒い 手落ち 手詰まり 手足口病 手込め 手遅れ 手違い 手酷い 手重い 手錠 手間 手間取る 打ち傷 打ち切り 打ち身 打ち間違い 打撃 打撲 打擲 打算 批判 抑圧 抑鬱 抑鬱症 投げやり 投棄 投獄 抗争 抗戦 抗議 折檻 抜かり 抜け毛 抵抗 抵抗勢力 抵抗感 押しつけ 押し付けがましい 押し込み強盗 押せ押せ 拐帯 拒否 拒否反応 拒絶反応 拒食 拒食症 拘束 拘泥 拘留 拙い 拙作 拙攻 拷問 持ち逃げ 持て余す 持病 指しゃぶり 指摘 挫折 挫折感 捏造 捕虜収容所 捨て鉢 捻挫 掏り 排他性 排外主義 排尿障害 排斥 排気ガス 排水 排泄物 掛け倒れ 掛け声倒れ 接触不良 控訴 揺らぐ 揺り返し 揺れ 損じ 損なう 損ねる 損傷 損壊 損失 損害 損害賠償 損害賠償責任 搾取 摂食障害 摘発 撃墜 擦り傷 擦過傷 擱坐 擾乱 攪乱 支出 支配 支障 支離滅裂 改ざん 改悪 改易 改竄 攻勢 放出 放射線 放射線障害 放射能 放射能汚染 放射能漏れ 放恣 放浪 放漫 放火魔 放縦 放置 放蕩 放送禁止 放逸 政治不信 政治犯 政治腐敗 政略結婚 故人 故障 救急 敗ける 敗れる 敗北 敗北感 敗報 敗局 敗戦 敗残 敗績 敗者 敗血症 敗訴 敗走 敗退 散らかる 散る 散乱 散散 散漫 散財 散逸 数奇 敵兵 敵対 敵対心 敵役 敵意 敵愾心 文なし 文句 文字コード 文字化け 料金 斬撃 断念 断末魔 断水 断片 断絶 断線 断罪 断腸 断腸の思い 新型肺炎 新患 方向音痴 旅疲れ 既成事実 既成概念 日中戦争 日射病 日本脳炎 日清戦争 日照不足 旧怨 旧聞 早とちり 早口 早漏 早発性痴呆 早退 旱魃 昏倒 星目 春情 昼夜逆転 時代遅れ 時代錯誤 時効 時差 時差ぼけ 時差ボケ 時間不足 晦渋 景気後退 暑さ 暑苦しい 暗い 暗む 暗中模索 暗殺 暗礁 暗躍 暗雲 暗黒面 暴力 暴力事件 暴力団 暴力性 暴力沙汰 暴力行為 暴動 暴君 暴圧 暴徒 暴投 暴挙 暴漢 暴状 暴発 暴落 暴虐 暴行 暴行事件 暴言 暴評 暴論 暴走 暴走族 暴走行為 暴露 暴風 暴騰 曇り声 曇る 曖昧 曖昧さ 曖昧性 曝す 更年期 更年期障害 更迭 書き込みエラー 最低 最小限 最悪 最期 月曜病 月経痛 有事 有償 有効活用 有名無実 有料 有毒 服役 望洋の嘆 朝令暮改 朝鮮戦争 期待外れ 木くず 未完成 未熟 未熟さ 未熟者 未病 未納 未練 未練がましい 末恐ろしい 末期 末期ガン 末期症状 末期癌 本病 朽廃 杞憂 束縛 東海地震 板の間稼ぎ 板挟み 果たし合い 枝毛 枝葉末節 枯れる 枯死 栄養不足 栄養失調 栄養障害 核兵器 核戦争 根なし 根本原因 根腐れ 格下げ 格差 梁上の君子 梅毒 棒上げ 棒下げ 棚卸し 森林破壊 植民地化 植民地支配 椎間板ヘルニア 検挙 椿事 業病 業苦 極刑 極寒 極悪 極端 極論 権利侵害 権力争い 権力闘争 横やり 横レス 横恋慕 横揺れ 横暴 横殴り 横着 横行 横領 横風 樹海 機会損失 機能不全 機能低下 機能障害 欠く 欠ける 欠乏 欠品 欠場 欠如 欠席 欠損 欠格 欠点 欠礼 欠航 欠落 欠課 欠講 欠陥 次男 欲心 欲情 欲求不満 欺瞞 正当化 歪み 歪む 歪曲 歯がゆさ 歯ぎしり 歯周病 歯垢 歯槽膿漏 歯痒い 歯痛 歯石 歯肉炎 死に体 死に場所 死に神 死ぬ 死亡 死亡者 死人 死体 死傷者 死出の旅 死刑 死刑判決 死去 死地 死期 死没 死滅 死球 死産 死病 死相 死線 死罪 死者 死角 死語 死闘 死霊 死骸 死魔 殉教者 残り多い 残り惜しい 残党 残念 残敵 残暑 残業 残虐 残虐行為 残酷 残酷さ 殴打 段差 殺し 殺人 殺人事件 殺人容疑 殺人未遂 殺人罪 殺人鬼 殺伐と 殺害 殺意 殺戮 殺気 殺生 殺風景 毀す 毀れる 毀損 毒々しい 毒ガス 毒婦 毒当たり 毒性 毒殺 毒気 毒液 毒状態 毒素 毒舌 毒電波 毒霧 毛嫌い 毛羽立つ 毛虫 民族差別 気ぜわしい 気の毒 気ふさぎ 気ぶっせい 気まずい 気まずさ 気むずかしい 気任せ 気合い負け 気味が悪い 気後れ 気忙しい 気息奄奄 気持ち悪さ 気掛かり 気泡 気疲れ 気管支喘息 気管支炎 気絶 気胸 気苦労 気落ち 気詰まり 気遣わしさ 気重 気随 気随気まま 気難しい 気鬱 水ばれ 水アカ 水不足 水俣病 水入り 水垢 水子 水害 水没 水漏れ 水疱 水疱瘡 水痘 水禍 水腫 水膨れ 水臭い 水虫 水質汚染 水質汚濁 水難 水難事故 水頭症 氷河期 氾濫 求刑 汗だく 汚い 汚さ 汚す 汚らしい 汚らわしい 汚れ 汚れる 汚れ役 汚名 汚損 汚染 汚染源 汚水 汚泥 汚濁 汚点 汚物 汚職 汚職事件 決定力不足 決闘 沈没 沈淪 沈湎 沈滞 沈滞ムード 沈着 没落 油っこい 油汚れ 油膜 法律違反 法難 波瀾 波風 泣きどころ 泣き声 泣き言 泥くさい 泥棒 泥水 泥沼 泥沼化 泥流 泥臭い 泥酔状態 注意 津波 洪水 活字離れ 流出 流刑 流感 流産 流用 流罪 流血 流行り病 流行性感冒 流行病 流謫 浅ましい 浅知恵 浅見 浪人 浪人生活 浪費 浮き名 浮き足立つ 浮気 浮腫 海賊版 海賊行為 海難 海難事故 浸水 浸水被害 浸食 消化不良 消失 消極 消沈 消耗 消耗戦 消費者被害 消費電力 涙声 液漏れ 涸れる 淋しい 淋しさ 淋菌 淪落 淫ら 淫乱 淫売 淫欲 淫行 深刻 深刻化 深憂 混じり気 混む 混乱 混信 混入 混戦 混沌 混濁 混雑 渇き 渇く 渇水 渋み 渋滞 減価 減収 減点 減衰 減退 渦中 温度差 温暖化 湾岸戦争 湿疹 満室 満州事変 満身創痍 準備不足 溜め息 溶岩流 溺れる 溺愛 溺死 滅びる 滅亡 滅失 滑稽 滑落 滑降 滞り 滞納 漁業被害 漂流 漏らす 漏り 漏れ 漏れる 漏出 漏水 漏洩 漏電 漫然 漫罵 漸落 漸騰 潰し 潰れる 潰瘍 潰走 激動 激務 激怒 激痛 激痛・劇痛 激震 濁り 濃霧 濡れ衣 濫用 濫行 濫行・乱行 濫費 濫造 瀕死 火の玉 火の粉 火事 火事場泥棒 火傷 火急 火柱 火災 火災事故 火球 火砕流 火膨れ 火難 災い 災厄 災害 災禍 災難 炎上 炎症 炭肺 為替差損 烈女 烏滸がましい 烙印 烽火 焚書 無くす 無一文 無一物 無休 無力 無力さ 無力感 無効 無名 無呼吸 無呼吸症候群 無学 無彩色 無念 無念さ 無念無想 無情 無惨 無意味 無愛想 無慈悲 無断 無断リンク 無断使用 無明 無様 無機質 無残 無残・無惨 無気力 無法 無理 無理難題 無産 無用 無益 無目的 無知 無礼 無神経 無秩序 無筆 無策 無節操 無精 無能 無能力 無茶 無茶苦茶 無視 無調法 無謀 無責任 無軌道 無造作 無造作・無雑作 無遠慮 無銭 無防備 無限ループ 無雑作 無風流 無風流・不風流 無駄 無駄使い 無駄遣い 焦り 焦る 焦れったい 焦燥 焦燥感 焦眉の急 焼きもち 焼失 煙害 煤煙 煩い 煩わしい 煩わしさ 煩多 煩悩 煩悶 煩瑣 煩雑 煽り 熱中症 熱傷 熱射病 熱感 熱暴走 熱病 爆弾 爆弾テロ 爆撃 爆発 爆発事故 爆裂 爆風 爺むさい 片寄る 片恨み 片手間 片田舎 片腹痛い 片頭痛 片頭痛・偏頭痛 物々しい 物おじ 物もらい 物凄まじい 物取り 物寂しい 物寂しさ 物忌 物忘れ 物恐ろしい 物悲しい 物悲しさ 物憂い 物憂さ 物故 物物しい 物知らず 物見高い 物足りない 物足りなさ 物騒 特攻 牽制 犠牲 犠牲者 犯す 犯人 犯罪 犯罪性 犯罪者 犯罪行為 犯行 状態異常 狂う 狂する 狂わしい 狂乱 狂信 狂気 狂牛病 狂犬 狂犬病 狂言 狐疑 狡い 狡知 狡辛い 独善 独善的 独断 独裁 独裁者 狭さ 狭心症 狭窄 狭苦しい 狭間 狼藉 猛威 猛暑 猛火 猜疑 猩紅熱 猫なで声 猫背 猿知恵 獄中 獣欲 玉にきず 玉砕 珍事 珍味 珍問 珍奇 珍妙 珍無類 珪肺 現代病 現行犯 理不尽 理不尽さ 瑕瑾 瑕疵 瑣事 瑣事・些事 環境悪化 環境汚染 環境破壊 瓦礫 甘えん坊 甘ったれる 生ぬるい 生みの苦しみ 生み・産みの苦しみ 生ゴミ 生意気 生殺し 生活排水 生活習慣病 生活苦 生活難 生理不順 生理痛 生育障害 生臭さ 生霊 産みの苦しみ 産業廃棄物 用なし 用済み 田虫 由々しい 由無い 由由しい 男女差 男女差別 男嫌い 男日照り 画質劣化 畏怖 畏縮 留年 略奪 異変 異常 異常さ 異常事態 異常値 異常性 異常性欲 異常行動 異様 異物 異物混入 異端 異義 異臭 異観 異論 異議 異質 異音 疎い 疎ましい 疎外感 疑い 疑い深い 疑う 疑わしい 疑問視 疑心 疑心暗鬼 疑念 疑惑 疑点 疑義 疚しい 疝気 疝痛 疥癬 疫病 疫病神 疱疹 疱瘡 疲れ 疲れる 疲れ目 疲労 疲労困憊 疲労度 疲労感 疲弊 疲憊 疵付ける 疼痛 疾しい 疾患 疾病 病い 病人 病児 病原体 病原菌 病変 病夫 病妻 病婦 病害虫 病巣 病床 病弱 病欠 病気 病気そのもの 病気欠席 病気等 病状 病理 病癖 病者 病臥 病苦 病菌 病身 病院 病魔 症例 症候群 痒み 痒疹 痔核 痔瘻 痘瘡 痙攣 痛々しい 痛々しさ 痛い 痛さ 痛ましい 痛ましさ 痛み 痛む 痛める 痛哭 痛嘆 痛心 痛恨 痛恨事 痛感 痛手 痛打 痛烈 痛痒 痛罵 痛苦 痛風 痴ほう 痴呆 痴呆症 痴情 痴漢 痴漢行為 痴話げんか 痺れ 瘢痕 瘰癧 瘴気 瘴癘 癇癖 癇癪 癇癪持ち 癌細胞 癒着 癪持ち 発作 発火 発熱 発生 発疹 発病 発症 発覚 登仙 登校拒否 白々しい 白そこひ 白なまず 白内障 白煙 白痴 白血病 百日ぜき 的外れ 皮疹 皮癬 皮肉 皮膚がん 皮膚炎 皮膚疾患 皮膚病 盗み 盗み笑い 盗む 盗人 盗作 盗掘 盗犯 盗癖 盗聴 盗賊 盗賊団 盗難 盗難被害 盗電 監獄 監督責任 監禁 目くじら 目くらまし 目の上のこぶ 目の上のこぶ／のたんこぶ 目の上のたんこぶ 目の敵 目やに 目切れ 目潰し 目眩 目腐れ 目詰まり 目障り 目隠し 盲点 盲目 盲腸 盲腸炎 直撃弾 相互依存関係 看板倒れ 真似 眠さ 眠たさ 眠気 眩暈 眼疾 眼病 眼精疲労 着道楽 睡眠不足 睡眠障害 瞑目 矛盾 矛盾点 知的障害 知能犯 知識不足 短命 短所 短気 矮小化 石油ショック 石油危機 砕ける 砲弾 破たん 破れ 破れかぶれ 破傷風 破壊 破天荒 破戒 破損 破断 破滅 破片 破産 破約 破綻 破裂 破調 破談 破門 硬直 磔刑 磨耗 社会不安 社会的弱者 神経症 神経症状 神経痛 神経衰弱 神経質 神経過敏 神経障害 神罰 禁制 禁固 禁固刑 禁忌 禁断症状 禁物 禍々しい 禍害 禍禍しい 私傷 私怨 私恨 私情 私曲 秋気 程遠い 税負担 稚拙 種切れ 積怨 穢い 穢らしい 穢らわしい 穢れ 空々しい 空き巣 空き巣ねらい 空しい 空しさ 空っけつ 空下手 空中楼閣 空名 空回り 空売り 空念仏 空恐ろしい 空振り 空洞化 空空しい 空笑い 空腹 空腹感 空虚 空襲 空言 空費 空転 空隙 穿鑿好き 突き 突き傷 突き目 窃取 窃盗 窒息 窮まり 窮乏 窮地 窮屈 窮屈さ 窮状 窮迫 立ちくらみ 立ちすくみ 立ち往生 立遅れる 竜巻 童貞 端役 第一次世界大戦 第一次大戦 第二次世界大戦 第二次大戦 第１次世界大戦 筆不精 筆禍 筋肉疲労 筋肉痛 筋腫 管見 粗さ 粗忽 粗悪 粗相 粘っこい 粘液質 粘着 粛正 粛清 精神分裂病 精神分裂症 精神崩壊 精神汚染 精神疾患 精神病 精神的ダメージ 精神的疲労 精神的苦痛 精神障害 糊塗 糖尿 糖尿病 糜爛 糞スレ 糞便 糞尿 紙詰まり 紛争 紛失 紛擾 紛糾 素人 紫班病 累犯 細事 細細 細菌 細菌感染 終焉 経営危機 経営破綻 経営難 経済不況 経済制裁 経済危機 経済封鎖 経済的損失 経費 経験不足 結核 結核患者 結核菌 結石 結膜炎 統合失調症 絵空事 絶命 絶息 絶望 絶望感 絶望的 絶滅 絶版 続伸 続落 網膜剥離 網膜症 緊張 緊急 緊急事態 緊急性 緊縛 緊迫 総すかん 総スカン 総崩れ 総攻撃 緑内障 締め付け 締め出し 緩い 緩慢 練習不足 縦割り 縦割り行政 縮む 縺れる 罪ぶかい 罪悪 罪悪感 罪業 罪深い 罪深さ 罪状 罪科 罪過 罪障 置いてきぼり 置き引き 罰当たり 罰金 罰金刑 罵倒 罵声 罵詈 罵詈讒謗 罵詈雑言 罹る 罹患 罹災 罹病 羅刹 羊頭狗肉 羞恥 群盗 老いる 老化現象 老廃 老朽 老朽化 老眼 考え違い 耄碌 耐えがたい 耐え難い 耳下腺炎 耳障り 耳鳴り 聞きづらい 聞きにくい 聞き苦しい 聞き辛い 聞苦しい 聴力障害 聴覚障害 肉弾戦 肉欲 肉腫 肉食妻帯 肋膜炎 肋間神経痛 肌あれ 肌トラブル 肌荒れ 肝がん 肝不全 肝機能障害 肝炎 肝癌 肝硬変 肝細胞癌 肝臓がん 肝臓ガン 肝臓病 肝臓癌 肝臓障害 肥大 肥満 肩こり 肩凝り 肩透かし 肺がん 肺ガン 肺気腫 肺水腫 肺浸潤 肺炎 肺病 肺癌 肺結核 胃かいよう 胃がん 胃けいれん 胃カタル 胃ガン 胃下垂 胃弱 胃拡張 胃潰瘍 胃炎 胃病 胃痛 胃癌 胃腸炎 胃腸病 胆汁質 胆石 背く 背信 背徳 背痛 背約 背負い投げ 胎毒 胡散臭い 胡散臭さ 胴間声 胸のつかえ 胸焼け 胸苦しい 胸騒ぎ 脂っこい 脂肪 脂肪肝 脅かす 脅迫 脅迫電話 脆い 脆さ 脆弱 脊髄カリエス 脚気 脱力感 脱水症状 脱法 脱疽 脱税 脱線 脱腸 脱臼 脱落 脱落者 脱走 脱輪 脳こうそく 脳しんとう 脳充血 脳内出血 脳出血 脳卒中 脳塞栓 脳挫傷 脳梗塞 脳死 脳溢血 脳炎 脳病 脳症 脳硬塞 脳脊髄膜炎 脳腫瘍 脳血栓 脳血管障害 脳貧血 脳軟化症 脳障害 脳震盪 腎不全 腎機能障害 腎炎 腎盂炎 腎臓病 腐る 腐敗 腐臭 腐食 腫れ 腫れる 腫れ物 腫物 腫瘍 腫脹 腰痛 腱鞘炎 腸カタル 腸チフス 腸捻転症 腸炎 腸閉塞 腹だつ 腹水 腹痛 腹立たしい 腹立たしさ 腹立つ 腹膜炎 腹黒い 膀胱炎 膠原病 膨れる 膨満 膵炎 膺懲 膿疱 膿瘍 膿腫 臆する 臆病 臆見 臨界 臨界事故 臨終 自主回収 自作自演 自分勝手 自動車事故 自堕落 自家中毒 自己免疫疾患 自己嫌悪 自己犠牲 自己矛盾 自律神経失調症 自損 自暴自棄 自棄 自業自得 自殺 自殺点 自殺者 自然災害 自然破壊 自爆 自爆テロ 自爆攻撃 自由刑 自粛 自虐 自虐史観 自閉症 臭い 臭う 臭さ 臭味 臭気 至難の業 致命 致命傷 致死 興醒める 舌打ち 舌禍 舌足らず 航空機事故 般若 船酔い 艦砲射撃 艱苦 艱難 艱難辛苦 色あせる 色情 色欲 色落ち 色覚異常 艶聞 花盗人 花粉症 苛立つ 若気の至り 若気の過ち 若葉マーク 苦々しい 苦さ 苦しい 苦しさ 苦しみ 苦しむ 苦み 苦労 苦味 苦境 苦役 苦悩 苦悶 苦情 苦慮 苦戦 苦手 苦杯 苦汁 苦渋 苦痛 苦笑 苦笑い 苦節 苦虫 苦行 苦衷 苦闘 苦難 荊棘 荒々しい 荒々しさ 荒さ 荒っぽい 荒れる 荒れ野 荒仕事 荒唐無稽 荒廃 荒波 荒荒しい 荒蕪 荷厄介 荷抜き 荷担 萎縮 萎靡 落ちぶれる 落ち度 落ち目 落ち込み 落ち込む 落とし穴 落下 落伍 落伍・落後 落命 落差 落後 落書き 落果 落球 落盤 落石 落胆 落車 落輪 落選 落馬 落魄 著作権侵害 著作権侵害行為 著作権違反 葛藤 蒙る 蒙昧 蒸し暑さ 蒸し返し 蒼白 蓄積 蓄膿症 蔑む 蔓延 蕁麻疹 薄ぎたない 薄ぐらい 薄さ 薄ら笑い 薄命 薄幸 薄弱 薄情 薄暗い 薄毛 薄気味悪い 薄氷を踏む思い 薄汚い 薄笑い 薨去 薬害エイズ 薬禍 虎口の難 虐待 虐殺 虚しい 虚しさ 虚偽 虚像 虚勢 虚名 虚報 虚妄 虚弱 虚弱体質 虚心 虚構 虚無感 虚脱感 虚血性心疾患 虚言 虚言癖 虞犯 虫の息 虫刺され 虫垂炎 虫歯 虫食い 蚊の鳴くような声 蛇行 蛮声 蛮行 血しぶき 血だらけ 血の道 血まみれ 血友病 血反吐 血栓 血栓症 血痰 血目 血祭り 血糖 血糖値 血行不良 血行障害 行き悩み 行き詰まり 行き詰まる 行き詰る 行き過ぎ 行き過ぎる 行刑 行方不明者 行旅病者 行詰る 行路病者 術無い 衝動 衝撃 衝撃波 衝突 表示方法 衰え 衰える 衰亡 衰弱 衰微 衰残 衰滅 衰退 衰運 袋叩き 被る 被害 被害妄想 被害拡大 被害者 被害者意識 被弾 被曝 被災 被災地 被爆 被爆者 被虐 裂ける 裂傷 裂果 裏切り 裏切り者 裸一貫 複雑多岐 複雑性 褥瘡 襲撃 西南戦争 要なし 要なし・用なし 要求 覆面 見え見え 見ぐるしい 見せしめ 見そこなう 見づらい 見にくい 見下す 見劣り 見失う 見当違い 見掛け倒し 見損なう 見苦しい 見落とす 視力低下 視力障害 視線 視覚障害 視野狭窄 覗き 覚醒剤 解散 解雇 言いなり 言い争い 言い立て 言い訳 言い過ぎ 言動 言葉足らず 言語障害 訂正箇所 訃報 訃音 訌争 記入ミス 記憶喪失 記憶障害 訛り 訝しい 設定ミス 訴え 詐欺 試験 詫びる 詭弁 詮無い 詰まり 詰まる 詰み 誇大妄想 誇張 認識不足 誘拐 誘拐事件 誘爆 語弊 誤り 誤る 誤信 誤報 誤字 誤字脱字 誤審 誤差 誤断 誤植 誤爆 誤用 誤算 誤解 誤記 誤訳 誤認 誤謬 説明不足 読み癖 課題 誹謗 誹謗中傷 談合 諦める 諫止 謀る 謀反 謗法 謫居 謬見 謹慎 謹慎処分 警告音 警戒 警戒心 警笛 警鐘 議員辞職 譴責 護摩の灰 象皮病 負う 負け 負ける 負け戦 負け犬 負け越し 負債 負傷 負傷者 負圧 負担 負担増 負荷 財政危機 財政赤字 財政難 財産刑 貧しい 貧しさ 貧する 貧乏 貧乏くじ 貧乏性 貧乏生活 貧乏神 貧困 貧弱 貧打 貧窮 貧者 貧苦 貧血 貧賤 販売中止 貪欲 責め苦 買春 費用 貿易摩擦 貿易赤字 賃下げ 賃金格差 資金不足 資金繰り 資金難 賊徒 賎しい 賠償 質問攻め 贅肉 赤字 赤字経営 赤潮 赤点 赤痢 赤目 赤貧 赤錆 超過 超過料金 足切り 足弱 足枷 足止め 足癖 足踏み 足踏み状態 路上生活 路上駐車 跼蹐 踵落とし 躁病 躁鬱 躁鬱病 躊躇 躊躇う 躓く 身から出たさび 身の程 身体症状 身体障害 身勝手 身売り 車上荒らし 車酔い 軋轢 軍事攻撃 軍費 軟弱 転ぶ 転倒 転倒事故 転嫁 転落 転落事故 軽々しい 軽信 軽傷 軽犯罪 軽率 軽症 軽蔑 軽薄 軽視 輪禍 輻輳 轢く 辛い 辛労 辛労辛苦 辛口 辛気臭い 辛苦 辛酸 辞める 辞意 辟易 辺境 近所迷惑 近視 迫害 迷い 迷う 迷信 迷子 迷惑 迷惑メール 迷惑行為 迷惑電話 迷走 追いはぎ 追い上げ 追い立て 追っ手 追加料金 追手 追突事故 退会 退化 退場処分 退学 退屈 退廃 退廃・頽廃 退歩 退色 退行 退部 逃亡 逃亡生活 逃避 逃避行 逆光 逆効果 逆境 逆子 逆心 逆恨み 逆転負け 逆風 途上 通り魔 通勤ラッシュ 通行止め 通貨危機 通風 逝く 逝去 速度低下 造反 連休ぼけ 連打 連敗 連続攻撃 連続殺人事件 連鎖倒産 逮捕 逸脱 逼塞 逼迫 遅々たる 遅い 遅さ 遅れ 遅ればせ 遅れる 遅れ馳せ 遅刻 遅参 遅延 遅滞 遅知恵 遊び人 遊惰 遊蕩 運の尽き 運休 運動不足 運動障害 過ち 過信 過剰 過剰反応 過労 過労死 過去 過呼吸 過大 過失 過失致死 過密 過小 過度 過当競争 過怠 過敏 過敏症 過激 過熱感 過疎 過疎化 過褒 過誤 過負荷 過賞 過食 過食症 道化役 道半ば 違反 違和 違和感 違法 違法コピー 違法行為 違約 違背 遠回り 遠島 遠慮気味 遭う 遭難 遭難者 遮断 遷化 選り好み 遺体 遺品 遺恨 遺憾 遺漏 遺髪 遽しい 避難 邪念 邪恋 邪悪 邪推 邪曲 邪欲 邪気 邪知 邪見 邪鬼 邪魔 邪魔くさい 邪魔物 邪魔物・邪魔者 邪魔立て 邪魔者 部品 部外者 部落差別 配流 酒乱 酒気 酒癖 酒色 酒飲み 酷い 酷しい 酷使 酷刑 酷寒 酷暑 酷評 酸性雨 酸欠 酸欠状態 酸素不足 醜い 醜さ 醜名 醜女 醜悪 醜態 醜聞 醜行 重々しい 重し 重体 重傷 重刑 重労働 重圧 重大事件 重大事故 重度 重患 重態 重態・重体 重犯 重病 重症 重症化 重症急性呼吸器症候群 重税 重篤 重罪 重罰 重苦しい 重苦しさ 重荷 重複 重過失 重重しい 野放図 野暮ったい 野次 野次馬 野犬 野盗 野菜不足 野蛮 量刑 金切り声 金属アレルギー 金庫破り 金欠 金融不安 金融危機 金詰まり 金額 金食い虫 針のむしろ 針小棒大 鈍さ 鈍化 鈍感 鈍才 鈍痛 鉄拳 鉄欠乏性貧血 鉄砲水 鉛中毒 銀行強盗 銃撃 銃撃戦 錆びる 錚錚 錯誤 鎖国 長たらしい 長嘆 長時間労働 長期入院 長期欠席 長欠 長逝 門前払い 門違い 閉まる 閉口 閉塞 閉塞感 閉塞状況 閉山 閉店 閉校 閉業 閉鎖 閉鎖性 閉館 間延び 間抜け 間質性肺炎 間違い 間違い・間違え 間違う 間違え 間隙 関東大震災 関税 関節炎 関節痛 閨怨 闘病生活 阪神淡路大震災 阻害 降伏 降参 降服 降板 降格 降灰 限り 限度 限界 院内感染 陣痛 除名 陥る 陥没 陥落 陰り 陰口 陰気 陰気臭い 陰萎 陰謀 陰金 陳情 陳腐化 険しい 険しさ 隔たり 隔意 隔離 隘路 隙間風 障り 障る 障壁 障害 障碍 隠し事 隠蔽 集中砲火 集団感染 雇用不安 雌伏 雑事 雑務 雑報 雑役 雑念 雑用 雑菌 雑言 雑音 離婚 離散 離縁 離脱症状 難中の難事 難事 難儀 難問 難局 難工事 難度 難所 難敵 難民 難渋 難点 難産 難病 難症 難癖 難破 難聴 難航 難船 難色 難解 難関 難題 雨漏り 雨降り 雨風 雪害 雪崩 雪盲 零点 零落 雷撃 雷雨 電力危機 電撃 電気ショック 電気代 電池切れ 電波 電波障害 電磁波 電話代 震え 震える 震撼 震災 震駭 霜害 露の命 露命 露骨 青そこひ 青びょうたん 青息 青臭い 青臭さ 青鬼 静脈瘤 非の打ちどころ 非人 非人情 非人間的 非力 非合理 非常 非常事態 非常識 非情 非礼 非能率 非行 非運 非道 非難 面はゆい 面倒 面倒い 面倒臭い 面憎い 面映ゆい 面汚し 面疔 面罵 音漏れ 音痴 音質劣化 頑固 頓挫 頓着 頭でっかち 頭痛 頭痛鉢巻き 頻尿 頼み少ない 頽唐 頽廃 顎関節症 類焼 顰蹙 風樹の嘆 風水害 風潮 風災 風疹 風評被害 風邪 風邪声 風邪引き 風邪気 風邪気味 飛散 飛蚊症 食い合わせ 食い扶持 食い料 食い過ぎ 食い違い 食べかす 食べすぎ 食べず嫌い 食べ過ぎ 食わず嫌い 食中毒 食中毒事件 食傷 食当たり 食料不足 食欲不振 食糧不足 食糧難 食言 食道がん 飢え 飢える 飢渇 飢餓 飢餓感 飢饉 飲みすぎ 飲み料 飲み過ぎ 飽き 飽きる 飽き性 飽き飽き 餌食 餓え 餓える 餓死 餓鬼 首吊り 馬賊 馬鹿 馬鹿らしい 馬鹿臭い 馬鹿馬鹿しい 馬鹿馬鹿しさ 馴れ馴れしい 駄スレ 駄作 駄文 駄目 駄目出し 駐車違反 騒々しい 騒がしい 騒がしさ 騒ぎ 騒乱 騒動 騒然たる 騒音 騒騒しい 騙す 騙り 騰落 騰貴 驚怖 驚愕 骨惜しみ 骨折 骨粗鬆症 骨肉の争い 髀肉の嘆 髄膜炎 高山病 高熱 高脂血症 高血圧 高血圧症 高騰 鬱屈 鬱憤 鬱状態 鬱病 鬱積 鬱血 鬱陶しい 鬼ばば 鬼女 鬼気 鬼畜 魑魅魍魎 魔人 魔女狩り 魔性 魔手 魔族 魔物 魔神 魔羅 鳥インフルエンザ 鳥害 鳥目 鳥肌 麦粒腫 麻疹 麻痺 麻薬 黄濁 黄砂 黒ずみ 黒内障 黒変 黒幕 黒星 黒煙 鼻声 鼻息 鼻水 鼻炎 鼻血 鼻詰まり 鼻風邪 ２失点 ２次感染 ３連敗 Ａ型肝炎 Ｃ型肝炎 ＨＩＶ感染";
+  var polarityByFirst = null;
+  function buildPolarity(){
+    polarityByFirst = Object.create(null);
+    function add(list, v){
+      list.split(" ").forEach(function(word){
+        if (!word) return;
+        var key = normalizeMemoText(word);
+        var first = key.charAt(0);
+        if (!polarityByFirst[first]) polarityByFirst[first] = [];
+        polarityByFirst[first].push({ w:word, key:key, v:v });
+        /* an i-adjective also matches its く / かった forms
+           (悲しくない, おいしかった), so the negation flip
+           below can reach it; the word counted is still
+           the dictionary's own */
+        if (key.length >= 3 && key.charAt(key.length - 1) === "い"){
+          var stem = key.slice(0, -1);
+          polarityByFirst[first].push({ w:word, key:stem + "く", v:v });
+          polarityByFirst[first].push({ w:word, key:stem + "かった", v:v });
+        }
+      });
+    }
+    add(POLARITY_POS, 1);
+    add(POLARITY_NEG, -1);
+    Object.keys(polarityByFirst).forEach(function(first){
+      polarityByFirst[first].sort(function(a, b){
+        return b.key.length - a.key.length;
+      });
+    });
+  }
+  var polarityCache = Object.create(null), polarityCacheSize = 0;
+  function scanPolarity(text){
+    var cacheKey = String(text);
+    if (Object.prototype.hasOwnProperty.call(polarityCache, cacheKey))
+      return polarityCache[cacheKey];
+    if (!polarityByFirst) buildPolarity();
+    var s = normalizeMemoText(cacheKey);
+    var pos = 0, neg = 0;
+    var i = 0;
+    while (i < s.length){
+      var candidates = polarityByFirst[s.charAt(i)];
+      var hit = null;
+      if (candidates){
+        for (var j = 0; j < candidates.length; j++){
+          if (s.substr(i, candidates[j].key.length) ===
+              candidates[j].key){ hit = candidates[j]; break; }
+        }
+      }
+      if (!hit){ i++; continue; }
+      var v = hit.v;
+      var after = s.slice(i + hit.key.length, i + hit.key.length + 8);
+      if (/^(く|か|わ|ま|え|め|れ|では|じゃ|は|が|も|し)?(ない|なかった|ありません|ません|ぬ|ず)/.test(after))
+        v = -v;
+      if (v > 0) pos++; else neg++;
+      i += hit.key.length;
+    }
+    var result = { pos:pos, neg:neg };
+    if (polarityCacheSize > 4000){
+      polarityCache = Object.create(null);
+      polarityCacheSize = 0;
+    }
+    polarityCache[cacheKey] = result;
+    polarityCacheSize++;
+    return result;
+  }
+  function dashEscape(text){
+    return String(text).replace(/[&<>"']/g, function(ch){
+      return { "&":"&amp;", "<":"&lt;", ">":"&gt;",
+               '"':"&quot;", "'":"&#39;" }[ch];
+    });
+  }
+  /* a dashboard section heading with its i button: tapping
+     the i opens a short note under the heading saying what
+     the chart counts and how it is judged, so the numbers
+     never have to speak for themselves */
+  function dashCredit(key){
+    return '<p class="dash-credit">' + dashEscape(t(key)) + "</p>";
+  }
+  function dashHead(id, title, info){
+    return '<div class="dash-sec-head"><h3>' + dashEscape(title) +
+      '</h3><button type="button" class="dash-info-btn"' +
+      ' aria-expanded="false" aria-controls="dashInfo-' + id +
+      '" aria-label="' + dashEscape(t("dashInfoLabel", title)) +
+      '">i</button></div>' +
+      '<p class="dash-info" id="dashInfo-' + id + '" hidden>' +
+      dashEscape(info) + "</p>";
+  }
+  function renderDashboard(){
+    var body = el("dashBody");
+    var total = (typeof memos !== "undefined" && memos) ? memos.length : 0;
+    if (!total){
+      body.innerHTML =
+        '<div class="dash-sec"><p class="dash-empty">' +
+        dashEscape(t("dashEmpty")) + "</p></div>";
+      return;
+    }
+    var kindCounts = {}, covered = 0;
+    /* time of day, split by where each memo came from
+       (see memoOrigin): Mastodon imports, memos recorded
+       by hand, and older / JSON-read memos whose origin
+       was never recorded */
+    var hours = [], dated = [];
+    var originTotals = { mastodon:0, manual:0, unknown:0 };
+    for (var h = 0; h < 24; h++)
+      hours.push({ mastodon:0, manual:0, unknown:0, total:0 });
+    KIND_ORDER.forEach(function(k){ kindCounts[k] = 0; });
+    memos.forEach(function(m){
+      kindCounts[KINDS[m.kind] ? m.kind : "other"]++;
+      var scan = scanPolarity(m.text);
+      if (scan.pos + scan.neg > 0) covered++;
+      var d = new Date(m.date);
+      if (!isNaN(d.getTime())){
+        var origin = memoOrigin(m);
+        hours[d.getHours()][origin]++;
+        hours[d.getHours()].total++;
+        originTotals[origin]++;
+        dated.push({ d:d, pos:scan.pos, neg:scan.neg });
+      }
+    });
+    var html = "";
+    /* kinds */
+    html += '<div class="dash-sec">' +
+      dashHead("genre", t("dashGenre"), t("dashGenreInfo")) +
+      '<div class="genre-bar">';
+    KIND_ORDER.forEach(function(k){
+      if (!kindCounts[k]) return;
+      html += '<div class="genre-seg" style="width:' +
+        (kindCounts[k] / total * 100).toFixed(2) + "%;background:" +
+        KINDS[k].color + '"></div>';
+    });
+    html += '</div><div class="genre-legend">';
+    KIND_ORDER.forEach(function(k){
+      html += '<div class="genre-row"><span class="genre-dot" style="background:' +
+        KINDS[k].color + '"></span><span class="g-name">' +
+        dashEscape(STR[lang].kindNames[k]) + '</span><span class="g-pct">' +
+        (kindCounts[k] / total * 100).toFixed(1) +
+        '%</span><span class="g-n">' + kindCounts[k] + "</span></div>";
+    });
+    html += "</div>" + dashCredit("dashGenreCredit") + "</div>";
+    /* coverage, always shown */
+    var covPct = covered / total * 100;
+    html += '<div class="dash-sec">' +
+      dashHead("coverage", t("dashCoverage"), t("dashCoverageInfo")) +
+      '<div class="cov-num">' + covPct.toFixed(1) +
+      '%</div><p class="cov-note">' +
+      dashEscape(t("dashCoverageNote", covered, total)) +
+      '</p><div class="cov-bar"><div class="cov-fill" style="width:' +
+      covPct.toFixed(2) + '%"></div></div>' +
+      dashCredit("dashPolarityCredit") + "</div>";
+    /* trend: weekly, monthly when there is little data or
+       the span would make too many weekly rows */
+    if (dated.length){
+      dated.sort(function(a, b){ return a.d - b.d; });
+      var spanDays = (dated[dated.length - 1].d - dated[0].d) / 86400000;
+      var monthly = total < 24 || spanDays > 180;
+      var buckets = [], byKey = Object.create(null);
+      dated.forEach(function(entry){
+        var d = entry.d, key, label;
+        if (monthly){
+          key = d.getFullYear() + "-" + d.getMonth();
+          label = d.getFullYear() + "/" + (d.getMonth() + 1);
+        } else {
+          var monday = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+          monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+          key = monday.getTime();
+          label = (monday.getMonth() + 1) + "/" + monday.getDate();
+        }
+        if (!byKey[key]){
+          byKey[key] = { label:label, pos:0, neg:0 };
+          buckets.push(byKey[key]);
+        }
+        byKey[key].pos += entry.pos;
+        byKey[key].neg += entry.neg;
+      });
+      if (buckets.length > 26) buckets = buckets.slice(-26);
+      var maxCount = 1;
+      buckets.forEach(function(b){
+        maxCount = Math.max(maxCount, b.pos, b.neg);
+      });
+      html += '<div class="dash-sec">' +
+        dashHead("trend",
+          t(monthly ? "dashTrendMonth" : "dashTrendWeek"),
+          t("dashTrendInfo"));
+      buckets.forEach(function(b){
+        var diff = b.pos - b.neg;
+        html += '<div class="trend-row"><span class="trend-label">' +
+          dashEscape(b.label) + '</span><span class="trend-bars">' +
+          '<span class="trend-bar trend-pos" style="width:' +
+          (b.pos / maxCount * 100).toFixed(1) + '%"></span>' +
+          '<span class="trend-bar trend-neg" style="width:' +
+          (b.neg / maxCount * 100).toFixed(1) + '%"></span></span>' +
+          '<span class="trend-nums">' + dashEscape(t("dashPos")) +
+          " <b>" + b.pos + "</b> · " + dashEscape(t("dashNeg")) +
+          " <b>" + b.neg + "</b> · " + dashEscape(t("dashDiff")) +
+          " <b>" + (diff > 0 ? "+" + diff : diff) + "</b></span></div>";
+      });
+      html += dashCredit("dashPolarityCredit") + "</div>";
+    }
+    /* time of day, local time: one stacked bar per hour,
+       Mastodon at the bottom, then by-hand memos, then
+       the unknown-origin ones on top */
+    var maxHour = 1;
+    hours.forEach(function(hourCounts){
+      maxHour = Math.max(maxHour, hourCounts.total);
+    });
+    var originOrder = ["unknown", "manual", "mastodon"];
+    var originLabels = {
+      mastodon:t("dashOriginMastodon"),
+      manual:t("dashOriginManual"),
+      unknown:t("dashOriginUnknown")
+    };
+    html += '<div class="dash-sec">' +
+      dashHead("hours", t("dashHours"), t("dashHoursInfo")) +
+      '<div class="hours">';
+    hours.forEach(function(hourCounts, hour){
+      var n = hourCounts.total;
+      var totalH = Math.max(n ? 6 : 0, n / maxHour * 58);
+      var present = originOrder.filter(function(origin){
+        return hourCounts[origin] > 0;
+      });
+      var heights = present.map(function(origin){
+        return totalH * hourCounts[origin] / n;
+      });
+      /* a present origin stays visible even when it is a
+         sliver of the hour: 2px each, taken from the
+         tallest segment (the 6px minimum bar always has
+         room for the three origins) */
+      present.forEach(function(origin, i){
+        if (heights[i] >= 2) return;
+        var need = 2 - heights[i];
+        heights[i] = 2;
+        var donor = -1;
+        heights.forEach(function(hgt, j){
+          if (j !== i && (donor === -1 || hgt > heights[donor]))
+            donor = j;
+        });
+        if (donor !== -1)
+          heights[donor] = Math.max(2, heights[donor] - need);
+      });
+      var titleParts = [hour + ":00 · " + n];
+      ["mastodon", "manual", "unknown"].forEach(function(origin){
+        if (hourCounts[origin])
+          titleParts.push(originLabels[origin] + " " +
+            hourCounts[origin]);
+      });
+      html += '<div class="hour-col" title="' +
+        dashEscape(titleParts.join(" · ")) +
+        '"><div class="hour-bar">';
+      present.forEach(function(origin, i){
+        html += '<div class="hour-seg hour-' + origin +
+          '" style="height:' + heights[i].toFixed(1) +
+          'px"></div>';
+      });
+      html += '</div><div class="hour-label">' +
+        (hour % 3 === 0 ? hour : "") + "</div></div>";
+    });
+    html += '</div><div class="hours-legend">';
+    ["mastodon", "manual", "unknown"].forEach(function(origin){
+      if (origin === "unknown" && !originTotals.unknown) return;
+      html += '<span class="hours-legend-item">' +
+        '<span class="hours-dot hour-' + origin + '"></span>' +
+        dashEscape(originLabels[origin]) + " " +
+        originTotals[origin] + "</span>";
+    });
+    html += "</div>" + dashCredit("dashHoursCredit") + "</div>";
+    body.innerHTML = html;
+  }
+  (function wireDashboard(){
+    var overlay = el("dashOverlay"), btn = el("dashBtn");
+    /* the framed chart on the wall is the main way in; the
+       dashboard row in the hamburger menu is the second.
+       Focus returns to whichever opened the sheet — the
+       frame is redrawn with the room, so it is looked up
+       afresh, and the menu row hands focus back to the
+       hamburger button since the menu closes behind it */
+    var openerId = "menuBtn";
+    function setOpen(open, fromId){
+      overlay.hidden = !open;
+      if (open){
+        openerId = fromId || "menuBtn";
+        renderDashboard();
+      }
+    }
+    function closeAndRefocus(){
+      setOpen(false);
+      var back = el(openerId) || btn;
+      if (back.focus) back.focus();
+    }
+    btn.addEventListener("click", function(){
+      el("menuPanel").hidden = true;
+      el("menuBtn").setAttribute("aria-expanded", "false");
+      setOpen(true, "menuBtn");
+    });
+    el("roomSvg").addEventListener("click", function(ev){
+      var sign = ev.target.closest ? ev.target.closest(".dash-sign") : null;
+      if (sign) setOpen(true, "dashSign");
+    });
+    el("roomSvg").addEventListener("keydown", function(ev){
+      var sign = ev.target.closest ? ev.target.closest(".dash-sign") : null;
+      if (!sign) return;
+      if (ev.key === "Enter" || ev.key === " "){
+        ev.preventDefault();
+        setOpen(true, "dashSign");
+      }
+    });
+    /* the i buttons toggle their note; delegated, because
+       the sheet's contents are rebuilt on every open */
+    el("dashBody").addEventListener("click", function(ev){
+      var infoBtn = ev.target.closest
+        ? ev.target.closest(".dash-info-btn") : null;
+      if (!infoBtn) return;
+      var note = el(infoBtn.getAttribute("aria-controls"));
+      if (!note) return;
+      note.hidden = !note.hidden;
+      infoBtn.setAttribute("aria-expanded",
+        note.hidden ? "false" : "true");
+    });
+    el("dashClose").addEventListener("click", closeAndRefocus);
+    overlay.addEventListener("click", function(ev){
+      if (ev.target === overlay) setOpen(false);
+    });
+    document.addEventListener("keydown", function(ev){
+      if (ev.key === "Escape" && !overlay.hidden) closeAndRefocus();
+    });
+  })();
+
   /* Classification is plain keyword matching, no AI: the
      kind whose words appear most (by total word length)
-     wins, and a memo matching nothing is "other". The
+     wins, and a memo matching nothing is "other". Two
+     word lists are matched together: this app's own
+     keywords below, and the Bunrui Goihyo vocabulary
+     after them (see BUNRUI_WORDS). The
      lists are deliberately wide — everyday words for each
      kind, people and daily feelings under feelings, and
      development / posting words under making, so a post
@@ -1617,6 +2119,95 @@
     ]
   };
 
+  /* Bunrui Goihyo vocabulary, matched alongside the app
+     keywords above: words from the Bunrui Goihyo code
+     correspondence table (分類語彙表 新旧コード対応表,
+     National Institute for Japanese Language and
+     Linguistics, CC BY 4.0), grouped into the five kinds
+     by their classification codes — nature 3,272 words,
+     food 465, movement 2,222, feelings 2,266, making
+     2,784; "other" words are not embedded, since a memo
+     matching nothing is "other" anyway. Kana words are
+     three characters or more, with one-character kanji
+     headwords kept, and words spanning several kinds are
+     left out. Scoring is the same as the app keywords:
+     substring matching, each matched word counted once
+     however often it appears, adding its length to its
+     kind. A word that is already an app keyword is left
+     out of this index entirely, so it is counted once,
+     under the app keyword's kind — never twice, and
+     never under the Bunrui kind when the two disagree.
+     The index keys words by their first two characters
+     (one-character words by that character), so a memo
+     is scanned position by position against the few
+     words that could start there instead of testing all
+     11,009 words every time; the matches found are
+     exactly the substring matches a full scan would
+     find. Built lazily on the first classification. */
+  var BUNRUI_WORDS = {
+    nature:"あおい あおき あかがね あからさま あけび あごひげ あさり あざみ あざらし あし毛 あじさい あせび あせる あだ波 あだ花 あばら骨 あひる あぶく あぶり出し あぶる あめ色 あやめ あゆ漁 あらし あらわ ありあり ありそ あわび あわ粒 あん部 いかずち いかる いがぐり いがぐり頭 いきれ いきれる いさご いさり いさる いそぎんちゃく いそ辺 いたち いたどり いちご いちじく いちょう いなご いのしし いばら いぶき いぶし銀 いぶす いぶる いもり いるか いわし いわし雲 いんげんまめ うぐいす うさぎ うしお うじ虫 うずみ火 うずら うたかた うっすら うなぎ うなじ うなり うねり うらうら うらら うららか うりざね顔 うるし うるち うれし涙 うろこ うんか う飼い えくぼ えぞ松 えび茶 えんじ えんどう おうむ おおかみ おおばこ おかっぱ おかぼ おしどり おたまじゃくし おっとせい おっぱい おつむ おでこ おとがい おとり おなか おぼろ おみなえし おろち おわい おんどり お下げ お天道様 お手手 かいこ かいな かえで かおり かおる かかと かがり火 かきつばた かぐわしい かげろう かさかさ かさぶた かしわ かじか かすみ かすむ かたい かたかた かたつむり かたん かちかち かちゃかちゃ かちゃり かちり かちん かっこう かっぱ かつお かばね かば色 かび臭い かぶと虫 かぶら かぼちゃ かまきり かま首 かもめ かも猟 からころ からす からす麦 からたち からりと から松 かりかり かれい かわうそ かわず かわせみ かんかん かんばせ がさがさ がしゃがしゃ がたがた がたぴし がたん がたんごとん がちゃがちゃ がちゃり がちょう がちり がちん がんがん きいきい ききょう きしみ きしむ きしり きしる きつつき きつね きな臭い きのこ きびす きゅうり きゅっきゅっと きらきら きらめかす きらめき きらめく きらりと きりぎりす きりん きれい きんかん ぎいぎい ぎざぎざ ぎしぎし ぎらぎら ぎらりと ぎんなん くじゃく くすのき くすぶり くすぶる くすべる くちばし くっきり くつわ虫 くぬぎ くびす くべる くぼ地 くま打ち くゆらす くゆらせる くらげ くり毛 くるぶし くるみ くろがね ぐうぐう ぐちゃぐちゃ ぐっしょり ぐつぐつ ぐにゃぐにゃ ぐにゃり ぐんにゃり けたたましい けだもの けづめ けぶり けぶる けやき げじげじ げんこ げんこつ げんごろう こうべ こうもり こおろぎ こがね虫 こけら こごる こしょう こずえ こそこそ こそり こだま こちこち こつり こつん ことこと ことり ことん こぶし こま犬 こりこり こわい こわばる こんがり こんこん ごくり ごしごし ごそごそ ごそり ごつごつ ごつり ごつん ごとごと ごとり ごとん ごほん ごぼう ごぼごぼ ごりごり さあさあ さえる さえ渡る さえ返る さかき さくらんぼ ささやき ささやぶ さざえ さざめき さざめく さざれ石 さざんか さざ波 さそり さつき さつま芋 さなぎ さなだ虫 さびる さび付く さめる さやか さやさや さらさら さらりと さるすべり されこうべ さわやか さんご さんご礁 さんま ざあざあ ざくろ ざっくり ざぶざぶ ざぶり ざぼん ざらざら ざらつく ざらり ざわざわ ざわつく ざわめき ざわめく ざんぶ しいたけ しいんと しかばね しける しじま しじみ しじみ貝 しじゅうから しだれ柳 しっとり しっぽ しっぽり しとしと しなやか しぶき しぶく しま馬 しみ付く しめやか しゃくやく しゃちほこ しゃも しゃれこうべ しゅうしゅう しゅろ しょうが しょうぶ しらみ しんと じくじく じたじた じっとり じとじと じめじめ じゃあじゃあ じゃがたら芋 じゃが芋 じゃぶじゃぶ じゃりじゃり じゅうじゅう すいか すいれん すうすう すがすがしい すぎな すすき すすける すずめ すずらん すそ野 すっぽん すとん すなどる すばる すぱすぱ すべすべ すみれ すもも ずしんずしん ずっぷり ずどん せきれい せせらぎ そっと そてつ そばかす そぼ降る そよぎ そよそよ そよ吹く そよ風 ぞりぞり たきしめる たき付ける たき火 たぎる たちばな たてがみ たなごころ たにし たぬき たまり水 たらたら たらり たんぽぽ だあん だいこ だいだい だくだく だちょう ちかちか ちぎれ雲 ちゃぼ ちゃらちゃら ちゅうちゅう ちょう ちょうちょう ちょきちょき ちょきり ちょきん ちょろちょろ ちょんまげ ちらちら ちらつかせる ちらつく ちらほら ちらり ちりりん ちろちろ ちんちろりん ちんちん つくし つくつくぼうし つつじ つばき つばめ つぼみ つま先 つむじ つむじ風 つむり つやつや つややか つらら つるかめ つる草 てかてか てっぺん てらてら てんとう虫 でんでん虫 でんぷん とうがらし とうきび とうなす とうもろこし とかげ ときわ木 とき色 とくとく ところ とさか とどろかす とどろき とどろく とびうお とび色 ともる とら猫 とろかす とろける とろとろ とろり とろん とろ火 とんび とんぼ どうどう どかどか どくどく どくろ どさどさ どさり どしり どしん どじょう どす黒い どたんばたん どぶん どやどや どよめく どら猫 どろどろ どろり どろん どんぐり どんぶりこ どんより なぎさ なすび なずな なつみかん なつめ なでしこ なまけもの なまこ なまず なめくじ なんきん におい におう におわす にがり にしきへび にしん にちゃにちゃ にわか雨 にわとり にんじん にんにく ぬかる ぬかるみ ぬかるむ ぬくい ぬくまる ぬくめる ぬくもり ぬくもる ぬらす ぬらぬら ぬるい ぬるぬる ぬるま湯 ぬるむ ぬるめる ぬるり ぬれそぼつ ぬれねずみ ぬれる ねずみ ねずみ色 ねちねち ねっとり ねとねと ねばねば ねむの木 のどか のどくび のど元 はげ山 はげ頭 はこべ はぜる はたはた はだし はっか はつたけ はまぐり はまだら蚊 はやて はやぶさ はらわた ばい菌 ばさばさ ばさり ばしょう ばたばた ばたん ばちゃばちゃ ばった ばら色 ばりばり ばれいしょ ぱさぱさ ぱたぱた ぱたん ぱちぱち ぱちん ぱりぱり ひいらぎ ひきがえる ひぐらし ひげ面 ひこ星 ひごい ひさご ひざ小僧 ひざ頭 ひそやか ひたひた ひっそり ひっそり閑 ひづめ ひとで ひとみ ひなた ひな菊 ひのき ひばり ひまわり ひゅうひゅう ひゅんひゅん ひょう ひょうたん ひよこ ひらめ ひらめかす ひらめき ひらめく びしょびしょ びちゃびちゃ びっしょり びゅうびゅう びゅんびゅん びりびり ぴいぴい ぴかぴか ぴかりと ぴちゃぴちゃ ぴゅうぴゅう ふきのとう ふくふく ふくらはぎ ふくろう ふすべる ふすぼる ふた葉 ふっくら ふっくり ふもと ふやかす ふやける ふんわり ぶすぶす ぶどう ぶよぶよ ぶんぶん ぷんと へちま へなへな へんとう腺 べたつく べっとり べっ甲 べとつく べとべと ぺたぺた ぺったらこ ほうき星 ほうせんか ほうれん草 ほおげた ほおじろ ほおずき ほおひげ ほお骨 ほくろ ほこり ほっぺた ほてる ほととぎす ほとぼり ほのか ほのぼの ほの暗い ほら貝 ぼうふら ぼうぼう ぼかし ぼかす ぼたぼた ぼたん ぼたん雪 ぼとぼと ぼやかす ぼやける ぼりぼり ぽかぽか ぽかり ぽきり ぽきん ぽたぽた ぽたり ぽったり ぽりぽり ぽんぽん まき付ける まぐろ まごい まさき またぐら また［～に掛ける］ まつげ まつたけ まぶた まむし まゆ毛 まりも まんじゅしゃげ みかん みしみし みしりみしり みずすまし みそさざい みぞおち みぞれ みつばち みの虫 みみず みみずく みょうが みりみり みんみんぜみ み空 むかで むくどり むく毛 むしむし めじろ めだか めらめら めりめり めんどり もうもう もくせい もぐさ もぐら もち肌 もみすり もみ殻 もみ消す もやし もやもや もらい火 もろい もろ手 もろ肌 もんしろちょう やせっぽち やせ土 やせ枝 やせ腕 やつで やどかり やぶか やまがら やんわり よだれ よどみ よもぎ らくだ らっきょう りんご りんどう りんりん れんげ れんげ草 れんこん わかめ わきの下 わき上がる わき腹 わさび わだつみ わらび わんわん アイス アカシア アキレス腱 アスファルト アネモネ アメーバ アルカリ アルカリ性 アルト アルミ アルミニウム アンモニア イオン ウイルス［ビールス］ ウエスト ウラニウム エメラルド オアシス オゾン オリーブ オレンジ オレンジ色 オーロラ カシオペイア座 カナリア カルシウム カンガルー カーネーション キャベツ クローバー グリーン グレー コスモス コバルト コロイド コロナ コークス ゴリラ ゴールデン－ サボテン シェパード シリウス ジストマ ジャングル スパーク スペクトル セックス セピア ソプラノ ソーダ タングステン ダイヤ ダイヤモンド ダリア チフス菌 チューリップ チンパンジー テノール トマト ナトリウム ニッケル ヌード ネーブル ハート ハ調 バクテリア バスト バック バナナ パイナップル ヒアシンス ヒップ ビタミン ビニール ピンク フィヨルド ブルー プラスチック プランクトン プロフィール ヘモグロビン ベージュ ペット ペンギン ホルモン ポプラ マグネシウム マンガン ミイラ メロディー メロン モルモット ヨード ライオン ラジウム リンパ腺 ルビー レモン ローズ 一年草 一望 一汗 一色 一酸化炭素 一閃 一雨 七色 七草 七面鳥 万有 万物 万象 万雷 三つ葉 三原色 三態 三才 三日月 三毛 上あご 上げ潮 上り坂 上体 上半身 上皮 上空 下げ潮 下り坂 下半身 下火 下腹 下腹部 不審火 不導体 不明瞭 不死鳥 不浄 不潔 不知火 不透明 不連続線 丘 丘陵 両岸 両性 両手 両眼 両腕 両足 並木 中和 中天 中央火口丘 中指 中火 中空 中腹 丸まげ 丸焼け 丸裸 乱れ髪 乱伐 乱雲 乳 乳房 乳歯 乳牛 乳白色 乳首 乾かす 乾く 乾坤 乾湿 乾燥 乾草 亀甲 二の腕 二枚貝 二毛作 五体 五官 五指 五月晴れ 五月雨 五臓 五色 五輪 井戸水 亜熱帯 亜硫酸 亜鉛 亜麻 亡がら 交配種 人いきれ 人差し指 人影 人畜 人糞 人肌 人身 人類 人魚 付け火 伏し目 伐採 休火山 伝書ばと 伴星 低地 低木 低気圧 低空 低音 体格 体臭 体躯 余寒 余波 余熱 余燼 余震 作付け 俗臭 保護色 保護鳥 候鳥 偉観 健脚 元素 光 光らす 光らせる 光る 光彩 光明 光景 光沢 光線 光輝 入り日 入り江 入り海 入れ歯 入道雲 全景 全焼 全裸 全身 八重桜 共色 内また 内海 内臓 冥王星 冬山 冬空 冷え 冷える 冷え切る 冷え性 冷え込む 冷たい 冷ます 冷やす 冷や水 冷や汗 冷却 冷気 冷水 冷血 凍み付く 凍り付く 凍る 凍結 凝り固まる 凝固 凝結 凝血 出水 出火 出炭 分水嶺 切り株 切り花 刈り入れ 刈り入れる 刈り取る 刈り株 刈り込み 列島 初時雨 初秋風 初雪 初霜 利き腕 前わき 前景 前歯 前足 前髪 剪定 力こぶ 動植物 動物 動脈 化合 化石 北半球 北斗七星 北極 北極圏 北極星 北洋 北風 十二指腸 十二指腸虫 千草 千鳥 半天 半島 半焼 半熟 半白 半身 半透明 半音 南京豆 南十字星 南半球 南天 南極 南海 南風 単眼 単色 卵 卵巣 卵白 卵黄 原っぱ 原人 原子 原油 原炭 原色 原野 厳寒 双手 反射 反映 反響 取り入れ 口ひげ 口火 口腔 口臭 古木 古池 古生物 可視光線 台地 台風 右利き 合成樹脂 同色 名勝 名所 名月 名馬 向かい風 向こうずね 吸い殻 吸盤 吹きすさぶ 吹きだまり 吹きまくる 吹き下ろす 吹き付ける 吹き荒れる 吹き返す 吹き降り 吹雪 周波 呼び水 呼吸器 和む 和らぐ 和らげる 和声 和音 咽喉 唇 唐紅 唾液 喀痰 喉頭 喧喧囂囂 喧騒 喬木 器官 噴泉 噴火 噴火口 噴煙 囂囂 四大 四肢 回虫 図体 固まる 固める 固体 固唾 国土 国花 園芸 土くれ 土塊 土壌 土寄せ 土星 土煙 土用波 土砂 土色 土足 土踏まず 地べた 地下水 地下茎 地勢 地変 地層 地峡 地形 地殻 地滑り 地熱 地球 地肌 地質 地軸 地震 地響き 坂 垢 培う 培養 堅い 塊炭 塩分 塩化 塩気 塩水 塩素 塩酸 塩類 塩類泉 塵埃 声帯 声色 変成岩 夏山 夏草 夏雲 夕がすみ 夕なぎ 夕もや 夕やみ 夕日 夕映え 夕景色 夕月 夕焼け 夕煙 夕空 夕立 夕雲 夕霧 夕顔 夕風 外気 外海 外輪山 多年草 多彩 多湿 夜光虫 夜寒 夜景 夜気 夜目 夜空 夜陰 夜霧 夜露 夜風 大地 大川 大手 大木 大根 大気 大水 大波 大洋 大漁 大潮 大火 大理石 大空 大脳 大腸 大蛇 大豆 大農 大降り 大陸 大陸棚 大雨 大雪 大風 大麦 天 天つち 天の川 天体 天候 天地 天変地異 天文 天日 天気 天水 天災 天然 天然色 天然記念物 天王星 天空 天象 天険 天頂 太もも 太陽 失火 奇勝 奇岩怪石 奇観 奔流 奔馬 奥山 奥歯 女ー 好天 嫁菜 嬰 子宮 子牛 子葉 子飼い 孤島 宇宙 安山岩 定か 定植 宝石 実景 害虫 害鳥 宵の明星 宵やみ 家畜 家禽 容色 容貌 宿り木 宿根草 寄生虫 密林 密猟 密雲 寒帯 寒暑 寒波 寒流 寒空 寒色 寒風 寝汗 寝静まる 寝顔 導体 小えび 小ぐま・子ぐま 小作 小便 小山 小川 小手 小手先 小指 小春 小枝 小犬・子犬 小猫・子猫 小石 小耳 小脳 小腸 小豆 小降り 小雨 小雪 小首 小馬・子馬 小魚 小麦 小鼻 尾ひれ 尾根 尾花 尿 屁 層雲 山 山あい 山おろし 山すそ 山の芋 山ばと 山びこ 山ゆり 山上 山下 山中 山吹 山地 山山 山岳 山崩れ 山巓 山川 山桜 山椒 山水 山河 山津波 山海 山火事 山犬 山猫 山猿 山系 山肌 山脈 山腹 山野 山間 山頂 山風 山鳥 山鳴り 山麓 岩 岩塩 岩屋 岩山 岩石 岩窟 岬 岳 岸 岸辺 峠 峡谷 峰 島 島田 崎 巌 川 川じり 川岸 川筋 川風 川魚 左利き 巨体 差す 巻き貝 巻層雲 巻積雲 希薄 帰雁 常やみ 常緑 干からびる 干し草 干す 干ばつ 干る 干上がる 干満 干潟 干潮 平原 平地 平滑 平野 年輪 幹 幻 幻影 幼虫 幽邃 広っぱ 広葉樹 底冷え 座骨 庭木 庭草 延焼 引き潮 引力 引火 弦月 弱火 弱震 強火 強震 強風 弾性体 彗星 彩り 影 影法師 彼岸桜 彼岸花 後ろ足 後ろ髪 後光 後足 御来光 御来迎 循環器 微光 微生物 微震 微音 微風 心眼 心臓 快晴 怒濤 急坂 急流 性器 性的 怪火 恒星 悔し涙 悪天 悪天候 悪臭 情景 惑星 愛犬 愛馬 感光 感涙 慈雨 懸壅垂 懸崖 懸濁 成層圏 成虫 戦火 手あか 手の平 手植え 手足 手首 抑揚 投射 投影 押し葉 指 指先 指紋 挿し木 捕獲 捕鯨 排気ガス 排泄物 採取 採掘 採炭 採石 採草 採鉱 接ぎ木 接ぎ穂 揚げひばり 握りこぶし 揮発 播種 支流 放し飼い 放れ馬 放射 放射能 放熱 放牧 放電 斜陽 断層 断崖 新星 新月 新緑 新芽 方解石 施肥 旋律 旋法 旋風 旗色 日の出 日光 日和 日差し 日干し 日影 日本晴れ 日没 日照り 日輪 日陰 日食 旧：涼風 旧：糞 早苗 昆布 昆虫 昇華 明けの明星 明るい 明るみ 明媚 明星 明暗 明月 明滅 明白 明眸 明瞭 明礬 星 星団 星宿 星座 星影 星明かり 星空 星雲 映え 映える 映ずる 映り 映る 映像 春がすみ 春暖 春色 春雨 春風 昼顔 時雨 時雨れる 晩霜 景 景勝 景色 景観 晴らす 晴れ 晴れる 晴れ上がる 晴れ渡る 晴れ間 晴天 晴朗 晴雨 暑 暑さ 暑気 暑熱 暖 暖か 暖かい 暖まる 暖める 暖流 暖色 暗い 暗がり 暗やみ 暗影 暗涙 暗礁 暗雲 暗黒 暴風 暴風雨 曇らす 曇り 曇る 曇天 曙光 月光 月影 月明 月明かり 月経 月見草 月食 有害 有機 有毒 望月 朝がすみ 朝なぎ 朝もや 朝日 朝曇り 朝焼け 朝霧 朝露 朝顔 朝風 木の実 木の芽 木の葉 木星 木木 木枯らし 木石 木立 本流 本降り 朱 朱欒 朽ち木 朽ち葉 杉 村雨 東半球 東風 松 松かさ 松やに 松並木 松原 松山 松影 松林 松葉 松虫 松風 林 林野 林間 果樹 果物 枝 枝葉 枝豆 枯れすすき 枯れ木 枯れ枝 枯れ草 枯れ葉 枯れ野 柑橘 染まる 柔らか 柔らかい 柔肌 柔軟 柳 柳腰 柴 柴刈り 栄養 核 根っ子 根分け 栽培 桃色 桑摘み 桜 桜色 桜花 梅 梅花 梅雨 森 森林 森羅万象 森閑 植える 植え付け 植え付ける 植え込む 植わる 植木 植林 植樹 植物 極光 極地 極寒 極彩色 極洋 楽音 横波 横目 横面 横顔 樹木 樹氷 樹皮 樹脂 歯 歯牙 歯茎 死に花 死に顔 死体 死火山 死骸 残り香 残暑 残月 残滓 残菊 残雪 段丘 殷殷 殺風景 殻 母乳 母体 毒たけ 毒へび 毒ガス 毒毒しい 毒気 毒素 毒草 毒虫 毛 毛穴 毛筋 毛細管 毛色 毛虫 毛髪 気体 気候 気嚢 気団 気泡 気流 気管 気管支 気象 水かき 水たまり 水ばな 水みつ 水仙 水分 水成岩 水星 水晶 水気 水泡 水流 水滴 水火 水煙 水牛 水玉 水禽 水稲 水素 水脈 水色 水草 水蒸気 水銀 水陸 水音 水鳥 氷 氷原 氷塊 氷山 氷柱 氷河 氷結 氾濫 氾濫原 汀 汗 汗水 汚い 汚らしい 汚染 汚水 汚物 江 沃土 沃地 沃野 沈殿 沖 沖合 沛然 沢 河原 河口 河岸 河川 河床 河水 河流 沸かす 沸き上がる 沸き立つ 沸き返る 沸く 沸騰 油ぜみ 油気 油煙 油田 油菜 油虫 沼 沼地 沼沢 沿岸 泉 泡 波 波動 波浪 波濤 波音 波頭 波風 泥 泥んこ 泥土 泥水 泥沼 泥海 泥濘 泥臭い 泥足 洋 洋髪 洞 洞穴 洞窟 津波 洪水 活火山 流し目 流れ星 流体 流域 流星 流木 流水 流氷 浅瀬 浅緑 浅黒い 浜 浜辺 浦 浮き草 浮き雲 浮氷 海 海原 海岸 海峡 海水 海洋 海流 海浜 海王星 海綿 海草 海陸 海風 海鳴り 消し止める 消し炭 消化器 消火 涙 液 液体 涸らす 涸れる 涼風 淙淙 淡い 淡水 淡雪 深山 深海 深緑 淵 清い 清める 清らか 清冽 清水 清流 清浄 清涼 清潔 清濁 渇水 渋がき 渋皮 渓流 渓谷 渡り鳥 温帯 温泉 温血 湖 湖じり 湖水 湖沼 湯 湯あか 湯冷まし 湯気 湯水 湯煙 湾 湾流 湿し 湿す 湿っぽい 湿り 湿り気 湿地 湿気 湿潤 満ち干 満ち引き 満ち潮 満干 満月 満潮 満面 溜飲 溶かす 溶く 溶ける 溶け合う 溶岩 溶液 溶融 溶解 滋養 滑っこい 滓 滔滔 滝 滝つぼ 滴り 滾滾 漁 漂白 漆黒 潜める 潟 潤い 潤う 潤す 潤ませる 潤む 潮 潮干 潮汐 潮流 潮風 澄ます 澄み切る 澄み渡る 澄む 激流 激浪 激震 濁す 濁り 濁り水 濁る 濁流 濃厚 濃密 濃淡 濃霧 濫獲 瀑布 瀬 灌木 火の手 火の気 火の玉 火の粉 火事 火付き 火取り虫 火口 火口原 火山 火山岩 火影 火成岩 火持ち 火星 火気 火災 火炎 火種 火花 灰 灰燼 灰色 灼熱 炊煙 炎上 炎天 炎暑 炎炎 炎熱 炭層 炭火 炭田 炭素 炭酸 炭酸ガス 炸裂 点ずる 点景 点滅 点滴 点火 烈火 烈風 烱烱 無人島 無地 無垢 無害 無機物 無生物 無風 無風帯 焦がす 焦げ 焦げる 焦げ付き 焦げ付く 焦げ臭い 焦げ茶色 焦土 焦熱 焼ける 焼け切る 焼け石 焼け落ちる 焼け野 焼け野原 煌煌 煙 煙る 煙幕 煤煙 照らす 照り 照り付ける 照り映える 照り返し 照る 煮え湯 煮沸 煮溶かす 熟柿 熱い 熱する 熱帯 熱気 熱涙 熱湯 熱線 熱血 熱風 燃えさし 燃える 燃え上がる 燃え付く 燃え尽きる 燃え広がる 燃え殻 燃え盛る 燃え立つ 燃す 燃やす 燃焼 燐 燐光 燐酸 燦燦 燦爛 爆音 爆風 爛爛 爬虫類 爽涼 片ひざ 片影 牛乳 牛馬 牧畜 牧草 物体 物質 物音 犬歯 狂犬 猛毒 猛火 猛犬 猛獣 猛禽 猟犬 猩猩 猫 猫柳 獅子 獣 玉ねぎ 玉石 玉砂利 玉虫色 玲瓏 珍獣 珍鳥 球根 瑠璃 甘がき 甘皮 甘露 甜菜 生き物 生き血 生つば 生づめ 生卵 生木 生殖器 生水 生煮え 生白い 生臭い 生身 生首 産毛 産湯 田植え 田野 甲羅 甲虫 甲高い 画然 畑作 畜生 番犬 異性 異臭 疾風 病原体 病原菌 病害 病毒 病菌 病身 病躯 痘苗 痩躯 痰 発光 発火 白 白あり 白い 白うさぎ 白かば 白くま 白っぽい 白む 白卵 白日 白波 白湯 白熱 白白 白目 白砂青松 白羽 白色 白茶 白菊 白菜 白血球 白身 白金 白雪 白雲 白露 白骨 白髪 白鳥 白黒 皆既食 皮 皮下 皮膚 皮膜 盆のくぼ 盆地 盆栽 益虫 益鳥 盗伐 盤石 目じり 目の玉 目もと 目やに 目玉 目立つ 目頭 目鼻 盲腸 直まき 直射 直腸 相貌 眉間 真っ暗 真っ暗やみ 真っ白 真っ裸 真っ赤 真っ青 真っ黒 真水 真珠 真珠貝 真白 真白い 真砂 真空 真紅 眺め 眺望 眼 眼光 眼球 睾丸 瞭然 瞳孔 短波 短調 石ころ 石切り 石灰 石膏 石英 砂 砂ぼこり 砂丘 砂利 砂原 砂地 砂山 砂浜 砂漠 砂煙 砂糖きび 砂金 砂鉄 砒素 砲声 砲火 砲煙弾雨 硝酸 硫酸 硫黄 硬水 硼酸 磁気 磁石 神経 神風 禽獣 秋作 秋冷 秋日和 秋晴れ 秋色 秋草 秋風 移り香 種まき 種子 種牛 種畜 種芋 種苗 種馬 稲 稲こき 稲作 稲光 稲刈り 稲妻 稲穂 穂 積雪 積雲 空き地・明き地 空っ風 空梅雨 空模様 空気 空色 空豆 空風 突風 窒素 窓明かり 立ち木 竜 竜巻 童顔 竹 竹の子 竹の皮 竹やぶ 竹林 筋肉 筋骨 節回し 米作 籾 粉 粉末 粉炭 粉雪 粘い 粘っこい 粘つく 粘り 粘りつく 粘り抜く 粘り気 粘る 粘土 粘液 粘膜 精彩 糖分 糞便 糞尿 紅梅 紅白 紅色 紅顔 純白 純金 純銀 素はだし 素手 素肌 素裸 素足 素面 素顔 紫 紫だつ 紫外線 紫色 細胞 細腕 細菌 紺 紺地 紺青 結晶 結氷 絶壁 絶景 絶海 網膜 綿花 緋 緑 緑がかる 緑色 緑野 緑青 縮れ毛 縮れ髪 繊維 織女 羊 美観 群島 群雲 義手 義歯 義眼 義肢 義足 羽毛 羽虫 羽音 老体 老躯 老馬 耕す 耕作 耕土 耳 耳あか 耳たぶ 耳鼻 聞き耳 肉付き 肉体 肉眼 肋膜 肋骨 肌 肌色 肌身 肛門 肝 肝臓 肢体 肥大 肥沃 肥満 肩 肩先 肩胛骨 肩身 育苗 育雛 肺 肺尖 肺臓 胃 胃壁 胃液 胃腸 胃袋 胃酸 胆嚢 背中 背景 背筋 背部 背骨 胎盤 胚 胚芽 胞子 胴 胴体 胸ぐら 胸元 胸突き八丁 胸部 胸郭 脂 脂汗 脂肪 脊椎 脊髄 脱水 脱穀 脱臭 脳 脳みそ 脳天 脳漿 脳髄 腎臓 腐植土 腐食 腕 腕っ節 腕首 腰 腰椎 腱 腸 腹 腹部 腺病質 膀胱 膏血 膜 膵臓 膿 臓器 臓物 臓腑 自火 臭い 臭み 臭気 臼歯 舌 舌の根 良導体 色 色あせる 色っぽい 色つや 色付く 色合い 色彩 色目 色相 色素 色調 芋づる 芋掘り 芋虫 芝草 花 花こう岩 花しょうぶ 花びら 花弁 花曇り 花粉 花鳥 芳しい 芳香 芽 苗 苗木 苛性ソーダ 若ごま 若木 若芽 若草 若菜 若葉 若鶏 茂み 茎 茶摘み 茶色 茶褐色 草 草いきれ 草むら 草原 草木 草本 草色 草花 草葉 荒いそ 荒れ 荒れる 荒れ地 荒れ模様 荒れ野 荒わし 荒天 荒波 荒海 荒涼 荒野 菊花 菌 菌類 菜っ葉 菜の花 菜種 落ち穂 落ち葉 落日 落盤 落花 落花生 落葉樹 落雷 葉 葉っぱ 葉桜 葉緑素 葉脈 葉鶏頭 著しい 蒔き付け 蒔き付ける 蒔く 蒲柳の質 蒸気 蒸留 蒸留水 蒸発 蒼白 蔬菜 蕭条 蕭殺 薄がすむ 薄日 薄明かり 薄暗い 薄暗がり 薄曇り 薄曇る 薄氷 薄汚い 薄汚れる 薄皮 薄紫 薄緑 薄赤い 薄雲 薄黒い 薫ずる 薫風 薬指 薬草 藍 藻 虚空 虫 虫けら 虫媒花 虹 蛇 蛇尾 蛋白質 蛍 蛍光 蜃気楼 融解 血 血涙 血液 血清 血漿 血潮 血球 血生臭い 血眼 血管 血色 衆生 衛星 表皮 裏作 裏山 裸体 裸身 裸麦 複眼 複葉 褐色 襟元 襟足 西半球 西日 西風 要害 見晴らし 親指 親潮 親知らず 親鳥 解氷 触媒 触手 触角 試掘 誘い水 諸島 谷 谷あい 谷川 谷間 豊沃 豊饒 豚 象 象牙 豪雨 豪雪 貝 貝殻 貴金属 贅肉 赤 赤い 赤さびる 赤とんぼ 赤らむ 赤ら顔 赤土 赤外線 赤松 赤色 赤血球 赤赤 赤銅 走狗 足の裏 足腰 足音 足首 踏み込み 踏み鳴らす 身 身体 軍馬 軟らか 軟らかい 軟水 軟風 軟骨 軽石 軽金属 輝かす 輝き 輝く 輪作 轟然 轟轟 轟音 農事 農作 農工 農耕 農芸 近景 近海 近火 迷彩 追いて 追い風 退色 逃げ水 逆光線 逆波 透かす 透き通る 透く 透明 通り雨 造化 造林 連山 連峰 遊星 遊牧 道草 遠山 遠景 遠望 遠洋 遠海 遺体 遺骨 遺骸 遺髪 酒気 酔眼 酢酸 酪農 酵母 酵素 酷寒 酷暑 酸 酸化 酸性 酸素 里芋 重曹 重水 重油 野分 野原 野天 野山 野火 野犬 野獣 野良 野良仕事 野良犬 野良猫 野菊 野菜 野辺 野鳥 金ぴか 金剛石 金塊 金属 金山 金星 金色 金鉱 金銀 金髪 金魚 針葉樹 釣る 鈴虫 鉄 鉄拳 鉄鉱 鉄鋼 鉛 鉢植え 鉱 鉱毒 鉱泉 鉱物 鉱石 鉱脈 銀 銀世界 銀山 銀河 銀盤 銀色 銃声 銃火 銃猟 銅 銅山 鍾乳洞 鎖骨 鎮火 長波 長調 長身 長雨 門歯 閃光 閑寂 閑静 間伐 間作 間欠泉 間色 関節 闊葉樹 防臭 防風林 降り 降りしきる 降りやむ 降り出す 降り込む 降灰 降雨 降雪 除草 除虫菊 陰ひなた 陰る 陰干し 陰影 陰極 陰部 陰陽 陰電気 陶土 陸 陸地 陸棚 陸稲 険峻 険阻 陽光 陽極 陽電気 隠花植物 隻手 雁 雄しべ 雄牛 雄花 雌 雌しべ 雌牛 雌花 雌雄 雑木林 雑種 雑草 雑音 雑魚 離れ島 雨 雨がえる 雨上がり 雨垂れ 雨天 雨模様 雨気 雨滴 雨足 雨降り 雨雲 雨露 雨風 雪 雪もよい 雪崩 雪明かり 雪景色 雪模様 雪渓 雪白 雪空 雪解け 雪降り 雪雪崩 雪雲 雲 雲母 雲海 雲行き 雲間 雷 雷雨 雷鳥 雷鳴 電光 電子 電極 電気 電波 電流 電熱 電磁気 電磁波 電解 電離 霏霏 霖雨 霜 霜害 霜柱 霜解け 霧 霧雨 露 露天 露天掘り 露草 霹靂 青 青い 青がえる 青ぎり 青ざめる 青大将 青果 青梅 青海原 青物 青白い 青空 青竹 青筋 青臭い 青草 青菜 青葉 青虫 青酸 青銅 青雲 青青 青黒い 静か 静けさ 静まる 静める 静寂 静粛 静脈 静電気 静静 非金属 非鉄 面上 面容 面影 面相 靴音 音律 音波 音程 音色 音階 音響 韻律 響かす 響き 響き渡る 頂 順風 頑丈 頭脳 頭蓋骨 頭角 頭髪 頸動脈 顔 顕花植物 顕著 類人猿 類焼 風光 風合い 風土 風媒花 風害 風景 風波 風浪 風雨 風雪 風雲 颶風 飛び火 食指 食道 飲み水 飼い 飼い殺し 飼い犬 飼い猫 飼う 飼育 飼養 養う 養分 養殖 養蚕 養豚 養魚 養鶏 首筋 首級 香ばしい 香気 馥郁 馬 馬匹 馬糞 馬脚 馬蹄 駄馬 駿足 駿馬 騒がしい 騒然 騒音 騒騒しい 骨 骨っ節 骨格 骨盤 骨膜 骨身 骨髄 骸骨 髄 高み 高らか 高原 高台 高地 高山 高峰 高曇り 高木 高根・高嶺 高気圧 高潮 高空 高音 高鳴り 高鳴る 髪 髪の毛 髪切虫 鬢 鬼火 魔手 魚 魚介 魚類 鮮やか 鮮明 鮮血 鯨 鳥 鳥打ち 鳥獣 鳥類 鳳凰 鳴らす 鳴り 鳴りはためく 鳴り渡る 鳴り響く 鳴る 鶏卵 鶏糞 鶏頭 麦 麦こき 麦まき 麦わら 麦刈り 麦打ち 麦芽 麦踏み 黄 黄ばむ 黄み 黄塵 黄緑 黄色 黄色い 黄身 黄金 黒 黒い 黒ずむ 黒光り 黒土 黒松 黒潮 黒点 黒白 黒目 黒色 黒豆 黒雲 黒髪 黒黒 鼓膜 鼻 鼻くそ 鼻に付く 鼻柱 鼻毛 鼻水 鼻汁 鼻筋 鼻腔 鼻血 Ｘ線",
+    food:"あおやぎ あっさり あんころ あんもち うどん うの花 うまみ えがらっぽい えぐい えごい えじき おいしい おかず おこし おこわ おつゆ おでん おはぎ お召し替え お握り かきもち かしわもち かたくり粉 かつお節 かなえ かば焼き かまぼこ からし きび団子 くしがき くず湯 くどい くみ取り こうじ こくのある こってり こてこて こわ飯 ごまめ ごま塩 ざら目 しゃもじ しょっぱい すき焼き すす払い すす掃き すりえ するめ せいろ せいろう せんべい そうめん たすき掛け たばこ ちまき つくだ煮 つまみ物 つるしがき とろろ なべかま なます ぬかみそ ねじ鉢巻き のしもち のり巻き はちみつ はんごう ひき割り麦 ひき肉 ひしもち ひしゃく ふき掃除 ふろたき ぶどう酒 ほおかぶり ほおかむり ほろ苦い ぼたもち まぐさ まな板 まんじゅう みそ汁 みそ漬け みつ豆 みりん めかし もち米 もなか やかん やみ米 ゆで卵 ようかん わらじ履き アイスクリーム ウイスキー オムレツ オートミール カクテル カステラ カップ カツレツ カレー カレー粉 ガラス鉢 キャラメル キャンデー ギョウザ ケーキ ココア コップ コロッケ コンペイトウ コーヒー サイダー サラダ サンドイッチ シューマイ シロップ ジャム ジュース スプーン スープ ソース チューインガム チョコレート チーズ テンプラ ドロップ ドーナツ バター ビスケット ビフテキ ビール ピンセット ピーナッツ フォーク フライパン ベーコン マヨネーズ ミルク メリケン粉 ライスカレー ラムネ ラード レバー ワンタン 下駄履き 主食 乾パン 乾物 五穀 仕出し 代用食 仮装 伝え聞く 偽装 兵糧 冷や飯 冷や麦 出前 切り干し 切り身 刺身 副食物 割りばし 加薬 半つき米 卵焼き 厚着 取り片付け 取り粉 吸い物 吸い飲み 味 味わい 和装 団子 土瓶 塩ざけ 塩せんべい 塩辛 塩辛い 変装 外米 大さじ 大味 大根下ろし 大福 大福もち 天どん 天火 奈良漬け 女装 好物 定食 寒天 小さじ 小皿 小麦粉 尾頭付き 屠蘇 履き 巻きたばこ 常食 干しがき 干しぶどう 干し飯 干し魚 干物 干菓子 庭掃除 後味 後片付け 御飯 御馳走 心太 急須 手料理 打ち水 扮装 承る 折り詰め 抹茶 押し麦 掃海 掃除 揚げ物 握りずし 握り飯 散水 数の子 旅装 早場米 杓 杓子 果汁 桃山 桜もち 梅干し 梅酢 椀 正装 残飯 水あめ 水くみ 水まき 水菓子 水飲み 氷砂糖 汁粉 沢庵 油揚げ 洋菓子 洋装 洋酒 洋食 流動食 浅漬け 浸し 淡泊 清掃 清酒 渋い 渋み 湯沸かし 湯豆腐 湯飲み 滋味 漬け物 漬け菜 灌水 火ばし 焙烙 焼きぐり 焼き芋 焼き豆腐 焼き飯 焼き魚 焼き鳥 焼け火ばし 焼酎 煎茶 煮しめ 煮付け 煮出し 煮干し 煮物 煮豆 煮魚 牛肉 玄米 玉露 珍味 甘い 甘ぐり 甘ったるい 甘み 甘口 甘味 甘納豆 甘美 甘酒 甘酸っぱい 生ビール 生臭 生菓子 生魚 男装 略装 番茶 白砂糖 白米 白酒 盛装 目刺し 目覚まし 着こなし 着付け 着流し 着用 砂糖 礼装 神酒 福神漬け 穀 穀物 穀類 竹輪 米 米ぬか 米塩 米穀 粉乳 粉米 粗茶 精糖 糖 糧 糧秣 糧食 紅茶 納豆 緑茶 練りようかん 美味 聞かす 聞きかじる 聞き付ける 聞き伝える 聞き入る 聞き及ぶ 聞き取る 聞き忘れる 聞き慣れる 聞き流す 聞き漏らす 聞き直す 聞き落とす 聞き覚える 聞き込む 聞き違える 聞く 聞こえる 聞こし召す 肉類 肌脱ぎ 胡椒 脱衣 腰弁 膨らし粉 色直し 芳醇 若作り 苦い 苦み 苦味 茶 茶がま 茶さじ 茶わん 茶器 茶漬け 茶瓶 茶菓 茶菓子 草むしり 草もち 草刈り 草履掛け 荒巻き・新巻き 菓子 葉巻 薄口 薄着 薄茶 薫製 薬味 蜜 衣替え 装い 覆面 角砂糖 調味料 豆腐 豚カツ 豚肉 貝柱 賞杯 赤飯 走り 身ごしらえ 身支度 身繕い 軽装 辛い 辛み 辛口 酒 酒食 酢 酸い 酸っぱい 酸味 醍醐味 醤油 重湯 鉄瓶 鉢 銘酒 鏡もち 除雪 雑炊 雑煮 雑穀 風味 食い物 食べ物 食パン 食品 食器 食塩 食物 食糧 飯 飯米 飯粒 飲み物 飼い葉 飼料 餌 香の物 馬肉 駄菓子 駅弁 魚肉 鮮魚 鶏肉 麦湯 麦粉 麦茶 麦飯 麩 麺類 黄な粉 黒砂糖",
+    movement:"あえぐ あおのく あおり あお向く あお向ける あかんべえ あがく あがる あぐら あぐらをかく あぜ道 あふれ出す いかだ いきさつ いざる いじる いぶし出す うごめかす うごめく うずくまる うずまる うずめる うずもれる うっちゃり うつぶす うつぶせ うつぶせる うつむく うつむける うなずく うなだれる うろうろ うろちょろ うろつく おいかぶさる おいで おっこちる おっことす おのずから おのずと おみこし おりる おろし おろす おんぶ おん出る お辞儀 かいつまむ かい出す かきむしる かき上げる かぎ出す かざす かしぐ かしげる かしわ手 かじる かち渡り かっ飛ばす かぶさる かぶせる かぶり付く かみこなす かみ付く かみ締める がくんと がたつく がっくり がらりと きょろつく きりきり舞い きりもみ ぎょろつく くぐり くぐる くし刺し くすぐり くすぐる くみ上げる くみ出す くみ込む くるくる くるまる くるめる くるり くわえる ぐいぐい ぐさっと ぐさりと ぐっと ぐらぐら ぐらつく ぐらり ぐりぐり ぐるぐる ぐるっと ぐんぐん ぐんと けた外れ けた違い けつまずく け上げる け立てる け落とす け飛ばす こぎ着ける こそぐる こぼれる こまぬく こもる ころころ ころり ごろごろ ごろり ごろ寝 さかのぼる ささ舟 さっと ざくり しごく しさる しだれる しなだれる しなだれ掛かる しゃがみ込む しゃがむ しゃくう しゃくる しゃぶる しょう しょわせる しりもち しり上がり じだんだ じだんだを踏む じっと じゃんじゃん じりじり じわじわ じわり すいすい すくい すくう すさる すする すたこら すたすた すっくと すっすっと すってんころりん すっと すてん すぱり すらすら すり抜ける するする するり すんなり ずたずた ずっしり ずでんどう ずぶずぶ ずぶり ずらかる ずらす ずり下がる ずり落ちる ずるずる ずるり ずれる ずんずん そそり立つ そぞろ歩き そばだつ そばだてる そびえる そびやかす そよぐ そらす それる たか狩り たけ狩り たたき伏せる たたき出す たたき落とす たたき込む たたずむ たどり着く たどる たなびく たんぼ道 ちぎれちぎれ ちょろり ちょんちょん ちりばめる ついと ついばむ つかえる つかつか つかみ つかみ出す つかみ取り つかみ合い つかみ合う つかみ掛かる つかむ つかる つぎ足す つぎ込む つくばう つぐむ つける つじ馬車 つっと つづら折り つねる つぶる つまずく つまみ出す つまむ つま立てる つむる つめる つり上がる つり上げる つり下げる つり出し つり出す つり橋 つるし つるす つるりと つんのめる てくてく でんぐり返し でんぐり返る とっぷり とぼとぼ とんぼ返り どうと どける どしどし どっかと どっかり どっしり どっと どんと なぎ倒す なだらか なだれる なでる なで付ける なで回す なびく なめる にじみ出る にじむ にっちもさっちも にょろにょろ にょろり にらまえる にらみ付ける にらみ合い にらみ合う にらみ返す にらむ にらめっこ ぬかずく ぬっと ねじ伏せる ねじ込み ねめ付ける のし掛かる のたうち回る のたくる のっぴきならない のぼる のめる はいずり回る はいずる はい上がる はい出す はい出る はい回る はぐらかす はぐれる はける はしけ はじき はじき出す はじく はじける はせる はせ着ける はたと はためく はだかる はねのける はね飛ばす はびこる はまり込む はまる はめる はめ込み はめ込む はらはら はらりと ばたつく ばたり ばっさり ばったり ばっと ばらり ぱたり ぱったり ぱっと ぱっぱと ぱらぱら ぱらり ひざまくら ひざまずく ひしと ひしひし ひしめき ひじまくら ひじ鉄砲 ひた走り ひっくり返す ひっくり返る ひとりでに ひとり旅 ひとり歩き ひなたぼっこ ひねくる ひねり ひねり出す ひねり回す ひょいと ひょいひょい ひょこひょこ ひょっくり ひょっこり ひらひら ひらり ひれ伏す びらびら ぴくぴく ぴくり ぴしゃり ぴたり ぴちぴち ぴょこぴょこ ぴょこり ぴょこん ぴょん ふうわり ふっつと ふっつり ふっと ふらつく ふらふら ふらり ふわり ぶっ倒す ぶっ通す ぶつり ぶらつく ぶらぶら ぶらり ぶら下がる ぶら下げる ぶるぶる ぶれる ぷいと ぷっつり ぷつり べたべた べたり べったり ぺたり ぺたんと ぺったり ほうり上げる ほうり出す ほうり込む ほうる ほおずり ほおづえ ほおばる ほっつく ほとばしる ほろほろ ほろ馬車 ぼちぼち ぼろぼろ ぽっかり ぽっきり ぽっくり ぽっと ぽっぽと ぽつぽつ ぽつりと ぽつんと ぽろぽろ ぽろり まかり出る まかり通る またがる またぐ また旅 まっしぐら まぶす まみれる まり投げ まろぶ みこし むしゃぶりつく むしり取る むしる むせぶ めきめき めっきり めり込む もがく もたげる もたせ掛ける もたれる もたれ掛かる もみじ狩り もみ手 もやう もんどり打つ やって来る やり投げ やり過ごす ゆさゆさ ゆらゆら ゆらり よぎる よこす よじ登る よちよち よどむ よろける よろめく らっぱ飲み わき出す わき道 わしづかみ わだかまる アウト アップ アドバルーン エスカレーター エレベーター オートバイ オートメーション オート三輪車 ガード キッス キャッチボール キャンピング グライダー ケーブルカー ゲーム コース ゴルフ サイドカー サッカー サーブ シュート ショット ジェスチャー ジェット ジェット機 ジャンク ジャンプ ジープ スキー スクラム スクーター スケート スタート ストライク ストリート スポーツ セーフ タクシー タンク ターン ダウン テニス デッキ トライ トラクター トロッコ トンネル ドッジボール ドライブ ハイキング バスケットボール バレー バレーボール バント ヒット ピクニック ピンポン ファウル フットボール プレー プロセス プロレス ヘリコプター ホーマー ホームラン ボクシング ボディービル ボート ボートレース マスゲーム マラソン マラソン競走 モーターボート ヨット ラグビー ラッセル車 ランニング リヤカー リード レスリング ロケット ロータリー ロープウエー ローラースケート ー＠まみれ ー＠みどろ 一周 一巡 一散に 一貫 一足 一足飛び 一路 一陽来復 一飲み 丁字路 三すくみ 三叉路 三拝九拝 三振 三段跳び 三輪車 上がり下がり 上がる 上げ 上げ下げ 上げ下ろし 上り 上り下り 上り詰める 上京 上包み 上張り 上昇 上滑り 上甲板 上積み 上陸 下がり 下がる 下げ 下し 下す 下り 下る 下向 下山 下校 下積み 下車 下阪 下降 下馬 不動 不安定 不易 不活発 不通 両翼 中腰 丸のみ 丸木橋 丸木舟 主動 乗せる 乗っかる 乗っける 乗り 乗り上げる 乗り入れ 乗り入れる 乗り出す 乗り切る 乗り回す 乗り捨てる 乗り掛かる 乗り物 乗り移る 乗り組む 乗り越える 乗り越し 乗り越す 乗り込む 乗り逃げ 乗り降り 乗る 乗合馬車 乗船 乗車 乗降 乗馬 乱入 乳母車 二人三脚 交接 交通 人力車 人足 人通り 人食い 介する 仕草 他動 他行 付き添う 付け回す 仮橋 仰臥 伏し拝む 伏す 会釈 伝う 伝導 伝播 伝来 伴う 伸び上がる 低下 低回 低落 低迷 体操 作り付け 併殺 使い歩き 侵入 便乗 便船 係留 修学旅行 倒す 倒れる 倒れ伏す 倒立 倒置 偏向 停頓 傾き 傾く 傾ける 傾斜 優秀 先入 先回り 先導 先発 先着 先立ち 先立つ 先立てる 先行 先進 先駆 先駆け 入り 入り浸る 入り込む 入る 入れ 入れる 入ソ 入京 入国 入城 入場 入庫 入廷 入所 入港 入獄 入荷 入院 公転 共倒れ 内回り 円滑 円盤投げ 再来 冠水 出し 出し入れ 出し合う 出し渋る 出入 出入り 出動 出向く 出回り 出回る 出場 出奔 出帆 出廷 出掛け 出掛ける 出没 出港 出獄 出発 出直す 出社 出立 出船 出色 出荷 出講 出過ぎる 出馬 分け入る 切り合い 切り合う 切り抜ける 切り掛かる 切り通し 切れ切れ 列車 初発 別途 到来 到着 到達 刺さる 刺し 刺し違える 刺す 前下がり 前進 前駆 剣道 割り入れる 割り込む 力走 助け船 勃起 勇往 動 動かす 動き 動く 動向 動揺 動的 包む 包囲 匍匐 北上 十字路 千鳥足 半周 半跏 卓球 南下 去来 参上 参内 参道 及び腰 及ぶ 及ぼす 反発 反芻 反転 収まる 収容 取って返す 取り 取り出す 取り囲む 取り巻く 取り押さえる 取り落とす 取り込む 取り逃がす 受け太刀 受け腰 口付け 召還 右四つ 右往左往 右打ち 右投 合掌 同伴 同封 同道 吐き出す 吐く 吸い上げ 吸い上げる 吸い入れる 吸い出し 吸い出す 吸い取り 吸い取る 吸い込み 吸い込む 吸う 吸入 吸収 吹き上がる 吹き上げる 吹き掛ける 吹き通す 吹き飛ばす 吹き飛ぶ 周航 周遊 呼び入れる 呼び戻す 呼び返す 咀嚼 商船 噴出 噴射 噴流 嚥下 四つつじ 四つんばい 四球 回し 回す 回り道 回る 回帰 回漕 回航 回船 回路 回転 回送 回遊 囲う 囲む 固定 国技 国道 国電 土下座 土橋 土舟 土車 地下道 地下鉄 坂道 坑道 垂らす 垂れる 垂れ下がる 垂れ流す 埋まる 埋める 埋め立てる 埋もれる 埋没 埋蔵 埋設 執る 堂堂巡り 堕する 墜落 壮途 夕涼み 外出 外来 外遊 夜歩き 夜汽車 夜行 夜道 大橋 大道 天がける 天下り 失墜 失跡 失踪 好打 始動 始発 媚態 嬌態 安全地帯 安打 安着 安置 安静 宙乗り 宙返り 定着 定置 宝船 客車 家路 寄せ来る 寄り倒し 寄り切り 寄り掛かる 寄り来る 寄り添う 寄り道 寄港 寄航 密航 密行 寝そべる 寝転ぶ 寝返る 寝違える 対座 対流 封じ込め 封じ込める 封入 封殺 将棋倒し 導入 小出し 小舟 小路 小躍り 小道 就航 尾行 居ずまい 居直る 届く 山登り 山越え 山路 山車 山道 岐路 崩落 川遊び 巡 巡らす 巡り 巡る 巡回 巡洋 巡航 巣立ち 巣立つ 左傾 左四つ 左回り 差しうつむく 差しかかる 差し出し 差し出す 差し出る 差し挟む 差し込み 差し込む 巻き上がる 巻き舌 巻き込む 市電 帆前船 帆掛け船 帆船 帆走 席巻 帯同 帰す 帰り 帰る 帰京 帰任 帰参 帰国 帰宅 帰朝 帰港 帰省 帰着 帰航 帰路 帰途 帰還 帰郷 幅跳び 平伏 平手 平泳ぎ 平身低頭 幹線 座する 座り込む 座る 座礁 座禅 庭球 廃坑 廃船 延延 延着 弓道 引きずり回す 引きずり込む 引き上げ 引き上げる 引き下がる 引き下げ 引き下げる 引き下ろす 引き倒す 引き入れる 引き具す 引き出す 引き回し 引き回す 引き戻す 引き払う 引き抜く 引き揚げ 引き揚げる 引き越す 引き込み 引き込む 引き返し 引き返す 引き連れる 引っかく 引っかぶる 引っこ抜く 引ったくる 引っつかむ 引っ張り出す 引っ抱える 引っ担ぐ 引っ捕まえる 引っ捕らえる 引っ掛かる 引っ掛ける 引っ提げる 引っ立てる 引っ越し 引っ越す 引っ込み 引率 弘布 張り倒す 張り出す 張り飛ばす 弾み 弾む 弾道 当意即妙 彷徨 往復 往来 往路 律動 後ずさり 後ろ手 後ろ指 後戻り 後発 後退 後進 徐行 徒手 徒歩 徒競走 徘徊 復帰 復路 循環 微行 徹する 忍び入る 忍び出る 忍び足 忍び込む 快打 快走 急ぎ足 急カーブ 急行 急進 急降下 性交 悪循環 悪路 愛撫 懐手 懸垂 成り行き 戦艦 戦車 戻す 戻る 扇ぐ 手づかみ 手ぶら 手まね 手拍子 手招き 手振り 手探り 手放し 手繰る 手車 打ち上げる 打ち下ろす 打ち倒す 打ち振る 打ち立てる 打ち落とす 打ち込む 払いのける 扼する 投げ 投げ付ける 投げ入れ 投げ入れる 投げ掛ける 投げ込み 投げ込む 投ずる 投下 投入 投函 投擲 投球 投石 折り込み 折り返し 抜き出す 抜き取る 抜き差しならない 抜き手 抜き足差し足 抜く 抜ける 抜け出す 抜け出る 抜け道 抜け駆け 抜群 抱え込む 抱き上げる 抱き抱える 抱き起こす 抱き込む 抱く 抱っこ 抱擁 押し上げる 押し下げる 押し倒す 押し入る 押し出し 押し出す 押し及ぼす 押し戻す 押し掛ける 押し立てる 押し込み 押し込む 押し込める 押し返す 担ぎ 担架 拉致 拍手 拝する 拝礼 拳闘 拾い 拾い上げる 拾う 持ちきたす 持ち上げる 持ち出し 持ち出す 持ち去る 持ち回り 持ち回る 持ち帰る 持ち込み 持ち込む 持ち運び 持って来る 持って行く 指切り 挙手 挟まる 挟む 挫折 振りかざす 振りかぶる 振り上げる 振り下ろす 振り出す 振り回す 振り掛ける 振り立てる 振り落とす 振る 振れる 振動 挺身 挿入 捕まえる 据える 据え付ける 据わり 据わる 捲土重来 捷径 掏る 排出 排気 排球 掘り下げる 掘り出す 掘り起こす 掛け橋 掛け違う 探勝 探梅 接吻 推移 掬する 掲げる 掲揚 提出 揚げ足 握り 握り締める 握る 握手 揺さぶる 揺すぶる 揺すれる 揺らぐ 揺らめく 揺り上げる 揺り動かす 揺る 揺るがす 揺るぐ 揺れ 揺れる 揺曳 搬入 搬出 搬送 搭乗 搭載 摘み 摘み取る 摘み草 摘出 撃沈 撤退 擁する 擦り込む 擦れ違い 擦れ違う 擱坐 攪拌 支線 放し 放出 放水 放流 散り散り 散歩 散策 敬礼 敷く 文武 旅 旅回り 旅客機 旅立ち 旅立つ 旅行 旅路 旋回 旗艦 日帰り 旧道 早足 早道 早馬 昇天 昇降 暴走 曳航 最敬礼 月見 有数 本塁打 本線 本船 本道 村道 来す 来会 来場 来店 来日 来着 来臨 東漸 東進 林立 架線 染み出す 染み出る 染み渡る 染み込む 染み通る 柔ら 柔道 格闘 桜狩り 棒立ち 棒高跳び 構える 横たえる 横たわる 横ばい 横倒し 横切る 横断 横流れ 横滑り 横臥 横行 横転 横道 橇 橋 橋梁 機動 機関車 次次 正座 武芸 武術 武道 歩き 歩き回る 歩く 歩み 歩む 歩行 歩道 歯がみ 歯ぎしり 歯切れ 殴り倒す 殴り合い 殴り飛ばす 段違い 殺到 母船 母艦 気球 気脈 水はけ 水没 水泳 水漏れ 水練 水運 氷滑り 汲む 汽船 汽車 沈み 沈む 沈める 沈下 沈没 沈降 沖する 没入 波及 波路 泣きまね 泣き伏す 泣き崩れる 注ぐ 注入 注水 注油 泳ぎ 活発 活路 流し込む 流す 流れる 流れ出す 流れ出る 流れ込む 流入 流出 流動 流布 流浪 流通 浮かび上がる 浮かぶ 浮かべる 浮かれ歩く 浮き上がる 浮き出す 浮き沈み 浮き足 浮く 浮動 浮揚 浮沈 浮流 浮遊 浴する 浴びせる 浴びる 海事 海路 海運 海道 浸す 浸る 浸水 浸潤 浸透 消極－ 涼み 混入 添う 渋滞 渡し 渡し舟 渡す 渡り 渡り歩く 渡る 渡仏 渡来 渡欧 渡河 渡渉 渡米 渡航 渡船 渦巻く 湧出 満載 準急 溶け込む 滑り 滑り込み 滑り込む 滑る 滑空 滑走 滑降 滞り 滲出 滲透 滴らす 滴る 漁船 漂う 漂わす 漂流 漂着 漏らす 漏り 漏る 漏れる 漏水 漏洩 漏電 漫歩 漫遊 漬かる 漸進 潜り込む 潜る 潜入 潜水 潜水艦 潜航 潜行 潮干狩り 潮路 澎湃 激動 濾過 点点 無比 無類 爆沈 片道 物腰 特急 犬かき 狂奔 狂態 狩り 狩猟 独往 独歩 独走 猖獗 猛打 猛進 猪突 率いる 率先 玉突き 球戯 球技 環状線 生き埋め 生け捕る 生還 用船 田舎道 甲板 畳み込む 疎通 疾走 疾駆 発する 発動 発着 発走 発車 発送 発馬 登坂 登山 登庁 登攀 登校 盗塁 目を見張る 目礼 直球 直立 直航 直行 直通 直進 相乗り 相撲 県道 着く 着席 着座 着水 着陸 瞬く 矢継ぎ早 石橋 砲丸投げ 秀逸 移す 移り 移る 移住 移入 移出 移動 移行 移転 稼動 積み上げ 積み下ろし 積み出す 積み込み 積極－ 積載 空回り 空手 空振り 空母 空路 空車 空輸 突きのける 突き倒す 突き出し 突き出す 突き刺す 突き当たり 突き抜く 突き抜ける 突き落とす 突き転ばす 突き込む 突き通す 突き通る 突き飛ばす 突っ切る 突っ放す 突っ立つ 突っ込み 突っ込む 突っ返す 突入 突破 突進 立ちのく 立ち上がる 立ち上る 立ち入り 立ち入る 立ち去る 立ち回る 立ち居 立ち幅跳び 立ち往生 立ち至る 立ち返る 立て 立てこもる 立てひざ 立て坑 立て掛ける 立て続けに 端座 競泳 競漕 競艇 競走 競輪 競馬 箱船 籠球 粉粉 紆余曲折 納まる 納め 納棺 納涼 紛れ込む 素通り 細道 終列車 終発 組み付く 組み伏せる 組み敷く 組み込む 経由 経緯 経路 結滞 絶倫 継走 続けざまに 続続 綱引き 綿綿 線路 締め出し・閉め出し 編入 緩行 練り歩く 縄手 縦断 縦貫 縦走 織り込む 繰り入れ 繰り入れる 繰り出す 繰る 繽紛 置いてきぼり 置く 羽ばたき 羽ばたく 翩翻 翻す 翻る 聳動 肩車 背泳 背泳ぎ 背負い投げ 背負う 胎動 胴上げ 能動 脈脈 脱出 脱却 脱帽 脱獄 脱線 脱落 脱走 腕ずく 腕まくり 腕相撲 腕組み 腰掛ける 腹ばい 腹ばう 自動 自動車 自沈 自涜 自然に 自転 自転車 至る 舌なめずり 舌打ち 舗道 舞い上がる 舞い戻る 舞い込む 航海 航空 航空便 航空機 航行 航路 舶来 船 船べり 船便 船出 船室 船尾 船旅 船橋 船腹 船舶 船路 船首 艇 艦 艦艇 花摘み 花見 花電車 荷役 荷揚げ 荷車 荷馬車 落ちかかる 落ちこぼれる 落ちる 落ち延びる 落ち行く 落ち込む 落下 落伍 落馬 蒸気船 蔓延 蛇行 蛍狩り 蠢動 血行 血路 行き 行きかかる 行きかける 行き交い 行き交う 行き帰り 行き来 行き渡る 行き詰まる 行き過ぎる 行き道 行き違う 行く 行幸 行楽 行脚 行路 行軍 行進 街路 街道 袋だたき 被 被る 被覆 裁ち出す 裏道 複線 西下 西回り 西進 覆い 覆う 覆す 覆る 観光 観菊 解纜 託送 試運転 詰め 詰める 詰め込み 詰め込む 警乗 護送 象眼 負う 負ぶさる 負わす 貨車 貫徹 貫流 貫通 走らす 走り出す 走り出る 走り去る 走り回る 走り幅跳び 走り高跳び 走る 走破 走路 赴く 赴任 起き上がり 起き上がる 起動 起立 越え 越える 越す 越境 足げ 足しげく 足ずり 足どり 足踏み 跋扈 跋渉 路 路地 路次 跳ね上がる 跳ね上げる 跳ね回る 跳ね返し 跳ね返す 跳ね返り 跳ね返る 跳梁 跳躍 踏まえる 踏み付ける 踏み入れる 踏み出す 踏み切る 踏み固める 踏み締める 踏み越える 踏み込む 踏む 踏ん反り返る 踏切 踏破 蹉跌 蹴球 蹶起 躍り上がる 躍り込む 躍動 躍進 身ごなし 身もだえ 身もだえる 身動き 身振り 身構える 車両 車行 車道 車馬 軌条 軌道 軍艦 軒昂 転がす 転がり込む 転がる 転げる 転げ回る 転げ落ちる 転げ込む 転ばす 転ぶ 転位 転倒 転入 転出 転回 転地 転宅 転居 転漕 転落 転覆 転転 転送 軽気球 輪タク 輪投げ 輸送 轟沈 込める 迂回 近道 返る 返送 迷路 追いつく 追い出し 追い出す 追い回す 追い払う 追い抜く 追い掛ける 追い立てる 追い詰める 追い越す 追い込み 追い込む 追い返す 追う 追っ払う 追っ掛ける 追尾 追跡 追随 退く 退ける 退京 退出 退去 退場 退庁 退廷 退散 退路 退院 送り 送付 送達 送還 送電 逃がす 逃げる 逃げ出す 逃げ去る 逃げ回る 逃げ延びる 逃げ惑う 逃げ足 逃げ込む 逃げ道 逃す 逃れる 逃亡 逃走 逆コース 逆巻く 逆戻り 逆手 逆流 逆立ち 逆立つ 逆立てる 逆行 逍遥 逓送 這い込む 通う 通し 通す 通りかかる 通り抜け 通り抜ける 通り越す 通り過ぎる 通り道 通水 通行 通路 通運 通過 通風 連れる 連れ出す 連れ添う 連れ立つ 連れ込む 連動 連綿 連行 進み出る 進入 進出 進水 進行 進路 進軍 進退 逸脱 遁走 遊山 遊弋 遊歩 遊歴 遊猟 遊覧 運搬 運航 運行 運転 運輸 運送 遍歴 過渡 道筋 道行き 道路 道順 達する 遠乗り 遠出 遠回り 遠巻き 遠来 遠泳 遠足 遠路 遡上 遡及 遡航 遷都 邁進 還流 郵送 配船 配車 里帰り 重囲 野球 野道 針路 釣り 釣り船 釣り込む 鉄橋 鉄道 銀ぶら 錚錚 長居 長座 長途 門出 閉じこもる 閉じ込める 閉め出す 開通 間欠的 間道 間遠 闊歩 闘技 闘牛 闘犬 闘鶏 降りる 降り掛かる 降ろす 降下 降壇 陥る 陥没 陸揚げ 陸橋 陸続 陸路 隆隆 随行 隘路 隧道 集荷 集配 離陸 難航 難路 雨漏り 雪見 雪道 電車 電鉄 震える 震わす 震動 静 静座 静止 静的 順路 頓挫 風通し 飛ばす 飛びのく 飛び上がる 飛び乗り 飛び乗る 飛び入り 飛び出す 飛び出る 飛び去る 飛び回る 飛び歩く 飛び立つ 飛び越える 飛び越す 飛び込み 飛び込む 飛び降り 飛び降りる 飛び飛び 飛ぶ 飛揚 飛来 飛翔 飛行 飛行機 飛行船 飛躍 食いしばる 食い付き 食い付く 食い掛かる 食い込み 食い逃げ 飲ます 飲み 飲みかける 飲み下す 飲み干す 飲み込む 飲む 馬乗り 馬術 馬車 駅伝競走 駅馬車 駆けっくら 駆けっこ 駆ける 駆け付ける 駆け出す 駆け回る 駆け戻る 駆け抜ける 駆け比べ 駆け落ち 駆け足 駆け込む 駆る 騎馬 驀進 高まり 高揚 高跳び 高飛び 鬱勃 鳴動 鵬翼 黒船 黙礼 鼓動",
+    feelings:"あがき あがめる あきれる あきれ果てる あきれ返る あくどい あぐむ あこがれ あこがれる あざとい あたふた あっけに取られる あどけない ありがたい いきり立つ いこじ いじける いじらしい いそいそ いたたまれない いたむ いたわしい いたわり いたわる いとう いとおしい いとしい いとしがる いななく いらいら いら立ち いら立つ うかうか うきうき うずく うたた寝 うっかり うっとり うつうつ うつつ うつらうつら うとうと うなされる うなる うぬぼれ うぬぼれる うめき うめき声 うめく うらやましい うらやましがる うらやむ うれしい うれしがる うれし泣き うろたえる うんざり うんずる えげつない えこじ えり好み おおらか おかしがる おかぼれ おか焼き おごる おじけ おじける おちおち おっくう おっとり おとなしい おどおど おどけ おどける おはこ おびえる おぼつかない おもしろい おもしろがる おろおろ お手の物 お株 かい性 かしこくも かしこまる かしこむ かたぎ かたくな かたじけない かっと かゆい かわいい かわいがる かわいそう かわいらしい がさつ がちがち きびきび きょとんと きりきり ぎくりと ぎこちない ぎょっと ぎょっとする くじく くじける くすくす くすぐったい くそまじめ くそ勉強 くそ度胸 くそ落ち着き くたばる くたびれ くたびれる くつくつ くつろぎ くつろぐ くつろげる くよくよ くらくら ぐうの音 ぐすぐす ぐずる ぐたぐた ぐっすり ぐっと来る ぐでんぐでん けろりと こいねがう こざかしい こすい こせこせ こそばゆい こたえる こだわる こましゃくれる こらえる さえずり さえずる さっそう さとい さばける さめざめ さもしい さりげない しおらしい しかめ面 しがない しくしく したり顔 しとやか しみじみ しゃあしゃあ しゃくり上げる しゃっきり しゃら臭い しょげる しらばくれる しらふ しらを切る しんみり しんみりする じいんと じれったい すすり上げる すすり泣き すすり泣く すだく すっきり すねる ずきずき ずきんずきん ずるい せかせか せせら笑い せせら笑う せっかち せわしない そそくさ そそっかしい そぞろ そねみ そねむ そわそわ ぞくぞく ぞっこん ぞっと ぞんざい たけだけしい たけり立つ たしなみ たしなむ たじたじ たっとぶ たどたどしい たまげる たまらない たまりかねる ため息 たゆむ たわけ だみ声 だらける だらしない だるい だれる ちくちく ちくり ちゃっかり ちゃめ ちょこざい つき物 つけ上がる つたない つつましい つまされる つらい つれづれ つんつん つんと てきぱき てこずる てらう でれでれ とがり声 ときの声 ときめく とぼける とんま どきどき どきん どぎまぎ どら声 ど性骨 なじむ なずむ にこにこ にこやか にたにた にっこり にやける にやにや にやり ぬか喜び ぬけぬけ ねぎらう ねたましい ねたみ ねたむ ねんね のさばる のほほんと のぼせ上がる のろう のろま のろわしい のんき はかなむ はしこい はすっぱ はっと はっとする はつらつ はにかみ はにかむ はばかる ばかばかしい ばからしい ばか正直 ばか臭い ばてる ひがみ ひがむ ひそみ ひだるい ひねくれる ひねこびる ひもじい ひやひや ひょうきん ひりひり びくつく びくともしない びくびく びくり びっくり ぴりぴり ぴんと来る ふうてん ふがいない ふける ふさぎ込む ふしだら ふつつか ふてくされ ふるう ふれる ぶっきらぼう ぷりぷり へこたれる へたばる へとへと へばる へりくだる ぺこぺこ ほえる ほえ付く ほえ立てる ほくそ笑む ほくほく ほだされる ほっと ほほ笑ましい ほほ笑み ほほ笑む ほれぼれ ほれる ほろ酔い ぼやぼや ぼんくら ぽかんと まごつく まごまご まじない まじめ まっぴら まどろみ まどろむ まな差し まぶしい みすみす みだら むかっ腹 むかつく むかむか むさぼる むしゃくしゃ むずかる むずがゆい むせび泣き むせび泣く むちゃ むっと めいる めげる めそめそ めでる もぎ道 もじもじ もたもた もだえ もだえる もったいない もったいぶる もどかしい もらい泣き やきもき やける やせ我慢 やに下がる やり切れない やるせない やんごとない やんちゃ ゆかしい ゆったり よしみ より好み りりしい れっきとした わくわく わだかまり わびしい わめく インスピレーション ウェット エチケット オープン カトリック キリスト教 グロッキー コンプレックス ショック スリル センセーション センチメンタル テクニック ドライ ノイローゼ ヒステリー ファイト メンツ ユーモア ー＠がる ー＠げ ー＠漬け 一安心 一徹 一心 一念 一挙一動 一挙手一投足 一眠り 一睡 一知半解 一笑 一芸 七面倒 万感 三昧 上品 上擦る 上機嫌 下品 下心 下賤 不人情 不作法 不名誉 不品行 不器用 不埒 不孝 不安 不屈 不届き 不平 不得意 不得手 不徳 不快 不愉快 不慣れ 不憫 不敵 不服 不機嫌 不正直 不気味 不法 不満 不満足 不眠 不義 不義理 不興 不行儀 不謹慎 不貞 不身持ち 不逞 不道徳 不面目 世話好き 世間知らず 中っ腹 丹誠 主恩 主知的 乗り心地 乗り気 乱心 乱暴 乱行 乳臭い 予感 二心 二重人格 五感 交情 享楽 人となり 人品 人声 人徳 人心 人情 人柄 人格 人見知り 仁徳 仁愛 仁慈 仁義 仏教 仏法 仏道 仏頂面 他意 仮寝 仮眠 仮睡 仰ぐ 仰天 任侠 任意 休まる 伸び伸び 低声 体感 体面 何となく 何気ない 何食わぬ顔 余情 余憤 余技 作り声 作意 侠気 俗気 信 信仰 信心 信念 信憑 信教 信用 信義 信頼 修身 倦む 倦怠 偉い 偉大 偏屈 偏愛 偏狭 偏重 偽善 催眠 傷心 傾倒 傾注 儒教 優しい 優柔 優柔不断 優渥 元気 光栄 克己 全能 八つ当たり 公共心 公徳 公徳心 公憤 共感 具眼 内向 内弁慶 内心 内意 内気 内省 冬眠 冷笑 冷静 凄惨 凄絶 凛と 凛乎 凝らす 凝り性 凱歌 凶暴 凶行 出し惜しみ 出来心 出藍の誉れ 切ない 切望 初一念 初夢 初心 初志 初恋 初音 利口 利己心 利欲 刺激 剛健 剛勇・豪勇 剛直 剛胆 剣幕 劇痛 力む 力付く 力抜け 力落とし 力量 劣等感 努める 努力 励み 励み合う 励む 労苦 勇 勇ましい 勇む 勇壮 勇敢 勇武 勇気 勇猛 勇躍 勉励 動ずる 動作 勘 勝ちどき 勝ち気 勝ち誇る 勢い込む 化けの皮 十八番 午睡 半可通 卑しい 卑下 卑劣 卑屈 卑怯 卑賤 博学 博愛 博識 博雅 印象 即興 厚志 厚情 厚意 厭世 厭戦 厭軍 友情 友愛 反共 反感 反省 反米 取り乱す 取り留め 取り組む 取り越し苦労 口八丁手八丁 口吻 口惜しい 口振り 叫び声 可憐 号泣 同情 同感 名分 名利 名折れ 名誉 吐き気 向こう意気 向こう見ず 向米 吹き出す 周章 呪詛 味気ない 味覚 呵呵大笑 呻吟 呼び声 命知らず 咆哮 和気 哀れ 哀れみ 哀傷 哀悼 哀愁 哀楽 哀歓 品行 哄笑 哭する 哮り立つ 唖然 商才 商魂 善 善意 喚呼 喚声 喜ばしい 喜ばす 喜び 喜ぶ 喜喜 喜怒 喜悦 喜色 喪神 嗚咽 嗜好 嗜眠 嘆かわしい 嘆き 嘆く 嘆ずる 嘆声 嘆息 嘆美 嘆賞 器用 器量 四苦八苦 回教 因循 困り切る 困り抜く 困り果てる 困る 困却 困惑 困憊 困窮 困苦 固執 固陋 国威 国辱 地声 坦懐 垂涎 執心 執念 執着 堂堂 堅実 堅気 堅苦しい 堪え忍ぶ 堪忍 堪能 士気 壮快 壮烈 壮絶 声 変節 外向 外道 多情多感 多淫 多能 多芸 多謝 夜泣き 夢 夢うつつ 夢幻 夢心地 夢見 夢見る 夢路 大それた 大乗 大儀 大和魂 大喜び 大器 大声 大好き 大嫌い 大志 大悟 大我 大望 大様 大笑い 大義名分 大胆 大音声 大願 天意 天衣無縫 太っ腹 失恋 失意 失望 失神 失笑 奇声 奥の手 奥ゆかしい 奮い立つ 奮う 奮励 奮発 奮起 奮闘 女らしい 女女しい 女色 好き 好き好む 好き嫌い 好く 好ましい 好み 好む 好もしい 好学心 好悪 好意 好感 好色 如才ない 妄執 妙技 姑息 威 威信 威儀 威光 威厳 威張る 嫉妬 嫉視 嫌い 嫌う 嫌がる 嫌らしい 嫌悪 嫌気 子煩悩 孝 孝心 孤独 学力 学才 安んずる 安堵 安心 安楽 安眠 安逸 安閑 宗教 官能 実意 実感 実直 客気 宿志 宿望 宿願 寂しい 寂しがる 寂寥 密教 寒い 寒心 寝かす 寝そびれる 寝とぼけ 寝とぼける 寝ぼけ 寝ぼける 寝付き 寝付く 寝入る 寝心地 寝苦しい 寝覚め 寝起き 寝込み 寝込む 寝過ぎる 寝過ごす 寵愛 寸志 専心 専念 専横 尊ぶ 尊敬 尊王 尊重 小乗 小利口 小声 小心 小憎らしい 小我 小気味よい 小癪 小胆 尽力 尽瘁 居心地 居眠り 居眠る 屈託 屈辱 崇拝 崇敬 崇高 巧み 巧妙 巧拙 巧遅 差し出がましい 差し控える 希望 師恩 帰依 帰心 平気 平然 幻惑 幻滅 幻聴 幻視 幻覚 幼心 幼稚 底意 度肝 度胸 度量 座り心地 廉恥 廉潔 廉直 弁才 弔慰 引っ込み思案 引責 弱気 弱腰 弱音 張り切る 張り合い 強がり 強引 強情 強気 強硬 強腰 当たり散らす 当てられる 当惑 待ち 待ちあぐむ 待ち望む 待ち焦がれる 待望 待機 律儀 後悔 後顧 従容 従順 得手 御苦労 微笑 微苦笑 微衷 微賤 徳 徳義 心 心もとない 心やり 心事 心労 心地 心外 心安い 心尽くし 心強い 心待ち 心性 心情 心憎い 心懸かり 心持ち 心掛け 心掛ける 心服 心根 心構え 心残り 心理 心痛 心神 心細い 心組み 心置き 心苦しい 心血 心行く 心身 心遣い 心配 心酔 心願 心魂 忌まわしい 忌ま忌ましい 忌み嫌う 忌む 忌避 忍び泣き 忍び笑い 忍ぶ 忍耐 忍苦 志 志す 志向 志望 志願 忠 忠勇 忠実 忠節 忠良 忠誠 快 快い 快感 快活 快適 念 念ずる 念仏 念力 念願 怒り 怒号 怒気 怖がる 怜悧 思いやり 思い上がる 思い入れ 思い悩む 思い残す 思い煩う 思い立つ 思わず 思わせ振り 思慕 思春 怠惰 怠慢 急ぎ 性分 性急 性悪 性情 性根 性欲 性癖 性行 怨嗟 怨恨 恋 恋い焦がれる 恋しい 恋する 恋恋 恋愛 恋慕 恍惚 恐れ 恐れる 恐れ入る 恐れ多い 恐ろしい 恐怖 恐懼 恐縮 恥 恥さらし 恥じる 恥じ入る 恥ずかしがる 恥をかく 恥辱 恨み 恨む 恨めしい 恨めしがる 恩威 恩情 恩愛 恩知らず 恩義 恩讐 恬として 恭順 息巻く 息苦しい 悔い 悔いる 悔い改める 悔しい 悔しがる 悔やむ 悔恨 悠揚 悠然 悦楽 悩ましい 悩ます 悩み 悩む 悩乱 悪さ 悪びれる 悪ふざけ 悪夢 悪徳 悪心 悪意 悪感情 悪気 悪行 悪賢い 悪辣 悪酔い 悲しい 悲しがる 悲しみ 悲しむ 悲哀 悲喜 悲嘆 悲壮 悲惨 悲愴 悲憤 悲痛 悲観 悲願 悲鳴 悶悶 悽愴 情 情け 情けない 情け深い 情事 情味 情意 情愛 情操 情欲 情熱 情緒 惑溺 惜しい 惜しむ 惨め 惨憺 惰弱 惰気 惰眠 愁傷 愁嘆 愉快 意 意向 意図 意地 意地っ張り 意地張る 意地汚い 意志 意思 意欲 意気 意気地 意気込み 意気込む 意表 意識 意趣 愕然 愚 愚昧 愚直 愚鈍 愛 愛くるしい 愛する 愛らしい 愛国 愛好 愛嬌 愛情 愛惜 愛想 愛慕 愛書 愛染 愛欲 愛玩 愛着 愛護 愛郷 愛顧 感 感じ 感じ入る 感じ取る 感ずる 感付く 感傷 感動 感受 感受性 感嘆 感奮 感心 感応 感性 感情 感慨 感服 感極まる 感泣 感激 感興 感覚 感触 感謝 感銘 感電 慄然 慈しみ 慈しむ 慈悲 慈愛 態度 慌てふためく 慌てる 慎み 慎重 慕う 慕わしい 慕情 慚愧 慢心 慧眼 慨嘆 慰み 慰む 慰め 慰める 慰労 慰安 慰撫 慰藉 慰霊 慷慨 憂い 憂える 憂さ晴らし 憂国 憂患 憂悶 憂愁 憂慮 憂色 憂鬱 憎い 憎しみ 憎たらしい 憎む 憎らしい 憎悪 憎憎しい 憐憫 憤り 憤る 憤怒 憤慨 憤懣 憤激 憤然 憧憬 懇意 懐かしい 懐かしがる 懐かしむ 懐く 懐ける 懐古 懐郷 懲りる 懸念 懸想 懺悔 我ながら 我執 我意 我慢 我欲 我知らず 戦意 戦戦恐恐 所作 所得顔 所望 所期 手ごたえ 手並み 手厚い 手慰み 手持ちぶさた 手筋 手腕 手荒 手荒い 手触り 才 才幹 才気 才略 才能 才腕 技 技巧 技能 技芸 技術 技量 抱腹絶倒 抱負 押し付けがましい 拍子抜け 拘泥 拙劣 拝謝 指向 挙動 挙措 挙止 捨て鉢 掛け声 操 操行 改悛 攻めあぐむ 放心 放念 放縦 放蕩 故意 敏感 敏活 敏腕 教 教養 敢然 散漫 敬う 敬意 敬愛 敬慕 敬服 敬神 敬老 敬虔 敬譲 敬遠 敵対 敵意 敵愾心 敵視 文才 文責 断腸 新鋭 旅心 旅情 旅愁 旅疲れ 旧教 旧：胆 昂然 明敏 明朗 明達 昏昏 昏睡 昔かたぎ 春眠 時好 景仰 晴れやか 晴れ晴れしい 暗澹 暗然 暴虐 有徳 有望 有為 有能 朗らか 望み 望む 望郷 期する 期待外れ 期成 未練 末恐ろしい 末頼もしい 本心 本意 本懐 本望 本能 本音 本領 本願 朴訥 杞憂 来意 果敢 果断 柔和 柔弱 柔順 栄光 栄誉 根性 根気 根負け 案ずる 業腹 楽しい 楽しがる 楽しみ 楽しむ 楽天 楽天的 楽楽 楽観 構う 権威 横好き 横恋慕 横暴 横着 横車を押す 機嫌 欣喜 欣喜雀躍 欣快 欣慕 欲 欲する 欲張り 欲張る 欲心 欲情 欲望 欲求 歌声 歌心 歓喜 正夢 正正堂堂 正気 正直 正義 正道 武勇 武士道 歯がゆい 歯ごたえ 残り多い 残り惜しい 残念 殺意 殺気立つ 母性愛 毛嫌い 民心 民意 気おされる 気さく 気ぜわしい 気に入る 気の毒 気丈 気丈夫 気乗り 気付く 気休め 気位 気分 気前 気勢 気取り 気合い 気味 気味が悪い 気品 気安い 気張る 気強い 気後れ 気心 気性 気抜け 気持ち 気掛かり 気早 気早い 気晴らし 気根 気楽 気概 気構え 気炎 気疲れ 気短 気立て 気絶 気色 気色ばむ 気苦労 気落ち 気詰まり 気軽 気遣い 気遣う 気遣わしい 気鋭 気長 気難しい 気骨 気骨稜稜 求道心 汗顔 汚辱 決然 沈勇 沈痛 沈着 沈静 沈鬱 没我 没頭 法悦 泣き 泣きじゃくり 泣きじゃくる 泣きやむ 泣き出す 泣き叫ぶ 泣き声 泣き沈む 泣き泣き 泣き笑い 泣き面 泣き顔 泣く 泣く泣く 泥酔 泰然 洒脱 洒落 活 活気 浅はか 浅ましい 浅学 浅薄 浩然 浩然の気 浮かされる 浮かれる 浮き立つ 浮つく 浮薄 涅槃 涙ぐましい 涙ぐむ 涙もろい 淑徳 淫奔 淫蕩 深入り 深謝 混迷 清廉 清清する 清純 渇 渇き 渇望 温厚 温良 温順 温顔 満悦 満腹 満足 溺愛 演技 潔い 潔癖 潸然 澄まし 激する 激怒 激情 激高 無分別 無学 無念 無念無想 無情 無意識 無愛想 無慈悲 無我 無抵抗 無教育 無残・無惨 無気力 無法 無理やり 無神経 無精 無聊 無能 無謀 無責任 無道 無邪気 無鉄砲 無関心 無頓着 無頼 焦がれる 焦らす 焦れる 焦慮 焦燥 煙い 煙たい 照れる 照れ隠し 煩い 煩う 煩わしい 煩わす 煩悩 煩悶 熟眠 熟睡 熱中 熱情 熱意 熱愛 熱望 熱狂 熱誠 爆笑 爽快 片思い 片意地 片腹痛い 物おじ 物の哀れ 物好き 物心 物思い 物悲しい 物惜しみ 物憂い 物柔らか 物欲 物見高い 物足りない 物静か 特技 犬馬の労 狂 狂おしい 狂わしい 狂乱 狂喜 狂暴 狂気 狡猾 狭量 狼狽 猛り立つ 猛る 猫なで声 獰猛 率直 玩味 珍重 甘える 甘ったれる 甘やかす 甘んずる 生かじり 生まじめ 生半可 生彩 生意気 生気 産声 申し訳ない 男らしい 男勝り 男気 男泣き 畏敬 畏縮 異教 疎い 疎む 疎んじる 疲らす 疲れ 疲れる 疲労 痛 痛い 痛がる 痛ましい 痛み 痛み入る 痛切 痛嘆 痛心 痛快 痛恨 痛惜 痛感 痛痒 痛痛しい 痛覚 痴情 癇癖 癇癪 発心 発憤 発狂 白ける 白白しい 白眼視 盗み笑い 盛りつぶす 目がける 目ざとい 目指す 目覚め 目覚める 直情径行 直覚 相思 相愛 真っ正直 真宗 真心 真情 真意 真正直 真率 真言宗 真顔 眠い 眠たい 眠り 眠る 眠気 眼力 着心地 睡眠 睡魔 矜持 知ったか振り 知らず知らず 知らん顔 知力 知徳 知的 知能 知覚 短気 破れかぶれ 硬骨 磊落 礼節 祈り 祈願 祝意 神意 神懸かり 神経質 神道 禁欲 禅 禅宗 私心 私怨 私情 私意 私憤 私欲 私淑 秘術 稚気 積もり 穏健 空うそぶく 空とぼける 空元気 空威張り 空恐ろしい 空空しい 空笑い 窮する 立志 立腹 童心 童貞 端然 笑い 笑い出す 笑い声 笑い崩れる 笑い顔 笑う 笑み 笑む 笑声 笑止 笑顔 第一印象 第六感 節制 節操 篤学 篤実 篤志 粉骨砕身 粒粒辛苦 粗暴 粗略 精 精励 精悍 精根 精気 精神 精進 精鋭 純情 純朴 純潔 純真 素志 素懐 素振り 素直 素行 素養 索然 結縁 統覚 絵心 絶妙 絶望 綽綽 総意 罪作り 罪悪 罪深い 美徳 羞恥 羨望 義 義侠 義勇 義憤 義理 老巧 老獪 老練 耐える 耐乏 耽溺 聡明 聴視覚 聴覚 肉声 肌触り 肝胆 背信 背徳 胸 胸くそが悪い 胸中 胸苦しい 胸襟 胸騒ぎ 腕前 腕白 腹立たしい 腹立ち 腹立つ 腹芸 腹蔵 腹黒い 膨れっ面 臆する 臆病 自主 自任 自制 自嘲 自堕落 自失 自尊 自愛 自慢 自我 自暴自棄 自棄 自省 自若 自覚 自認 自負 自責 自重 至情 至誠 興 興ざめ 興ずる 興奮 舌触り 良心 色めく 色情 色欲 芳志 若気 苦 苦しい 苦しみ 苦しむ 苦しめる 苦み走る 苦り切る 苦る 苦労 苦心 苦悩 苦悶 苦楽 苦渋 苦痛 苦笑 苦笑い 苦苦しい 苦衷 英才 英気 英邁 茫然 荒荒しい 荒－ 莞爾 菩提 萎縮 落ち着き 落ち着き払う 落ち着く 落ち着ける 落胆 蒙昧 薄志 薄情 薄気味悪い 薄笑い 虚勢 虚心 虚心坦懐 虚栄 虚脱 虚飾 蛍雪の功 蛮勇 蛮声 血気 血相 血迷う 行儀 行状 行跡 衝動 表出 表情 衷心 衷情 襟度 覇気 見え 見合わせる 視聴覚 視覚 覚えず 覚醒 親しい 親しみ 親しむ 親不孝 親密 親心 親愛 親日 親身 親露 観賞 解脱 触覚 詠嘆 詩情 話し声 該博 誇り 誇る 誉れ 誓願 語感 語気 誠 誠実 誠心 誠意 謝する 謝恩 謝意 謳歌 謹む 謹厳 謹慎 謹直 警醒 豪放 豪気 貞操 貞淑 貞節 負けじ魂 負けず嫌い 負け嫌い 貫禄 責め苦 賛仰 賛意 賞味 賞玩 賢い 賢明 質実 質朴 赤心 赤恥 赤誠 超然 踏ん張り 踏ん張る 身だしなみ 身勝手 身持ち 身軽 軽はずみ 軽佻 軽率 軽薄 軽躁 軽軽しい 辛労 辛抱 辛気臭い 辛苦 辛酸 辞意 辟易 辣腕 辱め 込み上げる 近しい 迷夢 迷惑 追悼 追慕 退屈 逆上 逆夢 逆恨み 逆鱗 遊惰 過労 過敏 道徳 道心 道義 遠ぼえ 遠慮 遺志 遺恨 遺憾 邪教 邪気 邪淫 邪道 郷愁 酔いしれる 酔いつぶれる 酔い覚め 酔う 酔っ払う 酔狂 酩酊 里心 重んずる 重厚 重苦しい 重重しい 野心 野望 野蛮 金切り声 鈍 鈍感 鈍痛 鈍重 鋭敏 錯覚 鑑賞 閉口 開き直る 開けっ広げ 開けっ放し 間抜け 闊達 闘志 闘魂 陋劣 陰惨 陰気臭い 陶然 陶酔 随喜 隔意 隠忍 雄雄しい 雅量 難儀 難渋 難色 震え上がる 震駭 霊感 非人情 非情 非望 非礼 非行 非道 面倒 面倒臭い 面憎い 面持ち 面構え 面汚し 面目 面食らう 面魂 音感 頑固 頑張り 頑張る 頑強 頑是ない 頑迷 頓悟 頓着 頭でっかち 頼もしい 顔付き 顔向け 願 願い事 願う 願望 風儀 風紀 飄逸 飄飄 食い気 食い足りる 食わず嫌い 食傷 食欲 飢え 飢餓 飲みつぶれる 飽き 飽きっぽい 飽きる 飽き足りる 首っ丈 驚かす 驚き 驚き入る 驚く 驚倒 驚嘆 驚愕 驚異 骨惜しみ 骨折り 高ぶる 高声 高徳 高潔 高笑い 高貴 鬱憤 鬱積 魂 魂胆 魯鈍 鳴き交わす 鳴く 鶏鳴 麻酔 黙祷 鼻っぱし 鼻に掛ける 鼻声",
+    making:"あえる あしらい あだ名 あて名 あぶり出す あん法 いせる いせ込み いせ込む いらえる いり付ける うそ字 うだる うでる うわごと うわさ おうむ返し おしゃべり おっしゃる おとぎ おとぎ話 おべっか お世辞 お国言葉 お声掛かり かがる かこつ かたどる かやぶき かわらぶき がなる がみがみ がやがや がり版 くける くしけずる くそみそ くだくだ くだくだしい くどくど くどくどしい ぐずぐず けんもほろろ こさえる こしらえる ことわざ こねくる こねる こね回す ごろ合わせ ささやく さばく さん付け ざっくばらん したためる しつらえる しどろもどろ しゃべり立てる しゃべる しゃれ しらげる しりぬぐい すく［紙を～・綿を～］ すく［髪を～］ すげる すげ替える すご文句 すすぎ すすぐ すっぱり すっぱ抜き すっぱ抜く ずうずう弁 ずけずけ ずばずば ずばり せりふ せわしい そしる そらんずる ただす たわ言 たんか だんまり ちゃかす ちゃんばら ちやほや ちんぷんかんぷん つくり つけつけ つづり つづり合わせる つづり方 つづる つぶやき つぶやく つるし上げる つるべ撃ち てにをは とじる とじ合わせる とじ込む となえる とやかく とらの巻 なじる なする なぞる なまり なまる なめす なりわい にしき絵 ぬかす ぬぐい去る ぬぐい取る ぬぐう ねらい撃ち のたまう ののしり ののしる のろける はきはき はやし はやし立てる はやり歌 ひとり言 ひもとく ふき取る ふき清める ふき込む ぶうぶう ぶさた ぶっ放す ぶつぶつ ぶつ切り べちゃべちゃ べらべら ぺちゃくちゃ ぺちゃぺちゃ ぺらぺら ほざく ほつれ止め ほのめかす ぼやく まき絵 まくし立てる まち付け まつり付ける まつる みそすり むっつり もだす もちつき もてる もみ洗い やいのやいの やいやい やじる ゆすぐ ゆだる ゆでる ゆで上がる よしず張り わいわい わき縫い わび言 わらぶき アクセント アップリケ アナウンス アルバイト アルファベット アンケート アンコール イントネーション ウナ電 エスペラント エピソード オペラ オーケストラ カタログ カレンダー ガラス張り ガーター編み キネマ キャッチフレーズ クイズ クリーニング クローズアップ グラビア グラフ コピー コミュニケ コラム コンクリート造り コント コンマ コーラス ゴム編み サイレン サイン サーカス シナリオ シネスコ シネマスコープ シネラマ シャンソン ショー シンフォニー ジャズ スケッチ ステッチ スピーチ スペリング スリラー スローガン ソナタ チェック チャチャチャ テキスト デザイン デッサン トリミング トーキー ト書き ドラマ ニュース ネーム ノック バイブル パイピング パントマイム ファンレター フランス語 ブック プリント プログラム ペンネーム ポピュラー マスプロ マッサージ マンボ マーク マーチ ミスプリント ミュージカル ミュージック メッセージ メニュー メリヤス編み モットー ライニング ラテン語 ルポルタージュ レビュー レポート ロケーション ロマンス ローマ字 ワルツ 一人称 一喝 一塩 一幕物 一筆 一覧表 一言 一読 七五調 万葉 三人称 三題話 上の句 上塗り 上奏 上映 上書き 上梓 上棟 上演 上申 上程 上製 上記 下の句 下塗り 下書き 下絵 下読み 下請 下馬評 不問 不等式 不言 不評 不評判 与太話 世まい言 世評 両用 中小企業 丸焼き 主催 主唱 主格 主治 主演 主語 乱用 乱筆 乱読 乱造 予告 予報 予言 争論 事典 事務 事業 二伸 二次方程式 二言 二階建て 五七調 五十音 五線譜 交響 交響曲 交響楽 人づて 人名 人好き 人工 人望 人称 人語 人造 仏典 仕立て 仕立てる 仕立て上がる 仕立て物 他称 他言 付図 付言 付記 付議 付録 代作 代名詞 代弁 代用 代筆 代診 代読 代議 令名 令状 以心伝心 仮とじ 仮名 仮名交じり 仮名書き 仮名遣い 仮普譜 仮称 仮縫い 仰仰しい 企業 休め 休止符 休診 会報 会話 会議 伝 伝え 伝言 伝記 伝説 伝道 伝達 伴奏 伸子張り 伸鉄 伸銅 伺い 似顔 但し書き 位記 余話 余談 余録 作 作り出す 作り替える 作り目 作り直す 作り話 作る 作品 作図 作文 作曲 作業 作製 作詞 佳作 佳句 併用 使いこなす 使い分ける 使い古す 使う 使用 侃侃諤諤 例文 例話 供述 便り 便覧 係り 促音 俗受け 俗名 俗曲 俗称 俗語 俗謡 俚語 保温 信号 信書 信望 修理 修繕 修辞 修飾 修飾語 俳句 候文 借問 偏旁 偽作 偽名 偽称 偽筆 偽造 傍受 傍注 傍点 傑作 備忘 備考 僭称 元号 元版 充電 光熱 免状 入相の鐘 入電 全文 全目 全編 全訳 全集 公告 公報 公布 公文 公文書 公演 公称 公職 公表 公言 公開 公電 共催 共演 共用 共通語 具申 兼業 兼用 内報 内応 内申 内科 内職 内装 内通 冊子 再建 再演 再版 再読 冗談 写し 写し取る 写し絵 写す 写る 写字 写実 写本 写生 写生文 写真 冶金 冷房 冷蔵 処理 処置 凶状 凸版 凹版 出し物 出任せ 出典 出品 出放題 出演 出版 出陳 出題 刀圭 分業 切り口上 刊 刊行 列記 初演 初版 初舞台 判読 別れ話 別冊 別刷り 別表 利用 制作 制御 刷り上がる 刷り込む 刷る 刺繍 刻銘 前口上 前号 前奏 前奏曲 前文 前書き 前編 前置き 前触れ 前言 前記 前述 剣劇 剥製 副業 副詞 副読本 割り付け 割り印 割り縫い 割烹 創作 創刊 創製 創造 剽窃 劇 劇作 劇務 劇評 力作 力演 力説 加工 加筆 助動詞 助演 助詞 助辞 労作 勅 勅語 勅諭 勇名 動詞 動議 勝ち星 包装 医務 医療 医術 匿名 千鳥掛け 半濁点 半濁音 卍 卑称 卑語 協奏 協議 単刀直入 単文 単行本 単語 印する 印刷 印画 印行 印譜 即吟 即答 厚焼き 厚生 原作 原文 原書 原稿 原著 原語 参議 反問 反意語 反訳 反語 反論 反駁 収拾 収用 収録 取りざた 取り仕切る 取り付け 取り扱い 取り扱う 取り次ぎ 受け 受け売り 受け流す 受け答え 受け身 受信 受動 受診 叙事 叙情 叙景 叙説 叙述 叢書 口ごもる 口ずさみ 口ずさむ 口やかましい 口を出す 口上 口伝 口伝え 口供 口出し 口外 口幅ったい 口授 口汚い 口添え 口演 口碑 口笛 口答え 口絵 口語 口論 口走る 口車 口述 口頭 古典 古文 古文書 古書 古本 古歌 古語 句 句点 句読点 句集 台本 叱咤 史論 号する 号外 号砲 各論 合い印 合い言葉 合作 合唱 合図 合奏 合本 合評 合議 吉報 同義語 同音 名のり 名のりを上げる 名のる 名付け 名付ける 名作 名前 名句 名声 名字 名文 名曲 名望 名歌 名状 名画 名目 名称 名答 名簿 名義 名著 名言 名詞 名高い 君が代 吟ずる 吟醸 吹き替え 吹き替える 吹き込み 吹き送る 吹奏 吹奏楽 吹聴 呂律 呉音 告げる 告げ口 告白 告知 告諭 周知 呪文 味付け 味読 呼び上げる 呼び名 呼び捨て 呼び掛け 呼び掛ける 呼び立てる 呼ぶ 呼称 命名 和とじ 和文 和本 和歌 和英 和裁 和製 和訳 哀話 品名 品目 品詞 唐詩 唱える 唱和 唱導 唱歌 商い 商事 商売 商工 商工業 商業 商標 商議 問 問い 問いただす 問い合わせ 問い合わせる 問い掛ける 問い詰める 問い返す 問う 問答 善処 善用 喚問 喜劇 喝破 喧伝 営業 営繕 営造 器楽 回りくどい 回答 回診 回読 図 図式 図書 図案 図画 図表 図解 図説 図譜 図録 図鑑 図面 固ゆで 固有名詞 国なまり 国号 国名 国字 国文 国文学 国文法 国書 国歌 国訳 国語 土建 土木 土盛り 土語 地口 地名 地図 地固め 地縫い 地誌 埋め立て 執刀 執筆 報 報ずる 報告 報知 報道 場当たり 塗り 塗りたくる 塗りつぶす 塗り上げ 塗り上げる 塗り付ける 塗り替える 塗り消す 塗り立てる 塗り絵 塗る 塗布 塗装 塩出し 塩引き 塩漬け 塩焼き 墓碑銘 増築 墨絵 壁新聞 壁画 壮語 声明 声望 声楽 売り言葉 変体仮名 変名 変造 夕刊 外国語 外来語 外科 外紙 外装 外語 外電 外題 多弁 多忙 多用 多言 夜想曲 夜曲 夜話 大げさ 大ぶろしき 大作 大写し 大和言葉 大言 天気図 太陰暦 太陽暦 失言 奇聞 奇談 奉読 奏する 奏でる 奏上 奏楽 奥付 奥書 女手 好演 好評 妄評 始末 姓 姓名 姿絵 婉曲 婦人科 嫌み 子守歌 子音 孔版 字 字体 字典 字句 字幕 字引 字書 字訓 字配り 字面 字音 季刊 季語 季題 学名 学士 完本 完訳 官報 官暦 官職 官製 官話 定本 定紋 定評 宝典 実務 実業 実演 実話 実録 宣する 宣伝 宣告 宣戦 宣言 家事 家名 家政 家業 家紋 容喙 寄せ書き 寄稿 密告 密書 密談 密議 密造 寓話 寝言 寡黙 審問 審議 寸評 対処 対句 対称 対話 対談 封切る 封印 専用 射る 射撃 尊名 尊称 尋問 小児科 小品 小唄 小数点 小話 小説 届け 届け出る 川柳 巡業 工事 工務 工業 工芸 左書き 左記 巷説 布告 帳付け 常套句 常用 干し物 干拓 平仮名 平面図 年号 年報 年産 年表 年譜 年賀状 年鑑 幸便 幼名 広め 広告 広報 広言 序 序幕 序文 序曲 序説 序論 底本 座談 庶務 廃語 建つ 建てる 建て増し 建て直す 建白 建立 建築 建設 建議 建造 弁ずる 弁明 弁舌 弁解 弁論 弁護 式辞 弔文 弔辞 弔電 引用 弦楽 弦歌 張り替え 張り替える 張り物 強調 弾き語り 弾く 弾ずる 弾奏 当てこすり 当てこする 当てっこ 当て付け 当て付ける 当て字 当用漢字 形容 形容動詞 形容詞 彫刻 彫塑 影絵 往診 後便 後始末 後書き 後編 後記 後述 御製 復命 復唱 徳望 必読 忌み言葉 忙しい 応用 応答 応酬 快報 怒鳴り付ける 怒鳴る 急告 急報 急造 怪文書 怪聞 怪談 恋文 悪口 悪名 悪文 悪用 悪筆 悪罵 悪評 悲劇 悲喜劇 悲報 悲話 情報 意匠 意訳 愚問 愚痴 愚痴る 愛唱 愛用 愛称 愛読 感動詞 感状 懇談 成句 成文 戒名 戦記 戯曲 戸籍 所書 手を入れる 手作り 手入れ 手切れ話 手工 手工業 手控え 手盛り 手紙 手編み 手縫い 手織り 手芸 手術 手製 手記 打ち明ける 打診 打電 扱い 扱う 批判 批評 抄本 抄紙 抄録 投書 投稿 投薬 抗弁 抜き刷り 抜き書き 披露 押し問答 拙作 拝誦 拝読 括弧 拾い読み 持ち運ぶ 指導書 指標 挨拶 振り付け 振り付ける 振り仮名 振り洗い 挽歌 挿し絵 捏造 捨てぜりふ 捺印 捺染 掃き捨てる 掃き清める 掃く 掛け図 掛詞 採光 採用 採録 接写 接客業 接尾語 接種 接続詞 接辞 措置 掲載 描き出す 描く 描写 提唱 提議 揚げ 換気 換言 援用 搗き 搗く 撃ち 撃つ 撥音 撮る 撮影 操る 操作 操業 操短 操縦 擦り上がる 擦り上げる 擬声 擬声語 擬態語 擱筆 改作 改元 改版 改築 改装 改鋳 放言 放談 放送 政談 教務 教書 教科書 教職 散文 敬称 敬語 数え歌 数字 数詞 整備 整地 整形手術 整版 敷き写し 敷設 文体 文例 文典 文句 文字 文学 文書 文案 文法 文献 文章 文筆 文脈 文芸 文語 文語体 文語文 文通 文選 文集 文面 文題 文飾 斉唱 料理 断言 新体詩 新作 新刊 新劇 新暦 新築 新聞 新設 新語 新調 新造 方程式 方言 施療 施設 既刊 既報 既設 日めくり 日刊 日報 日暦 日本画 日記 日誌 旧作 旧劇 旧姓 旧暦 旧聞 旧：防砂 早見表 早鐘 旬刊 明答 明言 明記 昔話 星印 映写 映画 時報 時文 時評 晩鐘 普請 暖房 暗号 暗唱 暗黙 暦 暴発 暴言 曝書 曝涼 曲 曲目 書 書き 書きなぐる 書き上げる 書き下ろし 書き付け 書き付ける 書き入れ 書き入れる 書き出す 書き分ける 書き判 書き割り 書き取り 書き取る 書き抜き 書き抜く 書き換え 書き損じ 書き損じる 書き損ない 書き損なう 書き散らす 書き流す 書き添える 書き漏らす 書き物 書き留める 書き直す 書き立てる 書き置き 書き言葉 書き記す 書き込み 書き込む 書き送る 書く 書体 書写 書名 書物 書状 書留 書目 書簡 書籍 書紀 書芸 書評 書誌 書道 書面 書類 替え歌 月刊 月報 有名 有線 朗報 朗詠 朗読 朝刊 木工 木版 木製 木造 末筆 本名 本図 本文 本暦 本書 本業 本誌 本読み 本論 本題 朱塗り 条文 来信 来電 板張り 枕詞 林業 架橋 架設 染み抜き 染め 染め上がり 染め上げる 染め付ける 染め分ける 染め抜く 染め物 染め直し 染め直す 査問 査証 校了 校本 校歌 根掘り葉掘り 格言 案内書 案内状 案文 梱包 棋譜 棒グラフ 棒引き 棒読み 植字 検便 検印 検問 検温 検眼 検診 業務 極言 極論 楷書 楽劇 楽曲 楽書き 楽章 楽譜 概評 概説 概論 構文 構築 標注 標準語 標記 標語 標識 標題 模造 横文字 横書き 機業 機織り 機関誌 欠字 次号 欧文 歌 歌い上げる 歌う 歌まくら 歌劇 歌曲 歌舞伎 歌詞 歌語 歌謡 歌謡曲 歌集 歓談 止血 正史 正文 正業 正答 正解 武名 歯科 死語 残務 殖産 殴り書き 段落 殺菌 殺陣 母物 母音 毒舌 氏名 民芸 民話 民謡 気受け 水仕事 水利 水商売 水彩 水彩画 水掛け論 水洗 水洗い 水産 水防 汎論 汚名 決まり文句 決め付ける 決議 汽笛 沈黙 没書 油絵 治山 治水 治療 沽券 法典 法名 法帖 法文 法話 法談 泡立てる 泣き言 注 注射 注解 注記 注進 注釈 洋書 洋楽 洋画 洋裁 洗い 洗いさらす 洗い張り 洗い立てる 洗う 洗滌 洗濯 活版 活用 流暢 流用 流行歌 流行語 流言 浄書 浄瑠璃 浚渫 浣腸 浪曲 浪花節 浮き彫り 浮世絵 海図 消印 消毒 消灯 淡彩 混用 添書 清め 清元 清書 清音 渙発 減らず口 湿布 準用 溶接 滅菌 漁業 演出 演劇 演奏 演説 演題 漢和 漢字 漢文 漢籍 漢詩 漢語 漢音 漫才 漫画 漫談 漬ける 漬け込む 潤色 激論 濁点 濁音 濁音符 濫発 灌漑 火入れ 灸 炊き出し 炊く 炊ぐ 炊事 点呼 点字 点描 点灯 点画 焙ずる 無口 無線 無電 無駄口 無駄話 焼き 焼きなまし 焼きを入れる 焼き付け 焼き入れ 焼き増し 焼き増す 焼き直し 煉瓦造り 煎じる 煎じ詰める 照会 煮えくり返る 煮える 煮え切る 煮え立つ 煮え返る 煮しめる 煮る 煮付ける 煮出す 煮炊き 煮立つ 煮立てる 煮詰まる 煮詰める 煮込む 煮返す 熟字訓 熟語 熟読 熱弁 熱演 片付ける 片仮名 片言 版 版下 版画 牧歌 物は付け 物言い 物語 物語る 物議 特報 特種 特筆 特製 特集 特電 狂句 狂想曲 狂歌 狂言 狙撃 独創 独唱 独奏 独演 独白 独語 猥本 献立 玉縁 珍本 珍聞 珍談 現像 現業 瓶詰め 甘言 生業 生焼け 生産 生返事 産み出す 産業 産科 用いる 用度 用語 田楽 申し上げる 申し入れ 申し出 申し出る 申し分 申し合わせ 申し添える 申し渡し 申し渡す 申し立て 申し立てる 申し聞かせる 申し訳 申し込み 申し込む 申し述べる 申し送り 申し送る 申し開き 申し開く 申す 申告 町名 画報 畜産 略伝 略号 略図 略字 略画 略称 略記 略語 略譜 略述 番付 番組 異名 異論 異議 畳み掛ける 疑問符 病名 療治 発信 発問 発射 発布 発掘 発砲 発表 発言 発議 発電 発音 登記 登録 白地図 白書 白状 百科事典 百花譜 皮肉 皮肉る 皮膚科 盗用 盛名 監修 目くばせ 目印 目張り 目次 目録 直筆 直言 直訳 直話 相づち 看取る 眼科 着信 矢印 矢文 知らす 知らせ 知らせる 知名 短文 短歌 短編 石版 石造 研ぎ澄ます 研ぐ 研ぐ［米を～］ 研磨 碑文 確報 確答 確言 磨き 磨き上げる 磨き立てる 磨く 礼状 礼砲 社会面 祖述 祝砲 祝詞 祝辞 祝電 神楽 神託 神話 禁書 福音 秀歌 私信 私製 私語 秘話 称 称号 称呼 種明かし 種本 種痘 稼業 稿 稿本 空文 立ち話 章 章句 章節 童歌 童話 童謡 端ミシン 端書き 端本 競演 竹細工 笑い話 笑話 符 符丁 符号 符節 筆 筆写 筆名 筆答 筆耕 筆舌 筆記 筆誅 筆談 筆遣い 筆録 等式 答え 答える 答弁 答案 答申 答礼 答辞 箇条 算用数字 管制 管弦楽 管楽 箱詰め 篇 築き上げる 築く 築城 簿記 米とぎ 粉本 粉飾 粗塗り 粗製 粘葉装 精白 精米 精練 精製 精解 精読 糾問 紀行 紀要 紋章 紙すき 紙上 紙型 紙芝居 紛議 素描 素焼き 素読 紡 紡ぐ 紡績 索引 細字 細工 細編み 終止符 組み曲 組み版 経 経典 絞り染め 給湯 絵 絵グラフ 絵図 絵本 絵画 絶句 絶唱 絶版 絶筆 継ぎはぎ 続き物 続編 綿打ち 総目録 総称 総説 緒言 緒論 線画 編み 編み上げる 編み出す 編み物 編む 編修 編曲 編纂 編著 編集 練り 練り合わせる 練り固める 練る 練れる 縁取り 縁語 縦書き 縫い 縫い付ける 縫い割る 縫い取り 縫い取る 縫い合わせる 縫い物 縫う 縮写 縮刷 縮図 織り出す 織り成す 織る 繕い 繕う 繞 繰り言 罪名 置き手紙 罰点 署名 罵倒 罵詈 美名 美文 美称 美術 美談 美辞麗句 羽振り 習作 翻案 翻訳 耳寄り 耳打ち 耳障り 耳鼻咽喉科 耽読 聖典 聖書 聖歌 聞きただす 聞きとがめる 聞き伝え 聞き出す 聞き合わせる 聞き返す 聞こえ 職業 肉筆 肩書き 能弁 能書き 能楽 脚本 脚注 脚色 脱字 脱稿 臨写 臨模 自伝 自供 自叙伝 自問 自慢話 自由画 自由詩 自白 自称 自筆 自製 自記 自首 至言 興業 興行 舌代 舌足らず 舌鋒 舗装 舟歌 艤装 良書 良著 色刷り 芝居 花文字 花暦 花言葉 芳名 芸名 芸術 苦情 苦言 英和 英字 英文 英訳 英語 茶話 草ぶき 草書 草案 草稿 草紙 荒事 荒療治 荷ごしらえ 荷造り 落とし話 落語 著 著す 著作 著名 著書 著述 蒸し焼き 蒸らす 蒸れる 蓄電 蔵書 薄塩 虚名 虚報 虫干し 血判 血書 血止め 血沈 衆望 衆議 行使 行商 行文 行書 術語 衛生 表す 表する 表意文字 表明 表現 表紙 表記 表音文字 袋とじ 裁ち出し 裁ち合わせる 裁縫 装丁 装備 装填 装甲 裏打ち 裏書き 裏編み 補説 製 製する 製作 製図 製塩 製本 製材 製氷 製油 製版 製粉 製糖 製糸 製紙 製茶 製菓 製薬 製造 製鉄 製鋼 製陶 製靴 複写 複文 複製 褒め言葉 襲名 西暦 要覧 要談 見せ物 見とがめる 見出し 見取り図 見返し 覚え書き 親書 親筆 解剖 解答 解説 解読 解題 触れ 触れ回る 触れ込み 触れ込む 言 言いそびれる 言いはぐれる 言いまくる 言いよどむ 言い伝え 言い伝える 言い出す 言い分 言い切る 言い古す 言い合い 言い合う 言い含める 言い回し 言い尽くす 言い張る 言い抜け 言い抜ける 言い捨てる 言い掛かり 言い掛け 言い掛ける 言い換え 言い換える 言い損なう 言い放つ 言い残す 言い渋る 言い渡し 言い渡す 言い漏らし 言い漏らす 言い立てる 言い置く 言い聞かせる 言い落とす 言い表す 言い触らす 言い訳 言い誤る 言い返し 言い返す 言い送る 言い逃れ 言い逃れる 言い通す 言い過ぎ 言い過ぎる 言い違える 言い開き 言う 言づて 言上 言付かる 言付け 言付ける 言動 言及 言外 言文一致 言明 言葉 言行 言語 言説 言論 言辞 訃 訃報 討論 討議 訓 訓話 訓読 訓辞 託宣 記 記す 記する 記事 記事文 記入 記号 記名 記帳 記紀 記載 記述 訥弁 設け 設ける 設備 設問 設営 設置 訳する 訳出 訳文 訳書 訳詩 訳語 訳読 診る 診察 診療 証文 証書 証言 詐称 詔 詔勅 詔書 評 評する 評伝 評判 評注 評語 評論 評議 評釈 詞 詠み込む 詠む 試し刷り 試作 試写 試問 試射 試用 試筆 詩 詩吟 詩歌 詩論 詩集 詰問 話 話し合い 話し合う 話し掛ける 話し言葉 話す 話せる 話下手 詳報 詳解 詳説 詳述 誇大 誇張 誌 誓文 誓詞 語 語らい 語らう 語り 語り古す 語り掛ける 語る 語句 語尾 語幹 語彙 語根 語法 誤報 誤字 誤植 誤答 誤訳 誤診 説き聞かせる 説く 説教 説明 説明書 説法 説話 読み 読みこなす 読みふける 読み上げる 読み切る 読み取る 読み合わせ 読み合わせる 読み慣れる 読み損なう 読み書き 読み流す 読み物 読み聞かせる 読み落とす 読み返す 読み通す 読書 読本 読点 読破 調剤 調印 調味 調書 調理 調製 調進 調音 諄諄 談 談ずる 談合 談笑 談話 談論 請け負う 請訓 請負 論ずる 論争 論及 論告 論戦 論文 論破 論評 論語 論議 論述 論難 論題 論駁 諜報 諧謔 諮問 諮詢 諷する 謀議 謄写 謄写版 謄本 講演 講義 講評 講話 講読 講談 講釈 謝辞 謡 謡曲 謹製 譚詩 譜 警句 警報 警笛 警鐘 譬喩 議 議する 議論 護岸 象形文字 豪語 負け惜しみ 貯水 買い言葉 賀状 賃仕事 賄い 賛歌 賛辞 賞状 質問 質疑 購読 贅言 贋造 赤信号 走り書き 走り読み 起案 起稿 起草 起請文 跋 踏み絵 軍歌 軍記物 転写 転記 転訛 転載 軽口 軽工業 輪唱 輸血 輿望 辛辣 辞 辞世 辞令 辞典 辞書 辞表 近刊 近影 返事 返信 返書 返答 返電 述べる 述懐 述語 追い炊き 追って書き 追伸 追分 追及 追記 送り付ける 送り仮名 送り届ける 送り返す 送信 送話 逃げ口上 逆ねじ 逆用 透き写し 逐条 逐語的 逓信 通信 通告 通報 通牒 通知 通称 通訳 通話 通読 通論 通達 速写 速報 速記 速達 速達便 造兵 造営 造園 造幣 造船 造語 連体詞 連作 連名 連呼 連弾 連歌 連濁 連発 連署 連記 連載 週刊 週報 進言 逸話 遁辞 遊説 運び去る 運用 運筆 運針 過言 道普請 達筆 遠回し 適用 適訳 適評 選評 選集 遺影 遺書 遺言 避妊 邦楽 部首 郵便 配剤 配管 配線 配膳 酒造 酷使 酷評 醜業 醜聞 醸す 醸造 釈明 里謡 重唱 重工業 重版 野外劇 野焼き 量産 金工 金製 金言 針仕事 針小棒大 鉄工 鉄製 鉱業 銅版 銘 銘ずる 銘柄 鋳つぶす 鋳る 鋳出す 鋳掛け 鋳込む 鋳造 録 録音 鍛える 鍛え上げる 鍼灸 鎖編み 長唄 長文 長編 長編み 長話 長談義 長音 開拓 開発 開陳 閑談 間投詞 閣議 閲読 防波 防風 陀羅尼 院議 陰口 陰暦 陳情 陳述 随筆 隠語 雄弁 雅号 雅楽 雅語 集録 雑務 雑報 雑文 雑言 雑記 雑誌 雑談 雑録 難ずる 難問 難癖 難詰 難題 電信 電化 電報 電工 電文 電装 電話 電送 霧笛 露語 青写真 非議 非難 面罵 面詰 面談 面責 靴磨き 音さた 音便 音信 音声 音曲 音標文字 音符 音節 音素 音訓 音訳 音読 音調 音譜 音韻 音頭 韻 韻文 韻脚 預かり証 頭文字 頭注 頭韻 題 題する 題名 題目 願書 類書 類語 風刺 風聞 風評 風説 風雅 食い下がる 飾り付ける 飾り立てる 飾る 饒舌 首唱 駁論 駄じゃれ 駄作 駄弁 駆使 高名 高唱 高架 高言 高評 高飛車 魅力 鳥瞰図 鳴かず飛ばず 麗筆 黒星 黒焼き 黙る 黙止 黙殺 黙秘 黙読 黙黙 鼎談 鼓吹 鼻歌 鼻音"
+  };
+  var bunruiByPrefix = null, bunruiSingle = null;
+  function buildBunruiIndex(){
+    var appWords = Object.create(null);
+    Object.keys(KEYWORDS).forEach(function(kind){
+      KEYWORDS[kind].forEach(function(word){
+        appWords[normalizeMemoText(word)] = true;
+      });
+    });
+    bunruiByPrefix = Object.create(null);
+    bunruiSingle = Object.create(null);
+    Object.keys(BUNRUI_WORDS).forEach(function(kind){
+      BUNRUI_WORDS[kind].split(" ").forEach(function(word){
+        if (!word) return;
+        var key = normalizeMemoText(word);
+        if (appWords[key]) return;
+        var entry = { w:key, kind:kind };
+        if (key.length === 1){
+          if (!bunruiSingle[key]) bunruiSingle[key] = [];
+          bunruiSingle[key].push(entry);
+        } else {
+          var prefix = key.slice(0, 2);
+          if (!bunruiByPrefix[prefix]) bunruiByPrefix[prefix] = [];
+          bunruiByPrefix[prefix].push(entry);
+        }
+      });
+    });
+  }
+  function addBunruiScores(normalized, scores, hits){
+    if (!bunruiByPrefix) buildBunruiIndex();
+    var counted = Object.create(null);
+    for (var i = 0; i < normalized.length; i++){
+      var singles = bunruiSingle[normalized.charAt(i)], j, entry;
+      if (singles){
+        for (j = 0; j < singles.length; j++){
+          entry = singles[j];
+          if (!counted[entry.w]){
+            counted[entry.w] = true;
+            scores[entry.kind] += entry.w.length;
+            if (hits) hits.push({ w:entry.w, kind:entry.kind, pos:i });
+          }
+        }
+      }
+      if (i + 1 >= normalized.length) break;
+      var candidates = bunruiByPrefix[normalized.slice(i, i + 2)];
+      if (!candidates) continue;
+      for (j = 0; j < candidates.length; j++){
+        entry = candidates[j];
+        if (!counted[entry.w] &&
+            normalized.substr(i, entry.w.length) === entry.w){
+          counted[entry.w] = true;
+          scores[entry.kind] += entry.w.length;
+          if (hits) hits.push({ w:entry.w, kind:entry.kind, pos:i });
+        }
+      }
+    }
+  }
+
   /* A Latin-alphabet keyword only matches as a whole word:
      the character before it must not be a letter or digit,
      and what follows must end the word — allowing a plural
@@ -1653,18 +2244,116 @@
     return false;
   }
 
-  function detectKind(text){
+  /* One scan of a memo against both word lists (the app
+     keywords and the Bunrui Goihyo vocabulary): the kind
+     scores detectKind has always used, plus the words
+     that actually hit, each once per kind, with where it
+     first appeared. The hit words are what the room's
+     items are now chosen by (see groupRepresentativeWord),
+     so the item follows the same matching as the kind —
+     a Bunrui word that is also an app keyword still hits
+     once, under the app keyword's kind, exactly as it
+     scores. */
+  function scanKindWords(text){
     var normalized = normalizeMemoText(text);
-    var best = "other", bestScore = 0;
     var order = ["nature","food","movement","feelings","making"];
+    var scores = { nature:0, food:0, movement:0, feelings:0, making:0 };
+    var hits = [], seen = Object.create(null);
     for (var i=0;i<order.length;i++){
-      var kind = order[i], words = KEYWORDS[kind], score = 0;
+      var kind = order[i], words = KEYWORDS[kind];
       for (var j=0;j<words.length;j++){
-        if (matchesKeyword(normalized, words[j])) score += words[j].length;
+        if (matchesKeyword(normalized, words[j])){
+          scores[kind] += words[j].length;
+          var key = kind + "|" + words[j];
+          if (!seen[key]){
+            seen[key] = true;
+            var pos = normalized.indexOf(words[j]);
+            hits.push({ w:words[j], kind:kind,
+                        pos:pos === -1 ? normalized.length : pos });
+          }
+        }
       }
-      if (score > bestScore){ bestScore = score; best = kind; }
+    }
+    addBunruiScores(normalized, scores, hits);
+    return { scores:scores, hits:hits };
+  }
+
+  function detectKind(text){
+    var order = ["nature","food","movement","feelings","making"];
+    var scores = scanKindWords(text).scores;
+    var best = "other", bestScore = 0;
+    for (var k=0;k<order.length;k++){
+      if (scores[order[k]] > bestScore){
+        bestScore = scores[order[k]];
+        best = order[k];
+      }
     }
     return best;
+  }
+
+  /* The hit words of a memo, remembered in memory only
+     (nothing is stored; the memo JSON is untouched) so
+     re-rendering the room does not rescan every memo
+     against both word lists each time. */
+  var matchedWordsCache = Object.create(null),
+      matchedWordsCacheSize = 0;
+  function memoMatchedWords(text){
+    var key = String(text);
+    var hits = matchedWordsCache[key];
+    if (!hits){
+      if (matchedWordsCacheSize > 2000){
+        matchedWordsCache = Object.create(null);
+        matchedWordsCacheSize = 0;
+      }
+      hits = scanKindWords(key).hits;
+      matchedWordsCache[key] = hits;
+      matchedWordsCacheSize++;
+    }
+    return hits;
+  }
+
+  /* The representative word of one item's group of memos:
+     among the words that hit in the group, the one with
+     the greatest length × number of memos it hit in —
+     the same length weighting the kind scores use, so a
+     long specific word in one memo can outweigh a short
+     generic word in a few, and a word the group keeps
+     returning to outweighs a passing one. Ties go to the
+     longer word, then the earliest memo and position,
+     then kind order and the word itself, so the choice
+     is fully determined by the group's texts. A group
+     where nothing hit has no representative word and
+     keeps the previous way of choosing its item. */
+  function groupRepresentativeWord(group){
+    var byKey = Object.create(null), list = [];
+    group.forEach(function(m, gi){
+      var seen = Object.create(null);
+      memoMatchedWords(m.text).forEach(function(hit){
+        var key = hit.kind + "|" + hit.w;
+        if (seen[key]) return;
+        seen[key] = true;
+        var entry = byKey[key];
+        if (!entry){
+          entry = byKey[key] = { w:hit.w, kind:hit.kind, memos:0,
+                                 firstMemo:gi, firstPos:hit.pos };
+          list.push(entry);
+        }
+        entry.memos++;
+      });
+    });
+    if (!list.length) return null;
+    list.sort(function(a, b){
+      var scoreDiff = b.w.length * b.memos - a.w.length * a.memos;
+      if (scoreDiff) return scoreDiff;
+      if (b.w.length !== a.w.length) return b.w.length - a.w.length;
+      if (a.firstMemo !== b.firstMemo) return a.firstMemo - b.firstMemo;
+      if (a.firstPos !== b.firstPos) return a.firstPos - b.firstPos;
+      var kindDiff = KIND_ORDER.indexOf(a.kind) -
+                     KIND_ORDER.indexOf(b.kind);
+      if (kindDiff) return kindDiff;
+      return a.w < b.w ? -1 : a.w > b.w ? 1 : 0;
+    });
+    return list[0];
   }
 
   function hashStr(s){
@@ -1756,6 +2445,55 @@
     });
     return out;
   }
+  /* Where each memo came from — Mastodon import or
+     recorded by hand — for the dashboard's time-of-day
+     colours only. It lives in its own storage entry, a
+     map from a hash of the memo's date+text identity
+     (the same identity dedupe uses) to "mastodon" or
+     "manual", so the memos themselves and the JSON
+     export stay exactly {date, text, kind}. Memos from
+     before this was recorded, and memos read in from
+     JSON, have no entry and count as unknown; a post a
+     later sync meets again is recorded then, even when
+     it is already in the room. Clearing the room drops
+     the map with the memos. */
+  var ORIGIN_KEY = STORAGE_KEY + "-origin-v1";
+  var memoOrigins = {};
+  try{
+    var savedOrigins = JSON.parse(
+      localStorage.getItem(ORIGIN_KEY) || "null");
+    if (savedOrigins && typeof savedOrigins === "object" &&
+        !Array.isArray(savedOrigins)){
+      Object.keys(savedOrigins).forEach(function(k){
+        if (savedOrigins[k] === "mastodon" ||
+            savedOrigins[k] === "manual")
+          memoOrigins[k] = savedOrigins[k];
+      });
+    }
+  }catch(e){}
+  function originKey(m){
+    var key = memoKey(m);
+    return hashStr(key).toString(36) + "-" +
+      hashStr("origin|" + key).toString(36);
+  }
+  function memoOrigin(m){
+    var origin = memoOrigins[originKey(m)];
+    return origin === "mastodon" || origin === "manual"
+      ? origin : "unknown";
+  }
+  function recordMemoOrigin(m, origin){
+    if (origin === "mastodon" || origin === "manual")
+      memoOrigins[originKey(m)] = origin;
+  }
+  function saveMemoOrigins(){
+    try{
+      localStorage.setItem(ORIGIN_KEY, JSON.stringify(memoOrigins));
+    }catch(e){}
+  }
+  function clearMemoOrigins(){
+    memoOrigins = {};
+    try{ localStorage.removeItem(ORIGIN_KEY); }catch(e){}
+  }
   /* a stored value may be the plain memo array, an
      {app, memos:[...]} export object, or the multi-room
      trial's {rooms:[{memos:[...]}]} — all read the same */
@@ -1834,7 +2572,8 @@
           for (var i=0;i<localStorage.length;i++){
             var k = localStorage.key(i);
             if (!k || k === STORAGE_KEY || k === ROOMS_KEY ||
-                k === BACKUP_KEY || k === OLD_KEY || k === CLEARED_KEY) continue;
+                k === BACKUP_KEY || k === OLD_KEY || k === CLEARED_KEY ||
+                k === ORIGIN_KEY) continue;
             if (!/hakoniwa|inside-?room|idea-memo/i.test(k)) continue;
             if (/pos/i.test(k)) continue;
             if (addAll(readStored(k).memos)){ loadNeedsSave = true; break; }
@@ -5195,6 +5934,41 @@
       '</g></g>';
   }
 
+  /* the dashboard's sign in the room: a small framed bar
+     chart high on the left wall, above the left window
+     and clear of the kitchen shelves, the lamp, the
+     heading chip on a phone and every wall spot an item
+     can hang from, so it is always there to be found
+     without crowding the picture.
+     Flat faces of colour in the wall's own plane, like the
+     travel poster — a wooden frame band, a cream face, and
+     four bars in kind colours. It is part of the room SVG,
+     so the copied PNG keeps the little frame; only its
+     wider invisible hit area is dropped there, with the
+     other .hit shapes. Tapping it opens the dashboard
+     (see wireDashboard). */
+  function dashSign(){
+    var bars = [
+      [.76, .80, .020, "#93b8c9"],
+      [.82, .86, -.035, "#d8ac84"],
+      [.88, .92, .040, "#8fb69a"],
+      [.94, .98, -.010, "#dcb3c2"]
+    ];
+    var h = '<g class="dash-sign" id="dashSign" tabindex="0"' +
+      ' role="button" aria-label="' + dashEscape(t("dashOpen")) + '">' +
+      "<title>" + dashEscape(t("dashOpen")) + "</title>" +
+      wallQuad("L", .70, 1.04, -.10, .14, "#c9a877") +
+      wallQuad("L", .73, 1.01, -.07, .11, "#fdf8ec");
+    bars.forEach(function(b){
+      h += wallQuad("L", b[0], b[1], b[2], .08, b[3]);
+    });
+    h += wallQuad("L", .755, .985, .08, .095, "#b9cdd8") +
+      wallQuad("L", .64, 1.10, -.17, .21, "#ffffff",
+        ' class="hit"') +
+      "</g>";
+    return h;
+  }
+
   function building(tint, total){
     var wx = weather();
     var str = skeletonStrengths();
@@ -5220,6 +5994,9 @@
        they belong (curtains, vines) and under everything
        that stands on the floor */
     h += shiftSvgLightness(skeletonWall(str), mood);
+    /* the framed chart that opens the dashboard, on the
+       left wall over the skeleton's features there */
+    h += shiftSvgLightness(dashSign(), mood);
     h += floorOnly();
     /* skirting along the wall bases, tinted by the theme
        once there are memos */
@@ -9322,6 +10099,36 @@
     });
     VARIANTS_BY_KIND[kind] = { names:names, byName:byName };
   });
+
+  /* The item for a representative word (see
+     groupRepresentativeWord): within the word's own kind,
+     if one of the 1360 titles actually names the word —
+     猫 in 猫の置物, パン in 食パン — the shortest such
+     title is the item, so the connection can be read off
+     the thing itself. Otherwise the word alone, hashed
+     with its kind, picks its fixed place in that kind's
+     titles. Either way the same word in the same kind
+     always gives the same item, wherever in the room it
+     appears, and a different word generally gives a
+     different one. The entry returned is only the shape:
+     where it stands is still worked out exactly as
+     before (see renderRoom), so nothing already placed
+     moves, and dragged places are untouched. */
+  function wordDrivenVariant(repWord){
+    var titles = TITLES[repWord.kind];
+    if (!titles || !titles.length) return null;
+    var best = -1;
+    for (var i=0;i<titles.length;i++){
+      if (titles[i].indexOf(repWord.w) === -1) continue;
+      if (best === -1 || titles[i].length < titles[best].length)
+        best = i;
+    }
+    var index = best !== -1 ? best
+      : hashStr(repWord.kind + "|" + repWord.w) % titles.length;
+    var entries = VARIANTS_BY_KIND[repWord.kind]
+      .byName["t-" + repWord.kind + "-" + index];
+    return entries ? entries[0] : null;
+  }
   /* spot type -> concrete places it may use */
   var SPOT_TYPES = {
     floor:["floor"],
@@ -9443,7 +10250,10 @@
        changed in the settings). The group's majority kind
        picks the genre; the group's memos together hash to
        the variant, color and place — same group, same item.
-       The colour and sometimes the shape then melt across
+       The shape itself is chosen by the representative
+       word that hit in the group (see
+       groupRepresentativeWord), falling back to the melted
+       shape when no word hit; the colour melts across
        the group's kinds (see blendKindColor / meltedKind),
        and the group's average feeling tints the drawing's
        hue, saturation and lightness (see memoValence /
@@ -9495,15 +10305,30 @@
       var variant = shapeEntries[Math.floor(rand()*shapeEntries.length)];
       var colorIndex = Math.floor(rand()*PALETTES[kind].length);
       var color = PALETTES[kind][colorIndex];
-      /* melting overlays colour and shape only, from hashes
-         of the group that leave rand — and so the spot,
-         jitter and scale below — untouched */
+      /* The shape is chosen by the words that actually hit
+         in this group: its representative word and that
+         word's kind pick the item (see
+         groupRepresentativeWord / wordDrivenVariant), so
+         the same word always brings the same thing into
+         the room. Only the shape follows the word — the
+         spot, jitter, scale and colour below are worked
+         out exactly as before from the group's hash and
+         its melted kind proportions, so an item already
+         placed keeps its place (and any place it was
+         dragged to) and only becomes the thing its words
+         name. A group where no word hit keeps the melted
+         shape choice as before. */
       var drawVariant = variant;
       color = blendKindColor(gCounts, group.length, colorIndex);
-      var meltKind = meltedKind(gCounts, group.length, seedStr);
-      if (meltKind !== kind)
-        drawVariant = meltedVariant(meltKind, variant[1],
-                                    seedStr, drawnShapes) || variant;
+      var repWord = groupRepresentativeWord(group);
+      if (repWord){
+        drawVariant = wordDrivenVariant(repWord) || variant;
+      } else {
+        var meltKind = meltedKind(gCounts, group.length, seedStr);
+        if (meltKind !== kind)
+          drawVariant = meltedVariant(meltKind, variant[1],
+                                      seedStr, drawnShapes) || variant;
+      }
       drawnShapes[drawVariant[0]] = (drawnShapes[drawVariant[0]] || 0) + 1;
       var allowedTypes = SPOT_TYPES[variant[1]];
       var allowed = [];
@@ -9632,8 +10457,12 @@
       setTimeout(function(){ if (chip.parentNode) chip.remove(); }, 1400);
     }
     var before = memos.length;
-    memos.push({ date:new Date().toISOString(), text:text, kind:detectKind(text) });
+    var newMemo = { date:new Date().toISOString(), text:text,
+                    kind:detectKind(text) };
+    memos.push(newMemo);
+    recordMemoOrigin(newMemo, "manual");
     var savedOk = save();
+    saveMemoOrigins();
     var beforeItems = Math.floor(before / settings.perItem),
         afterItems = Math.floor(memos.length / settings.perItem);
     renderRoom(afterItems > beforeItems ? afterItems - 1 : -1);
@@ -9968,6 +10797,8 @@
         var key = memoKey({ date:date, text:m.text });
         if (seenKeys[key]){ duplicates++; return; }
         seenKeys[key] = true;
+        /* no origin is recorded for a JSON-read memo:
+           it counts as unknown in the time-of-day colours */
         memos.push({
           date: date, text: m.text.trim(),
           /* an imported "other" is reclassified with the
@@ -10283,6 +11114,10 @@
         var date = typeof st.created_at === "string" ? st.created_at : "";
         if (!text || !date || isNaN(Date.parse(date))){ excluded++; return; }
         var key = memoKey({ date:date, text:text });
+        /* recorded even when the post is already in the
+           room, so an older import gains its colour the
+           next time a sync meets it */
+        recordMemoOrigin({ date:date, text:text }, "mastodon");
         if (seenKeys[key]){ duplicates++; return; }
         seenKeys[key] = true;
         memos.push({ date:date, text:text, kind:detectKind(text) });
@@ -10293,6 +11128,7 @@
                String(a.date) > String(b.date) ? 1 : 0;
       });
       var savedOk = save();
+      saveMemoOrigins();
       /* remember the account only once a sync has actually
          worked, so a typo never becomes the linked account.
          The cursor advances to the newest fetched post —
@@ -10357,13 +11193,13 @@
     refreshSnsUi();
     setSnsStatus(t("unlinked"));
   });
-  /* the two bottom popovers never overlap */
+  /* the two menu sections never open at once */
   Array.prototype.forEach.call(
-    document.querySelectorAll(".meta details"), function(d){
+    document.querySelectorAll(".menu-panel details"), function(d){
       d.addEventListener("toggle", function(){
         if (!d.open) return;
         Array.prototype.forEach.call(
-          document.querySelectorAll(".meta details"), function(other){
+          document.querySelectorAll(".menu-panel details"), function(other){
             if (other !== d) other.open = false;
           });
       });
@@ -10385,6 +11221,7 @@
     clearArmed = false;
     clearBtn.textContent = t("clearRoom");
     memos = []; itemPos = {};
+    clearMemoOrigins();
     /* the SNS link and its cursor stay, so the next open
        does not resurrect the cleared posts */
     save(true); /* the one explicit way to empty the room */
