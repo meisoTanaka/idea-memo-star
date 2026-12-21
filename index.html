@@ -1077,7 +1077,7 @@
       dashHoursCredit:"出典：メモの時刻（マストドンから取り込んだものは投稿時刻、手で記録したものは記録時刻）。",
       dashOpen:"ダッシュボードを開く",
       dashInfoLabel:function(name){ return name + "の説明"; },
-      dashGenreInfo:"メモごとに、当たった言葉の数で自然・たべもの・動き・気持ち・つくる・その他の割合を分けています。複数のジャンルに当たったら、その分だけ分けて数えます（1メモの合計は1です）。気持ちは、他のジャンルにも当たっているときだけ半分の重さで数えます。部屋の小物は、メモ群で当たった言葉のうち割合の合計が一番大きい代表語とそのジャンルで決まり、同じ言葉なら同じ小物になります（当たった言葉がない群は従来の選び方です）。家具の変化もこの割合をもとにしています。当てはまる言葉がないメモは「その他」になります。文の意味までは読めないので、目安として見てください。",
+      dashGenreInfo:"メモごとに、当たった言葉の数で自然・たべもの・動き・気持ち・つくる・その他の割合を分けています。複数のジャンルに当たったら、その分だけ分けて数えます（1メモの合計は1です）。気持ちは、他のジャンルにも当たっているときだけ半分の重さで数えます。部屋の小物は、メモ群で当たった言葉のうち割合の合計が一番大きい代表語とそのジャンルで決まり、同じ言葉なら同じ小物になります（当たった言葉がない群は従来の選び方です）。家具の変化もこの割合をもとにしています。「はーー」のような感嘆や「しよう」「ほしい」は気持ちとして数えます。動詞・形容詞は活用形（がんばろう等）でも元の言葉として数えます。「かも」「しか」のような短いかなの言葉は、文の切れ目に立っているときだけ数えるので、「かもしれない」「ありがとう」の中では数えません。当てはまる言葉がないメモは「その他」になります。文の意味までは読めないので、目安として見てください。",
       dashCoverageInfo:"極性語（良い・悪い印象の言葉）が1つでも入っていたメモの割合です。低いと、ネガポジ推移は一部のメモだけで見ていることになります。当たらなかった＝普通・中立、ではありません。",
       dashTrendInfo:"期間ごとに、明るい言葉（ポジ）と、つらい・悪い印象の言葉（ネガ）が何回出たかを数えています。ポジが多ければ明るい言葉が多かった時期、ネガが多ければつらい言葉が多かった時期です。「差」はどちらがどれだけ多いかで、プラスならポジ多め、マイナスならネガ多め、0に近いほど半々です。言葉の数だけで、気持ちそのものの判定ではありません。",
       dashHoursInfo:"メモの時刻を時間帯ごとに数えたものです。マストドンから取り込んだものは投稿した時刻、手で記録したものは記録した時刻で、色分けしています。由来を記録していない分（これまでの分やJSONから読み込んだ分）は「不明」です。",
@@ -1187,7 +1187,7 @@
       dashHoursCredit:"Source: memo times — posting time for imported Mastodon posts, recording time for memos recorded by hand.",
       dashOpen:"Open the dashboard",
       dashInfoLabel:function(name){ return "About: " + name; },
-      dashGenreInfo:"Each memo is split among nature, food, movement, feelings, making and other by the number of matched words. If several kinds match, the memo is divided between them (each memo adds up to 1). Feelings counts at half weight only when another kind also matches. Each item in the room is chosen by the representative matched word for its group of memos (the word with the greatest total share) and that word's kind, so the same word always gives the same item; a group with no matched word keeps the previous way of choosing. The furniture follows the same shares. A memo with no matching word counts as other. It cannot read the meaning of a sentence, so take it as a rough guide.",
+      dashGenreInfo:"Each memo is split among nature, food, movement, feelings, making and other by the number of matched words. If several kinds match, the memo is divided between them (each memo adds up to 1). Feelings counts at half weight only when another kind also matches. Each item in the room is chosen by the representative matched word for its group of memos (the word with the greatest total share) and that word's kind, so the same word always gives the same item; a group with no matched word keeps the previous way of choosing. The furniture follows the same shares. Cries like 「はーー」, intentions (しよう) and ほしい count as feelings. Verbs and adjectives also match in their conjugated forms (がんばろう counts as がんばる). Short kana words such as かも or しか only count when they stand at a clause boundary, so they do not fire inside かもしれない or ありがとう. A memo with no matching word counts as other. It cannot read the meaning of a sentence, so take it as a rough guide.",
       dashCoverageInfo:"The share of memos containing at least one polarity word (a word with a good or bad impression). If this is low, the trend is based on only some of your memos. No match does not mean neutral.",
       dashTrendInfo:"For each period, this counts bright words (positive) and hard or bad-impression words (negative). More positive means more bright words that period; more negative means more hard words. “Diff” shows which side is ahead and by how much: plus means more positive, minus means more negative, and near 0 means about half and half. It only counts words — it is not a judgment of how you actually felt.",
       dashHoursInfo:"Memos counted by time of day, coloured by where they came from. Imported Mastodon posts use the time they were posted; memos recorded by hand use the time they were recorded. Memos with no recorded origin (older ones, and ones read in from JSON) are shown as unknown.",
@@ -2027,7 +2027,11 @@
      words hit in each (word length plays no part), with
      feelings counting at half weight when another kind
      also hits, and a memo matching nothing is "other"
-     (see memoKindShares). The stored kind is the largest
+     (see memoKindShares). On top of the plain matching,
+     short kana words need a clause boundary, conjugated
+     forms count as their dictionary word, and cries,
+     intention and desire count as feelings (see
+     applyKindProcessing). The stored kind is the largest
      share, a tie going to a kind other than feelings.
      Two
      word lists are matched together: this app's own
@@ -2252,6 +2256,269 @@
     return false;
   }
 
+  /* Processing on top of the plain matching below, so the
+     matching reads a memo a little more like a person
+     would. Four rules, applied in this order to the hits
+     the plain matching found (see scanKindWords):
+
+     1. Short kana words need a clause boundary. A
+        hiragana-only word of two characters or fewer
+        (かも the duck, しか the deer, いか the squid…)
+        counts only when it stands at a boundary: no kana
+        before it, and after it punctuation, the end, a
+        kanji or katakana, or a particle whose next
+        character is not hiragana — so かもしれない,
+        しかし, ありがとう and 確かに do not count as
+        かも / しか / あり / かに. A katakana-only word
+        that short counts only when it is not embedded in
+        a longer katakana word (バラ in バランス and
+        トラ in トライ do not count).
+     2. Conjugated forms count as their dictionary word.
+        The forms are generated mechanically from the
+        verbs and i-adjectives already in the two word
+        lists (がんばろう / がんばります → がんばる,
+        思って / 思います → 思う, 困りました → 困る),
+        about 31,000 forms built on the spot, so no new
+        vocabulary is added and nothing extra is
+        downloaded. Pure-kana Bunrui verbs are left out,
+        because their forms collide with grammar
+        (それって → それる, いかない → いかる). When
+        forms overlap, only the longest counts, so
+        突き抜けて does not also count 抜けて.
+     3. A cry counts as feelings: はーー, あー, うわー,
+        ハー and the like, long vowels folded, including
+        hesitations (うーん, えー). It must stand at a
+        clause boundary, and a katakana cry followed by
+        more katakana is a longer katakana word (アート),
+        not a cry.
+     4. Intention and desire count as feelings: しよう
+        and 〜ろう (except だろう) when the verb itself
+        is not in the lists, and ほしい / 欲しい in its
+        forms.
+
+     The cry / intention / desire hits are recorded under
+     the fixed words (感嘆) / (意志) / (ほしい), so they
+     count once per memo however often they appear, like
+     every other hit word. */
+  function keepShortHira(normalized, w){
+    var particles = "はがをにへとのもでやかねよなぁぃぅぇぉっー";
+    var from = 0, idx;
+    while ((idx = normalized.indexOf(w, from)) !== -1){
+      var before = idx === 0 ? "" : normalized.charAt(idx - 1);
+      var after = normalized.charAt(idx + w.length);
+      var after2 = normalized.charAt(idx + w.length + 1);
+      if (!/[ぁ-んァ-ヶー]/.test(before)){
+        if (after === "" || /[、。！？!?\s」』…]/.test(after) ||
+            /[一-龯ァ-ヶ]/.test(after)) return true;
+        if (particles.indexOf(after) !== -1 &&
+            (after2 === "" || !/[ぁ-ん]/.test(after2))) return true;
+      }
+      from = idx + 1;
+    }
+    return false;
+  }
+  function keepShortKata(normalized, w){
+    var from = 0, idx;
+    while ((idx = normalized.indexOf(w, from)) !== -1){
+      var before = idx === 0 ? "" : normalized.charAt(idx - 1);
+      var after = normalized.charAt(idx + w.length);
+      if (!/[ァ-ヶ]/.test(before) && !/[ァ-ヶ]/.test(after))
+        return true;
+      from = idx + 1;
+    }
+    return false;
+  }
+  function dropShortKanaFalseHits(normalized, hits){
+    return hits.filter(function(hit){
+      if (hit.w.length <= 2 && /^[ぁ-んー]+$/.test(hit.w))
+        return keepShortHira(normalized, hit.w);
+      if (hit.w.length <= 2 && /^[ァ-ヶー]+$/.test(hit.w))
+        return keepShortKata(normalized, hit.w);
+      return true;
+    });
+  }
+  var GODAN_FORMS = {
+    "う": ["わない", "います", "いました", "いません", "いましょう", "って", "った", "ったら", "ったり", "おう", "いたい", "えば", "わなかった", "わなくて"],
+    "く": ["かない", "きます", "きました", "きません", "きましょう", "いて", "いた", "いたら", "いたり", "こう", "きたい", "けば", "かなかった", "かなくて"],
+    "ぐ": ["がない", "ぎます", "ぎました", "ぎません", "ぎましょう", "いで", "いだ", "いだら", "いだり", "ごう", "ぎたい", "げば", "がなかった", "がなくて"],
+    "す": ["さない", "します", "しました", "しません", "しましょう", "して", "した", "したら", "したり", "そう", "したい", "せば", "さなかった", "さなくて"],
+    "つ": ["たない", "ちます", "ちました", "ちません", "ちましょう", "って", "った", "ったら", "ったり", "とう", "ちたい", "てば", "たなかった", "たなくて"],
+    "ぬ": ["なない", "にます", "にました", "にません", "にましょう", "んで", "んだ", "んだら", "んだり", "のう", "にたい", "ねば", "ななかった", "ななくて"],
+    "ぶ": ["ばない", "びます", "びました", "びません", "びましょう", "んで", "んだ", "んだら", "んだり", "ぼう", "びたい", "べば", "ばなかった", "ばなくて"],
+    "む": ["まない", "みます", "みました", "みません", "みましょう", "んで", "んだ", "んだら", "んだり", "もう", "みたい", "めば", "まなかった", "まなくて"],
+    "る": ["らない", "ります", "りました", "りません", "りましょう", "って", "った", "ったら", "ったり", "ろう", "りたい", "れば", "らなかった", "らなくて"]
+  };
+  function conjugationFormsOf(w, vocab){
+    var out = [], seen = Object.create(null);
+    function add(f){
+      if (!seen[f]){ seen[f] = true; out.push(f); }
+    }
+    if (w.slice(-2) === "する" && w.length >= 3){
+      var s = w.slice(0, -2);
+      ["しない", "します", "しました", "しません", "しましょう", "して", "した", "したら", "したり", "しよう", "したい", "すれば", "しなかった", "しなくて"]
+        .forEach(function(e){ add(s + e); });
+    } else if (w === "くる" || w === "来る"){
+      var a = w === "来る" ? "来" : "こ", b = w === "来る" ? "来" : "き";
+      ["ない", "よう"].forEach(function(e){ add(a + e); });
+      ["ます", "ました", "ません", "ましょう", "て", "た", "たら", "たり", "たい", "れば"]
+        .forEach(function(e){ add(b + e); });
+    } else {
+      var last = w.charAt(w.length - 1), stem = w.slice(0, -1);
+      if (GODAN_FORMS[last] &&
+          (w.length >= 3 || /[一-龯]/.test(w.charAt(0))))
+        GODAN_FORMS[last].forEach(function(e){ add(stem + e); });
+      if (last === "る" &&
+          (w.length >= 3 || /[一-龯]/.test(w.charAt(0))))
+        ["ない", "ます", "ました", "ません", "ましょう", "て", "た", "たら", "たり", "よう", "たい", "れば", "なかった", "なくて"]
+          .forEach(function(e){ add(stem + e); });
+      if (last === "い" && w.length >= 3 && /[ぁ-ん]/.test(w))
+        ["かった", "くない", "くなかった", "くて", "ければ"]
+          .forEach(function(e){ add(stem + e); });
+    }
+    return out.filter(function(f){
+      return f.length >= 3 && !vocab[f];
+    });
+  }
+  /* The generated forms, indexed by their first two
+     characters like the Bunrui index, each form carrying
+     the dictionary words (and kinds) it can stand for.
+     The vocabulary the forms are generated from is the
+     same one the plain matching uses — app keywords
+     first (feelings last, so a word listed under feelings
+     and another kind belongs to the other kind), then
+     Bunrui words not already in it. Built lazily on the
+     first classification. */
+  var conjugationByPrefix = null;
+  function buildConjugationIndex(){
+    var vocab = Object.create(null), vocabList = [];
+    ["nature","food","movement","making","feelings"]
+      .forEach(function(kind){
+        KEYWORDS[kind].forEach(function(word){
+          if (!vocab[word]){
+            vocab[word] = true;
+            vocabList.push({ w:word, kind:kind, src:"app" });
+          }
+        });
+      });
+    Object.keys(BUNRUI_WORDS).forEach(function(kind){
+      BUNRUI_WORDS[kind].split(" ").forEach(function(word){
+        if (!word) return;
+        var key = normalizeMemoText(word);
+        if (!vocab[key]){
+          vocab[key] = true;
+          vocabList.push({ w:key, kind:kind, src:"bunrui" });
+        }
+      });
+    });
+    conjugationByPrefix = Object.create(null);
+    var formEntries = Object.create(null), formSeq = 0;
+    vocabList.forEach(function(item){
+      if (item.src !== "app" && !/[一-龯]/.test(item.w)) return;
+      conjugationFormsOf(item.w, vocab).forEach(function(f){
+        var entry = formEntries[f];
+        if (!entry){
+          entry = formEntries[f] =
+            { f:f, seq:formSeq++, list:[] };
+          var prefix = f.slice(0, 2);
+          if (!conjugationByPrefix[prefix])
+            conjugationByPrefix[prefix] = [];
+          conjugationByPrefix[prefix].push(entry);
+        }
+        entry.list.push([item.w, item.kind]);
+      });
+    });
+  }
+  function conjugationAdds(normalized, existingWords){
+    if (!conjugationByPrefix) buildConjugationIndex();
+    var matches = [];
+    for (var i = 0; i + 1 < normalized.length; i++){
+      var candidates =
+        conjugationByPrefix[normalized.slice(i, i + 2)];
+      if (!candidates) continue;
+      for (var j = 0; j < candidates.length; j++){
+        var entry = candidates[j];
+        if (normalized.substr(i, entry.f.length) !== entry.f)
+          continue;
+        for (var k = 0; k < entry.list.length; k++)
+          matches.push({ f:entry.f, w:entry.list[k][0],
+            kind:entry.list[k][1], idx:i,
+            seq:entry.seq, li:k });
+      }
+    }
+    /* longest form first; ties keep the order the forms
+       were generated in, then position */
+    matches.sort(function(x, y){
+      return y.f.length - x.f.length || x.seq - y.seq ||
+             x.idx - y.idx || x.li - y.li;
+    });
+    var seen = Object.create(null), spans = [], adds = [];
+    existingWords.forEach(function(w){ seen[w] = true; });
+    matches.forEach(function(m){
+      if (seen[m.w]) return;
+      for (var s = 0; s < spans.length; s++)
+        if (m.idx < spans[s][1] &&
+            spans[s][0] < m.idx + m.f.length) return;
+      seen[m.w] = true;
+      spans.push([m.idx, m.idx + m.f.length]);
+      adds.push(m);
+    });
+    return adds;
+  }
+  var INTERJECTION_RE =
+    /(はー+|ハー+|あー+|アー+|えー+|エー+|おー+|オー+|わー+|ワー+|うわーい|うわー+|ウワー+|うー+ん|うー+む|ウー+ン|えー+ん|もー+|モー+|ひょえー+|アアー+|うぉー+|きゃー+|キャー+|ふー+|フー+)/g;
+  function interjectionHit(normalized){
+    INTERJECTION_RE.lastIndex = 0;
+    var m;
+    while ((m = INTERJECTION_RE.exec(normalized)) !== null){
+      var before = m.index === 0 ? ""
+        : normalized.charAt(m.index - 1);
+      var after = normalized.charAt(m.index + m[0].length);
+      if (/^[ァ-ヶー]+$/.test(m[0]) && /[ァ-ヶ]/.test(after) &&
+          after !== "ッ") continue;
+      if (before === "" || /[、。！？!?\s「」『』…・]/.test(before) ||
+          after === "" || /[、。！？!?\s」』…]/.test(after))
+        return m.index;
+    }
+    return -1;
+  }
+  function intentHit(normalized){
+    var shiyou = normalized.indexOf("しよう");
+    var rou = -1, from = 0, idx;
+    while ((idx = normalized.indexOf("ろう", from)) !== -1){
+      if (idx === 0 || normalized.charAt(idx - 1) !== "だ"){
+        rou = idx;
+        break;
+      }
+      from = idx + 1;
+    }
+    if (shiyou === -1) return rou;
+    if (rou === -1) return shiyou;
+    return Math.min(shiyou, rou);
+  }
+  var DESIRE_RE =
+    /ほしー*い|欲しー*い|ほしかった|欲しかった|ほしく|欲しく|ほしがる|欲しがる/;
+  function addProcessingHit(hits, w, kind, pos){
+    for (var i = 0; i < hits.length; i++)
+      if (hits[i].w === w) return;
+    hits.push({ w:w, kind:kind, pos:pos });
+  }
+  function applyKindProcessing(normalized, baseHits){
+    var hits = dropShortKanaFalseHits(normalized, baseHits);
+    var existing = baseHits.map(function(h){ return h.w; });
+    conjugationAdds(normalized, existing).forEach(function(m){
+      addProcessingHit(hits, m.w, m.kind, m.idx);
+    });
+    var cry = interjectionHit(normalized);
+    if (cry !== -1) addProcessingHit(hits, "(感嘆)", "feelings", cry);
+    var intent = intentHit(normalized);
+    if (intent !== -1)
+      addProcessingHit(hits, "(意志)", "feelings", intent);
+    var desire = DESIRE_RE.exec(normalized);
+    if (desire)
+      addProcessingHit(hits, "(ほしい)", "feelings", desire.index);
+    return hits;
+  }
+
   /* One scan of a memo against both word lists (the app
      keywords and the Bunrui Goihyo vocabulary): how many
      distinct words hit in each kind — each word counted
@@ -2265,7 +2532,11 @@
      counts become shares in kindSharesFromHits, and the
      hit words are what the room's items are chosen by
      (see groupRepresentativeWord), so the item follows
-     the same matching as the kind. */
+     the same matching as the kind. The plain hits then
+     go through the processing above (short-kana
+     boundaries, conjugated forms, cries, intention and
+     desire), and the counts are taken from the hits
+     that survive it. */
   function scanKindWords(text){
     var normalized = normalizeMemoText(text);
     var order = ["nature","food","movement","making","feelings"];
@@ -2284,6 +2555,9 @@
       }
     }
     addBunruiScores(normalized, scores, hits);
+    hits = applyKindProcessing(normalized, hits);
+    scores = { nature:0, food:0, movement:0, feelings:0, making:0 };
+    hits.forEach(function(hit){ scores[hit.kind] += 1; });
     return { scores:scores, hits:hits };
   }
 
