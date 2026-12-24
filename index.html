@@ -71,6 +71,8 @@
   }
   .menu-row:active{background:#f2f6f6; opacity:1}
   .menu-panel>details{border-top:1px solid var(--line)}
+  /* no line above the first section (SNS連携) */
+  .menu-panel>.sns-details{border-top:none}
   .menu-sec{padding:12px 12px 8px; border-top:1px solid var(--line)}
   .menu-sec-title{margin:0 0 10px; font-size:14px; color:var(--ink)}
   .set-section + .set-section{margin-top:14px}
@@ -86,15 +88,8 @@
     width:14px; height:14px; border-radius:50%; flex:none;
     box-shadow:inset 0 0 0 1px rgba(61,74,86,.14);
   }
-  .sink-chip{
-    position:absolute; left:50%; top:24%; transform:translate(-50%,0); z-index:4;
-    max-width:78%; padding:9px 18px; border-radius:999px;
-    background:var(--card); color:var(--ink); font-size:14px;
-    box-shadow:0 6px 20px rgba(51,80,94,.14);
-    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; pointer-events:none;
-  }
   .toast{
-    position:absolute; left:50%; bottom:16px; transform:translateX(-50%); z-index:4;
+    position:absolute; left:50%; bottom:88px; transform:translateX(-50%); z-index:4;
     padding:8px 18px; border-radius:999px;
     background:var(--ink); color:#fff; font-size:13px;
     box-shadow:0 6px 20px rgba(51,80,94,.2); pointer-events:none; white-space:nowrap;
@@ -130,15 +125,39 @@
     display:grid; gap:6px;
   }
   .bar-card>*{min-width:0}
-  .bar-row{display:flex; align-items:center; gap:8px; min-width:0}
-  form{display:flex; gap:8px; flex:1; min-width:0; width:100%; align-items:stretch}
-  textarea{
-    flex:1 1 auto; width:100%; min-width:0; min-height:60px; padding:12px 16px;
-    border:1.5px solid var(--line); border-radius:14px; resize:none;
-    background:#f5f9f9; color:var(--ink); font:inherit; font-size:16px; line-height:1.55; outline:none;
+  /* the Mastodon lead where the memo input used to be:
+     quiet, one row — the state on the left, one action
+     on the right. Existing memos, the JSON and the
+     storage keys are untouched; posts arrive through
+     this link (or a JSON import) now */
+  .sns-lead{display:flex; align-items:stretch; gap:8px; min-width:0}
+  .sns-lead-main{
+    flex:1 1 auto; min-width:0; min-height:56px; padding:8px 14px;
+    border-radius:16px; background:#f2f6f6; color:var(--ink);
+    justify-content:flex-start; text-align:left; gap:11px;
   }
-  textarea:focus{border-color:var(--accent); background:#fff}
-  textarea::placeholder{color:var(--muted)}
+  .sns-lead-mark{
+    flex:none; width:34px; height:34px; border-radius:50%;
+    background:#fff; color:var(--accent);
+    display:inline-flex; align-items:center; justify-content:center;
+    font-size:17px; font-weight:700;
+    box-shadow:inset 0 0 0 1px rgba(61,74,86,.08);
+  }
+  .sns-lead-text{display:flex; flex-direction:column; gap:1px; min-width:0}
+  .sns-lead-title{
+    font-size:14px; font-weight:700; line-height:1.35;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .sns-lead-sub{
+    font-size:11.5px; font-weight:400; line-height:1.4; color:var(--muted);
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .sns-lead-action{
+    flex:none; min-height:56px; padding:0 20px; border-radius:16px;
+    background:var(--accent); color:var(--accent-ink);
+    font-size:14px; font-weight:500;
+  }
+  .sns-lead-action:disabled{opacity:.55; cursor:default}
   button,.file-label{
     flex:none; min-height:46px; padding:0 26px; border:none; border-radius:14px;
     background:var(--accent); color:var(--accent-ink);
@@ -189,9 +208,7 @@
     .menu-panel{top:60px; right:10px; max-height:calc(100% - 70px)}
     .bar{padding:8px 10px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
     .bar-card{gap:6px}
-    form{flex-direction:row}
-    textarea{height:54px; min-height:54px; padding:13px 14px}
-    form button[type="submit"]{width:auto; min-height:54px; padding:0 24px}
+    .sns-lead-action{padding:0 16px}
   }
 
   /* PNG fallback: when the clipboard refuses the image, the
@@ -225,31 +242,204 @@
   .png-actions .ghost-btn{background:#fff}
 
 
-  /* dashboard: a sheet over the room, flat colour faces,
-     no outlines on the bars */
-  .dash-overlay{
-    position:fixed; inset:0; z-index:18; display:flex;
-    align-items:flex-end; justify-content:center;
-    background:rgba(51,65,78,.38);
+  /* dashboard: a rounded pill on the floor at the
+     lower right of the room, flush right — no
+     speech-bubble tail and no coloured rim. The little
+     picture inside it is the plain wave with its three
+     dots, orange shading into blue, but alive: the
+     dots sway, the wave itself grows and shrinks
+     (にゅんにゅん) and the gradient colours drift, so
+     it reads as a special way in, not another plain
+     button. Tapping it sends the room picture away
+     downwards and the negaposi wave takes its place;
+     the pill itself slips away and the three graph
+     tabs in the card do the switching from there.
+     There is no dashboard row in the hamburger menu. */
+  .room{transition:transform .68s cubic-bezier(.55,.06,.35,1),
+    opacity .55s ease,visibility 0s}
+  .head{transition:opacity .45s ease,transform .55s ease}
+  .copy-icon{transition:opacity .45s ease,transform .55s ease,
+    visibility 0s linear .45s}
+  .room-wrap.dash-open .room{
+    transform:translateY(52px) scale(.945); opacity:0;
+    visibility:hidden; pointer-events:none;
+    transition:transform .68s cubic-bezier(.55,.06,.35,1),
+      opacity .55s ease,visibility 0s linear .68s}
+  .room-wrap.dash-open .head{opacity:0; transform:translateY(-14px)}
+  .room-wrap.dash-open .copy-icon{opacity:0; visibility:hidden;
+    transform:translateY(-10px) scale(.85); pointer-events:none}
+  .dash-bubble{
+    position:absolute; bottom:16px; right:14px; z-index:5;
+    width:132px; height:62px; min-height:62px; padding:7px 12px;
+    border:none; border-radius:22px;
+    background:rgba(255,255,255,.94);
+    color:var(--ink);
+    box-shadow:0 10px 28px rgba(51,80,94,.18);
+    backdrop-filter:blur(5px); gap:8px;
+    font-size:13px; font-weight:700; white-space:nowrap;
+    transition:opacity .45s ease,transform .55s ease,
+      visibility 0s linear 0s;
   }
-  .dash-overlay[hidden]{display:none}
+  .room-wrap.dash-open .dash-bubble{opacity:0; visibility:hidden;
+    transform:translateY(14px) scale(.92); pointer-events:none;
+    transition:opacity .4s ease,transform .5s ease,
+      visibility 0s linear .5s}
+  .dash-bubble:focus-visible{outline:3px solid var(--accent);
+    outline-offset:3px}
+  /* the picture inside the pill: just the wave and its
+     three dots. Only the picture moves, never the
+     button itself, so the tap target stays still */
+  .dash-bubble-icon{width:58px; height:40px; flex:none; display:block}
+  /* the wave grows and shrinks from its flat bottom,
+     squash-and-stretch like something soft breathing */
+  .dash-bubble .icon-wave{
+    animation:dashWaveNyun 3.4s ease-in-out infinite;
+    transform-box:fill-box; transform-origin:50% 100%;
+    will-change:transform}
+  @keyframes dashWaveNyun{
+    0%,100%{transform:scale(1,1)}
+    28%{transform:scale(.985,1.18)}
+    52%{transform:scale(1.02,.84)}
+    76%{transform:scale(.995,1.08)}}
+  /* the gradient itself drifts: the orange end warms
+     and cools, the middle blushes pink then settles,
+     and the blue end slides toward teal and violet,
+     so the wave never quite keeps the same colours */
+  .dash-bubble .icon-grad-a{
+    stop-color:#e3a967; animation:dashGradA 6s ease-in-out infinite}
+  .dash-bubble .icon-grad-b{
+    stop-color:#b39aa6; animation:dashGradB 6s ease-in-out infinite}
+  .dash-bubble .icon-grad-c{
+    stop-color:#83a9cb; animation:dashGradC 6s ease-in-out infinite}
+  @keyframes dashGradA{
+    0%,100%{stop-color:#e3a967}
+    33%{stop-color:#e58a5f}
+    66%{stop-color:#eec27a}}
+  @keyframes dashGradB{
+    0%,100%{stop-color:#b39aa6}
+    33%{stop-color:#d29bb0}
+    66%{stop-color:#93a8c4}}
+  @keyframes dashGradC{
+    0%,100%{stop-color:#83a9cb}
+    33%{stop-color:#79b5b2}
+    66%{stop-color:#8d9fd0}}
+  /* the three dots sway side to side above the wave,
+     each a little out of step with the others */
+  .dash-bubble .icon-dot{
+    animation:dashDotSway 2.8s ease-in-out infinite;
+    animation-delay:var(--d,0s);
+    transform-box:fill-box; transform-origin:center;
+    will-change:transform}
+  @keyframes dashDotSway{
+    0%,100%{transform:translate(-1.4px,1.4px) scale(1)}
+    50%{transform:translate(1.4px,-2px) scale(1.18)}}
+  @media (max-width:560px){
+    .dash-bubble{bottom:12px; right:10px; width:126px}
+  }
+  /* the graph stage takes the room picture's place, over
+     the room as it leaves; the bar below stays */
+  .dash-stage{
+    position:absolute; inset:0; z-index:4; overflow:auto;
+    padding:0 14px 24px;
+    background:linear-gradient(180deg,#c9e0f3 0,#e8f3fa 52%,#fdf6e9 100%);
+  }
+  .dash-stage[hidden]{display:none}
+  .dash-stage.dash-entering{animation:dashStageIn .68s ease both}
+  .dash-stage.dash-leaving{animation:dashStageOut .52s ease both;
+    pointer-events:none}
+  @keyframes dashStageIn{from{opacity:0}to{opacity:1}}
+  @keyframes dashStageOut{from{opacity:1}to{opacity:0}}
   .dash-card{
-    width:min(640px,100%); max-height:88dvh; overflow:auto;
-    padding:16px 18px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    background:var(--card); border-radius:20px 20px 0 0;
-    box-shadow:0 -8px 36px rgba(51,80,94,.22);
+    width:min(680px,100%); margin:72px auto 0;
+    padding:16px 18px 20px;
+    background:rgba(255,255,255,.96); border-radius:26px;
+    box-shadow:0 18px 48px rgba(51,80,94,.18);
   }
-  @media (min-width:700px){
-    .dash-overlay{align-items:center; padding:24px}
-    .dash-card{border-radius:20px; max-height:calc(100dvh - 48px)}
-  }
-  .dash-head{display:flex; align-items:center; justify-content:space-between; gap:10px}
+  .dash-stage.dash-entering .dash-card{
+    animation:dashCardIn .72s cubic-bezier(.22,1.18,.36,1) both}
+  .dash-stage.dash-leaving .dash-card{
+    animation:dashCardOut .52s cubic-bezier(.55,.06,.68,.35) both}
+  @keyframes dashCardIn{
+    from{opacity:0; transform:translateY(54px) scale(.94);
+      border-radius:64px}
+    55%{opacity:1}
+    to{opacity:1; transform:translateY(0) scale(1)}}
+  @keyframes dashCardOut{
+    from{opacity:1; transform:translateY(0) scale(1)}
+    to{opacity:0; transform:translateY(58px) scale(.94);
+      border-radius:64px}}
+  /* switching pictures: the old one slips away to the
+     left, the new one stretches in from the right while
+     its panel un-squashes (にゅーっと) */
+  #dashBody{--switch-dir:1}
+  #dashBody.dash-switch-out{animation:dashSwitchOut .21s ease-in both}
+  #dashBody.dash-switch-in{
+    animation:dashSwitchIn .58s cubic-bezier(.22,1.15,.36,1) both}
+  @keyframes dashSwitchOut{
+    to{opacity:0;
+      transform:translateX(calc(-16px * var(--switch-dir,1))) scale(.985)}}
+  @keyframes dashSwitchIn{
+    from{opacity:0;
+      transform:translateX(calc(22px * var(--switch-dir,1))) scale(.97)}
+    to{opacity:1; transform:translateX(0) scale(1)}}
+  #dashBody.dash-switch-in .dash-panel{
+    animation:dashPanelMorph .62s cubic-bezier(.22,1.2,.36,1) both;
+    transform-origin:50% 0}
+  @keyframes dashPanelMorph{
+    from{transform:scaleY(.82); border-radius:56px}
+    to{transform:scaleY(1); border-radius:16px}}
+  .dash-head{display:flex; align-items:center; gap:12px}
   .dash-head h2{margin:0; font-size:16px; font-weight:700; letter-spacing:.03em}
   .dash-close{min-height:36px; padding:0 16px; border-radius:999px;
     background:#f2f6f6; color:var(--ink); font-size:13px}
-  .dash-sec{margin-top:20px}
+  /* switching graphs, the ordinary way made cute: three
+     icon pills in a row — wave, star field, stream —
+     with a white cushion that slides under the one
+     showing, so all three choices and the current one
+     are always in sight */
+  .dash-tabs{
+    position:relative; display:grid;
+    grid-template-columns:repeat(3,1fr);
+    margin-top:14px; padding:4px; border-radius:999px;
+    background:#e9f1f4;
+  }
+  .dash-tabs::before{
+    content:""; position:absolute; top:4px; bottom:4px; left:4px;
+    width:calc((100% - 8px) / 3); border-radius:999px;
+    background:#ffffff; box-shadow:0 3px 12px rgba(51,80,94,.16);
+    transition:transform .48s cubic-bezier(.22,1.28,.36,1);
+  }
+  .dash-tabs[data-view="star"]::before{transform:translateX(100%)}
+  .dash-tabs[data-view="stream"]::before{transform:translateX(200%)}
+  .dash-tab{
+    position:relative; z-index:1; min-height:46px; padding:4px 6px;
+    border-radius:999px; background:transparent; color:var(--muted);
+    font-size:13.5px; font-weight:500; gap:6px;
+    transition:color .3s ease;
+  }
+  .dash-tab svg{width:27px; height:20px; flex:none; display:block;
+    opacity:.5; filter:saturate(.55);
+    transition:opacity .3s ease,filter .3s ease,transform .35s ease}
+  .dash-tab[aria-selected="true"]{color:var(--ink); font-weight:700}
+  .dash-tab[aria-selected="true"] svg{opacity:1; filter:none;
+    transform:translateY(-1px) scale(1.08)}
+  .dash-tab:focus-visible{outline:3px solid var(--accent);
+    outline-offset:2px}
+  @media (max-width:380px){
+    .dash-tab{font-size:12.5px; gap:4px; padding:4px 2px}
+    .dash-tab svg{width:23px; height:17px}
+  }
+  /* the period buttons sit above the picture and move
+     whichever one is showing */
+  .dash-period{display:flex; align-items:center;
+    justify-content:space-between; flex-wrap:wrap;
+    gap:8px 12px; margin-top:14px}
+  .dash-period[hidden]{display:none}
+  .dash-period-label{font-size:12.5px; color:var(--muted)}
+  .dash-period .set-opt{min-height:40px; padding:0 16px}
+  .dash-sec{margin-top:14px}
   .dash-sec-head{display:flex; align-items:center; gap:6px; margin-bottom:10px}
-  .dash-sec h3{margin:0; font-size:13px; font-weight:500; color:var(--muted)}
+  .dash-sec h3{margin:0; font-size:16px; font-weight:700; color:var(--ink)}
   /* a small i beside each heading; tapping it opens a short
      note on what the chart counts and how it is judged */
   .dash-info-btn{
@@ -264,52 +454,44 @@
   }
   .dash-info[hidden]{display:none}
   .dash-empty{margin:0; font-size:13.5px; color:var(--muted); line-height:1.6}
-  .genre-bar{display:flex; height:22px; border-radius:8px; overflow:hidden; background:#f2f6f6}
-  .genre-seg{height:100%; min-width:0}
-  .genre-legend{margin-top:10px; display:grid; gap:5px}
+  .dash-summary{margin:2px 0 4px; font-size:12.5px;
+    color:var(--muted); line-height:1.6}
+  /* the three pictures: a coloured wave, a star field of
+     posting times, and a flowing stream of kinds — flat
+     colour faces with no main outline, like the room */
+  .dash-panel{border-radius:16px; padding:12px 12px 10px}
+  .dash-panel-wave{background:#f0f5f7}
+  .dash-panel-star{background:#2f3a52}
+  .dash-panel-stream{background:#faf5ec}
+  .dash-svg{display:block; width:100%; height:auto}
+  .dash-readout{margin:8px 2px 0; min-height:1.55em;
+    font-size:12.5px; line-height:1.55; color:var(--ink)}
+  .dash-panel-star .dash-readout{color:#e8ecf6}
+  .dash-legend{display:flex; flex-wrap:wrap; gap:4px 14px;
+    margin-top:8px; font-size:11.5px; color:var(--muted)}
+  .dash-panel-star .dash-legend{color:#b9c2da}
+  .dash-legend-item{display:inline-flex; align-items:center; gap:5px}
+  .dash-dot{width:10px; height:10px; border-radius:50%; flex:none}
+  .dash-tap{cursor:pointer}
+  .genre-legend{margin-top:10px; display:grid; gap:5px 22px;
+    grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
   .genre-row{display:flex; align-items:center; gap:8px; font-size:13px}
   .genre-dot{width:12px; height:12px; border-radius:4px; flex:none}
   .genre-row .g-name{flex:1}
   .genre-row .g-pct{font-weight:700; min-width:52px; text-align:right}
   .genre-row .g-n{color:var(--muted); min-width:56px; text-align:right}
-  .cov-num{font-size:34px; font-weight:700; line-height:1.1}
-  .cov-note{margin:4px 0 0; font-size:12.5px; color:var(--muted)}
-  .cov-bar{margin-top:10px; height:12px; border-radius:6px; background:#f2f6f6; overflow:hidden}
-  .cov-fill{height:100%; background:var(--accent)}
-  .trend-row{display:grid; grid-template-columns:56px 1fr auto; gap:10px;
-    align-items:center; padding:5px 0; font-size:12.5px}
-  .trend-label{color:var(--muted); white-space:nowrap}
-  .trend-bars{display:grid; gap:3px}
-  .trend-bar{height:9px; border-radius:5px; min-width:0}
-  .trend-pos{background:#e9b26b}
-  .trend-neg{background:#8fb4d4}
-  .trend-nums{white-space:nowrap; color:var(--muted)}
-  .trend-nums b{color:var(--ink); font-weight:700}
-  .hours{display:flex; align-items:flex-end; gap:2px; height:76px}
-  .hour-col{flex:1; display:flex; flex-direction:column; justify-content:flex-end;
-    align-items:center; height:100%; min-width:0}
-  .hour-bar{width:100%; max-width:16px; display:flex; flex-direction:column;
-    border-radius:4px 4px 0 0; overflow:hidden}
-  .hour-seg{width:100%; flex:none}
-  .hour-mastodon{background:#7d86c9}
-  .hour-manual{background:#e0a458}
-  .hour-unknown{background:#c9d2d6}
-  .hour-label{margin-top:4px; font-size:9.5px; color:var(--muted); height:12px; line-height:12px}
-  .hours-legend{display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:8px;
-    font-size:11px; color:var(--muted)}
-  .hours-legend-item{display:inline-flex; align-items:center; gap:5px}
-  .hours-dot{width:10px; height:10px; border-radius:3px; flex:none}
+  /* coverage as ten dots, filled in proportion */
+  .cov-line{display:flex; align-items:center; gap:8px;
+    flex-wrap:wrap; margin-top:12px; font-size:12.5px}
+  .cov-line .cov-name{color:var(--muted)}
+  .cov-dots{display:inline-flex; gap:3px}
+  .cov-dot{width:8px; height:8px; border-radius:50%; background:#d3dde0}
+  .cov-dot.on{background:var(--accent)}
+  .cov-note-text{flex:1 1 100%; color:var(--muted)}
   /* the source sits small under its own graph, never
      gathered at the end where it could be misread as
      covering the whole dashboard */
   .dash-credit{margin:10px 0 0; font-size:10.5px; line-height:1.6; color:var(--muted)}
-  /* the framed chart on the left wall is the way into the
-     dashboard; its hit area is wider than the frame so it
-     is easy to tap, and only shows on keyboard focus */
-  .dash-sign{cursor:pointer; outline:none}
-  .dash-sign .hit{fill:#ffffff; opacity:0; pointer-events:all}
-  .dash-sign:hover .hit,.dash-sign:focus-visible .hit{opacity:.16}
-
   .drag-item{cursor:grab; touch-action:none; outline:none;
     -webkit-user-select:none; user-select:none; -webkit-touch-callout:none}
   .drag-item *{touch-action:none}
@@ -416,14 +598,21 @@
   @media (prefers-reduced-motion: reduce){
     .hoshi,.hoshi .glow,.meister-bob,.meister-face,.meister-eyes,
     .cloud,.curtain,.drop,.flake,.fall-particle,.fall-twinkle,
-    .obj-new,.ripple-ring,.orb-glow,.lamp-sway,.lamp-glow{animation:none}
+    .obj-new,.ripple-ring,.orb-glow,.lamp-sway,.lamp-glow,
+    .dash-bubble .icon-wave,.dash-bubble .icon-dot,
+    .dash-bubble .icon-grad-a,.dash-bubble .icon-grad-b,
+    .dash-bubble .icon-grad-c,
+    .dash-stage,.dash-card,#dashBody,
+    #dashBody .dash-panel{animation:none}
+    .room,.head,.copy-icon,.dash-bubble,.dash-tabs::before,
+    .dash-tab,.dash-tab svg{transition:none}
   }
 </style>
 </head>
 <body>
   <div class="room-wrap" id="roomWrap">
     <svg class="room" id="roomSvg" viewBox="50 -30 800 880" preserveAspectRatio="xMidYMid meet" role="group"
-         aria-label="画面の端まで壁と床が広がる部屋。床は投稿に応じて大理石、中央に敷いた葉の縁取りの丸い編みラグ（端は木の床）、濃い茶色の木、今みたいな淡い木、灰色のタイルカーペット、中央に敷いたピンクと白のヨーロピアンな絨毯（端は木の床）のどれかになります。右の壁の高いところに格子のない横長のフィックス窓があり、太陽はそこから見え、雲がゆっくり流れ、光が部屋に差し込んで床に光だまりを作っています。左の壁と右の壁の下の方の窓は引き違いで開いていて、カーテンが少し揺れ、悲しい投稿が続くと少しずつ閉じて開きが狭くなり（完全には閉じず、白い光が残ります）、嬉しい投稿が続くと開きます。白いシーツのベッドにメイスターが座っています。左に横長の棚、右に机と木の椅子、手前に大きくソファとローテーブルがあり、右手前には観葉植物が常設されていて（12月1日から25日まではクリスマスツリーになります）、ほしが部屋の中に浮かんで小さく光っています。天井からは投稿に応じた照明（シャンデリア、モダンなペンダント、和風の行灯風、裸電球、ガラスシェード、星型ランプのどれか）が吊るされ、丸く白くぼんやり光ってゆっくり揺れています。ジャンルごとのメモの累計で、窓辺の緑、キッチン棚、地図と玄関マット、厚いカーテンとクッション、作業台、積み重ねた箱などが増えて消えずに同居し、主ジャンルがはっきりするとソファ・棚・ベッド・机・ラグ・ローテーブルの形や素材もそのジャンルらしく変わり、家具ごとのテイスト（気持ちの白い猫足の棚や自然の木製の猫足の棚、パイプの棚、アンティークや武骨な机、ガラスやトレイ天板のローテーブル、ヨーロピアンやモダンなソファなど）も投稿の内容で人ごとに変わります。空気の中には主ジャンルに応じた花びらと葉、ピンぼけのような丸い光、紙飛行機、黄色く光るキラキラや薄いハート、星粒、シャボン玉のどれかが静かに漂い、嬉しい投稿が続くと増えて花びらや虹色のシャボン玉などが鮮やかになり、嬉しい投稿が多いときは黄色いキラキラが増えて降り、すごく嬉しいときは薄いハートが降り、普段や悲しい投稿が続くときはキラキラが少なく暗めになり、葉っぱだけになったりします。メモがたまると小物も増え、小物とメイスターはドラッグで動かせます。左の壁の上の方に棒グラフの小さな額がかかっていて、押すとダッシュボードが開きます">
+         aria-label="画面の端まで壁と床が広がる部屋。床は投稿に応じて大理石、中央に敷いた葉の縁取りの丸い編みラグ（端は木の床）、濃い茶色の木、今みたいな淡い木、灰色のタイルカーペット、中央に敷いたピンクと白のヨーロピアンな絨毯（端は木の床）のどれかになります。右の壁の高いところに格子のない横長のフィックス窓があり、太陽はそこから見え、雲がゆっくり流れ、光が部屋に差し込んで床に光だまりを作っています。左の壁と右の壁の下の方の窓は引き違いで開いていて、カーテンが少し揺れ、悲しい投稿が続くと少しずつ閉じて開きが狭くなり（完全には閉じず、白い光が残ります）、嬉しい投稿が続くと開きます。白いシーツのベッドにメイスターが座っています。左に横長の棚、右に机と木の椅子、手前に大きくソファとローテーブルがあり、右手前には観葉植物が常設されていて（12月1日から25日まではクリスマスツリー、12月26日から1月7日までは門松になります）、ほしが部屋の中に浮かんで小さく光っています。天井からは投稿に応じた照明（シャンデリア、モダンなペンダント、和風の行灯風、裸電球、ガラスシェード、星型ランプのどれか）が吊るされ、丸く白くぼんやり光ってゆっくり揺れています。ジャンルごとのメモの累計で、窓辺の緑、キッチン棚、地図と玄関マット、厚いカーテンとクッション、作業台、積み重ねた箱などが増えて消えずに同居し、主ジャンルがはっきりするとソファ・棚・ベッド・机・ラグ・ローテーブルの形や素材もそのジャンルらしく変わり、家具ごとのテイスト（気持ちの白い猫足の棚や自然の木製の猫足の棚、パイプの棚、アンティークや武骨な机、ガラスやトレイ天板のローテーブル、ヨーロピアンやモダンなソファなど）も投稿の内容で人ごとに変わります。空気の中には主ジャンルに応じた花びらと葉、ピンぼけのような丸い光、紙飛行機、黄色く光るキラキラや薄いハート、星粒、シャボン玉のどれかが静かに漂い、嬉しい投稿が続くと増えて花びらや虹色のシャボン玉などが鮮やかになり、嬉しい投稿が多いときは黄色いキラキラが増えて降り、すごく嬉しいときは薄いハートが降り、普段や悲しい投稿が続くときはキラキラが少なく暗めになり、葉っぱだけになったりします。メモがたまると小物も増え、小物とメイスターはドラッグで動かせます。">
       <defs>
         <radialGradient id="lampGlowGrad"><stop offset="0" stop-color="#ffffff" stop-opacity=".92"/><stop offset=".42" stop-color="#ffffff" stop-opacity=".46"/><stop offset=".75" stop-color="#ffffff" stop-opacity=".16"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
         <radialGradient id="feelSparkGrad"><stop offset="0" stop-color="#ffedb0" stop-opacity=".62"/><stop offset=".55" stop-color="#ffd970" stop-opacity=".3"/><stop offset="1" stop-color="#ffd970" stop-opacity="0"/></radialGradient>
@@ -531,7 +720,6 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
     <div class="menu-panel" id="menuPanel" hidden role="dialog" aria-label="メニュー">
-      <button type="button" id="dashBtn" class="menu-row">ダッシュボード</button>
       <details class="sns-details">
         <summary id="snsSummary">SNS連携</summary>
         <div class="json-box sns-box">
@@ -586,29 +774,98 @@
       </div>
       <button type="button" id="langToggle" class="menu-row" aria-label="Switch to English" title="Switch to English">言語　English</button>
     </div>
+    <div class="dash-stage" id="dashOverlay" hidden role="dialog" aria-modal="true" aria-label="ダッシュボード">
+      <div class="dash-card">
+        <div class="dash-head">
+          <button type="button" id="dashClose" class="dash-close">← 部屋に戻る</button>
+        </div>
+        <div class="dash-tabs" id="dashTabs" role="tablist" data-view="wave"
+             aria-label="グラフの種類">
+          <button type="button" class="dash-tab" role="tab" data-view="wave"
+                  aria-selected="true" aria-controls="dashBody">
+            <svg viewBox="0 0 28 20" aria-hidden="true">
+              <defs><linearGradient id="dashTabWaveGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#e3a967"/>
+                <stop offset="1" stop-color="#83a9cb"/>
+              </linearGradient></defs>
+              <circle cx="6" cy="4" r="1.5" fill="#4e6b7a"/>
+              <circle cx="14" cy="2.6" r="1.5" fill="#4e6b7a"/>
+              <circle cx="22" cy="4.6" r="1.5" fill="#4e6b7a"/>
+              <path d="M1 14 C5 7 8 17 12 11 C16 5 19 15 23 10 C25 8 26.5 10 27 11.5 L27 19 L1 19 Z"
+                    fill="url(#dashTabWaveGrad)"/>
+            </svg>
+            <span class="dash-tab-label">波</span>
+          </button>
+          <button type="button" class="dash-tab" role="tab" data-view="star"
+                  aria-selected="false" aria-controls="dashBody">
+            <svg viewBox="0 0 28 20" aria-hidden="true">
+              <rect x="0.5" y="0.5" width="27" height="19" rx="6" fill="#2f3a52"/>
+              <circle cx="6" cy="6" r="1.9" fill="#ffd23f"/>
+              <circle cx="13" cy="12" r="2.2" fill="#ffd23f"/>
+              <circle cx="20" cy="5" r="1.7" fill="#ffd23f"/>
+              <circle cx="23" cy="13" r="1.4" fill="#93a7c9"/>
+              <circle cx="8" cy="15" r="1.3" fill="#93a7c9"/>
+            </svg>
+            <span class="dash-tab-label">星空</span>
+          </button>
+          <button type="button" class="dash-tab" role="tab" data-view="stream"
+                  aria-selected="false" aria-controls="dashBody">
+            <svg viewBox="0 0 28 20" aria-hidden="true">
+              <path d="M1 4 C7 1 11 7 17 4 C21 2 24 5 27 3 L27 7 C24 9 21 6 17 8 C11 11 7 5 1 8 Z" fill="#93b8c9"/>
+              <path d="M1 10 C7 7 11 13 17 10 C21 8 24 11 27 9 L27 13 C24 15 21 12 17 14 C11 17 7 11 1 14 Z" fill="#8fb69a"/>
+              <path d="M1 16 C7 13 11 19 17 16 C21 14 24 17 27 15 L27 19 L1 19 Z" fill="#dcb3c2"/>
+            </svg>
+            <span class="dash-tab-label">流れ</span>
+          </button>
+        </div>
+        <div class="dash-period" id="dashPeriod" role="group" aria-label="表示期間">
+          <span class="dash-period-label" id="dashPeriodLabel">表示期間</span>
+          <div class="set-opts" id="dashPeriodOpts">
+            <button type="button" class="set-opt" data-days="7" aria-pressed="true">1週間</button>
+            <button type="button" class="set-opt" data-days="30" aria-pressed="false">1か月</button>
+            <button type="button" class="set-opt" data-days="90" aria-pressed="false">3か月</button>
+          </div>
+        </div>
+        <div id="dashBody"></div>
+      </div>
+    </div>
+    <button type="button" id="dashBubble" class="dash-bubble"
+            aria-label="グラフを開く" aria-expanded="false">
+      <svg class="dash-bubble-icon" viewBox="0 0 64 40" aria-hidden="true">
+        <defs>
+          <linearGradient id="dashIconGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop class="icon-grad-a" offset="0" stop-color="#e3a967"/>
+            <stop class="icon-grad-b" offset=".52" stop-color="#b39aa6"/>
+            <stop class="icon-grad-c" offset="1" stop-color="#83a9cb"/>
+          </linearGradient>
+        </defs>
+        <circle class="icon-dot" style="--d:0s" cx="14" cy="9" r="2.6" fill="#4e6b7a"/>
+        <circle class="icon-dot" style="--d:.45s" cx="32" cy="6" r="2.6" fill="#4e6b7a"/>
+        <circle class="icon-dot" style="--d:.9s" cx="50" cy="9" r="2.6" fill="#4e6b7a"/>
+        <path class="icon-wave" fill="url(#dashIconGrad)"
+          d="M3 36 L3 28 C10 20 17 17.5 25 22.5
+             C31 26 36 25.5 42 19.5 C48 14 56 15.5 61 21
+             L61 36 Z"/>
+      </svg>
+      <span id="dashBubbleLabel">グラフ</span>
+    </button>
   </div>
 
   <div class="bar">
     <div class="bar-card">
-      <div class="bar-row">
-        <form id="memoForm" autocomplete="off">
-          <textarea id="memoInput" maxlength="140" rows="3" placeholder="メモ" aria-label="メモ"></textarea>
-          <button type="submit" id="recordBtn">記録</button>
-        </form>
+      <div class="sns-lead">
+        <button type="button" id="snsLeadMain" class="sns-lead-main">
+          <span class="sns-lead-mark" aria-hidden="true">@</span>
+          <span class="sns-lead-text">
+            <span class="sns-lead-title" id="snsLeadTitle">マストドン連携</span>
+            <span class="sns-lead-sub" id="snsLeadSub">ログイン不要で連携できます</span>
+          </span>
+        </button>
+        <button type="button" id="snsLeadAction" class="sns-lead-action">連携する</button>
       </div>
     </div>
   </div>
 
-
-  <div class="dash-overlay" id="dashOverlay" hidden role="dialog" aria-modal="true" aria-label="ダッシュボード">
-    <div class="dash-card">
-      <div class="dash-head">
-        <h2 id="dashTitle">ダッシュボード</h2>
-        <button type="button" id="dashClose" class="dash-close">閉じる</button>
-      </div>
-      <div id="dashBody"></div>
-    </div>
-  </div>
 
   <div class="png-overlay" id="pngOverlay" hidden role="dialog" aria-modal="true" aria-label="部屋の画像">
     <div class="png-card">
@@ -633,6 +890,17 @@
      choice is remembered on this browser, defaulting
      to Japanese. */
   var LANG_KEY = STORAGE_KEY + "-lang-v1";
+  /* dashboard window in days (1 week / 1 month / 3 months,
+     one week by default); kept in memory only, so the
+     stored records and keys are untouched */
+  var dashPeriodDays = 7;
+  /* which dashboard picture is showing — the negaposi
+     wave first, then the star field, then the stream of
+     kinds, chosen with the three tabs in the card (see
+     wireDashboard); in memory only, like the period */
+  var DASH_VIEWS = ["wave", "star", "stream"];
+  var dashView = "wave";
+  var dashIsOpen = false;
   var lang = "ja";
   try{ if (localStorage.getItem(LANG_KEY) === "en") lang = "en"; }catch(e){}
   /* ---------- settings: item frequency, room colours ----------
@@ -1073,34 +1341,63 @@
   var STR = {
     ja:{
       desc:"マストドンの投稿が部屋に反映されます。", countLabel:"メモ",
-      copyImage:"画像をコピー", memo:"メモ", record:"記録",
+      copyImage:"画像をコピー",
       menu:"メニュー", settings:"設定", freqLabel:"アイテムが増える頻度",
       themeLabel:"部屋の色調",
       freqOption:function(n){ return n + "メモごと"; },
       themeNames:{ ao:"あお", momo:"もも", midori:"みどり",
         cream:"くりーむ", murasaki:"むらさき" },
       dashboard:"ダッシュボード",
-      dashGenre:"ジャンル割合",
-      dashTrendWeek:"ネガポジ推移（週ごと）",
-      dashTrendMonth:"ネガポジ推移（月ごと）",
+      dashPeriod:"表示期間", dashPeriod7:"1週間",
+      dashPeriod30:"1か月", dashPeriod90:"3か月",
+      dashGenre:"ジャンルの流れ",
+      dashWave:"連投の波とネガポジ",
       dashCoverage:"判定カバー率",
       dashCoverageNote:function(a, b){
         return "極性語（良い・悪い印象の言葉）が当たったメモ " + a + " / " + b + "件";
       },
-      dashHours:"投稿時間帯",
+      dashHours:"投稿の星空（時間帯）",
       dashOriginMastodon:"マストドン", dashOriginManual:"メモ",
       dashOriginUnknown:"不明",
       dashPos:"ポジ", dashNeg:"ネガ", dashDiff:"差",
+      dashPosMore:"ポジ多め", dashNegMore:"ネガ多め",
+      dashNoWords:"判定できる言葉なし", dashNightBand:"0–5時",
+      dashSummary:function(total, range, shown){
+        return "メモ" + total + "件 ・ " + range +
+          (shown && shown !== total
+            ? "（直近" + shown + "件を表示）" : "") +
+          " ・ 図をタップするとその時期の数字が出ます";
+      },
+      dashWaveReadout:function(label, perDay, count, pos, neg){
+        var diff = pos - neg;
+        return label + " ・ 1日あたり" + perDay + "件（" + count +
+          "件） ・ ポジ" + pos + " / ネガ" + neg + "（差" +
+          (diff > 0 ? "+" + diff : diff) + "）";
+      },
+      dashPeak:function(date, n){
+        return "いちばん連投した日 " + date + "・" + n + "件";
+      },
+      dashStarReadout:function(label, night, count){
+        return label + " ・ 夜中・早朝（0–5時）" + night + " / " +
+          count + "件" + (count
+            ? "（" + Math.round(night / count * 100) + "%）" : "");
+      },
+      dashStreamReadout:function(label, parts){
+        return label + " ・ " + parts;
+      },
       dashEmpty:"メモがまだありません。",
       dashGenreCredit:"出典：分類語彙表 新旧コード対応表（国立国語研究所、CC BY 4.0）の語彙＋このアプリ独自のキーワード2490語（一部は日本語ワードネット由来）＋Wikidata（CC0）の固有名詞3273語（車・バイク、ラーメン屋、鉄道、山、アニメ。分野ごとに人気順（sitelinks数順）で最大800語、ラーメン屋は73語）。当たった言葉の数で数え、複数ジャンルに当たったら分けて、気持ちは他と重なると半分にします。部屋の小物は、代表語の分類（同対応表の分類項目）で系統を決めて選ばれます（だるい→飢渇・酔い・疲労・睡眠など→休息系、のように）。固有名詞が代表語のときは、その分野の系統（車・バイク置物系、ラーメン系、電車系、山系、アニメ系）から選ばれます。ラーメン・カフェ・鉄道の言葉（とんこつ、スタバ、特急など）もアプリ独自のリストで拾い、その系統の小物になります。同じ言葉なら同じ小物になります。家具の変化もこの判定です。",
       dashPolarityCredit:"出典：日本語評価極性辞書 ver.1.0（東北大学 乾・岡崎研究室）小林ほか2005／東山ほか2008。名詞編は高村大也氏『単語感情極性対応表』の一部をシードデータとして利用。",
       dashHoursCredit:"出典：メモの時刻（マストドンから取り込んだものは投稿時刻、手で記録したものは記録時刻）。",
-      dashOpen:"ダッシュボードを開く",
+      dashOpen:"グラフを開く", dashBack:"← 部屋に戻る",
+      dashBubble:"グラフ",
+      dashTabsLabel:"グラフの種類",
+      dashTabWave:"波", dashTabStar:"星空", dashTabStream:"流れ",
       dashInfoLabel:function(name){ return name + "の説明"; },
-      dashGenreInfo:"メモごとに、当たった言葉の数で自然・たべもの・動き・気持ち・つくる・その他の割合を分けています。複数のジャンルに当たったら、その分だけ分けて数えます（1メモの合計は1です）。気持ちは、他のジャンルにも当たっているときだけ半分の重さで数えます。部屋の小物は、メモ群で当たった言葉のうち割合の合計が一番大きい代表語で決まります。代表語を分類語彙表 新旧コード対応表の分類項目に当て、その分類に合う系統の小物から選びます（だるい→飢渇・酔い・疲労・睡眠など→休息系、うれしい→快・喜び→祝い・明るい系、猫→哺乳類→哺乳類系、のように）。同じ言葉なら同じ小物になり、小物をタップすると代表語と分類と系統が見られます（当たった言葉がない群は従来の選び方です）。車・バイクの名前、ラーメン屋、鉄道の駅・路線、山、アニメの固有名詞（Wikidata、CC0）も数え、代表語になるとその分野の系統の小物（車・バイク置物系、ラーメン系、電車系、山系、アニメ系）になります。ラーメン・カフェ・鉄道の言葉（とんこつ、みそ、しょうゆ、しお、まぜそば、スタバ、フラペチーノ、タンブラー、特急、通勤電車、蒸気機関車など）も数え、代表語になると言葉ごとに決まった小物（丼の色や具の違うラーメン、緑のカップやタンブラー、色違いの電車など）になります。駅・路線名は電車系の小物だけから選ばれ、代表的な駅・路線はそれぞれ違う色・種類の電車になります。家具の変化もこの割合をもとにしています。「はーー」のような感嘆や「しよう」「ほしい」は気持ちとして数えます。動詞・形容詞は活用形（がんばろう等）でも元の言葉として数えます。「かも」「しか」のような短いかなの言葉は、文の切れ目に立っているときだけ数えるので、「かもしれない」「ありがとう」の中では数えません。当てはまる言葉がないメモは「その他」になります。文の意味までは読めないので、目安として見てください。",
-      dashCoverageInfo:"極性語（良い・悪い印象の言葉）が1つでも入っていたメモの割合です。低いと、ネガポジ推移は一部のメモだけで見ていることになります。当たらなかった＝普通・中立、ではありません。",
-      dashTrendInfo:"期間ごとに、明るい言葉（ポジ）と、つらい・悪い印象の言葉（ネガ）が何回出たかを数えています。ポジが多ければ明るい言葉が多かった時期、ネガが多ければつらい言葉が多かった時期です。「差」はどちらがどれだけ多いかで、プラスならポジ多め、マイナスならネガ多め、0に近いほど半々です。言葉の数だけで、気持ちそのものの判定ではありません。",
-      dashHoursInfo:"メモの時刻を時間帯ごとに数えたものです。マストドンから取り込んだものは投稿した時刻、手で記録したものは記録した時刻で、色分けしています。由来を記録していない分（これまでの分やJSONから読み込んだ分）は「不明」です。",
+      dashGenreInfo:"横軸は時間で、表示期間（直近1週間・1か月・3か月）の中の、色の帯の太さがその時期のジャンル割合です（前後の時期と少しなめらかにつないでいます。白くかすんだ時期は投稿がなかった時期です）。帯をタップすると、その時期の上位ジャンルが出ます。下の数字は全メモでの割合です。メモごとに、当たった言葉の数で自然・たべもの・動き・気持ち・つくる・その他の割合を分けています。複数のジャンルに当たったら、その分だけ分けて数えます（1メモの合計は1です）。気持ちは、他のジャンルにも当たっているときだけ半分の重さで数えます。部屋の小物は、メモ群で当たった言葉のうち割合の合計が一番大きい代表語で決まります。代表語を分類語彙表 新旧コード対応表の分類項目に当て、その分類に合う系統の小物から選びます（だるい→飢渇・酔い・疲労・睡眠など→休息系、うれしい→快・喜び→祝い・明るい系、猫→哺乳類→哺乳類系、のように）。同じ言葉なら同じ小物になり、小物をタップすると代表語と分類と系統が見られます（当たった言葉がない群は従来の選び方です）。車・バイクの名前、ラーメン屋、鉄道の駅・路線、山、アニメの固有名詞（Wikidata、CC0）も数え、代表語になるとその分野の系統の小物（車・バイク置物系、ラーメン系、電車系、山系、アニメ系）になります。ラーメン・カフェ・鉄道の言葉（とんこつ、みそ、しょうゆ、しお、まぜそば、スタバ、フラペチーノ、タンブラー、特急、通勤電車、蒸気機関車など）も数え、代表語になると言葉ごとに決まった小物（丼の色や具の違うラーメン、緑のカップやタンブラー、色違いの電車など）になります。駅・路線名は電車系の小物だけから選ばれ、代表的な駅・路線はそれぞれ違う色・種類の電車になります。家具の変化もこの割合をもとにしています。「はーー」のような感嘆や「しよう」「ほしい」は気持ちとして数えます。動詞・形容詞は活用形（がんばろう等）でも元の言葉として数えます。「かも」「しか」のような短いかなの言葉は、文の切れ目に立っているときだけ数えるので、「かもしれない」「ありがとう」の中では数えません。当てはまる言葉がないメモは「その他」になります。文の意味までは読めないので、目安として見てください。",
+      dashCoverageInfo:"点10個のうち、色がついた分が割合です。極性語（良い・悪い印象の言葉）が1つでも入っていたメモの割合で、低いと、ネガポジ推移は一部のメモだけで見ていることになります。当たらなかった＝普通・中立、ではありません。",
+      dashWaveInfo:"横軸は時間です。波の高さは1日あたりの投稿数（前後の時期となめらかにつないだもの）で、高い時期ほど連投が多かった時期です。小さな点はその日の実際の件数です。高さは件数の平方根に比例させて圧縮しているので、件数が4倍の時期でも高さは2倍です（少ない時期も見えるようにするためです）。正確な件数はタップで出ます。波の色はネガポジで、暖かい色ほど明るい言葉（ポジ）が多く、青いほどつらい・悪い印象の言葉（ネガ）が多い時期です。灰色は判定できる言葉がなかった時期です。波をタップすると、その時期の1日あたり件数とポジ・ネガの数が出ます。言葉の数だけで、気持ちそのものの判定ではありません。表示期間は上のボタンで直近1週間・1か月・3か月から選べ、3枚の図すべてに効きます（いちばん新しいメモの日を右端にします）。期間より前のメモは全体のジャンル割合と判定カバー率にだけ入ります。",
+      dashHoursInfo:"1つの点が1件のメモで、横軸は日付、縦軸は時刻です（上が0時、下が24時）。上のうすい帯が夜中・早朝（0〜5時）で、点がそこに集まってくる時期が見えます。右端の山は、時間帯ごとの件数の形です。時期をタップすると、その時期の夜中・早朝の割合が出ます。黄色の点がマストドンから取り込んだもので投稿した時刻、控えめな色の点は手で記録したもの（記録した時刻）と由来不明の分です。由来を記録していない分（これまでの分やJSONから読み込んだ分）は「不明」です。表示期間は上のボタンで選べます。",
       kindNames:{ nature:"自然", food:"たべもの", movement:"動き",
         feelings:"気持ち", making:"つくる", other:"その他" },
       sns:"SNS連携",
@@ -1108,6 +1405,10 @@
       mastodonAccount:"Mastodonアカウント",
       linkImport:"連携して取り込む", resync:"再同期", unlink:"解除",
       linked:function(a){ return "連携中：" + a; },
+      snsLeadTitle:"マストドン連携",
+      snsLeadSub:"ログイン不要で連携できます",
+      snsLeadLinkedSub:"開くたびに自動で確認します",
+      snsLeadLink:"連携する",
       pastMemos:"過去のメモ（JSON）",
       downloadJson:"JSONをダウンロード", copyJson:"JSONをコピー",
       importJson:"JSONを読み込む", clearRoom:"部屋をまっさらに",
@@ -1117,7 +1418,7 @@
       roomImage:"部屋の画像", share:"共有", download:"ダウンロード",
       close:"閉じる",
       pngNoteFail:"コピーできませんでした。画像を長押しして保存・共有するか、ダウンロードしてください。",
-      roomAria:"画面の端まで壁と床が広がる部屋。床は投稿に応じて大理石、中央に敷いた葉の縁取りの丸い編みラグ（端は木の床）、濃い茶色の木、今みたいな淡い木、灰色のタイルカーペット、中央に敷いたピンクと白のヨーロピアンな絨毯（端は木の床）のどれかになります。右の壁の高いところに格子のない横長のフィックス窓があり、太陽はそこから見え、雲がゆっくり流れ、光が部屋に差し込んで床に光だまりを作っています。左の壁と右の壁の下の方の窓は引き違いで開いていて、カーテンが少し揺れ、悲しい投稿が続くと少しずつ閉じて開きが狭くなり（完全には閉じず、白い光が残ります）、嬉しい投稿が続くと開きます。白いシーツのベッドにメイスターが座っています。左に横長の棚、右に机と木の椅子、手前に大きくソファとローテーブルがあり、右手前には観葉植物が常設されていて（12月1日から25日まではクリスマスツリーになります）、ほしが部屋の中に浮かんで小さく光っています。天井からは投稿に応じた照明（シャンデリア、モダンなペンダント、和風の行灯風、裸電球、ガラスシェード、星型ランプのどれか）が吊るされ、丸く白くぼんやり光ってゆっくり揺れています。ジャンルごとのメモの累計で、窓辺の緑、キッチン棚、地図と玄関マット、厚いカーテンとクッション、作業台、積み重ねた箱などが増えて消えずに同居し、主ジャンルがはっきりするとソファ・棚・ベッド・机・ラグ・ローテーブルの形や素材もそのジャンルらしく変わり、家具ごとのテイスト（気持ちの白い猫足の棚や自然の木製の猫足の棚、パイプの棚、アンティークや武骨な机、ガラスやトレイ天板のローテーブル、ヨーロピアンやモダンなソファなど）も投稿の内容で人ごとに変わります。空気の中には主ジャンルに応じた花びらと葉、ピンぼけのような丸い光、紙飛行機、黄色く光るキラキラや薄いハート、星粒、シャボン玉のどれかが静かに漂い、嬉しい投稿が続くと増えて花びらや虹色のシャボン玉などが鮮やかになり、嬉しい投稿が多いときは黄色いキラキラが増えて降り、すごく嬉しいときは薄いハートが降り、普段や悲しい投稿が続くときはキラキラが少なく暗めになり、葉っぱだけになったりします。メモがたまると小物も増え、小物とメイスターはドラッグで動かせます。左の壁の上の方に棒グラフの小さな額がかかっていて、押すとダッシュボードが開きます",
+      roomAria:"画面の端まで壁と床が広がる部屋。床は投稿に応じて大理石、中央に敷いた葉の縁取りの丸い編みラグ（端は木の床）、濃い茶色の木、今みたいな淡い木、灰色のタイルカーペット、中央に敷いたピンクと白のヨーロピアンな絨毯（端は木の床）のどれかになります。右の壁の高いところに格子のない横長のフィックス窓があり、太陽はそこから見え、雲がゆっくり流れ、光が部屋に差し込んで床に光だまりを作っています。左の壁と右の壁の下の方の窓は引き違いで開いていて、カーテンが少し揺れ、悲しい投稿が続くと少しずつ閉じて開きが狭くなり（完全には閉じず、白い光が残ります）、嬉しい投稿が続くと開きます。白いシーツのベッドにメイスターが座っています。左に横長の棚、右に机と木の椅子、手前に大きくソファとローテーブルがあり、右手前には観葉植物が常設されていて（12月1日から25日まではクリスマスツリー、12月26日から1月7日までは門松になります）、ほしが部屋の中に浮かんで小さく光っています。天井からは投稿に応じた照明（シャンデリア、モダンなペンダント、和風の行灯風、裸電球、ガラスシェード、星型ランプのどれか）が吊るされ、丸く白くぼんやり光ってゆっくり揺れています。ジャンルごとのメモの累計で、窓辺の緑、キッチン棚、地図と玄関マット、厚いカーテンとクッション、作業台、積み重ねた箱などが増えて消えずに同居し、主ジャンルがはっきりするとソファ・棚・ベッド・机・ラグ・ローテーブルの形や素材もそのジャンルらしく変わり、家具ごとのテイスト（気持ちの白い猫足の棚や自然の木製の猫足の棚、パイプの棚、アンティークや武骨な机、ガラスやトレイ天板のローテーブル、ヨーロピアンやモダンなソファなど）も投稿の内容で人ごとに変わります。空気の中には主ジャンルに応じた花びらと葉、ピンぼけのような丸い光、紙飛行機、黄色く光るキラキラや薄いハート、星粒、シャボン玉のどれかが静かに漂い、嬉しい投稿が続くと増えて花びらや虹色のシャボン玉などが鮮やかになり、嬉しい投稿が多いときは黄色いキラキラが増えて降り、すごく嬉しいときは薄いハートが降り、普段や悲しい投稿が続くときはキラキラが少なく暗めになり、葉っぱだけになったりします。メモがたまると小物も増え、小物とメイスターはドラッグで動かせます。",
       meisterAria:"メイスター。ドラッグで移動できます",
       dragSuffix:"。タップで選ばれた理由、ドラッグで移動できます", item:"アイテム",
       whyRep:function(w, k){ return "代表語「" + w + "」（" + k + "）で選ばれた"; },
@@ -1187,7 +1488,7 @@
     },
     en:{
       desc:"Your Mastodon posts become a room.", countLabel:"Memos",
-      copyImage:"Copy image", memo:"Memo", record:"Record",
+      copyImage:"Copy image",
       menu:"Menu", settings:"Settings", freqLabel:"How often items appear",
       themeLabel:"Room color",
       freqOption:function(n){
@@ -1196,27 +1497,56 @@
       themeNames:{ ao:"Blue", momo:"Peach", midori:"Green",
         cream:"Cream", murasaki:"Lavender" },
       dashboard:"Dashboard",
-      dashGenre:"Kinds",
-      dashTrendWeek:"Positive / negative by week",
-      dashTrendMonth:"Positive / negative by month",
+      dashPeriod:"Period", dashPeriod7:"1 week",
+      dashPeriod30:"1 month", dashPeriod90:"3 months",
+      dashGenre:"Flow of kinds",
+      dashWave:"Posting wave & tone",
       dashCoverage:"Coverage",
       dashCoverageNote:function(a, b){
         return a + " of " + b + " memos matched a polarity word (a word with a good or bad impression)";
       },
-      dashHours:"Time of day",
+      dashHours:"Star field of posting times",
       dashOriginMastodon:"Mastodon", dashOriginManual:"By hand",
       dashOriginUnknown:"Unknown",
       dashPos:"Pos", dashNeg:"Neg", dashDiff:"Diff",
+      dashPosMore:"More positive", dashNegMore:"More negative",
+      dashNoWords:"No matched words", dashNightBand:"0–5h",
+      dashSummary:function(total, range, shown){
+        return total + " memos · " + range +
+          (shown && shown !== total
+            ? " (showing the latest " + shown + ")" : "") +
+          " · tap a picture for that period's numbers";
+      },
+      dashWaveReadout:function(label, perDay, count, pos, neg){
+        var diff = pos - neg;
+        return label + " · " + perDay + " a day (" + count +
+          ") · pos " + pos + " / neg " + neg + " (diff " +
+          (diff > 0 ? "+" + diff : diff) + ")";
+      },
+      dashPeak:function(date, n){
+        return "busiest day " + date + " · " + n;
+      },
+      dashStarReadout:function(label, night, count){
+        return label + " · night / early morning (0–5h) " + night +
+          " / " + count + (count
+            ? " (" + Math.round(night / count * 100) + "%)" : "");
+      },
+      dashStreamReadout:function(label, parts){
+        return label + " · " + parts;
+      },
       dashEmpty:"No memos yet.",
       dashGenreCredit:"Source: Bunrui Goihyo code correspondence table (NINJAL, CC BY 4.0) vocabulary + this app's own list of 2,490 keywords, some derived from Japanese WordNet, + 3,273 proper nouns from Wikidata (CC0): cars and motorbikes, ramen shops, railways, mountains and anime, taken in popularity order (by sitelink count) and capped at 800 per field (ramen shops 73). Matched words are counted, a memo matching several kinds is split between them, and feelings counts half when it overlaps another kind. Each item is chosen by its representative word's category in the same correspondence table, which decides the family of items it comes from (だるい → 飢渇・酔い・疲労・睡眠など → a rest item), so the same word always gives the same item; a proper noun as the representative word gives an item from its field’s family instead. Ramen, café and railway words (とんこつ, スタバ, 特急…) are matched from the app's own list and bring items from those families. The furniture follows this same matching.",
       dashPolarityCredit:"Source: Japanese Sentiment Polarity Dictionary ver.1.0 (Tohoku University, Inui-Okazaki Lab), Kobayashi et al. 2005 / Higashiyama et al. 2008. The noun volume used part of Hiroya Takamura's word sentiment polarity table as seed data.",
       dashHoursCredit:"Source: memo times — posting time for imported Mastodon posts, recording time for memos recorded by hand.",
-      dashOpen:"Open the dashboard",
+      dashOpen:"Open the graphs", dashBack:"← Back to the room",
+      dashBubble:"Graphs",
+      dashTabsLabel:"Graph type",
+      dashTabWave:"Wave", dashTabStar:"Stars", dashTabStream:"Flow",
       dashInfoLabel:function(name){ return "About: " + name; },
-      dashGenreInfo:"Each memo is split among nature, food, movement, feelings, making and other by the number of matched words. If several kinds match, the memo is divided between them (each memo adds up to 1). Feelings counts at half weight only when another kind also matches. Each item in the room is chosen by the representative matched word for its group of memos (the word with the greatest total share): the word is looked up in the Bunrui Goihyo code correspondence table's categories, and the item comes from the family that fits that category (だるい → 飢渇・酔い・疲労・睡眠など → a rest item; うれしい → 快・喜び → a bright, celebratory item; 猫 → 哺乳類 → a mammal item). The same word always gives the same item, and tapping an item shows its representative word, category and family; a group with no matched word keeps the previous way of choosing. Proper nouns — car and motorbike names, ramen shops, railway stations and lines, mountains and anime titles (Wikidata, CC0) — also count, and as the representative word they bring an item from their field’s family (car and motorbike, ramen, trains, mountain or anime). Ramen, café and railway words (とんこつ, みそ, しょうゆ, しお, まぜそば, スタバ, フラペチーノ, タンブラー, 特急, 通勤電車, 蒸気機関車…) also count, and as the representative word each brings its own item — a ramen bowl in its own colours and toppings, a green cup or tumbler, a train in its own livery; a station or line name brings only a train item, and the major stations and lines each bring a different colour or kind of train. The furniture follows the same shares. Cries like 「はーー」, intentions (しよう) and ほしい count as feelings. Verbs and adjectives also match in their conjugated forms (がんばろう counts as がんばる). Short kana words such as かも or しか only count when they stand at a clause boundary, so they do not fire inside かもしれない or ありがとう. A memo with no matching word counts as other. It cannot read the meaning of a sentence, so take it as a rough guide.",
-      dashCoverageInfo:"The share of memos containing at least one polarity word (a word with a good or bad impression). If this is low, the trend is based on only some of your memos. No match does not mean neutral.",
-      dashTrendInfo:"For each period, this counts bright words (positive) and hard or bad-impression words (negative). More positive means more bright words that period; more negative means more hard words. “Diff” shows which side is ahead and by how much: plus means more positive, minus means more negative, and near 0 means about half and half. It only counts words — it is not a judgment of how you actually felt.",
-      dashHoursInfo:"Memos counted by time of day, coloured by where they came from. Imported Mastodon posts use the time they were posted; memos recorded by hand use the time they were recorded. Memos with no recorded origin (older ones, and ones read in from JSON) are shown as unknown.",
+      dashGenreInfo:"Time runs left to right across the chosen period (the latest week, month or three months) and the thickness of each coloured band is that period\u2019s share of the kind, smoothed a little into the periods either side; a washed-out stretch is a stretch with no posts. Tap a band for that period\u2019s leading kinds. The numbers below are the shares over all memos. Each memo is split among nature, food, movement, feelings, making and other by the number of matched words. If several kinds match, the memo is divided between them (each memo adds up to 1). Feelings counts at half weight only when another kind also matches. Each item in the room is chosen by the representative matched word for its group of memos (the word with the greatest total share): the word is looked up in the Bunrui Goihyo code correspondence table's categories, and the item comes from the family that fits that category (だるい → 飢渇・酔い・疲労・睡眠など → a rest item; うれしい → 快・喜び → a bright, celebratory item; 猫 → 哺乳類 → a mammal item). The same word always gives the same item, and tapping an item shows its representative word, category and family; a group with no matched word keeps the previous way of choosing. Proper nouns — car and motorbike names, ramen shops, railway stations and lines, mountains and anime titles (Wikidata, CC0) — also count, and as the representative word they bring an item from their field’s family (car and motorbike, ramen, trains, mountain or anime). Ramen, café and railway words (とんこつ, みそ, しょうゆ, しお, まぜそば, スタバ, フラペチーノ, タンブラー, 特急, 通勤電車, 蒸気機関車…) also count, and as the representative word each brings its own item — a ramen bowl in its own colours and toppings, a green cup or tumbler, a train in its own livery; a station or line name brings only a train item, and the major stations and lines each bring a different colour or kind of train. The furniture follows the same shares. Cries like 「はーー」, intentions (しよう) and ほしい count as feelings. Verbs and adjectives also match in their conjugated forms (がんばろう counts as がんばる). Short kana words such as かも or しか only count when they stand at a clause boundary, so they do not fire inside かもしれない or ありがとう. A memo with no matching word counts as other. It cannot read the meaning of a sentence, so take it as a rough guide.",
+      dashCoverageInfo:"The filled dots out of ten show the share. It is the share of memos containing at least one polarity word (a word with a good or bad impression). If this is low, the trend is based on only some of your memos. No match does not mean neutral.",
+      dashWaveInfo:"Time runs left to right. The height of the wave is posts per day, smoothed into the periods either side, so a high stretch is a stretch of heavy posting; the small dots are each day\u2019s actual count. Height is compressed in proportion to the square root of the count, so a period with four times the posts stands twice as high (so quiet periods stay visible); tap for the exact numbers. The colour of the wave is the tone: warmer where bright words (positive) ran ahead, bluer where hard or bad-impression words (negative) did, and grey where no word matched. Tap the wave for that period\u2019s posts per day and positive / negative counts. It only counts words \u2014 it is not a judgment of how you actually felt. The period buttons above choose the latest week, month or three months for all three pictures at once, ending on the newest memo\u2019s day; memos before the window still count in the overall kind shares and the coverage.",
+      dashHoursInfo:"One dot is one memo: date runs left to right and the time of day top (0h) to bottom (24h). The pale band at the top is night and early morning (0\u20135h), so a period when dots gather there is easy to see. The hill at the right edge is the shape of the counts by hour. Tap a period for its night / early-morning share. Mastodon posts are the yellow dots, at the time they were posted; memos recorded by hand (at the time they were recorded) and ones of unknown origin are muted. Memos with no recorded origin (older ones, and ones read in from JSON) are shown as unknown. The period buttons above choose how far back the picture runs.",
       kindNames:{ nature:"Nature", food:"Food", movement:"Movement",
         feelings:"Feelings", making:"Making", other:"Other" },
       sns:"Mastodon",
@@ -1224,6 +1554,10 @@
       mastodonAccount:"Mastodon account",
       linkImport:"Link and import", resync:"Sync again", unlink:"Unlink",
       linked:function(a){ return "Linked: " + a; },
+      snsLeadTitle:"Mastodon",
+      snsLeadSub:"No login needed to link",
+      snsLeadLinkedSub:"Checks automatically on open",
+      snsLeadLink:"Link",
       pastMemos:"Past memos (JSON)",
       downloadJson:"Download JSON", copyJson:"Copy JSON",
       importJson:"Import JSON", clearRoom:"Clear the room",
@@ -1233,7 +1567,7 @@
       roomImage:"Picture of the room", share:"Share", download:"Download",
       close:"Close",
       pngNoteFail:"Couldn't copy. Long-press the image to save or share it, or download it.",
-      roomAria:"A room with walls and a floor reaching to the edges of the screen; the floor is marble, a round woven rug with a leaf border laid in the middle with wood floor round its edges, dark brown wood, pale wood, grey tile carpet, or a pink-and-white European rug laid in the middle with wood floor round its edges, depending on the posts. High on the right wall is a long fixed window with no lattice, the sun is visible through it, clouds drift slowly past, and sunlight streams into the room, pooling on the floor. The lower windows on the left and right walls are sliding windows, open, with curtains swaying a little, drawing gradually in when recent posts run sad (never fully closed, white light always left in the middle) and opening when they run happy. Meister sits on a bed with white sheets. There is a long shelf on the left, a desk and wooden chair on the right, a large sofa and low table in front, and a houseplant in the front right corner (it becomes a Christmas tree from December 1 to 25). Hoshi floats inside the room, glowing softly. A ceiling lamp — a chandelier, a modern pendant, a Japanese andon-style pendant, a bare bulb, a glass shade, or a star lamp, depending on the posts — hangs glowing in a soft round white light and swaying slowly. As memos of each kind add up, greenery at the window, a kitchen shelf, a map and entry mat, thicker curtains and cushions, a work table, and stacked boxes appear and stay, several kinds coexisting in one room, and when one kind clearly dominates, the sofa, shelf, bed, desk, rug and low table themselves change shape and material to match it, and each piece's taste — a white cat-leg shelf for feelings, a wooden cat-leg shelf for nature, a pipe shelf, an antique or rugged desk, a glass or tray-top low table, a European or modern sofa — also varies from person to person with what they post. Petals and leaves, soft out-of-focus orbs of light, paper planes, yellow sparkles of light or pale hearts, star grains or soap bubbles drift quietly in the air depending on the main kind of post; when recent posts are happy there are more of them and they turn vivid, happy posts let more yellow sparkles fall, very happy posts let pale hearts fall, and ordinary or sad posts leave only a few dimmer sparkles, thin the rest out, slow them down, or leave only leaves. Small items also appear as memos add up, and the items and Meister can be dragged. High on the left wall hangs a small framed bar chart; pressing it opens the dashboard.",
+      roomAria:"A room with walls and a floor reaching to the edges of the screen; the floor is marble, a round woven rug with a leaf border laid in the middle with wood floor round its edges, dark brown wood, pale wood, grey tile carpet, or a pink-and-white European rug laid in the middle with wood floor round its edges, depending on the posts. High on the right wall is a long fixed window with no lattice, the sun is visible through it, clouds drift slowly past, and sunlight streams into the room, pooling on the floor. The lower windows on the left and right walls are sliding windows, open, with curtains swaying a little, drawing gradually in when recent posts run sad (never fully closed, white light always left in the middle) and opening when they run happy. Meister sits on a bed with white sheets. There is a long shelf on the left, a desk and wooden chair on the right, a large sofa and low table in front, and a houseplant in the front right corner (it becomes a Christmas tree from December 1 to 25 and a kadomatsu from December 26 to January 7). Hoshi floats inside the room, glowing softly. A ceiling lamp — a chandelier, a modern pendant, a Japanese andon-style pendant, a bare bulb, a glass shade, or a star lamp, depending on the posts — hangs glowing in a soft round white light and swaying slowly. As memos of each kind add up, greenery at the window, a kitchen shelf, a map and entry mat, thicker curtains and cushions, a work table, and stacked boxes appear and stay, several kinds coexisting in one room, and when one kind clearly dominates, the sofa, shelf, bed, desk, rug and low table themselves change shape and material to match it, and each piece's taste — a white cat-leg shelf for feelings, a wooden cat-leg shelf for nature, a pipe shelf, an antique or rugged desk, a glass or tray-top low table, a European or modern sofa — also varies from person to person with what they post. Petals and leaves, soft out-of-focus orbs of light, paper planes, yellow sparkles of light or pale hearts, star grains or soap bubbles drift quietly in the air depending on the main kind of post; when recent posts are happy there are more of them and they turn vivid, happy posts let more yellow sparkles fall, very happy posts let pale hearts fall, and ordinary or sad posts leave only a few dimmer sparkles, thin the rest out, slow them down, or leave only leaves. Small items also appear as memos add up, and the items and Meister can be dragged.",
       meisterAria:"Meister. Drag to move",
       dragSuffix:". Tap for why it was chosen, drag to move", item:"Item",
       whyRep:function(w, k){
@@ -1351,13 +1685,11 @@
         btn.setAttribute("aria-pressed",
           id === settings.theme ? "true" : "false");
       });
-    el("memoInput").placeholder = t("memo");
-    el("memoInput").setAttribute("aria-label", t("memo"));
-    el("recordBtn").textContent = t("record");
-    el("dashBtn").textContent = t("dashboard");
-    el("dashTitle").textContent = t("dashboard");
     el("dashOverlay").setAttribute("aria-label", t("dashboard"));
-    el("dashClose").textContent = t("close");
+    el("dashClose").textContent = t("dashBack");
+    if (typeof syncDashBubble === "function") syncDashBubble();
+    if (typeof syncDashTabs === "function") syncDashTabs();
+    syncDashPeriodButtons();
     if (!el("dashOverlay").hidden &&
         typeof renderDashboard === "function" &&
         typeof memos !== "undefined") renderDashboard();
@@ -1388,7 +1720,7 @@
   }
   applyLanguage();
   applyThemeVars();
-  /* the hamburger opens the menu — dashboard, SNS, JSON,
+  /* the hamburger opens the menu — SNS, JSON,
      settings and language all live in there; only the copy
      icon stays out. Choosing a setting applies and saves
      it at once and leaves the menu open, so colours and
@@ -1440,8 +1772,10 @@
       (typeof snsBusy !== "undefined" && snsBusy && snsCheckingHandle)
         ? t("checking", snsCheckingHandle) : "";
     if (typeof refreshSnsUi === "function") refreshSnsUi();
-    if (typeof snsBusy !== "undefined" && snsBusy)
+    if (typeof snsBusy !== "undefined" && snsBusy){
       el("snsSyncBtn").textContent = t("importing");
+      el("snsLeadAction").textContent = t("importing");
+    }
     if (typeof renderRoom === "function") renderRoom();
   });
 
@@ -1707,9 +2041,10 @@
 
 
   /* ---------- dashboard ----------
-     A sheet over the room, opened from the framed chart
-     on the left wall (see dashSign) or the dashboard row
-     in the hamburger menu.
+     One picture at a time in place of the room, opened
+     from the rounded pill in the upper right (see
+     wireDashboard) — there is no dashboard row in the
+     hamburger menu.
      Sentiment here is counted with an outside dictionary,
      not the room's own valence words: the Japanese
      Sentiment Polarity Dictionary ver.1.0 (Tohoku
@@ -1727,8 +2062,8 @@
      following negation (ない and its kin, as in the
      room's mood) flips that word's sign. Coverage — the
      share of memos where at least one polarity word
-     matched — is always shown, so the reach of the
-     dictionary is never hidden. Nothing is stored: the
+     matched — is always shown as ten dots, so the
+     reach of the dictionary is never hidden. Nothing is stored: the
      panel recomputes from the memos each time it opens,
      and the JSON shape, records and room are untouched. */
   var POLARITY_POS = "あう あか抜ける あく抜け あこがれ あこがれる あざやか あじわう あたたかさ あっぱれ あでやか あどけなさ あなたらしさ ありがたさ ありがたみ いい いい気分 いい気持ち いい気持ち／気分 いかす いじらしい いじらしさ いたわり いとおしい いとしさ いのち うきうき うってつけ うっとり うなづける うまい うまさ うまみ うま味 うれしさ おいしい おいしさ おかげ おかぼれ おこづかい おしゃれ おだやか おまけ おめでた おもしろさ おカネ おニュー お上手 お人柄 お便り お墨付き お客様 お小遣い お布施 お年玉 お得 お得感 お手ごろ価格 お手頃価格 お楽しみ お洒落 お知恵 お祭り気分 お笑い お給料 お色気 お返し お金 お陰 お陰さま お陰様 かいがいしい かしこい かっこよさ かっちり かなう かわいさ かわいらしい かわいらしさ きずな きっちり きびきび きめ細かい きめ細かさ きらびやか きらめく きりりと きりん児 きれい くじ運 くそ力 くつろぎ くつろげる けなげ こく こころよい こなす こなせる こなれる こまめ こらえ性 ご好評 ご機嫌 ご活躍 ご満足 ご縁 ご興味 ご褒美 さかしい さすが さっぱり さばさば さわやか さわやかさ しあわせ しおらしい したう したしい しっかり しっくり しっとり しとやか しなやか しなやかさ しのぐ しゃれる しゃれ男 しんなり すかっと すがすがしい すきっと すすどい すすめる すっきり すっと すてき すばやい すばやさ すばらしい すばらしさ すべすべ すらり ずばぬける ずば抜ける そこはかとない そそる それなり そろう ぞっこん たおやか たくましい たくましさ たしなみ たたずまい たっぷり ため たやすい ちゃめっ気 ちゃんと つつましやか つながり つましい つや つやつや つわもの ていねい てんこ盛り できあがる ときめき どんぴしゃり ど根性 なおる なじむ なじめる なだらか なつかしい なつかしさ なまめかしい なめらか なめらかさ にぎにぎしい にぎやか にぎわい にこにこ顔 ぬくもり ぬぐえる ねぎらい のぞみ のびのび はえる はかどる はがせる はしこい はずせる はたせる はたらき はつらつ はまり役 ばか力 ひきしまる ひさしぶり ひとり立ち ぴか一 ぴちぴち ぴったり ふくよか ふさわしい ふっくら ふんわり ぷりぷり べたぼれ べた褒め べっぴん ほくほく顔 ほっそり ほのぼの ほの字 ほほえましい ほほ笑み ほめる ほれぼれ ほれる ほれ込む ほろ酔い気分 まごころ まじめ まずまず まっさら まとまる まとも まどらか まどろみ まぬがれる まばゆい まめ まろやか みずみずしい みずみずしさ みたす みめよい めきめき めざましい めずらしい めでたい めでたさ もうけ仕事 もうけ口 もの珍しい やさしい やさしさ やすやす やせる やりがい やる気 やわらかい やわらかさ やんごとない やんわり ゆかしい ゆったり ゆとり よさ よろこぶ よろしい らしさ りりしい わかりやすさ わくわく わざ わび アイデア アイディア アイデンティティ アイデンティティー アクセス制御機能 アクティブ アットホーム アップグレード アフターサービス アミューズメント アンティーク イイ イマジネーション イメージアップ インスピレーション インセンティブ インテリジェンス インパクト インフォームドコンセント インフォームド・コンセント ウイット ウケる ウデ ウルトラＣ エキスパート エクセレント エネルギッシュ エネルギー エリート エレガンス エレガント エレガントさ エール オシャレ オリジナリティ オリジナリティー オーラ オールマイティー カタルシス カッコよさ カッコ良さ カラフル カリスマ カンタン ガッツ キビキビ キャッシュバック キャッチー キャリア キュート キレ キレイ ギャラ クォリティー クオリティ クリア クリエイティビティ クリエイティブ クリスマスプレゼント クリーン クール グッドルッキング グラマー グランドスラム ゲット ゲーム性 コイン コク コツ コミニュケーション コミュニケーション コミュニケーションスキル コミュニケーション力 コミュニケーション能力 コンセプト コンディション コンパクト コンパクトさ コンビニエンス コンプライアンス サクセス サヨナラ勝ち サービス サービス提供 サービス水準 シアワセ シェイプアップ シック シャレる シャープ シャープさ シンプルさ ジェントル スキル スキルアップ スケール スケール感 スゲーッ スゴクイイ スタイリッシュ スタミナ スター スター選手 ステイタス ステキ ステータス ストレス発散 ストレス解消 スピーディー スピード感 スペクタクル スペシャリスト スペシャル スペック スペッシャル スポーツマンシップ スポーティー スマイル スマート スマートさ スムース スムーズ スリム スリル セキュリティ セキュリティー セクシー セクシーさ セミプロ セミプロフェッショナル センス セーフ セーフティ セーフティー セールスポイント ゼロ敗 ソフィスティケート ソフト ゾッコン タフ タフさ ダイナミズム ダイナミック ダイナミックレンジ ダントツ チェック機能 チャレンジ精神 チャンス チャンピオン チャームポイント チームワーク ツヤ テイスト テキサスヒット テク テクニシャン テクニック テンション ディスク容量 デザイン性 デリカシー デリシャス デート トップクラス トップランナー トライ トルク トルクフル ドキドキ感 ドラマティック ドレスアップ ナイス ニュアンス ニーズ ノスタルジック ノーヒットノーラン ノーベル賞 ハイスピード ハイパワー ハッピー ハネムーン ハリ ハングリー精神 ハードボイルド バイタリティー バツグン バブル景気 バランス感覚 バージョンアップ パイオニア パッション パワフル パワー パンチ力 パーフェクト ヒット ヒット曲 ヒント ヒーロー ビギナーズラック ビッグ ビッグチャンス ビューティフル ビンゴ ピッタリ ファイト ファッション性 ファン ファンキー ファンタスチック ファンタスティック フィードバック フェア フェアプレー フェロモン フットワーク フルスピード フレッシュ フレッシュさ フレンドリー ブランドイメージ ブランド品 ブーム プライバシー プラス プラスアルファ プリンス プレゼント プロ プロフェッショナル プロ意識 ヘルシー ベスト ベストセラー ベストチョイス ベスト１６ ベテラン ベースアップ ホメオスタシス ボリューム感 ボーナス ポイント ポップ ポテンシャル マイペース マイルド マキシマム マシンパワー マドンナ マネジメント能力 マネー マンパワー ミネラル ミュージシャン ミラクル メガヒット メキメキ メダル メディアリテラシー メリット メリハリ メーカー保証 モダン モチベーション モチモチ感 モラル ヤル気 ユニークさ ユーザビリティ ライフ ラッキー ラブ リアリズム リアリティ リアル リアルタイム性 リスペクト リズム感 リゾート リゾート気分 リッチ リテラシー リフレッシュ リベンジ リラックス リラックスムード リラックス感 リーズナブル リーダーシップ レア レクリエーション レジャー レスキュー レトロ レパートリー レベルアップ レヴェル レーダー ロマン ロマンス ロマンティック ワイルドさ ワンダフル ヴィジョン 一つ一つ 一体感 一利 一助 一命 一安心 一押し 一押し・一推し 一推し 一撃必殺 一杯 一杯機嫌 一流 一生 一生懸命 一番 一級 一緒 一線級 一臂の力 一貫性 一途 一騎当千 丁寧 丁寧さ 丁重 万万歳 万全 万福 万能 万謝 丈夫 丈夫さ 三哲 三嘆 三国一 三景 上の上 上り調子 上作 上向き 上向く 上品 上品さ 上手 上手い 上手さ 上根 上機嫌 上質 上質感 上達 不偏 不動 不可欠 不屈 不幸中の幸い 不戦勝 不敗 不死 不死身 不老 不老不死 不老長寿 世界一 世界一周 世界平和 世界新 世界進出 世評 両全 両立 両雄 並外れる 中庸 中立性 丹念 丹青 主従関係 主恩 主神 主題歌 乾杯 予防 予防措置 事実 事細か 事足りる 二枚目 互換性 五穀豊穣 亜聖 交じらい 交わり 交友 交流 交誼 交通安全 交遊 享受 人交わり 人付き合い 人傑 人命 人員 人妻 人徳 人情 人情味 人懐っこい 人手 人擦れ 人望 人格 人権 人気 人気商品 人気者 人生 人間らしさ 人間力 人間味 人間性 人間的魅力 人類愛 仁徳 仁恕 仁恵 仁愛 仁慈 仁義 仁者 介助 介抱 介護サービス 介護報酬 仏心 仕合わせ 付き合い 付き合う 代役 代表作 代表選手 代謝 令名 仲人 仲直り 仲良し 仲間 仲間意識 企業イメージ 企画力 伊達 休憩 会える 会心 会心の作 伝統 伝統文化 伝統美 伸ばせる 伸びやか 伸びる 伸び伸び 似あわしい 似つかわしい 似合う 似合しい 低コスト 低価格 低消費電力 住める 体内時計 体力 体力気力 何気ない 何気無い 余徳 余栄 余裕 作り 作業効率 佳人 佳什 佳作 佳味 佳景 佳編 使い勝手 使用量 使用頻度 価する 価値 価格競争力 便利 便利さ 便宜 俊傑 俊才 俊才・駿才 俊秀 俊英 俊足 保つ 保存性 保持 保水力 保温 保温性 保湿効果 保証 保証付き 保護 信じる 信仰心 信奉 信実 信心 信念 信憑 信憑性 信望 信用 信義 信頼 信頼回復 信頼性 信頼感 信頼関係 修める 修士 修好 修好・修交 俳優 個性 倍速 値ごろ 値する 値打ち 倫理 倫理観 偉い 偉人 偉効 偉大 偉大さ 偉才 偉材 偉材・異材 偉業 偉物 偉観 偏差値 偕老同穴 健やか 健全 健全化 健全性 健全育成 健勝 健在 健在ぶり 健康 健康美 健康長寿 健筆 健闘 傑人 傑作 傑物 備え 備わる 働き 働きかけ 僥倖 優しさ 優る 優れる 優位 優位性 優勝 優勝者 優勢 優秀 優秀賞 優等 優美 優美さ 優越 優越感 優遇措置 優雅 優雅さ 儲かる 元気 元気さ 充実 充実感 充溢 充足 先制ゴール 先制点 先勝 先哲 先見 先見の明 先見性 先覚者 先賢 先進性 先駆者 光明 光栄 光沢 光量 克服 免れる 免疫 免疫力 免疫機能 免許皆伝 入り用 入念 全力 全勝 全国制覇 全快 全盛 全知 全知全能 全精力 全能 全速 全速力 八幡 八景 公共心 公共性 公平 公平さ 公平性 公徳 公明 公明正大 公正 公正さ 公益 公益性 公衆衛生 六波羅蜜 共存共栄 共感 共通理解 共通認識 具体性 典麗 兼ね備える 内祝言 円満 円滑 円滑化 円転滑脱 再燃 再現性 再生 再生能力 再興 再起 再選 冒険心 冥利 冥加 冴え 冴える 冷やせる 冷徹 冷静 冷静さ 冷静沈着 凄艶 凌ぐ 凌駕 凛々しい 凛と 几帳面 処理能力 処理速度 出世 出世作 出会い 出来 出来る 出来上がる 出番 出色 出荷量 出藍の誉れ 出資 分け前 分明 分析力 切れ味 切れ者 初々しさ 初体験 初勝利 初恋 判断力 判断能力 別段 利く 利す 利便 利便性 利回り 利幅 利得 利権 利潤 利点 利用価値 利用効率 利用時間 利用権 利用者 利用頻度 利益 利益率 利運 制球力 制覇 前途 前進 剛の者 剛強 剛性 剛球 剛球・豪球 剛直 剣豪 剥せる 副賞 割安 創作意欲 創意工夫 創業者 創見 創造力 創造性 力作 力強い 力強さ 力戦 力編 力量 力闘 功徳 功績 加勢 加工性 加護 加速性能 助かる 助け 助け船 助成金 努力の結晶 努力義務 励まし 励み 労働力 労働意欲 効き目 効力 効果 効果的 効率 効率性 効用 効能 効験 勃興 勇ましい 勇健 勇名 勇戦 勇敢 勇気 勇猛 勇者 勇躍 勇退 勉強時間 動ける 動作速度 勝ち 勝ち戦 勝ち残り 勝ち越し 勝つ 勝てる 勝る 勝れる 勝利 勝報 勝機 勝率 勝者 勝負強さ 勝運 勢い 勢力 勤労意欲 勤勉 勧める 勧善 勲章 匂う 包容力 医療サービス 医療費助成 十二分 十全 十分 千人力 卒業資格 卓出 卓抜 卓絶 卓識 卓越 協力 協力者 協調性 南国気分 博学 博愛 博聞 博覧強記 博識 博雅 印象深い 危なげない 即戦力 厚志 厚情 厚意 厚生 厚生年金 厚誼 厳密さ 参会 参加者 友人 友好 友好親善 友好関係 友情 友愛 友誼 友達 反戦平和 反骨 収まる 収入 収攬 収益 収益力 収益性 収穫 収穫期 収穫祭 取り柄 取り消せる 取り除ける 取締役 受給 受賞 受領 叙情性 叡智 口腹 古つわもの 古豪 可愛い 可愛さ 可愛らしい 可愛らしさ 可憐 可決 可用性 可笑しい 可能性 史実 叶う 合う 合格 合格者 合格者数 合理 合理性 合理的 吉事 吉兆 吉報 吉日 吉相 吉祥 同感 同慶 名うて 名だたる 名セリフ 名乗り 名人 名代 名作 名利 名勝 名勝負 名匠 名医 名台詞 名品 名場面 名声 名家 名工 名店 名所 名手 名曲 名案 名流 名演 名物 名聞 名花 名言 名誉 名門 名馬 名高い 向上 向上心 向心力 君恩 吸い込める 吸える 吸収性 吹ける 周到 周密 味わい 味わい深い 味わう 味わえる 味方 味方・身方 味覚 呵呵大笑 命がけ 命冥加 命脈 和らぐ 和らげる 和平 和気 和魂漢才 品位 品性 品格 品質 哲学 商取引 商品価値 商品券 商売繁盛 商況 商運 問題意識 問題解決 問題解決能力 善意 善戦 善政 善美 善行 喜ばしい 喜び 喜ぶ 喜悦 喜捨 喜色 嗅覚 嗟嘆 嘆美 嘉賞 器用 器用さ 器量よし 器量人 四季折々 四恩 四聖 回天の力 回復 回復傾向 回復力 回復基調 団欒 団結力 国交 国力 国益 国運 国際交流 国際人 国際性 国際的視野 国際競争力 土付かず 土産 圧勝 在宅医療 地位 地力 地域性 垢抜ける 基本機能 基盤 基礎 基礎代謝 基礎体力 基礎基本 基礎学力 基礎知識 堂々たる 堅固 堅実 堅牢 堅牢性 堅調 堪能 報奨金 報酬 塞げる 塩蔵 増やせる 増収 増産 士気 壮健 壮快 壮美 壮観 声援 売り上げ 売れ行き 売上 売上げ 外せる 外観 夙成 多幸 多彩 多情仏心 多様性 多機能 多謝 多面的機能 夢寐 大いなる 大にぎわい 大ヒット 大丈夫 大事 大人しい 大人物 大仕事 大企業 大作 大切 大力 大勝 大勝利 大吉 大和心 大和魂 大喜び 大器晩成 大国 大多数 大好き 大好評 大家 大往生 大恩 大悦 大慶 大成 大成功 大技 大漁 大物 大盛況 大盤石 大福 大笑い 大統領 大義 大聖 大胆 大胆さ 大自然 大賢 大金 天にも昇る心地 天下一 天下一品 天佑 天使 天助 天国 天地神明 天恩 天恵 天才 天然温泉 天皇杯 天真爛漫 天祐 天衣無縫 天道 太っ腹 太平 太平楽 失業給付 奇跡 奇跡・奇蹟 奇蹟 奇麗 奉加 奉祝 奏功 奏効 奥ゆかしい 奥ゆかしさ 奥床しい 奥深い 奥深さ 奥義 奥行き 奨める 奨励賞 奨励金 奪回 奮励 奮迅 女の子らしさ 女らしい 女らしさ 女傑 女冥利 女性らしさ 好い 好き 好く 好ましい 好み 好む 好もしい 好事 好人物 好個 好印象 好味 好奇 好奇心 好学 好意 好感 好感度 好成績 好打 好投 好捕 好敵手 好景気 好機 好況 好男子 好結果 好評 好誼 好調 好調さ 好転 好運 好都合 妖美 妙手 妙技 妙案 始まり 威信 威力 威厳 威容 娯楽 娯楽性 婚約 婦徳 嬉しい 嬉しさ 嬉し涙 子供らしさ 子孫繁栄 子守歌 子種 子育て支援 存在意義 存在感 存生 孝行 孝養 季節感 学べる 学位 学力 学徳 学歴 学習効果 学習意欲 学習機会 学習能力 学識 守備力 安さ 安らか 安らかさ 安らぎ 安上がり 安価 安全 安全安心 安全性 安全第一 安堵 安堵感 安定 安定化 安定性 安定感 安寧 安心 安心安全 安心感 安息 安楽 安泰 安眠 安穏 完ぺき 完全 完全性 完全無欠 完勝 完封 完成 完成度 完投 完治 完璧 完走 官能 定番 定着 定評 宜しい 宝刀 宝物 宝石 実り 実る 実例 実利 実力 実力主義 実力派 実力者 実効 実効性 実務能力 実現 実用性 実益 実績 実行力 実行速度 実話 実践力 家事援助 家庭 容易 容易い 寄附 富む 富力 富国 富国強兵 富強 寛ぐ 寛げる 寛厚 寛容 寛容さ 寡黙 審美眼 寵愛 寸志 対応力 封殺 専門 専門医 専門性 専門的知識 専門的能力 専門知識 専門能力 将来 将来性 将軍 尊い 尊さ 尊信 尊厳 尊崇 尊敬 尊重 導ける 小型 小型軽量 小技 小気味よい 小遣い 尤物 居住性 屈強 屈指 屋号 履ける 山紫水明 崇拝 崇敬 工賃 左うちわ 巧み 巧妙 巧打 巧者 巨匠 巻き返し 市場シェア 布施 希代 希少 希少価値 希望 師匠 師恩 帯域幅 帳消し 常勝 常識 常識的 干せる 平和 平和主義 平和的解決 平安 平明 平易 平気 平然たる 平然と 平穏 平等 平等性 平静 平静さ 年収 年季 年賀 年金 幸い 幸せ 幸せ・仕合わせ 幸せ感 幸甚 幸福 幸福感 幸運 幸運・好運 幽寂 幽遠 幽邃 広々 広がり 広さ 広め 床しい 底上げ 底力 廉価 延性 引き伸ばせる 引き受け 引き立て 張り 張り合い 強さ 強み 強健 強剛 強力 強固 強壮 強大 強度 強者 強豪 強豪・強剛 強運 強靱 弾力 弾力性 当たり 当たり役 当意即妙 当選 形式美 形成 形質 彩り 影響力 役だつ 役に立つ 役立つ 役者が一枚上 待ち遠しい 待遠しい 後ろ盾 後押し 後援 従順 従順・柔順 得るところ 得分 得分・徳分 得意 得手 得点 得点力 得用 得票 得策 得難い 御の字 御利益 御支援 御機嫌 御神火 御言葉 復原力 復帰 復権 復活 復習 復調 微笑ましい 微笑み 徳分 徳性 徳操 徳用 徳用・得用 徳義 徹底的 心づよい 心地よい 心地よさ 心地好い 心地良さ 心安い 心尽くし 心強い 心強さ 心待ち 心意気 心憎い 心掛ける 心服 心構え 心温まる 心祝い 心遣い 心配り 必備 忍耐力 志操 志気 応力 応募者 応用力 忠勤 忠実 忠心 忠節 忠義 忠誠 忠誠心 忠霊 忠魂 快事 快勝 快報 快感 快打 快投 快晴 快楽 快気祝い 快活 快眠 快調 快速 快適 快適さ 快適性 念入り 思いやり 思い出 思い切り 思わしい 思考力 思考能力 性根 性能 怪傑 怪力 恋しさ 恋人 恋人気分 恋心 恋情 恋愛 恋愛感情 恋着 恋風 恍惚感 恐れなし 恩恵 恩情 恩愛 恩沢 恩義 恭しい 恭敬 恭賀 恭順 息吹 息災 恵まれる 恵み 悟り 悟性 悠悠自適 悠然と 悦ばしい 悦び 悦楽 情け深い 情合い 情報 情報処理能力 情報活用能力 情報満載 情愛 情感 情深い 情熱 情緒 情誼 惚れこむ 惚れる 惚れ惚れ 惚れ込む 想い 想像力 愉しい 愉快 愉悦 意匠 意匠性 意味 意志 意志疎通 意思疎通 意思統一 意思能力 意欲 意気 意気込み 意義 意識 愛くるしい 愛くるしさ 愛しい 愛らしい 愛らしさ 愛国心 愛妻 愛嬌 愛情 愛憐 愛着 愛郷 感動 感受性 感嘆 感度 感心 感性 感悦 感慨 感慨無量 感服 感涙 感激 感謝 感謝状 感銘 感銘・肝銘 慇懃 慈しみ 慈悲 慈悲深さ 慈愛 慎ましい 慎重さ 慕わしい 慣れる 慰め 慶事 慶祝 慶賀 憂えなし 憧れる 憧憬 憬れる 懇志 懇情 懇意 懇親 懐かしさ 懸賞 成仏 成功 成功体験 成功報酬 成功者 成就 成就感 成果 成業 成熟 成熟期 成績 成長 成長ぶり 成長力 成長性 戦力 戦功 戦勝 戦意 戦果 戦略性 戦績 戦闘力 戦闘能力 所得 所持金 所領 手がかり 手がたい 手がるい 手ごたえ 手だれ 手っとり早い 手っ取り早い 手ばやい 手びろい 手利き 手助け 手厚い 手堅い 手広い 手掛かり 手早い 手柄 手段 手練 手腕 手軽 手軽い 手軽さ 手速い 手造り 手頃 才人 才俊 才力 才女 才媛 才子 才気 才物 才知 才能 才色兼備 扱える 批判精神 技あり 技巧 技能 技術 技術力 技術向上 技術者 技量 投票権 投資効率 抗張力 折り合い 折り紙 折り紙付き 抜きんでる 抜群 抵抗力 抵抗性 拍手 拍手喝采 招待券 拠り所 拡充 拡張性 拭ける 持ち味 持ち歩ける 持ち運べる 持ち金 持久力 持続 持続性 指導力 指導者 指針 振興 捗る 掃ける 授かる 授賞式 掌握 掘り出し物 採用 採用数 採用枠 探せる 探検気分 探求心 探究心 接点 接着性 控え目 推力 推薦 推薦状 推賞・推称 掻き立てる 揃う 提供 提携関係 握力 揺るぎない 携帯性 撞着 撥水性 操作性 擢んでる 支え 支払える 支持 支援 支援体制 支給 支配力 支配権 改める 改善 改心 改正 改良 攻め 攻撃力 敏い 敏捷 敏捷性 敏腕 敏速 救い 救う 救出 救助 救済措置 教育改革 教養 敢然 敢闘 散歩 散策 敬う 敬仰 敬意 敬慕 敬服 敬神 数少ない 整う 整備充実 整合性 整然と 敵失 文人 文化 文化人 文句なし 文名 文武両道 文殊の知恵 文章力 斬新さ 断ち切る 断トツ 断切る 断熱性 新しさ 新味 新品 新歓 新築祝い 新緑 新規性 新車 新鋭 新陳代謝 新鮮 新鮮さ 新鮮味 方法 旅情 旅行 旅行気分 既得権益 日光浴 日差し 日本一 旧恩 旨い 旨さ 旨み 旨味 早寝早起き 早期完成 早期実現 早期成立 早期発見 早期発見早期治療 早業 旺盛 昂揚 昇進 明るい 明るさ 明媚 明快 明敏 明日 明明白白 明晰 明朗 明瞭 明瞭度 明確 明解 明鏡止水 易さ 易易 星空 映えばえしい 映える 春らしさ 春風駘蕩 時事ネタ 晩成 普及 普遍性 景仰 景勝 景品 景気 景気回復 景気対策 景色 景観 晴れやか 晴れる 晴れ晴れ 晴天 智恵 智慧 暖かい 暖かさ 暖まる 暖める 曲線美 更新意欲 更生 書き味 書き込み数 最善 最大限 最強 最愛 最新 最盛 最良 最適 最適化 最高 最高得点 最高記録 有り余る 有り難い 有り難さ 有休 有利 有力 有力選手 有効 有効性 有効成分 有効打 有名 有名どころ 有彩色 有情 有意義 有望 有用 有用性 有益 有給 有識 有難い 有難さ 朗報 朗色 望ましい 望み 望む 望める 朝恩 期待 期待感 未来 末広がり 末頼もしい 本分 本塁打 本尊 本当 本格 本気 本然 本物 本調子 朴訥 条理 果報 果敢 柔かい 柔らかい 柔らかさ 柔和 柔軟 柔軟さ 柔軟性 柔順 栄え 栄光 栄冠 栄華 栄誉 栄養 栄養価 栄養分 栄養素 株数 核兵器廃絶 根強さ 根性 根拠 根気 格上げ 格好いい 格好よさ 格好良さ 格安 格式 格調 森林浴 楚々たる 業績 極める 極上 極意 極楽往生 楽々 楽しい 楽しさ 楽しみ 楽しむ 楽しめる 楽勝 楽園 楽楽 構想力 構成力 様式美 権利 権力 権勢 権威 権益 権限 機会 機動力 機動性 機動的 機敏 機能 機能強化 機能性 機能美 次善 欣喜 欣喜雀躍 欣幸 欣快 歌唱力 歌心 歌手 歓び 歓ぶ 歓喜 歓声 歓心 歓迎 正しさ 正善 正常 正当 正当性 正月気分 正直 正確 正確さ 正確性 正統 正統性 正義 正義感 正規 正解 正調 正論 正銘 武力 武勇 武勇伝 武名 武運 歩み 歯ごたえ 歴史文化 歴歴 歴然 歴然たる 殊勝 残暑見舞い 殖やせる 段違い 殷賑 殺菌 殿堂入り 毀誉褒貶 毅然たる 毅然と 母性愛 比翼連理 民主化 気さく 気づよい 気にいる 気に入る 気丈 気分一新 気分転換 気力 気勢 気合 気合い 気品 気安い 気密性 気強い 気持ち 気持ちいい 気持ちよさ 気持ち良い 気持ち良さ 気楽 気概 気構え 気炎 気軽 気迫 気風 気骨 気高い 水入らず 水際立つ 永住権 永遠 求心力 汎愛 汎用性 決まり手 決め手 決勝ゴール 決勝点 決定力 決断力 沈静 治せる 治る 治安 治療効果 治癒 法典 法力 法悦 法曹 法的根拠 注げる 注意力 泳力 洒落 洒落る 洗い流せる 洗える 洗浄力 洗練 洞察力 洪恩 活かす 活きる 活き活き 活力 活動 活動力 活動資金 活性 活性化 活気 活況 活発 活発化 活躍 流せる 流石 流行 流行る 浄土 浄財 消せる 涙ぐましい 涼しい 涼しげ 涼しさ 涼感 淑徳 淡彩 深甚 深謝 混じり 清々 清々しい 清々しさ 清い 清らか 清冽 清楚 清水 清流 清浄無垢 清涼感 清清 清清しい 清潔 清潔さ 清潔感 清澄 清祥 清純 清貧 渇仰 済度 渋さ 渋め 温かさ 温かみ 温まる 温もり 温厚 温和 温情 温柔 温良 温順 満ち足りる 満作 満喫 満塁 満悦 満点 満腹 満腹感 満足 満足度 満足感 満載 満開 源泉 準優勝 溢美 溶かせる 滑らか 滑らかさ 漁況 漁獲量 演技力 潔い 潔さ 潔白 潤い 潤う 潤沢 潤滑 澄む 激励 激安 激情 激甚 激闘 濃彩 火力 点数 為替 無事 無事故 無傷 無垢 無害 無心 無敗 無敵 無料 無病息災 無邪気 焼きたて 煮汁 熟練 熟練者 熱心 熱意 熱愛 熱戦 熱望 熱気 熱血 熱賛 熱量 燃やせる 燦然 爽やか 爽やかさ 爽快 爽快感 牢乎 牢乎・牢固 牢固 物堅い 物柔らか 物静か 特典 特効 特恵 特技 特権 特殊能力 特段 特許 特質 特選 狂喜 独創 独創性 独立 独立心 独立性 独立独歩 独自性 独自路線 猫かわいがり 猶予期間 獅子奮迅 獲得 玄人 玉の緒 玉石 王族 王権 王者 王道 珍しい 珍しさ 現世利益 現実味 現実性 現実感 現実感覚 現金 現金収入 球威 球速 理屈抜き 理念 理性 理想 理想郷 理知 理解 理解力 瑞々しい 瑞瑞しい 甘え 生きがい 生き仏 生き残り 生き生き 生き甲斐 生き返り 生まれ変わり 生命 生命倫理 生命力 生存 生存者 生彩 生徒たち 生殖機能 生気 生活保護 生活力 生活費 生涯現役 生産力 生産効率 生産性 生産意欲 生産能力 生産量 生還 生長 産める 産業 甦生 用意周到 用途 申し込める 男々しい 男らしい 男冥利 男前 男女共同参画 男女同権 男女平等 男手 男気 男神 画力 画質 畏敬 異国情緒 疾走感 疾風 痛快 癒す 発展 発展性 発想力 発揮 発言力 発達 白砂青松 百人力 百戦百勝 的中 的確 皆勤賞 皇帝 盛り 盛りあがる 盛りだくさん 盛り上がり 盛り上がる 盛り上げる 盛ん 盛大 盛況 盛者 盛運 目出度い 目利き 目新しい 目映い 目標 目標達成 目的意識 目的達成 目立つ 目途 直る 直線美 相乗効果 相互運用性 相応しい 相思相愛 相愛 省ける 省エネ 省エネルギー 省スペース 省スペース性 眉目秀麗 真作 真価 真剣 真善美 真実 真実味 真実性 真心 真情 真打ち 真新しい 真理 真直ぐ 真面目 真骨頂 真髄 眠り 督励 睦まじい 瞬発力 矜持 知る権利 知・智 知力 知勇 知名 知名度 知徳 知性 知恵 知恵袋 知的 知的好奇心 知的所有権 知的興奮 知能 知行 知識 知識人 知識経験 砂金 研ける 研げる 研究成果 研究能力 研究費 破壊力 破顔一笑 硬派 確保 確信 確実さ 確実性 確然 磨ける 礼儀 社会性 社会正義 社会的合意 社会的地位 社会的評価 祖先 祖国統一 祝い 祝儀 祝勝 祝意 祝福 祝言 祝賀 祝辞 神々しい 神々しさ 神助 神品 神器 神妙 神徳 神性 神明 神智 神格 神神しい 神秘 神秘性 神通力 神速 祭日 禁煙 福の神 福徳 福祉 福祉サービス 福福しい 福運 秀でる 秀作 秀悦 秀才 秀抜 秀美 秀逸 私徳 科学性 科研費 秩序 称号 称揚 称揚・賞揚 称美 称賛 移せる 程々 程よい 税収 税収入 稚い 積み込める 積める 積極的 穏やか 穏やかさ 穏便 穏健 穏和 穏当 空き 空想 空間 立体感 立派 競争力 竹林の七賢 笑い 笑い事 笑い声 笑い顔 笑み 笑声 笑顔 第一人者 第一流 筆まめ 等級 筋力 筋肉 節度 節操 節義 篤い 篤学 篤志 簡便 簡単 簡捷 簡明 簡易 簡潔 簡素 粘り 粘り強い 粘り強さ 精しい 精力 精力的 精力絶倫 精励 精妙 精密 精密さ 精巧 精強 精悍さ 精気 精確 精神力 精神性 精緻 精美 精華 精進 精鋭 精霊 紀律 納まる 純情 純愛 純朴 純正 純潔 純真 純真無垢 純粋 純粋さ 素地 素敵 素早い 素早さ 素晴らしい 素晴らしさ 素朴 素直 素質 素養 細やか 細身 経営能力 経済力 経済効果 経済効率 経済合理性 経済性 経済成長 経済政策 経済活力 経済活性化 経済発展 経済的利益 結婚 結婚披露宴 結果オーライ 結構 結構ずくめ 統一性 統一感 絶佳 絶倫 絶勝 絶好 絶好調 絶妙 絶対音感 絶景 絶美 絶賛 絶頂 継続性 継続的改善 綺羅 綺麗 緊迫感 総て 総なめ 総合力 編める 緩衝 緻密 緻密さ 縫える 繁栄 繁盛 繁華 繊細 繊細さ 繋がり 罨法 美々しい 美しい 美しさ 美丈夫 美人 美名 美味 美味い 美味しい 美味しさ 美声 美女 美妙 美学 美少女 美少年 美形 美徳 美景 美果 美点 美男 美男子 美男美女 美的感覚 美肌 美観 美貌 美質 美食 美麗 義人 義勇 義援 義理人情 義理堅い 義賊 羽子板 羽翼 習得 翡翠 翼賛 老婆心 老獪 老練 老舗 老齢基礎年金 耐久力 耐久性 耐候性 耐圧 耐性 耐水性 耐熱性 耐衝撃性 耐震性 耐食性 耕せる 聖徳 聖恩 聖母マリア 聖賢 聖霊 聞き上手 聞き巧者 聡明 聴き手 聴力 職人 職人芸 職業能力 肉体美 肉感 肝銘 育つ 背筋力 能力 脚力 脚線美 脱却 腕こき 腕こき・腕っこき 腕っこき 腕利き 腕力 腹太 膂力 臣節 臨場感 自主 自主性 自主性自律性 自主財源 自信 自分らしさ 自在 自室 自家撞着 自尊心 自己教育力 自己決定権 自己決定能力 自己治癒力 自己管理能力 自己表現力 自彊 自律性 自意識 自我 自明 自治権 自然体 自然光 自然治癒力 自然淘汰 自然食 自由 自由度 自由自在 自発性 自立 自立心 自立性 自覚 自覚症状 自負心 自重 至れり尽くせり 至上 至妙 至情 至極 至福 至芸 興味 興味深い 興味関心 興国 興隆 舌鼓 良い 良さ 良作 良品 良型 良好 良心 良智良能 良材 良縁 良能 良識 良質 色っぽい 色っぽさ 色女 色彩 色彩感覚 色感 色気 色男 色調 色鮮やか 花園 花芽 芳しい 芳志 芳情 芳醇 芸域 芸能 芸術 芸術性 芸達者 若々しい 若々しさ 若い 若さ 若者 若若しい 若返り 英俊 英傑 英名 英哲 英気 英知 英語力 英語能力 英雄 英霊 茶気 荘厳 荘厳さ 菩提心 華々しい 華やか 華やかさ 華美 華華しい 華麗 華麗さ 落ちつき 落ち着き 落ち着く 落ち着ける 著名 著名人 蓄え 蓄える 薄らぐ 薦める 薫り 薫る 薬効 薬師如来 融和 血気盛ん 血行 行ける 行動力 表彰 表徳 表情 表敬 表現力 表現能力 衷情 被写界深度 裕福 補える 補充 補填 補給 複製権 西哲 要件 要職 覇気 見どころ 見やすい 見やすさ 見よい 見事 見巧者 見応え 見所 見易い 見易さ 見物 見目好い 見識 見込む 見返り 規律 規模 視力 視野 覗ける 親しい 親しさ 親しみ 親しむ 親の恩 親ぼく 親切 親切さ 親友 親和 親善 親孝行 親密 親密さ 親密感 親心 親愛 親睦 親衛 親身 親近感 親類付き合い 観光 観光客 観客動員数 観察力 観察眼 観衆 解放感 解決 解決策 解消 解脱 言い分 言うもおろか 言わずもがな 言語感覚 言語能力 計算力 記念品 記憶力 記憶容量 記録 設備 許せる 許容 診療報酬 評判 評点 詠嘆 試せる 詩情 詩興 話し上手 話題 話題性 誇らしい 誇り 誇れる 誉れ 認める 認可 認定 認証 認識 誕生 誕生日 誕生日プレゼント 誕生日祝い 誕生石 誕生祝い 誘い 語学力 語彙力 誠実 誠実さ 誠意 説得力 読解力 調う 調和 調法 論旨 論理 論理性 論理的 論理的思考 論理的思考力 謙虚 謙虚さ 講師 謝恩 謝意 謝礼 謹賀 識別力 識字力 讚える 豁然 豊か 豊かさ 豊作 豊富 豊年 豊年満作 豊漁 豊穣 豊艶 豊饒 豊麗 豪い 豪傑 豪快 豪球 豪華 豪華さ 豪華キャスト 豪華賞品 豪速球 貞操 貞淑 貞潔 貞節 負けじ魂 負けん気 財力 財宝 財政再建 財政力 財政措置 財政支援 財源 貢献 販路 貫ける 責任感 貯える 貯める 貯金 貴い 貴ぶ 貴意 貴重 買い戻せる 賀寿 賃上げ 賃金 賄える 資力 資本 資本力 資源 資産 資質 資金 資金援助 資金需要 賑やか 賑やかさ 賑わい 賑わしい 賛仰 賛助 賛同 賛嘆 賛意 賛成 賛美 賛辞 賞品 賞嘆 賞揚 賞状 賞美 賞美・称美 賞賛 賞賛・称賛 賞金 賢い 賢さ 賢人 賢俊 賢哲 賢女 賢明 賢者 質実 質感 質朴 質的向上 購入意欲 購買力 購買意欲 贈る 赤い羽根 走力 起死回生 起源 超人 超能力 超越 趣き 趣向 足りる 足る 跳べる 躍動感 躍進 身だしなみ 身命 身方 身状 身軽 軍事力 軍神 軟かい 軟らかい 軽さ 軽め 軽やか 軽便 軽労働 軽妙 軽度 軽快 軽快さ 軽易 軽減 軽軽 軽量 輝かしい 輝き 轟かせる 辛抱強い 辣腕 迅速 近代化 返り咲き 返事 返信 返済 返還 返金 迫力 迫力満点 迫真 追加効果 追加点 退院祝い 逆転勝利 透明性 透明感 通える 通気性 逞しい 速さ 速やか 速力 速効 速報性 速球 逢瀬 連勝 連帯意識 連帯感 連戦連勝 連続性 連覇 進化 進展 進捗 進歩 進歩性 進運 逸品 逸材 逸物 逸足 遂げる 遊び心 遊べる 運動性 運動性能 運動神経 運動能力 運気 運転技術 道徳 道徳性 道義 達人 達成 達成感 達者 達識 遠足気分 適う 適する 適任 適切 適合 適度 適役 適応 適応力 適応性 適性 適時打 適材適所 適正 適法 適職 適評 遵守 選べる 選奨 遺徳 遺愛 遺産 部材 郷土愛 郷愁 都市機能 配偶者特別控除 配当 酔える 酵素 醇美 醍醐味 醵金 釈迦 重厚 重厚さ 重宝 重宝・調法 重恩 重点化 重重 重量感 野性味 量感 金の卵 金メダル 金一封 金剛力 金回り 金甌無欠 金運 金銀 金銭力 釣り合う 釣合う 釣果 鋭さ 鋭敏 鋭気 鍾愛 鎧袖一触 鑽仰 長ける 長命 長寿 長寿命化 長所 長打 長打力 長持ち 長生 長生き 長者 開墾 開拓者 開放 開放性 開放感 開花 開運 間に合う 関心 闘志 闘気 闘魂 防ぐ 防げる 防御力 防止 防水性 陽気 隆昌 隆盛 随一 随喜 際だつ 際立つ 障害基礎年金 雄々しい 雄健 雄大 雄雄しい 雅味 集中力 雇える 雇用創出 離せる 難攻不落 雰囲気 零敗 雷名 電力 需給 需要 霊力 霊験 青春 青空 静かさ 静けさ 静穏 静粛性 非凡 面白い 面白さ 面白み 面白味 面目 革命児 靭性 音感 音楽性 音質 順応 順良 順調 頌徳 預貯金 頑丈 頑健 頑張り 頑張る 頑張れる 頭脳 頼もしい 頼もしさ 願い事 願ったり叶ったり 願わしい 願望 顧客 顧客満足 風光明媚 風合い 風味 風情 風格 風流 風流韻事 風評 風雲児 風靡 飛び抜ける 飛行機 飛距離 食い気 食べもの 食思 食感 食欲 食通 食道楽 飲み干せる 飲み込める 飽満 養分 香り 香る 馬力 馴染む 馴染める 駆動力 駿才 驍名 驚き 驚喜 骨董 高まる 高める 高価 高信号 高僧 高効率化 高可用性 高品質 高庇 高度 高度医療 高得点 高徳 高性能 高恩 高恩・洪恩 高校生活 高機能 高点 高率 高画質 高等 高精度 高級 高級感 高給 高評 高誼 高速 高速性 高音質 鬼に金棒 鬼才 魅する 魅せる 魅了 魅力 鮮やか 鮮やかさ 鮮度 鮮明 鮮烈 麗しい 麗人 黄金時代 黒字 １位 １勝 １周年記念 １番 ＡＴフィールド";
@@ -1819,228 +2154,988 @@
       '<p class="dash-info" id="dashInfo-' + id + '" hidden>' +
       dashEscape(info) + "</p>";
   }
-  function renderDashboard(){
+  /* ---------- the dashboard pictures ----------
+     Three flat-colour pictures over one shared time axis,
+     in the room's own language of colour faces with no
+     main outline, instead of bar charts:
+       1. a wave whose height is posts per day (the
+          posting bursts) and whose colour is the tone —
+          warm where positive words ran ahead, blue where
+          negative ones did — with each day's actual count
+          as a small dot, and the coverage as ten dots;
+       2. a star field of posting times, one dot per memo,
+          date across and time of day down, the night and
+          early-morning hours as a pale band at the top and
+          the shape of the counts by hour as a hill at the
+          right edge;
+       3. a flowing stream of kinds, each band's thickness
+          that period's share, with the overall shares
+          underneath.
+     The period buttons above the pictures choose the
+     window for all three at once — the latest week,
+     month or three months, ending on the newest memo's
+     day, one week by default. Switching periods
+     morphs the pictures: each shape is sampled on a fixed
+     grid across the plot, so the wave, the tone colours,
+     the stream bands and the hour hill can be interpolated
+     point by point whatever the bucket count, and the
+     dots slide to their new places, fading out as they
+     leave the window and in as they enter it, with a
+     slight overshoot so the change stretches a little
+     before it settles. Tapping a period in any picture
+     puts that period's numbers in the line under it, so
+     the text stays minimal until it is asked for. Memos
+     before the window still count in the overall shares
+     and the coverage. Nothing is stored: this recomputes
+     from the memos each time the sheet opens, the chosen
+     period lives only in memory, and memo text is never
+     shown. */
+  function dashR(n){ return Math.round(n * 10) / 10; }
+  function dashFmtDate(d){
+    return d.getFullYear() + "/" + (d.getMonth() + 1) + "/" +
+      d.getDate();
+  }
+  function dashFmtShort(d){
+    return (d.getMonth() + 1) + "/" + d.getDate();
+  }
+  function dashMix(a, b, t){
+    var out = "#";
+    for (var i = 1; i < 7; i += 2){
+      var va = parseInt(a.substr(i, 2), 16);
+      var vb = parseInt(b.substr(i, 2), 16);
+      var v = Math.round(va + (vb - va) * t).toString(16);
+      out += v.length === 1 ? "0" + v : v;
+    }
+    return out;
+  }
+  /* tone colour: warm for positive, blue for negative,
+     pale in between, grey where no word matched */
+  function dashToneColor(pos, neg){
+    if (!pos && !neg) return "#c7d2d4";
+    var balance = (pos - neg) / (pos + neg);
+    if (balance >= 0)
+      return dashMix("#ece0c8", "#e3a967",
+        Math.min(1, balance * 1.25));
+    return dashMix("#ece0c8", "#83a9cb",
+      Math.min(1, -balance * 1.25));
+  }
+  /* a smooth curve through points (Catmull-Rom as cubic
+     Beziers), as a path fragment starting with M or L */
+  function dashCurve(pts, move){
+    if (!pts.length) return "";
+    var d = (move ? "M" : "L") + dashR(pts[0][0]) + " " +
+      dashR(pts[0][1]);
+    for (var i = 0; i < pts.length - 1; i++){
+      var p0 = pts[Math.max(0, i - 1)], p1 = pts[i],
+          p2 = pts[i + 1],
+          p3 = pts[Math.min(pts.length - 1, i + 2)];
+      var loY = Math.min(p1[1], p2[1]), hiY = Math.max(p1[1], p2[1]);
+      var loX = Math.min(p1[0], p2[0]), hiX = Math.max(p1[0], p2[0]);
+      function clamp(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
+      d += "C" + dashR(clamp(p1[0] + (p2[0] - p0[0]) / 6, loX, hiX)) +
+        " " + dashR(clamp(p1[1] + (p2[1] - p0[1]) / 6, loY, hiY)) +
+        " " + dashR(clamp(p2[0] - (p3[0] - p1[0]) / 6, loX, hiX)) +
+        " " + dashR(clamp(p2[1] - (p3[1] - p1[1]) / 6, loY, hiY)) +
+        " " + dashR(p2[0]) + " " + dashR(p2[1]);
+    }
+    return d;
+  }
+  /* [1,2,1] smoothing into the neighbouring periods */
+  function dashSmooth(vals){
+    return vals.map(function(v, i){
+      var sum = 0, w = 0;
+      [-1, 0, 1].forEach(function(o){
+        var j = i + o;
+        if (j < 0 || j >= vals.length) return;
+        var ww = o === 0 ? 2 : 1;
+        sum += vals[j] * ww; w += ww;
+      });
+      return sum / w;
+    });
+  }
+  function dashTapRect(x, y, w, h, target, text){
+    return '<rect class="dash-tap" x="' + dashR(x) + '" y="' + y +
+      '" width="' + dashR(w) + '" height="' + h +
+      '" fill="#ffffff" opacity="0" data-readout-target="' +
+      target + '" data-readout="' + dashEscape(text) + '"/>';
+  }
+  /* shared plot geometry; the morph samples every shape
+     on DASH_GRID segments across the plot so shapes from
+     different windows line up point for point */
+  var DASH_W = 480, DASH_X0 = 8, DASH_X1 = 472, DASH_GRID = 56;
+  var DASH_WAVE_BASE = 138, DASH_WAVE_TOP = 16;
+  var DASH_STAR_X0 = 32, DASH_STAR_X1 = 418;
+  var DASH_STAR_TOP = 14, DASH_STAR_BOT = 182;
+  var DASH_STREAM_CENTER = 76, DASH_STREAM_HALF = 58;
+  var dashCurrentModel = null, dashAnimState = null;
+  function syncDashPeriodButtons(){
+    var wrap = el("dashPeriod");
+    if (!wrap) return;
+    wrap.setAttribute("aria-label", t("dashPeriod"));
+    el("dashPeriodLabel").textContent = t("dashPeriod");
+    Array.prototype.forEach.call(
+      el("dashPeriodOpts").querySelectorAll("[data-days]"),
+      function(btn){
+        var days = parseInt(btn.getAttribute("data-days"), 10);
+        btn.textContent = t("dashPeriod" + days);
+        btn.setAttribute("aria-pressed",
+          days === dashPeriodDays ? "true" : "false");
+      });
+  }
+  /* everything one window of the pictures needs, computed
+     from the dated memos; the window ends on the newest
+     memo's day and runs periodDays back from there */
+  function dashWindowModel(dated, periodDays, total, kindCounts){
+    var DAY = 86400000;
+    function midnight(d){
+      return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    }
+    var lastDay = midnight(dated[dated.length - 1].d);
+    var windowStart = new Date(lastDay.getTime() -
+      (periodDays - 1) * DAY);
+    var spanDays = periodDays;
+    var bucketDays = Math.max(1, Math.ceil(spanDays / 56));
+    var nB = Math.ceil(spanDays / bucketDays);
+    var buckets = [];
+    for (var bi = 0; bi < nB; bi++){
+      var bk = { count:0, pos:0, neg:0, night:0, kinds:{} };
+      KIND_ORDER.forEach(function(k){ bk.kinds[k] = 0; });
+      buckets.push(bk);
+    }
+    var shown = dated.filter(function(e){
+      return e.d >= windowStart;
+    });
+    var daily = {}, peakDay = null, peakCount = 0;
+    var hourCounts = [], originTotals =
+      { mastodon:0, manual:0, unknown:0 }, nightTotal = 0;
+    var shownKindCounts = {};
+    KIND_ORDER.forEach(function(k){ shownKindCounts[k] = 0; });
+    for (var hi = 0; hi < 24; hi++) hourCounts.push(0);
+    shown.forEach(function(e){
+      var day = midnight(e.d);
+      var dayIdx = Math.round((day - windowStart) / DAY);
+      var idx = Math.min(nB - 1, Math.floor(dayIdx / bucketDays));
+      var b = buckets[idx];
+      b.count++; b.pos += e.pos; b.neg += e.neg;
+      addMemoKindShares(b.kinds, e.m);
+      addMemoKindShares(shownKindCounts, e.m);
+      if (e.d.getHours() < 6){ b.night++; nightTotal++; }
+      hourCounts[e.d.getHours()]++;
+      originTotals[e.origin]++;
+      var key = day.getFullYear() + "-" + day.getMonth() + "-" +
+        day.getDate();
+      if (!daily[key]) daily[key] = { date:day, count:0 };
+      daily[key].count++;
+      if (daily[key].count > peakCount){
+        peakCount = daily[key].count;
+        peakDay = day;
+      }
+    });
+    var perDay = buckets.map(function(b, i){
+      var days = Math.min(bucketDays, spanDays - i * bucketDays);
+      return b.count / Math.max(1, days);
+    });
+    var smoothPerDay = dashSmooth(perDay);
+    var smoothPos = dashSmooth(buckets.map(function(b){
+      return b.pos;
+    }));
+    var smoothNeg = dashSmooth(buckets.map(function(b){
+      return b.neg;
+    }));
+    var maxSmooth = Math.max.apply(null, smoothPerDay.concat([.01]));
+    var smoothKinds = {};
+    KIND_ORDER.forEach(function(k){
+      smoothKinds[k] = dashSmooth(buckets.map(function(b){
+        return b.kinds[k];
+      }));
+    });
+    var bandEdges = buckets.map(function(b, i){
+      var sum = 0;
+      KIND_ORDER.forEach(function(k){ sum += smoothKinds[k][i]; });
+      var edges = [DASH_STREAM_CENTER - DASH_STREAM_HALF], acc = 0;
+      KIND_ORDER.forEach(function(k){
+        var share = sum > 0 ? smoothKinds[k][i] / sum
+          : kindCounts[k] / total;
+        acc += share;
+        edges.push(DASH_STREAM_CENTER - DASH_STREAM_HALF +
+          acc * DASH_STREAM_HALF * 2);
+      });
+      return edges;
+    });
+    var edgeCols = KIND_ORDER.map(function(k, ki){
+      return bandEdges.map(function(edges){ return edges[ki]; });
+    });
+    edgeCols.push(bandEdges.map(function(edges){
+      return edges[KIND_ORDER.length];
+    }));
+    return {
+      periodDays:periodDays, windowStart:windowStart,
+      lastDay:lastDay, spanDays:spanDays, bucketDays:bucketDays,
+      nB:nB, buckets:buckets, shown:shown, daily:daily,
+      peakDay:peakDay, peakCount:peakCount,
+      hourCounts:hourCounts, originTotals:originTotals,
+      nightTotal:nightTotal, shownKindCounts:shownKindCounts,
+      perDay:perDay, smoothPerDay:smoothPerDay,
+      smoothPos:smoothPos, smoothNeg:smoothNeg,
+      scaleMax:maxSmooth * 1.55, smoothKinds:smoothKinds,
+      bandEdges:bandEdges, edgeCols:edgeCols,
+      emptyVals:buckets.map(function(b){ return b.count ? 0 : 1; }),
+      dotR:shown.length > 900 ? 1.6 : shown.length > 350 ? 2 : 2.6
+    };
+  }
+  function dashBucketLabel(m, i){
+    var DAY = 86400000;
+    var start = new Date(m.windowStart.getTime() +
+      i * m.bucketDays * DAY);
+    var end = new Date(Math.min(m.lastDay.getTime(),
+      start.getTime() + (m.bucketDays - 1) * DAY));
+    return m.bucketDays === 1 ? dashFmtDate(start)
+      : dashFmtShort(start) + "–" + dashFmtShort(end);
+  }
+  function dashBucketX(m, i){
+    return DASH_X0 + (i + .5) / m.nB * (DASH_X1 - DASH_X0);
+  }
+  function dashBucketLeft(m, i){
+    return DASH_X0 + i / m.nB * (DASH_X1 - DASH_X0);
+  }
+  /* a per-bucket series read at a position u across the
+     plot (0 at the left edge, 1 at the right), linearly
+     between bucket centres and flat past the end ones */
+  function dashSample(vals, nB, u){
+    var x = u * nB - .5;
+    if (x <= 0) return vals[0];
+    if (x >= nB - 1) return vals[nB - 1];
+    var i = Math.floor(x), f = x - i;
+    return vals[i] * (1 - f) + vals[i + 1] * f;
+  }
+  function dashWaveY(m, v){
+    return DASH_WAVE_BASE -
+      Math.sqrt(Math.max(0, v) / m.scaleMax) *
+      (DASH_WAVE_BASE - DASH_WAVE_TOP);
+  }
+  function dashGridPts(yAt){
+    var pts = [];
+    for (var i = 0; i <= DASH_GRID; i++){
+      var u = i / DASH_GRID;
+      pts.push([DASH_X0 + u * (DASH_X1 - DASH_X0), yAt(u)]);
+    }
+    return pts;
+  }
+  function dashWavePts(m){
+    return dashGridPts(function(u){
+      return dashWaveY(m, dashSample(m.smoothPerDay, m.nB, u));
+    });
+  }
+  function dashToneRGB(m, u){
+    var hex = dashToneColor(dashSample(m.smoothPos, m.nB, u),
+      dashSample(m.smoothNeg, m.nB, u));
+    return [parseInt(hex.substr(1, 2), 16),
+      parseInt(hex.substr(3, 2), 16),
+      parseInt(hex.substr(5, 2), 16)];
+  }
+  function dashBandPts(m, ki){
+    var top = dashGridPts(function(u){
+      return dashSample(m.edgeCols[ki], m.nB, u);
+    });
+    var bot = dashGridPts(function(u){
+      return dashSample(m.edgeCols[ki + 1], m.nB, u);
+    });
+    return top.concat(bot.reverse());
+  }
+  function dashStarY(hours){
+    return DASH_STAR_TOP + hours / 24 *
+      (DASH_STAR_BOT - DASH_STAR_TOP);
+  }
+  function dashHillPts(m){
+    var hourSmooth = m.hourCounts.map(function(v, i){
+      return (m.hourCounts[(i + 23) % 24] + v * 2 +
+        m.hourCounts[(i + 1) % 24]) / 4;
+    });
+    var maxHour = Math.max.apply(null, hourSmooth.concat([.01]));
+    return hourSmooth.map(function(v, hr){
+      return [426 + v / maxHour * 40, dashStarY(hr + .5)];
+    });
+  }
+  /* a day's dot in one window: [cx, cy, r, opacity]; a day
+     outside the window sits just past the edge it left by,
+     faded out, so the morph carries it in or out */
+  function dashDailyGeom(m, date){
+    var DAY = 86400000;
+    var key = date.getFullYear() + "-" + date.getMonth() + "-" +
+      date.getDate();
+    var entry = m.daily[key];
+    var dayIdx = Math.round((date - m.windowStart) / DAY);
+    var x = DASH_X0 + (dayIdx + .5) / m.spanDays *
+      (DASH_X1 - DASH_X0);
+    x = Math.max(DASH_X0 - 24, Math.min(DASH_X1 + 24, x));
+    if (!entry) return [x, DASH_WAVE_BASE - 4, 1.8, 0];
+    var isPeak = entry.count === m.peakCount;
+    return [x, Math.max(9, dashWaveY(m, entry.count)),
+      isPeak ? 3.4 : 1.8, isPeak ? .85 : .32];
+  }
+  function dashStarGeom(m, e){
+    var DAY = 86400000;
+    var spanMs = (m.lastDay.getTime() + DAY) -
+      m.windowStart.getTime();
+    var x = DASH_STAR_X0 + (e.d - m.windowStart) / spanMs *
+      (DASH_STAR_X1 - DASH_STAR_X0);
+    x = Math.max(DASH_STAR_X0 - 26,
+      Math.min(DASH_STAR_X1 + 26, x));
+    var inside = e.d >= m.windowStart &&
+      e.d.getTime() < m.lastDay.getTime() + DAY;
+    var main = e.origin === "mastodon";
+    return [x, dashStarY(e.d.getHours() + e.d.getMinutes() / 60),
+      m.dotR * (main ? 1.18 : .82),
+      inside ? (main ? .96 : e.origin === "manual" ? .55 : .42) : 0];
+  }
+  function dashRGB(rgb){
+    return "rgb(" + Math.round(rgb[0]) + "," +
+      Math.round(rgb[1]) + "," + Math.round(rgb[2]) + ")";
+  }
+  function dashWavePathD(pts){
+    return dashCurve(pts, true) + "L" + DASH_X1 + " " +
+      DASH_WAVE_BASE + "L" + DASH_X0 + " " + DASH_WAVE_BASE + "Z";
+  }
+  function dashClosedPathD(pts){
+    return dashCurve(pts, true) + "Z";
+  }
+  function dashHillPathD(pts){
+    return "M426 " + DASH_STAR_TOP + dashCurve(pts, false) +
+      "L426 " + DASH_STAR_BOT + "Z";
+  }
+  function dashCircleAttrs(v){
+    return 'cx="' + dashR(v[0]) + '" cy="' + dashR(v[1]) +
+      '" r="' + dashR(Math.max(0, v[2])) + '" opacity="' +
+      dashR(Math.max(0, Math.min(1, v[3]))) + '"';
+  }
+  /* how one morphing value travels: point lists, colours
+     and dot geometry ride the eased progress (which
+     overshoots a little at the end); axis labels swap
+     their text halfway, dipping as they do */
+  function dashInterpValue(type, from, to, e, t){
+    if (type === "text"){
+      var dip = from.text === to.text ? 1
+        : Math.pow(Math.abs(2 * t - 1), .65);
+      return {
+        text:t < .5 ? from.text : to.text,
+        opacity:Math.max(0, Math.min(1,
+          (from.opacity + (to.opacity - from.opacity) * t) * dip))
+      };
+    }
+    if (type === "path")
+      return from.map(function(p, i){
+        return [p[0] + (to[i][0] - p[0]) * e,
+          p[1] + (to[i][1] - p[1]) * e];
+      });
+    return from.map(function(v, i){ return v + (to[i] - v) * e; });
+  }
+  function cancelDashAnim(){
+    if (dashAnimState && dashAnimState.raf)
+      cancelAnimationFrame(dashAnimState.raf);
+    dashAnimState = null;
+  }
+  /* where the running morph has got to, by item key, so a
+     second period tap mid-flight starts from the shapes
+     as they stand instead of snapping back */
+  function dashAnimSnapshot(){
+    if (!dashAnimState) return null;
+    var state = dashAnimState, map = {};
+    state.items.forEach(function(it){
+      map[it.key] = dashInterpValue(it.type, it.from, it.to,
+        state.e, state.t);
+    });
+    return map;
+  }
+  function startDashAnim(items){
+    if (!items.length) return;
+    if (window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+      return;
+    var state = { items:items, t:0, e:0, raf:0 };
+    dashAnimState = state;
+    function applyAll(){
+      items.forEach(function(it){
+        if (it.el) it.apply(it.el,
+          dashInterpValue(it.type, it.from, it.to, state.e, state.t));
+      });
+    }
+    applyAll();
+    var start = null, dur = 780;
+    function frame(ts){
+      if (dashAnimState !== state) return;
+      if (start === null) start = ts;
+      var t = Math.min(1, (ts - start) / dur);
+      /* ease-out with a slight overshoot: the pictures
+         stretch a touch past their new shape, then settle */
+      var s = 1.2, q = t - 1;
+      state.t = t;
+      state.e = 1 + (s + 1) * q * q * q + s * q * q;
+      applyAll();
+      if (t < 1) state.raf = requestAnimationFrame(frame);
+      else dashAnimState = null;
+    }
+    state.raf = requestAnimationFrame(frame);
+  }
+  function renderDashboard(animate){
     var body = el("dashBody");
-    var total = (typeof memos !== "undefined" && memos) ? memos.length : 0;
+    var total = (typeof memos !== "undefined" && memos)
+      ? memos.length : 0;
     if (!total){
-      body.innerHTML =
-        '<div class="dash-sec"><p class="dash-empty">' +
+      cancelDashAnim();
+      dashCurrentModel = null;
+      el("dashPeriod").hidden = true;
+      var emptyHead = {
+        wave:["wave", t("dashWave"), t("dashWaveInfo")],
+        star:["hours", t("dashHours"), t("dashHoursInfo")],
+        stream:["genre", t("dashGenre"), t("dashGenreInfo")]
+      }[dashView];
+      body.innerHTML = '<div class="dash-sec">' +
+        dashHead(emptyHead[0], emptyHead[1], emptyHead[2]) +
+        '<p class="dash-empty">' +
         dashEscape(t("dashEmpty")) + "</p></div>";
       return;
     }
-    var kindCounts = {}, covered = 0;
-    /* time of day, split by where each memo came from
-       (see memoOrigin): Mastodon imports, memos recorded
-       by hand, and older / JSON-read memos whose origin
-       was never recorded */
-    var hours = [], dated = [];
-    var originTotals = { mastodon:0, manual:0, unknown:0 };
-    for (var h = 0; h < 24; h++)
-      hours.push({ mastodon:0, manual:0, unknown:0, total:0 });
+    var kindCounts = {}, covered = 0, dated = [];
     KIND_ORDER.forEach(function(k){ kindCounts[k] = 0; });
     memos.forEach(function(m){
       addMemoKindShares(kindCounts, m);
       var scan = scanPolarity(m.text);
       if (scan.pos + scan.neg > 0) covered++;
       var d = new Date(m.date);
-      if (!isNaN(d.getTime())){
-        var origin = memoOrigin(m);
-        hours[d.getHours()][origin]++;
-        hours[d.getHours()].total++;
-        originTotals[origin]++;
-        dated.push({ d:d, pos:scan.pos, neg:scan.neg });
-      }
+      if (!isNaN(d.getTime()))
+        dated.push({ d:d, m:m, pos:scan.pos, neg:scan.neg,
+                     origin:memoOrigin(m), idx:dated.length });
     });
-    var html = "";
-    /* kinds */
-    html += '<div class="dash-sec">' +
-      dashHead("genre", t("dashGenre"), t("dashGenreInfo")) +
-      '<div class="genre-bar">';
+    /* overall kind shares, kept under the stream */
+    var genreLegend = '<div class="genre-legend">';
     KIND_ORDER.forEach(function(k){
-      if (!kindCounts[k]) return;
-      html += '<div class="genre-seg" style="width:' +
-        (kindCounts[k] / total * 100).toFixed(2) + "%;background:" +
-        KINDS[k].color + '"></div>';
-    });
-    html += '</div><div class="genre-legend">';
-    KIND_ORDER.forEach(function(k){
-      html += '<div class="genre-row"><span class="genre-dot" style="background:' +
+      genreLegend += '<div class="genre-row">' +
+        '<span class="genre-dot" style="background:' +
         KINDS[k].color + '"></span><span class="g-name">' +
-        dashEscape(STR[lang].kindNames[k]) + '</span><span class="g-pct">' +
+        dashEscape(STR[lang].kindNames[k]) +
+        '</span><span class="g-pct">' +
         (kindCounts[k] / total * 100).toFixed(1) +
         '%</span><span class="g-n">' +
         (Math.round(kindCounts[k] * 10) / 10) + "</span></div>";
     });
-    html += "</div>" + dashCredit("dashGenreCredit") + "</div>";
-    /* coverage, always shown */
+    genreLegend += "</div>";
+    /* coverage as ten dots, always shown */
     var covPct = covered / total * 100;
-    html += '<div class="dash-sec">' +
-      dashHead("coverage", t("dashCoverage"), t("dashCoverageInfo")) +
-      '<div class="cov-num">' + covPct.toFixed(1) +
-      '%</div><p class="cov-note">' +
+    var covDots = "";
+    for (var ci = 0; ci < 10; ci++)
+      covDots += '<span class="cov-dot' +
+        (ci < Math.round(covPct / 10) ? " on" : "") + '"></span>';
+    var coverageLine = '<div class="cov-line">' +
+      '<span class="cov-name">' + dashEscape(t("dashCoverage")) +
+      '</span><span class="cov-dots" aria-hidden="true">' + covDots +
+      "</span><b>" + covPct.toFixed(1) +
+      '%</b><button type="button" class="dash-info-btn"' +
+      ' aria-expanded="false" aria-controls="dashInfo-coverage"' +
+      ' aria-label="' +
+      dashEscape(t("dashInfoLabel", t("dashCoverage"))) +
+      '">i</button><span class="cov-note-text">' +
       dashEscape(t("dashCoverageNote", covered, total)) +
-      '</p><div class="cov-bar"><div class="cov-fill" style="width:' +
-      covPct.toFixed(2) + '%"></div></div>' +
-      dashCredit("dashPolarityCredit") + "</div>";
-    /* trend: weekly, monthly when there is little data or
-       the span would make too many weekly rows */
-    if (dated.length){
-      dated.sort(function(a, b){ return a.d - b.d; });
-      var spanDays = (dated[dated.length - 1].d - dated[0].d) / 86400000;
-      var monthly = total < 24 || spanDays > 180;
-      var buckets = [], byKey = Object.create(null);
-      dated.forEach(function(entry){
-        var d = entry.d, key, label;
-        if (monthly){
-          key = d.getFullYear() + "-" + d.getMonth();
-          label = d.getFullYear() + "/" + (d.getMonth() + 1);
-        } else {
-          var monday = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-          monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
-          key = monday.getTime();
-          label = (monday.getMonth() + 1) + "/" + monday.getDate();
-        }
-        if (!byKey[key]){
-          byKey[key] = { label:label, pos:0, neg:0 };
-          buckets.push(byKey[key]);
-        }
-        byKey[key].pos += entry.pos;
-        byKey[key].neg += entry.neg;
-      });
-      if (buckets.length > 26) buckets = buckets.slice(-26);
-      var maxCount = 1;
-      buckets.forEach(function(b){
-        maxCount = Math.max(maxCount, b.pos, b.neg);
-      });
-      html += '<div class="dash-sec">' +
-        dashHead("trend",
-          t(monthly ? "dashTrendMonth" : "dashTrendWeek"),
-          t("dashTrendInfo"));
-      buckets.forEach(function(b){
-        var diff = b.pos - b.neg;
-        html += '<div class="trend-row"><span class="trend-label">' +
-          dashEscape(b.label) + '</span><span class="trend-bars">' +
-          '<span class="trend-bar trend-pos" style="width:' +
-          (b.pos / maxCount * 100).toFixed(1) + '%"></span>' +
-          '<span class="trend-bar trend-neg" style="width:' +
-          (b.neg / maxCount * 100).toFixed(1) + '%"></span></span>' +
-          '<span class="trend-nums">' + dashEscape(t("dashPos")) +
-          " <b>" + b.pos + "</b> · " + dashEscape(t("dashNeg")) +
-          " <b>" + b.neg + "</b> · " + dashEscape(t("dashDiff")) +
-          " <b>" + (diff > 0 ? "+" + diff : diff) + "</b></span></div>";
-      });
-      html += dashCredit("dashPolarityCredit") + "</div>";
+      "</span></div>" +
+      '<p class="dash-info" id="dashInfo-coverage" hidden>' +
+      dashEscape(t("dashCoverageInfo")) + "</p>";
+    if (!dated.length){
+      cancelDashAnim();
+      dashCurrentModel = null;
+      el("dashPeriod").hidden = true;
+      body.innerHTML = '<div class="dash-sec">' +
+        dashHead("genre", t("dashGenre"), t("dashGenreInfo")) +
+        genreLegend + coverageLine +
+        dashCredit("dashGenreCredit") + "</div>";
+      return;
     }
-    /* time of day, local time: one stacked bar per hour,
-       Mastodon at the bottom, then by-hand memos, then
-       the unknown-origin ones on top */
-    var maxHour = 1;
-    hours.forEach(function(hourCounts){
-      maxHour = Math.max(maxHour, hourCounts.total);
+    dated.sort(function(a, b){ return a.d - b.d; });
+    var m = dashWindowModel(dated, dashPeriodDays, total, kindCounts);
+    /* the window the pictures morph from: the one on
+       screen, when this render is a period switch */
+    var fromModel = (animate && dashCurrentModel &&
+      dashCurrentModel.periodDays !== m.periodDays)
+      ? dashCurrentModel : null;
+    var snapshot = animate ? dashAnimSnapshot() : null;
+    cancelDashAnim();
+    var fm = fromModel || m;
+    el("dashPeriod").hidden = false;
+    syncDashPeriodButtons();
+    /* an i note left open stays open across the switch */
+    var openInfo = [];
+    if (animate)
+      Array.prototype.forEach.call(
+        body.querySelectorAll(".dash-info:not([hidden])"),
+        function(note){ openInfo.push(note.id); });
+    /* every morphing element is tagged in the markup and
+       registered here in the same order, with the value it
+       starts from (returned, for the initial attributes)
+       and the value it travels to */
+    var animItems = [];
+    function anim(key, type, from, to, apply){
+      if (snapshot &&
+          Object.prototype.hasOwnProperty.call(snapshot, key))
+        from = snapshot[key];
+      animItems.push({ key:key, type:type, from:from, to:to,
+        apply:apply, el:null });
+      return from;
+    }
+    function applyWavePath(elm, pts){
+      elm.setAttribute("d", dashWavePathD(pts));
+    }
+    function applyClosedPath(elm, pts){
+      elm.setAttribute("d", dashClosedPathD(pts));
+    }
+    function applyHillPath(elm, pts){
+      elm.setAttribute("d", dashHillPathD(pts));
+    }
+    function applyFill(elm, rgb){
+      elm.setAttribute("fill", dashRGB(rgb));
+    }
+    function applyCircle(elm, v){
+      elm.setAttribute("cx", dashR(v[0]));
+      elm.setAttribute("cy", dashR(v[1]));
+      elm.setAttribute("r", dashR(Math.max(0, v[2])));
+      elm.setAttribute("opacity",
+        dashR(Math.max(0, Math.min(1, v[3]))));
+    }
+    function applyOpacity(elm, v){
+      elm.setAttribute("opacity",
+        dashR(Math.max(0, Math.min(1, v[0]))));
+    }
+    function applyText(elm, v){
+      elm.textContent = v.text;
+      elm.setAttribute("opacity", dashR(v.opacity));
+    }
+    function axisLabels(key, x0, x1, y, fill){
+      function midDate(model){
+        return new Date((model.windowStart.getTime() +
+          model.lastDay.getTime()) / 2);
+      }
+      var specs = [
+        ["start", x0, "start", fm.windowStart, m.windowStart, 1, 1],
+        ["mid", (x0 + x1) / 2, "middle", midDate(fm), midDate(m),
+          fm.spanDays > 60 ? 1 : 0, m.spanDays > 60 ? 1 : 0],
+        ["end", x1, "end", fm.lastDay, m.lastDay, 1, 1]
+      ];
+      var h = "";
+      specs.forEach(function(spec){
+        var from = anim(key + ":" + spec[0], "text",
+          { text:dashFmtDate(spec[3]), opacity:spec[5] },
+          { text:dashFmtDate(spec[4]), opacity:spec[6] },
+          applyText);
+        h += '<text data-dash-anim x="' + dashR(spec[1]) +
+          '" y="' + y + '" font-size="11.5" text-anchor="' +
+          spec[2] + '" fill="' + fill + '" opacity="' +
+          dashR(from.opacity) + '">' + dashEscape(from.text) +
+          "</text>";
+      });
+      return h;
+    }
+    var plotW = DASH_X1 - DASH_X0;
+    var html = '<p class="dash-summary">' + dashEscape(
+      t("dashSummary", total,
+        dashFmtDate(m.windowStart) + "–" + dashFmtDate(m.lastDay),
+        m.shown.length)) + "</p>";
+
+    var lastB = m.buckets[m.nB - 1];
+    /* ---- 1. the wave: height is posts per day, colour
+       is the tone, dots are each day's actual count ---- */
+    if (dashView === "wave"){
+    var waveFrom = anim("wave", "path", dashWavePts(fm),
+      dashWavePts(m), applyWavePath);
+    var waveSvg = '<svg class="dash-svg" viewBox="0 0 ' + DASH_W +
+      ' 168" role="img" aria-label="' +
+      dashEscape(t("dashWave")) + '">' +
+      '<defs><clipPath id="dashWaveClip"><path data-dash-anim d="' +
+      dashWavePathD(waveFrom) +
+      '"/></clipPath></defs><g clip-path="url(#dashWaveClip)">';
+    for (var si = 0; si < DASH_GRID; si++){
+      var su = (si + .5) / DASH_GRID;
+      var toneFrom = anim("tone:" + si, "fill",
+        dashToneRGB(fm, su), dashToneRGB(m, su), applyFill);
+      waveSvg += '<rect data-dash-anim shape-rendering="crispEdges" x="' +
+        dashR(DASH_X0 + si / DASH_GRID * plotW) + '" y="0"' +
+        ' width="' + dashR(DASH_X0 + (si + 1) / DASH_GRID * plotW -
+          dashR(DASH_X0 + si / DASH_GRID * plotW)) + '" height="' +
+        DASH_WAVE_BASE + '" fill="' + dashRGB(toneFrom) + '"/>';
+    }
+    waveSvg += "</g>";
+    var dayDates = {}, dayKeys = [];
+    [fm, m].forEach(function(model){
+      Object.keys(model.daily).forEach(function(key){
+        if (!dayDates[key]){
+          dayDates[key] = model.daily[key].date;
+          dayKeys.push(key);
+        }
+      });
     });
-    var originOrder = ["unknown", "manual", "mastodon"];
+    dayKeys.sort(function(a, b){ return dayDates[a] - dayDates[b]; });
+    dayKeys.forEach(function(key){
+      var date = dayDates[key];
+      var from = anim("daily:" + key, "circle",
+        dashDailyGeom(fm, date), dashDailyGeom(m, date),
+        applyCircle);
+      waveSvg += '<circle data-dash-anim ' + dashCircleAttrs(from) +
+        ' fill="#4e6b7a"/>';
+    });
+    waveSvg += axisLabels("waveLabel", DASH_X0, DASH_X1, 160,
+      "#8494a0");
+    m.buckets.forEach(function(b, i){
+      waveSvg += dashTapRect(dashBucketLeft(m, i), 0,
+        plotW / m.nB, DASH_WAVE_BASE, "dashWaveReadout",
+        t("dashWaveReadout", dashBucketLabel(m, i),
+          dashR(m.perDay[i]), b.count, b.pos, b.neg));
+    });
+    waveSvg += "</svg>";
+    html += '<div class="dash-sec">' +
+      dashHead("wave", t("dashWave"), t("dashWaveInfo")) +
+      '<div class="dash-panel dash-panel-wave">' + waveSvg +
+      '<p class="dash-readout" id="dashWaveReadout" ' +
+      'aria-live="polite">' + dashEscape(
+        t("dashPeak", dashFmtDate(m.peakDay), m.peakCount) + " ・ " +
+        t("dashWaveReadout", dashBucketLabel(m, m.nB - 1),
+          dashR(m.perDay[m.nB - 1]), lastB.count, lastB.pos,
+          lastB.neg)) + "</p>" +
+      '<div class="dash-legend">' +
+      '<span class="dash-legend-item"><span class="dash-dot" ' +
+      'style="background:#e3a967"></span>' +
+      dashEscape(t("dashPosMore")) + "</span>" +
+      '<span class="dash-legend-item"><span class="dash-dot" ' +
+      'style="background:#83a9cb"></span>' +
+      dashEscape(t("dashNegMore")) + "</span>" +
+      '<span class="dash-legend-item"><span class="dash-dot" ' +
+      'style="background:#c7d2d4"></span>' +
+      dashEscape(t("dashNoWords")) + "</span></div>" +
+      coverageLine + "</div>" +
+      dashCredit("dashPolarityCredit") +
+      dashCredit("dashHoursCredit") + "</div>";
+
+    }
+    /* ---- 2. the star field: one dot per memo, date
+       across, time of day down ---- */
+    if (dashView === "star"){
+    var starSvg = '<svg class="dash-svg" viewBox="0 0 ' + DASH_W +
+      ' 212" role="img" aria-label="' +
+      dashEscape(t("dashHours")) + '">' +
+      '<defs><clipPath id="dashStarClip"><rect x="' + DASH_STAR_X0 +
+      '" y="' + DASH_STAR_TOP + '" width="' +
+      (DASH_STAR_X1 - DASH_STAR_X0) + '" height="' +
+      (DASH_STAR_BOT - DASH_STAR_TOP) + '"/></clipPath></defs>' +
+      '<rect x="' + DASH_STAR_X0 + '" y="' + DASH_STAR_TOP +
+      '" width="' + (DASH_STAR_X1 - DASH_STAR_X0) + '" height="' +
+      dashR(dashStarY(6) - DASH_STAR_TOP) +
+      '" fill="#ffffff" opacity=".13" rx="6"/>' +
+      '<text x="' + (DASH_STAR_X0 + 7) + '" y="' +
+      (DASH_STAR_TOP + 14) +
+      '" font-size="11.5" fill="#cdd6ee">' +
+      dashEscape(t("dashNightBand")) + "</text>";
+    [0, 6, 12, 18, 24].forEach(function(hr){
+      starSvg += '<line x1="' + DASH_STAR_X0 + '" y1="' +
+        dashR(dashStarY(hr)) +
+        '" x2="' + DASH_STAR_X1 + '" y2="' + dashR(dashStarY(hr)) +
+        '" stroke="#ffffff" stroke-width="1" opacity=".09"/>' +
+        '<text x="' + (DASH_STAR_X0 - 6) + '" y="' +
+        dashR(dashStarY(hr) + 3.5) + '" font-size="11" ' +
+        'text-anchor="end" fill="#93a3c4">' + hr + "</text>";
+    });
+    /* the shape of the counts by hour, as a hill at the
+       right edge (smoothed round the clock) */
+    var hillFrom = anim("hill", "path", dashHillPts(fm),
+      dashHillPts(m), applyHillPath);
+    starSvg += '<path data-dash-anim d="' + dashHillPathD(hillFrom) +
+      '" fill="#8fa3cc" opacity=".5"/>';
+    /* Mastodon is the main stream of posts, so its dots
+       are the yellow stars; by-hand and unknown memos
+       stay in muted blue-greys behind them */
+    var originColors = { mastodon:"#ffd23f", manual:"#93a7c9",
+                         unknown:"#77839a" };
+    starSvg += '<g clip-path="url(#dashStarClip)">';
+    dated.forEach(function(e){
+      var fromG = dashStarGeom(fm, e), toG = dashStarGeom(m, e);
+      if (!fromG[3] && !toG[3]) return;
+      var from = anim("star:" + e.idx, "circle", fromG, toG,
+        applyCircle);
+      starSvg += '<circle data-dash-anim ' + dashCircleAttrs(from) +
+        ' fill="' + originColors[e.origin] + '"/>';
+    });
+    starSvg += "</g>";
+    starSvg += axisLabels("starLabel", DASH_STAR_X0, DASH_STAR_X1,
+      204, "#93a3c4");
+    m.buckets.forEach(function(b, i){
+      starSvg += dashTapRect(
+        DASH_STAR_X0 + i / m.nB * (DASH_STAR_X1 - DASH_STAR_X0), 0,
+        (DASH_STAR_X1 - DASH_STAR_X0) / m.nB, DASH_STAR_BOT,
+        "dashStarReadout",
+        t("dashStarReadout", dashBucketLabel(m, i), b.night,
+          b.count));
+    });
+    starSvg += "</svg>";
     var originLabels = {
       mastodon:t("dashOriginMastodon"),
       manual:t("dashOriginManual"),
       unknown:t("dashOriginUnknown")
     };
+    var starLegend = '<div class="dash-legend">';
+    ["mastodon", "manual", "unknown"].forEach(function(origin){
+      if (origin === "unknown" && !m.originTotals.unknown) return;
+      starLegend += '<span class="dash-legend-item">' +
+        '<span class="dash-dot" style="background:' +
+        originColors[origin] + '"></span>' +
+        dashEscape(originLabels[origin]) + " " +
+        m.originTotals[origin] + "</span>";
+    });
+    starLegend += "</div>";
     html += '<div class="dash-sec">' +
       dashHead("hours", t("dashHours"), t("dashHoursInfo")) +
-      '<div class="hours">';
-    hours.forEach(function(hourCounts, hour){
-      var n = hourCounts.total;
-      var totalH = Math.max(n ? 6 : 0, n / maxHour * 58);
-      var present = originOrder.filter(function(origin){
-        return hourCounts[origin] > 0;
-      });
-      var heights = present.map(function(origin){
-        return totalH * hourCounts[origin] / n;
-      });
-      /* a present origin stays visible even when it is a
-         sliver of the hour: 2px each, taken from the
-         tallest segment (the 6px minimum bar always has
-         room for the three origins) */
-      present.forEach(function(origin, i){
-        if (heights[i] >= 2) return;
-        var need = 2 - heights[i];
-        heights[i] = 2;
-        var donor = -1;
-        heights.forEach(function(hgt, j){
-          if (j !== i && (donor === -1 || hgt > heights[donor]))
-            donor = j;
-        });
-        if (donor !== -1)
-          heights[donor] = Math.max(2, heights[donor] - need);
-      });
-      var titleParts = [hour + ":00 · " + n];
-      ["mastodon", "manual", "unknown"].forEach(function(origin){
-        if (hourCounts[origin])
-          titleParts.push(originLabels[origin] + " " +
-            hourCounts[origin]);
-      });
-      html += '<div class="hour-col" title="' +
-        dashEscape(titleParts.join(" · ")) +
-        '"><div class="hour-bar">';
-      present.forEach(function(origin, i){
-        html += '<div class="hour-seg hour-' + origin +
-          '" style="height:' + heights[i].toFixed(1) +
-          'px"></div>';
-      });
-      html += '</div><div class="hour-label">' +
-        (hour % 3 === 0 ? hour : "") + "</div></div>";
+      '<div class="dash-panel dash-panel-star">' + starSvg +
+      '<p class="dash-readout" id="dashStarReadout" ' +
+      'aria-live="polite">' + dashEscape(
+        t("dashStarReadout",
+          dashFmtDate(m.windowStart) + "–" + dashFmtDate(m.lastDay),
+          m.nightTotal, m.shown.length) + " ・ " +
+        t("dashStarReadout", dashBucketLabel(m, m.nB - 1),
+          lastB.night, lastB.count)) + "</p>" + starLegend +
+      "</div>" + dashCredit("dashHoursCredit") + "</div>";
+
+    }
+    /* ---- 3. the stream of kinds ---- */
+    if (dashView === "stream"){
+    var streamSvg = '<svg class="dash-svg" viewBox="0 0 ' + DASH_W +
+      ' 168" role="img" aria-label="' +
+      dashEscape(t("dashGenre")) + '">';
+    KIND_ORDER.forEach(function(k, ki){
+      var from = anim("band:" + k, "path", dashBandPts(fm, ki),
+        dashBandPts(m, ki), applyClosedPath);
+      streamSvg += '<path data-dash-anim d="' +
+        dashClosedPathD(from) + '" fill="' + KINDS[k].color + '"/>';
     });
-    html += '</div><div class="hours-legend">';
-    ["mastodon", "manual", "unknown"].forEach(function(origin){
-      if (origin === "unknown" && !originTotals.unknown) return;
-      html += '<span class="hours-legend-item">' +
-        '<span class="hours-dot hour-' + origin + '"></span>' +
-        dashEscape(originLabels[origin]) + " " +
-        originTotals[origin] + "</span>";
+    /* quiet stretches wash out */
+    for (var wi = 0; wi < DASH_GRID; wi++){
+      var wu = (wi + .5) / DASH_GRID;
+      var washFrom = anim("wash:" + wi, "opacity",
+        [dashSample(fm.emptyVals, fm.nB, wu) * .55],
+        [dashSample(m.emptyVals, m.nB, wu) * .55], applyOpacity);
+      streamSvg += '<rect data-dash-anim shape-rendering="crispEdges" x="' +
+        dashR(DASH_X0 + wi / DASH_GRID * plotW) + '" y="' +
+        (DASH_STREAM_CENTER - DASH_STREAM_HALF) + '" width="' +
+        dashR(DASH_X0 + (wi + 1) / DASH_GRID * plotW -
+          dashR(DASH_X0 + wi / DASH_GRID * plotW)) + '" height="' +
+        (DASH_STREAM_HALF * 2) + '" fill="#faf5ec" opacity="' +
+        dashR(washFrom[0]) + '"/>';
+    }
+    streamSvg += axisLabels("streamLabel", DASH_X0, DASH_X1, 160,
+      "#a08b74");
+    m.buckets.forEach(function(b, i){
+      var sum = 0;
+      KIND_ORDER.forEach(function(k){ sum += m.smoothKinds[k][i]; });
+      var ranked = KIND_ORDER.map(function(k){
+        return { k:k, share:sum > 0
+          ? m.smoothKinds[k][i] / sum : kindCounts[k] / total };
+      }).sort(function(a, c){ return c.share - a.share; });
+      var parts = ranked.slice(0, 3).filter(function(r){
+        return r.share >= .05;
+      }).map(function(r){
+        return STR[lang].kindNames[r.k] + " " +
+          Math.round(r.share * 100) + "%";
+      }).join(" ・ ");
+      streamSvg += dashTapRect(dashBucketLeft(m, i),
+        DASH_STREAM_CENTER - DASH_STREAM_HALF, plotW / m.nB,
+        DASH_STREAM_HALF * 2, "dashStreamReadout",
+        t("dashStreamReadout", dashBucketLabel(m, i), parts));
     });
-    html += "</div>" + dashCredit("dashHoursCredit") + "</div>";
+    streamSvg += "</svg>";
+    var topKind = KIND_ORDER.slice().sort(function(a, b){
+      return m.shownKindCounts[b] - m.shownKindCounts[a];
+    })[0];
+    html += '<div class="dash-sec">' +
+      dashHead("genre", t("dashGenre"), t("dashGenreInfo")) +
+      '<div class="dash-panel dash-panel-stream">' + streamSvg +
+      '<p class="dash-readout" id="dashStreamReadout" ' +
+      'aria-live="polite">' + dashEscape(
+        t("dashStreamReadout",
+          dashFmtDate(m.windowStart) + "–" + dashFmtDate(m.lastDay),
+          STR[lang].kindNames[topKind] + " " +
+          Math.round(m.shownKindCounts[topKind] /
+            m.shown.length * 100) + "%")) +
+      "</p></div>" + genreLegend +
+      dashCredit("dashGenreCredit") + "</div>";
+    }
     body.innerHTML = html;
+    openInfo.forEach(function(id){
+      var note = el(id);
+      if (!note) return;
+      note.hidden = false;
+      var btn = body.querySelector(
+        '[aria-controls="' + id + '"]');
+      if (btn) btn.setAttribute("aria-expanded", "true");
+    });
+    var tagged = body.querySelectorAll("[data-dash-anim]");
+    animItems.forEach(function(it, i){ it.el = tagged[i] || null; });
+    dashCurrentModel = m;
+    if (animate && (fromModel || snapshot))
+      startDashAnim(animItems);
+  }
+  /* the pill's wording: it only ever opens the graphs,
+     starting from the wave; switching between graphs is
+     the tabs' job, inside the card */
+  function syncDashBubble(){
+    var bubble = el("dashBubble");
+    if (!bubble) return;
+    bubble.setAttribute("aria-expanded",
+      dashIsOpen ? "true" : "false");
+    el("dashBubbleLabel").textContent = t("dashBubble");
+    bubble.setAttribute("aria-label", t("dashOpen"));
+    bubble.title = bubble.getAttribute("aria-label");
+  }
+  /* the three graph tabs: labels in the current language,
+     the cushion under the picture showing (data-view on
+     the row drives it in CSS), aria-selected to match */
+  function syncDashTabs(){
+    var tabs = el("dashTabs");
+    if (!tabs) return;
+    tabs.setAttribute("aria-label", t("dashTabsLabel"));
+    tabs.setAttribute("data-view", dashView);
+    Array.prototype.forEach.call(
+      tabs.querySelectorAll("[data-view]"), function(tab){
+        var view = tab.getAttribute("data-view");
+        tab.querySelector(".dash-tab-label").textContent =
+          t("dashTab" + view.charAt(0).toUpperCase() + view.slice(1));
+        tab.setAttribute("aria-selected",
+          view === dashView ? "true" : "false");
+      });
   }
   (function wireDashboard(){
-    var overlay = el("dashOverlay"), btn = el("dashBtn");
-    /* the framed chart on the wall is the main way in; the
-       dashboard row in the hamburger menu is the second.
-       Focus returns to whichever opened the sheet — the
-       frame is redrawn with the room, so it is looked up
-       afresh, and the menu row hands focus back to the
-       hamburger button since the menu closes behind it */
-    var openerId = "menuBtn";
-    function setOpen(open, fromId){
-      overlay.hidden = !open;
-      if (open){
-        openerId = fromId || "menuBtn";
+    var stage = el("dashOverlay");
+    var wrap = el("roomWrap");
+    var room = el("roomSvg");
+    var bubble = el("dashBubble");
+    var tabs = el("dashTabs");
+    var body = el("dashBody");
+    /* Tapping the pill sends the room picture away
+       downwards (CSS on .dash-open) and the negaposi wave
+       rises in its place, starting from one week; the
+       pill slips away with the room and the three tabs
+       in the card switch between wave, star field and
+       stream. Closing brings the room — and the pill —
+       back. Reduced motion gets each change at once,
+       no travel. */
+    var reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)");
+    var closeTimer = null, switchTimer = null, switchInTimer = null;
+    function cancelSwitch(){
+      if (switchTimer){ clearTimeout(switchTimer); switchTimer = null; }
+      if (switchInTimer){
+        clearTimeout(switchInTimer); switchInTimer = null;
+      }
+      body.classList.remove("dash-switch-out", "dash-switch-in");
+    }
+    function openDash(){
+      if (dashIsOpen) return;
+      if (closeTimer){ clearTimeout(closeTimer); closeTimer = null; }
+      cancelSwitch();
+      if (typeof closeItemWhy === "function") closeItemWhy();
+      dashIsOpen = true;
+      dashView = "wave";
+      renderDashboard();
+      stage.hidden = false;
+      stage.classList.remove("dash-leaving");
+      wrap.classList.add("dash-open");
+      room.inert = true;
+      syncDashBubble();
+      syncDashTabs();
+      if (!reduced.matches){
+        stage.classList.remove("dash-entering");
+        void stage.offsetWidth;
+        stage.classList.add("dash-entering");
+      }
+      el("dashClose").focus();
+    }
+    function finishClose(){
+      closeTimer = null;
+      stage.hidden = true;
+      stage.classList.remove("dash-entering", "dash-leaving");
+      cancelDashAnim();
+    }
+    function closeDash(refocus){
+      if (!dashIsOpen) return;
+      dashIsOpen = false;
+      cancelSwitch();
+      wrap.classList.remove("dash-open");
+      room.inert = false;
+      syncDashBubble();
+      if (reduced.matches){
+        finishClose();
+      } else {
+        stage.classList.remove("dash-entering");
+        void stage.offsetWidth;
+        stage.classList.add("dash-leaving");
+        if (closeTimer) clearTimeout(closeTimer);
+        closeTimer = setTimeout(finishClose, 560);
+      }
+      if (refocus) bubble.focus();
+    }
+    function switchDash(view){
+      if (DASH_VIEWS.indexOf(view) === -1 || view === dashView)
+        return;
+      /* the picture slides the way the tabs lie: picking
+         a tab to the right sends the old picture left */
+      body.style.setProperty("--switch-dir",
+        DASH_VIEWS.indexOf(view) > DASH_VIEWS.indexOf(dashView)
+          ? "1" : "-1");
+      dashView = view;
+      syncDashTabs();
+      if (reduced.matches){
+        cancelSwitch();
         renderDashboard();
+        return;
       }
+      /* the old picture slips away, then the new one is
+         drawn and stretches in; a quick second tap just
+         retargets the picture again */
+      body.classList.remove("dash-switch-in");
+      body.classList.add("dash-switch-out");
+      if (switchTimer) clearTimeout(switchTimer);
+      switchTimer = setTimeout(function(){
+        switchTimer = null;
+        renderDashboard();
+        body.classList.remove("dash-switch-out");
+        void body.offsetWidth;
+        body.classList.add("dash-switch-in");
+        if (switchInTimer) clearTimeout(switchInTimer);
+        switchInTimer = setTimeout(function(){
+          switchInTimer = null;
+          body.classList.remove("dash-switch-in");
+        }, 640);
+      }, 215);
     }
-    function closeAndRefocus(){
-      setOpen(false);
-      var back = el(openerId) || btn;
-      if (back.focus) back.focus();
-    }
-    btn.addEventListener("click", function(){
-      el("menuPanel").hidden = true;
-      el("menuBtn").setAttribute("aria-expanded", "false");
-      setOpen(true, "menuBtn");
+    bubble.addEventListener("click", openDash);
+    tabs.addEventListener("click", function(ev){
+      var tab = ev.target.closest
+        ? ev.target.closest("[data-view]") : null;
+      if (tab) switchDash(tab.getAttribute("data-view"));
     });
-    el("roomSvg").addEventListener("click", function(ev){
-      var sign = ev.target.closest ? ev.target.closest(".dash-sign") : null;
-      if (sign) setOpen(true, "dashSign");
-    });
-    el("roomSvg").addEventListener("keydown", function(ev){
-      var sign = ev.target.closest ? ev.target.closest(".dash-sign") : null;
-      if (!sign) return;
-      if (ev.key === "Enter" || ev.key === " "){
-        ev.preventDefault();
-        setOpen(true, "dashSign");
-      }
+    /* arrow keys walk the tabs, as tabs are expected to */
+    tabs.addEventListener("keydown", function(ev){
+      if (ev.key !== "ArrowLeft" && ev.key !== "ArrowRight") return;
+      var i = DASH_VIEWS.indexOf(dashView) +
+        (ev.key === "ArrowRight" ? 1 : -1);
+      i = (i + DASH_VIEWS.length) % DASH_VIEWS.length;
+      switchDash(DASH_VIEWS[i]);
+      var tab = tabs.querySelector(
+        '[data-view="' + DASH_VIEWS[i] + '"]');
+      if (tab) tab.focus();
+      ev.preventDefault();
     });
     /* the i buttons toggle their note; delegated, because
-       the sheet's contents are rebuilt on every open */
-    el("dashBody").addEventListener("click", function(ev){
+       the stage's contents are rebuilt on every open */
+    body.addEventListener("click", function(ev){
+      var tap = ev.target.closest
+        ? ev.target.closest("[data-readout]") : null;
+      if (tap){
+        var out = el(tap.getAttribute("data-readout-target"));
+        if (out) out.textContent = tap.getAttribute("data-readout");
+        return;
+      }
       var infoBtn = ev.target.closest
         ? ev.target.closest(".dash-info-btn") : null;
       if (!infoBtn) return;
@@ -2050,12 +3145,25 @@
       infoBtn.setAttribute("aria-expanded",
         note.hidden ? "false" : "true");
     });
-    el("dashClose").addEventListener("click", closeAndRefocus);
-    overlay.addEventListener("click", function(ev){
-      if (ev.target === overlay) setOpen(false);
+    el("dashPeriodOpts").addEventListener("click", function(ev){
+      var opt = ev.target.closest
+        ? ev.target.closest("[data-days]") : null;
+      if (!opt) return;
+      var days = parseInt(opt.getAttribute("data-days"), 10);
+      if (days === dashPeriodDays) return;
+      dashPeriodDays = days;
+      syncDashPeriodButtons();
+      cancelSwitch();
+      renderDashboard(true);
+    });
+    el("dashClose").addEventListener("click", function(){
+      closeDash(true);
+    });
+    stage.addEventListener("click", function(ev){
+      if (ev.target === stage) closeDash(true);
     });
     document.addEventListener("keydown", function(ev){
-      if (ev.key === "Escape" && !overlay.hidden) closeAndRefocus();
+      if (ev.key === "Escape" && dashIsOpen) closeDash(true);
     });
   })();
 
@@ -6805,8 +7913,9 @@
      earned or cleared), drawn large and low so it sits in
      front of the desk corner. Every year from Dec 1 to
      Dec 25 (device-local date) the same pot holds a
-     Christmas tree instead; from Dec 26 it is the
-     houseplant again. Fill only — no outline, no vein or
+     Christmas tree instead, and from Dec 26 to Jan 7 a
+     kadomatsu stands in its place; outside those dates
+     it is the houseplant again. Fill only — no outline, no vein or
      branch lines, no ground shadow — and the pot is small:
      the foliage is drawn after it and droops over its rim,
      so the pot never sits on top of the leaves. The tree
@@ -6817,11 +7926,93 @@
     now = now || new Date();
     return now.getMonth() === 11 && now.getDate() <= 25;
   }
+  function isKadomatsu(now){
+    now = now || new Date();
+    return (now.getMonth() === 11 && now.getDate() >= 26) ||
+      (now.getMonth() === 0 && now.getDate() <= 7);
+  }
   function cornerPlant(){
     /* local coords: origin at the centre of the small pot's
        base, foliage rising to about y=-300; scaled up and
        set low in the right foreground */
     var h = '<g aria-hidden="true" transform="translate(742 858) scale(1.18)">';
+    if (isKadomatsu()){
+      /* kadomatsu in the same spot and footprint: three
+         bamboo stalks with diagonal cuts rising from a
+         straw-wrapped base, scalloped pine clusters behind
+         and at the front corners, plum branches with pale
+         blossoms, and a cluster of red nandina berries.
+         Flat colour shapes only — no outline, no lines. */
+      function pine(cx, cy, rx, ry, c){
+        var s = aE(cx, cy, rx, ry, c);
+        [[-.78,.18,.34],[-.45,-.55,.36],[0,-.72,.38],[.45,-.55,.36],
+         [.78,.18,.34],[-.35,.55,.34],[.35,.55,.34]].forEach(function(b){
+          s += aC(f1(cx + b[0] * rx), f1(cy + b[1] * ry), f1(b[2] * rx), c);
+        });
+        return s;
+      }
+      function plum(x, y, r){
+        var s = "";
+        for (var i = 0; i < 5; i++){
+          var a = -Math.PI / 2 + i * 2 * Math.PI / 5;
+          s += aC(f1(x + Math.cos(a) * r * .62), f1(y + Math.sin(a) * r * .62),
+                  f1(r * .58), i % 2 ? "#e8a7b8" : "#f0bcc9");
+        }
+        return s + aC(x, y, f1(r * .34), "#f2d492");
+      }
+      function bamboo(x, w, top, c, node){
+        var s = '<path d="M' + (x - w / 2) + ' -96 L' + (x - w / 2) + ' ' + (top + 14) +
+          ' L' + (x + w / 2) + ' ' + top + ' L' + (x + w / 2) + ' -96Z" fill="' + c + '"/>' +
+          '<rect x="' + (x - w / 2 + 3) + '" y="' + (top + 20) + '" width="5" height="' +
+          (-116 - top) + '" fill="#ffffff" fill-opacity=".15"/>';
+        for (var y = top + 54; y < -122; y += 54)
+          s += aR(x - w / 2, y, w, 5, 2.5, node);
+        /* the pale diagonal cut face, hollow in the middle */
+        s += '<polygon points="' + (x - w / 2) + ',' + (top + 14) + ' ' + (x + w / 2) + ',' + top +
+          ' ' + (x + w / 2) + ',' + (top + 9) + ' ' + (x - w / 2) + ',' + (top + 23) +
+          '" fill="#e9eecb"/>' +
+          '<polygon points="' + (x - w / 4) + ',' + (top + 12.5) + ' ' + (x + w / 4) + ',' + (top + 5.5) +
+          ' ' + (x + w / 4) + ',' + (top + 10) + ' ' + (x - w / 4) + ',' + (top + 17) +
+          '" fill="#c9d69e"/>';
+        return s;
+      }
+      /* pine behind everything */
+      h += pine(-42, -168, 36, 30, "#5f8a6b") + pine(42, -158, 36, 30, "#67936f") +
+        pine(0, -200, 36, 27, "#5f8a6b") + pine(0, -146, 38, 29, "#67936f") +
+        pine(-50, -124, 30, 22, "#67936f") + pine(50, -124, 30, 22, "#5f8a6b");
+      /* plum branches, blossoms and buds */
+      h += '<path d="M16 -98 C30 -140 44 -178 60 -212 L66 -208 C52 -172 38 -136 28 -96Z" fill="#96754f"/>' +
+        '<path d="M-14 -98 C-28 -128 -40 -152 -54 -172 L-49 -177 C-36 -154 -24 -128 -6 -100Z" fill="#96754f"/>' +
+        plum(63, -215, 9) + plum(52, -186, 7.5) + plum(45, -152, 6.5) +
+        plum(-57, -178, 8) + plum(-43, -150, 6.5) +
+        aC(56, -200, 4, "#e8a7b8") + aC(-50, -163, 3.6, "#e8a7b8") +
+        aC(30, -134, 3.6, "#f0bcc9");
+      /* the three bamboo stalks, centre tallest */
+      h += bamboo(-27, 19, -232, "#93ad67", "#7d9a5c") +
+        bamboo(27, 19, -248, "#9db56e", "#86a361") +
+        bamboo(0, 22, -276, "#a9bd7a", "#8fae6a");
+      /* straw-wrapped base over the stalk bottoms: soft
+         vertical straw tones, a mossy top, rope bands and
+         a rope knot at the front */
+      h += '<path d="M-50 -104 L50 -104 L43 -4 Q0 4 -43 -4Z" fill="#dec08a"/>' +
+        '<polygon points="-36,-102 -27,-102 -30,-6 -38,-6" fill="#d3af72" fill-opacity=".55"/>' +
+        '<polygon points="-12,-102 -4,-102 -5,-4 -12,-4" fill="#e8cd9c" fill-opacity=".6"/>' +
+        '<polygon points="12,-102 20,-102 22,-5 14,-4" fill="#d3af72" fill-opacity=".55"/>' +
+        '<polygon points="32,-102 40,-102 38,-6 31,-5" fill="#e8cd9c" fill-opacity=".6"/>' +
+        aE(0, -104, 50, 8, "#cbb078") + aE(0, -104, 41, 6, "#71855e") +
+        '<path d="M-48 -84 L48 -84 L47 -75 L-47 -75Z" fill="#b99a5f"/>' +
+        '<path d="M-45 -34 L45 -34 L44 -25 L-44 -25Z" fill="#b99a5f"/>' +
+        aE(-11, -54, 12, 5.5, "#b99a5f", 28) + aE(11, -54, 12, 5.5, "#b99a5f", -28) +
+        '<polygon points="-5,-50 0,-50 -3,-37 -8,-39" fill="#b99a5f"/>' +
+        '<polygon points="5,-50 0,-50 3,-37 8,-39" fill="#b99a5f"/>' +
+        aC(0, -54, 6, "#a98a52");
+      /* front pine over the top corners of the straw, and
+         nandina berries hanging at the front left */
+      h += pine(-46, -108, 27, 18, "#67936f") + pine(46, -108, 27, 18, "#5f8a6b") +
+        aC(-33, -86, 5, "#c96f6f") + aC(-25, -80, 4.6, "#cf8b8b") +
+        aC(-38, -76, 4.6, "#c96f6f") + aC(-30, -70, 4.2, "#cf8b8b") +
+        aC(-36, -64, 3.8, "#c96f6f");
+    } else {
     /* the small pot first — plain body and rim, no band line,
        no shading — so the foliage drawn later covers its top */
     h += '<path d="M-25 -32 L25 -32 L19 -2 Q0 3 -19 -2Z" fill="#c98f7a"/>' +
@@ -6875,6 +8066,7 @@
         /* front leaves last, drooping over the small pot's rim */
         leaf(-40, -56, 38, 16, -18, "#7aa883") + leaf(40, -56, 38, 16, 18, "#8ab596") +
         leaf(0, -64, 32, 15, 0, "#93b79b");
+    }
     }
     return h + '</g>';
   }
@@ -8057,41 +9249,6 @@
       '</g></g>';
   }
 
-  /* the dashboard's sign in the room: a small framed bar
-     chart high on the left wall, above the left window
-     and clear of the kitchen shelves, the lamp, the
-     heading chip on a phone and every wall spot an item
-     can hang from, so it is always there to be found
-     without crowding the picture.
-     Flat faces of colour in the wall's own plane, like the
-     travel poster — a wooden frame band, a cream face, and
-     four bars in kind colours. It is part of the room SVG,
-     so the copied PNG keeps the little frame; only its
-     wider invisible hit area is dropped there, with the
-     other .hit shapes. Tapping it opens the dashboard
-     (see wireDashboard). */
-  function dashSign(){
-    var bars = [
-      [.76, .80, .020, "#93b8c9"],
-      [.82, .86, -.035, "#d8ac84"],
-      [.88, .92, .040, "#8fb69a"],
-      [.94, .98, -.010, "#dcb3c2"]
-    ];
-    var h = '<g class="dash-sign" id="dashSign" tabindex="0"' +
-      ' role="button" aria-label="' + dashEscape(t("dashOpen")) + '">' +
-      "<title>" + dashEscape(t("dashOpen")) + "</title>" +
-      wallQuad("L", .70, 1.04, -.10, .14, "#c9a877") +
-      wallQuad("L", .73, 1.01, -.07, .11, "#fdf8ec");
-    bars.forEach(function(b){
-      h += wallQuad("L", b[0], b[1], b[2], .08, b[3]);
-    });
-    h += wallQuad("L", .755, .985, .08, .095, "#b9cdd8") +
-      wallQuad("L", .64, 1.10, -.17, .21, "#ffffff",
-        ' class="hit"') +
-      "</g>";
-    return h;
-  }
-
   function building(tint, total){
     var wx = weather();
     var str = skeletonStrengths();
@@ -8117,9 +9274,6 @@
        they belong (curtains, vines) and under everything
        that stands on the floor */
     h += shiftSvgLightness(skeletonWall(str), mood);
-    /* the framed chart that opens the dashboard, on the
-       left wall over the skeleton's features there */
-    h += shiftSvgLightness(dashSign(), mood);
     h += floorOnly();
     /* skirting along the wall bases, tinted by the theme
        once there are memos */
@@ -14155,9 +15309,11 @@
     document.getElementById("totalCount").textContent = total;
   }
 
-  /* ---------- sinking ---------- */
-  var form = document.getElementById("memoForm");
-  var input = document.getElementById("memoInput");
+  /* ---------- toast ----------
+     The memo input is gone — posts arrive through the
+     Mastodon link (or a JSON import). The saved memos,
+     the JSON shape and every storage key are exactly
+     as before; only the input and its button went. */
   var wrapEl = document.getElementById("roomWrap");
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -14176,47 +15332,6 @@
     }
     setTimeout(function(){ if (toast.parentNode) toast.remove(); }, 2900);
   }
-
-  input.addEventListener("keydown", function(ev){
-    if (ev.key === "Enter" && !ev.shiftKey && !ev.isComposing){
-      ev.preventDefault();
-      if (form.requestSubmit) form.requestSubmit();
-      else form.dispatchEvent(new Event("submit", { cancelable:true }));
-    }
-  });
-  form.addEventListener("submit", function(ev){
-    ev.preventDefault();
-    var text = input.value.trim();
-    if (!text) return;
-    input.value = "";
-    if (!reduced){
-      var chip = document.createElement("div");
-      chip.className = "sink-chip";
-      chip.textContent = text;
-      wrapEl.appendChild(chip);
-      var anim = chip.animate([
-        { transform:"translate(-50%,0) scale(1)", opacity:1, filter:"blur(0px)" },
-        { transform:"translate(-50%,46px) scale(.97)", opacity:.92, filter:"blur(0px)", offset:.45 },
-        { transform:"translate(-50%,118px) scale(.9)", opacity:0, filter:"blur(4px)" }
-      ], { duration:950, easing:"cubic-bezier(.4,.0,.6,1)" });
-      anim.onfinish = function(){ chip.remove(); };
-      setTimeout(function(){ if (chip.parentNode) chip.remove(); }, 1400);
-    }
-    var before = memos.length;
-    var newMemo = { date:new Date().toISOString(), text:text,
-                    kind:detectKind(text) };
-    memos.push(newMemo);
-    recordMemoOrigin(newMemo, "manual");
-    var savedOk = save();
-    saveMemoOrigins();
-    var beforeItems = Math.floor(before / settings.perItem),
-        afterItems = Math.floor(memos.length / settings.perItem);
-    renderRoom(afterItems > beforeItems ? afterItems - 1 : -1);
-    if (!savedOk) showToast(t("saveFail"));
-    else if (afterItems > beforeItems) showToast(t("itemAdded"));
-    input.focus();
-  });
-
 
   /* ---------- drag earned items by hand ---------- */
   var svgEl = document.getElementById("roomSvg");
@@ -14704,6 +15819,10 @@
   var snsUnlinkBtn = document.getElementById("snsUnlinkBtn");
   var snsLinkedEl = document.getElementById("snsLinked");
   var snsStatusEl = document.getElementById("snsStatus");
+  var snsLeadMain = document.getElementById("snsLeadMain");
+  var snsLeadAction = document.getElementById("snsLeadAction");
+  var snsLeadTitleEl = document.getElementById("snsLeadTitle");
+  var snsLeadSubEl = document.getElementById("snsLeadSub");
   function setSnsStatus(msg){ snsStatusEl.textContent = msg; }
   /* "@user@instance.example" (the leading @ and a profile
      URL are also accepted) -> {user, instance, handle} */
@@ -14761,9 +15880,42 @@
       linked && current &&
       current.handle.toLowerCase() === snsAccount.toLowerCase()
         ? t("resync") : t("linkImport");
+    /* the lead in the bottom bar mirrors the state:
+       unlinked it invites linking, linked it names the
+       account and its button syncs again */
+    snsLeadTitleEl.textContent =
+      linked ? t("linked", snsAccount) : t("snsLeadTitle");
+    snsLeadSubEl.textContent =
+      linked ? t("snsLeadLinkedSub") : t("snsLeadSub");
+    if (typeof snsBusy === "undefined" || !snsBusy)
+      snsLeadAction.textContent =
+        linked ? t("resync") : t("snsLeadLink");
   }
   if (snsAccount) snsInput.value = snsAccount;
   refreshSnsUi();
+  /* the lead on the top page: the main part opens the
+     menu straight at the SNS section (account field
+     focused while unlinked); the action button does the
+     same to link, or syncs again on the spot once
+     linked. stopPropagation keeps the menu's
+     tap-elsewhere-to-close from shutting what we opened */
+  function openSnsSection(focusInput){
+    var panel = el("menuPanel");
+    panel.hidden = false;
+    el("menuBtn").setAttribute("aria-expanded", "true");
+    var details = panel.querySelector(".sns-details");
+    if (details) details.open = true;
+    if (focusInput) snsInput.focus();
+  }
+  snsLeadMain.addEventListener("click", function(ev){
+    ev.stopPropagation();
+    openSnsSection(!snsAccount);
+  });
+  snsLeadAction.addEventListener("click", function(ev){
+    ev.stopPropagation();
+    if (snsAccount) syncMastodon();
+    else openSnsSection(true);
+  });
   snsInput.addEventListener("input", refreshSnsUi);
   snsInput.addEventListener("keydown", function(ev){
     if (ev.key === "Enter" && !ev.isComposing){
@@ -14874,6 +16026,8 @@
     snsBusy = true;
     snsSyncBtn.disabled = true;
     snsUnlinkBtn.disabled = true;
+    snsLeadAction.disabled = true;
+    snsLeadAction.textContent = t("importing");
     snsCheckingHandle = parsed.handle;
     snsSyncBtn.textContent = t("importing");
     setSnsStatus(t("checking", parsed.handle));
@@ -15026,6 +16180,7 @@
       snsBusy = false;
       snsSyncBtn.disabled = false;
       snsUnlinkBtn.disabled = false;
+      snsLeadAction.disabled = false;
       refreshSnsUi();
     });
   }
