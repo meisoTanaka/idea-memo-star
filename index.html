@@ -472,6 +472,18 @@
   .dash-panel-star .dash-legend{color:#b9c2da}
   .dash-legend-item{display:inline-flex; align-items:center; gap:5px}
   .dash-dot{width:10px; height:10px; border-radius:50%; flex:none}
+  /* the tone legend is the colour scale itself: strong
+     blue, through the neutral grey of a small difference,
+     to strong orange, so the strength reads at a glance */
+  .dash-tone-legend{display:block}
+  .dash-tone-bar{display:block; height:10px; border-radius:999px;
+    background:linear-gradient(90deg,#477fb5 0%,#b7bfc1 50%,#de8433 100%)}
+  .dash-tone-labels{display:flex; justify-content:space-between;
+    gap:8px; margin-top:4px}
+  .dash-tone-labels span{min-width:0}
+  .dash-tone-labels span:nth-child(2){text-align:center}
+  .dash-tone-labels span:last-child{text-align:right}
+  .dash-tone-legend .dash-legend-item{margin-top:6px}
   .dash-tap{cursor:pointer}
   .genre-legend{margin-top:10px; display:grid; gap:5px 22px;
     grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
@@ -740,8 +752,6 @@
         <summary id="jsonSummary">過去のメモ（JSON）</summary>
         <div class="json-box">
           <div class="json-actions">
-            <button type="button" id="downloadBtn">JSONをダウンロード</button>
-            <button type="button" id="copyBtn">JSONをコピー</button>
             <button type="button" id="importBtn">JSONを読み込む</button>
             <input type="file" id="importFile" />
             <button type="button" id="clearBtn" class="danger">部屋をまっさらに</button>
@@ -1361,6 +1371,7 @@
       dashOriginUnknown:"不明",
       dashPos:"ポジ", dashNeg:"ネガ", dashDiff:"差",
       dashPosMore:"ポジ多め", dashNegMore:"ネガ多め",
+      dashToneNeutral:"差が小さい・中立",
       dashNoWords:"判定できる言葉なし", dashNightBand:"0–5時",
       dashSummary:function(total, range, shown){
         return "メモ" + total + "件 ・ " + range +
@@ -1396,7 +1407,7 @@
       dashInfoLabel:function(name){ return name + "の説明"; },
       dashGenreInfo:"横軸は時間で、表示期間（直近1週間・1か月・3か月）の中の、色の帯の太さがその時期のジャンル割合です（前後の時期と少しなめらかにつないでいます。白くかすんだ時期は投稿がなかった時期です）。帯をタップすると、その時期の上位ジャンルが出ます。下の数字は全メモでの割合です。メモごとに、当たった言葉の数で自然・たべもの・動き・気持ち・つくる・その他の割合を分けています。複数のジャンルに当たったら、その分だけ分けて数えます（1メモの合計は1です）。気持ちは、他のジャンルにも当たっているときだけ半分の重さで数えます。部屋の小物は、メモ群で当たった言葉のうち割合の合計が一番大きい代表語で決まります。代表語を分類語彙表 新旧コード対応表の分類項目に当て、その分類に合う系統の小物から選びます（だるい→飢渇・酔い・疲労・睡眠など→休息系、うれしい→快・喜び→祝い・明るい系、猫→哺乳類→哺乳類系、のように）。同じ言葉なら同じ小物になり、小物をタップすると代表語と分類と系統が見られます（当たった言葉がない群は従来の選び方です）。車・バイクの名前、ラーメン屋、鉄道の駅・路線、山、アニメの固有名詞（Wikidata、CC0）も数え、代表語になるとその分野の系統の小物（車・バイク置物系、ラーメン系、電車系、山系、アニメ系）になります。ラーメン・カフェ・鉄道の言葉（とんこつ、みそ、しょうゆ、しお、まぜそば、スタバ、フラペチーノ、タンブラー、特急、通勤電車、蒸気機関車など）も数え、代表語になると言葉ごとに決まった小物（丼の色や具の違うラーメン、緑のカップやタンブラー、色違いの電車など）になります。駅・路線名は電車系の小物だけから選ばれ、代表的な駅・路線はそれぞれ違う色・種類の電車になります。家具の変化もこの割合をもとにしています。「はーー」のような感嘆や「しよう」「ほしい」は気持ちとして数えます。動詞・形容詞は活用形（がんばろう等）でも元の言葉として数えます。「かも」「しか」のような短いかなの言葉は、文の切れ目に立っているときだけ数えるので、「かもしれない」「ありがとう」の中では数えません。当てはまる言葉がないメモは「その他」になります。文の意味までは読めないので、目安として見てください。",
       dashCoverageInfo:"点10個のうち、色がついた分が割合です。極性語（良い・悪い印象の言葉）が1つでも入っていたメモの割合で、低いと、ネガポジ推移は一部のメモだけで見ていることになります。当たらなかった＝普通・中立、ではありません。",
-      dashWaveInfo:"横軸は時間です。波の高さは1日あたりの投稿数（前後の時期となめらかにつないだもの）で、高い時期ほど連投が多かった時期です。小さな点はその日の実際の件数です。高さは件数の平方根に比例させて圧縮しているので、件数が4倍の時期でも高さは2倍です（少ない時期も見えるようにするためです）。正確な件数はタップで出ます。波の色はネガポジで、暖かい色ほど明るい言葉（ポジ）が多く、青いほどつらい・悪い印象の言葉（ネガ）が多い時期です。灰色は判定できる言葉がなかった時期です。波をタップすると、その時期の1日あたり件数とポジ・ネガの数が出ます。言葉の数だけで、気持ちそのものの判定ではありません。表示期間は上のボタンで直近1週間・1か月・3か月から選べ、3枚の図すべてに効きます（いちばん新しいメモの日を右端にします）。期間より前のメモは全体のジャンル割合と判定カバー率にだけ入ります。",
+      dashWaveInfo:"横軸は時間です。波の高さは1日あたりの投稿数（前後の時期となめらかにつないだもの）で、高い時期ほど連投が多かった時期です。小さな点はその日の実際の件数です。高さは件数の平方根に比例させて圧縮しているので、件数が4倍の時期でも高さは2倍です（少ない時期も見えるようにするためです）。正確な件数はタップで出ます。波の色はネガポジの差です。明るい言葉（ポジ）が多めの時期は橙、つらい・悪い印象の言葉（ネガ）が多めの時期は青で、前後となめらかにつないだ1日あたりの差が小さいほど灰色（中立）に近く、差が大きいほど色が濃くなります（差が8語以上でいちばん濃くなります）。いちばん薄い灰色は判定できる言葉がなかった時期です。波をタップすると、その時期の1日あたり件数とポジ・ネガの数が出ます。言葉の数だけで、気持ちそのものの判定ではありません。表示期間は上のボタンで直近1週間・1か月・3か月から選べ、3枚の図すべてに効きます（いちばん新しいメモの日を右端にします）。期間より前のメモは全体のジャンル割合と判定カバー率にだけ入ります。",
       dashHoursInfo:"1つの点が1件のメモで、横軸は日付、縦軸は時刻です（上が0時、下が24時）。上のうすい帯が夜中・早朝（0〜5時）で、点がそこに集まってくる時期が見えます。右端の山は、時間帯ごとの件数の形です。時期をタップすると、その時期の夜中・早朝の割合が出ます。黄色の点がマストドンから取り込んだもので投稿した時刻、控えめな色の点は手で記録したもの（記録した時刻）と由来不明の分です。由来を記録していない分（これまでの分やJSONから読み込んだ分）は「不明」です。表示期間は上のボタンで選べます。",
       kindNames:{ nature:"自然", food:"たべもの", movement:"動き",
         feelings:"気持ち", making:"つくる", other:"その他" },
@@ -1410,7 +1421,6 @@
       snsLeadLinkedSub:"開くたびに自動で確認します",
       snsLeadLink:"連携する",
       pastMemos:"過去のメモ（JSON）",
-      downloadJson:"JSONをダウンロード", copyJson:"JSONをコピー",
       importJson:"JSONを読み込む", clearRoom:"部屋をまっさらに",
       clearConfirm:"ほんとうに消す",
       clearWarning:"部屋と、メモがすべて消えます。もう一度押すと消えます。",
@@ -1436,9 +1446,6 @@
       copied:"コピーしました", copyFail:"コピーできませんでした",
       copyUnsupported:"この環境ではコピーできません",
       pngFail:"画像を作れませんでした",
-      exported:function(n){ return n + "件を書き出しました。"; },
-      copiedCount:function(n){ return n + "件をコピーしました。"; },
-      copyJsonFail:"コピーできませんでした。ダウンロードを使ってください。",
       importBadFormat:"読み込めませんでした。JSONの形を確認してください。",
       importNoMemos:"読み込めるメモが入っていませんでした。",
       importResult:function(added, duplicates, valid, total){
@@ -1510,6 +1517,7 @@
       dashOriginUnknown:"Unknown",
       dashPos:"Pos", dashNeg:"Neg", dashDiff:"Diff",
       dashPosMore:"More positive", dashNegMore:"More negative",
+      dashToneNeutral:"Small difference · neutral",
       dashNoWords:"No matched words", dashNightBand:"0–5h",
       dashSummary:function(total, range, shown){
         return total + " memos · " + range +
@@ -1545,7 +1553,7 @@
       dashInfoLabel:function(name){ return "About: " + name; },
       dashGenreInfo:"Time runs left to right across the chosen period (the latest week, month or three months) and the thickness of each coloured band is that period\u2019s share of the kind, smoothed a little into the periods either side; a washed-out stretch is a stretch with no posts. Tap a band for that period\u2019s leading kinds. The numbers below are the shares over all memos. Each memo is split among nature, food, movement, feelings, making and other by the number of matched words. If several kinds match, the memo is divided between them (each memo adds up to 1). Feelings counts at half weight only when another kind also matches. Each item in the room is chosen by the representative matched word for its group of memos (the word with the greatest total share): the word is looked up in the Bunrui Goihyo code correspondence table's categories, and the item comes from the family that fits that category (だるい → 飢渇・酔い・疲労・睡眠など → a rest item; うれしい → 快・喜び → a bright, celebratory item; 猫 → 哺乳類 → a mammal item). The same word always gives the same item, and tapping an item shows its representative word, category and family; a group with no matched word keeps the previous way of choosing. Proper nouns — car and motorbike names, ramen shops, railway stations and lines, mountains and anime titles (Wikidata, CC0) — also count, and as the representative word they bring an item from their field’s family (car and motorbike, ramen, trains, mountain or anime). Ramen, café and railway words (とんこつ, みそ, しょうゆ, しお, まぜそば, スタバ, フラペチーノ, タンブラー, 特急, 通勤電車, 蒸気機関車…) also count, and as the representative word each brings its own item — a ramen bowl in its own colours and toppings, a green cup or tumbler, a train in its own livery; a station or line name brings only a train item, and the major stations and lines each bring a different colour or kind of train. The furniture follows the same shares. Cries like 「はーー」, intentions (しよう) and ほしい count as feelings. Verbs and adjectives also match in their conjugated forms (がんばろう counts as がんばる). Short kana words such as かも or しか only count when they stand at a clause boundary, so they do not fire inside かもしれない or ありがとう. A memo with no matching word counts as other. It cannot read the meaning of a sentence, so take it as a rough guide.",
       dashCoverageInfo:"The filled dots out of ten show the share. It is the share of memos containing at least one polarity word (a word with a good or bad impression). If this is low, the trend is based on only some of your memos. No match does not mean neutral.",
-      dashWaveInfo:"Time runs left to right. The height of the wave is posts per day, smoothed into the periods either side, so a high stretch is a stretch of heavy posting; the small dots are each day\u2019s actual count. Height is compressed in proportion to the square root of the count, so a period with four times the posts stands twice as high (so quiet periods stay visible); tap for the exact numbers. The colour of the wave is the tone: warmer where bright words (positive) ran ahead, bluer where hard or bad-impression words (negative) did, and grey where no word matched. Tap the wave for that period\u2019s posts per day and positive / negative counts. It only counts words \u2014 it is not a judgment of how you actually felt. The period buttons above choose the latest week, month or three months for all three pictures at once, ending on the newest memo\u2019s day; memos before the window still count in the overall kind shares and the coverage.",
+      dashWaveInfo:"Time runs left to right. The height of the wave is posts per day, smoothed into the periods either side, so a high stretch is a stretch of heavy posting; the small dots are each day\u2019s actual count. Height is compressed in proportion to the square root of the count, so a period with four times the posts stands twice as high (so quiet periods stay visible); tap for the exact numbers. The colour of the wave is the difference in tone: orange where bright words (positive) ran ahead and blue where hard or bad-impression words (negative) did. The smaller the smoothed difference per day, the closer the colour is to neutral grey; the larger the difference, the stronger the colour, reaching full strength at a difference of eight words or more. The palest grey is where no word matched. Tap the wave for that period\u2019s posts per day and positive / negative counts. It only counts words \u2014 it is not a judgment of how you actually felt. The period buttons above choose the latest week, month or three months for all three pictures at once, ending on the newest memo\u2019s day; memos before the window still count in the overall kind shares and the coverage.",
       dashHoursInfo:"One dot is one memo: date runs left to right and the time of day top (0h) to bottom (24h). The pale band at the top is night and early morning (0\u20135h), so a period when dots gather there is easy to see. The hill at the right edge is the shape of the counts by hour. Tap a period for its night / early-morning share. Mastodon posts are the yellow dots, at the time they were posted; memos recorded by hand (at the time they were recorded) and ones of unknown origin are muted. Memos with no recorded origin (older ones, and ones read in from JSON) are shown as unknown. The period buttons above choose how far back the picture runs.",
       kindNames:{ nature:"Nature", food:"Food", movement:"Movement",
         feelings:"Feelings", making:"Making", other:"Other" },
@@ -1559,7 +1567,6 @@
       snsLeadLinkedSub:"Checks automatically on open",
       snsLeadLink:"Link",
       pastMemos:"Past memos (JSON)",
-      downloadJson:"Download JSON", copyJson:"Copy JSON",
       importJson:"Import JSON", clearRoom:"Clear the room",
       clearConfirm:"Really clear it?",
       clearWarning:"The room and all your memos will be deleted. Press again to delete them.",
@@ -1590,13 +1597,6 @@
       copied:"Copied", copyFail:"Couldn't copy",
       copyUnsupported:"Copying isn't available here",
       pngFail:"Couldn't make the image",
-      exported:function(n){
-        return "Exported " + n + (n === 1 ? " memo." : " memos.");
-      },
-      copiedCount:function(n){
-        return "Copied " + n + (n === 1 ? " memo." : " memos.");
-      },
-      copyJsonFail:"Couldn't copy. Please use the download instead.",
       importBadFormat:"Couldn't import. Please check the shape of the JSON.",
       importNoMemos:"There were no memos to import in that file.",
       importResult:function(added, duplicates, valid, total){
@@ -1698,8 +1698,6 @@
     el("snsAccount").setAttribute("aria-label", t("mastodonAccount"));
     el("snsUnlinkBtn").textContent = t("unlink");
     el("jsonSummary").textContent = t("pastMemos");
-    el("downloadBtn").textContent = t("downloadJson");
-    el("copyBtn").textContent = t("copyJson");
     el("importBtn").textContent = t("importJson");
     el("clearBtn").textContent =
       (typeof clearArmed !== "undefined" && clearArmed)
@@ -2159,9 +2157,12 @@
      in the room's own language of colour faces with no
      main outline, instead of bar charts:
        1. a wave whose height is posts per day (the
-          posting bursts) and whose colour is the tone —
-          warm where positive words ran ahead, blue where
-          negative ones did — with each day's actual count
+          posting bursts) and whose colour is the tone
+          difference — neutral grey where the difference is
+          small, strengthening to orange where positive
+          words ran ahead and blue where negative ones did,
+          in proportion to the difference — with each day's
+          actual count
           as a small dot, and the coverage as ten dots;
        2. a star field of posting times, one dot per memo,
           date across and time of day down, the night and
@@ -2208,16 +2209,23 @@
     }
     return out;
   }
-  /* tone colour: warm for positive, blue for negative,
-     pale in between, grey where no word matched */
+  /* tone colour, by the size of the difference itself
+     (pos and neg are smoothed counts per day): a small
+     difference stays near the neutral grey however many
+     words matched — 11 positive against 11 negative is
+     grey, not warm — and the colour strengthens in
+     proportion to the difference, orange where positive
+     runs ahead and blue where negative does, reaching
+     full strength at a difference of eight words a day.
+     The palest grey is kept apart for stretches where no
+     word matched at all, which is not the same as neutral */
   function dashToneColor(pos, neg){
-    if (!pos && !neg) return "#c7d2d4";
-    var balance = (pos - neg) / (pos + neg);
-    if (balance >= 0)
-      return dashMix("#ece0c8", "#e3a967",
-        Math.min(1, balance * 1.25));
-    return dashMix("#ece0c8", "#83a9cb",
-      Math.min(1, -balance * 1.25));
+    if (!pos && !neg) return "#d3dbdd";
+    var diff = pos - neg;
+    var strength = Math.min(1, Math.abs(diff) / 8);
+    if (diff >= 0)
+      return dashMix("#b7bfc1", "#de8433", strength);
+    return dashMix("#b7bfc1", "#477fb5", strength);
   }
   /* a smooth curve through points (Catmull-Rom as cubic
      Beziers), as a path fragment starting with M or L */
@@ -2427,8 +2435,11 @@
     });
   }
   function dashToneRGB(m, u){
-    var hex = dashToneColor(dashSample(m.smoothPos, m.nB, u),
-      dashSample(m.smoothNeg, m.nB, u));
+    /* per day, so the three-month window (two-day
+       buckets) colours on the same scale as the others */
+    var hex = dashToneColor(
+      dashSample(m.smoothPos, m.nB, u) / m.bucketDays,
+      dashSample(m.smoothNeg, m.nB, u) / m.bucketDays);
     return [parseInt(hex.substr(1, 2), 16),
       parseInt(hex.substr(3, 2), 16),
       parseInt(hex.substr(5, 2), 16)];
@@ -2796,15 +2807,14 @@
         t("dashWaveReadout", dashBucketLabel(m, m.nB - 1),
           dashR(m.perDay[m.nB - 1]), lastB.count, lastB.pos,
           lastB.neg)) + "</p>" +
-      '<div class="dash-legend">' +
+      '<div class="dash-legend dash-tone-legend">' +
+      '<span class="dash-tone-bar" aria-hidden="true"></span>' +
+      '<span class="dash-tone-labels"><span>' +
+      dashEscape(t("dashNegMore")) + "</span><span>" +
+      dashEscape(t("dashToneNeutral")) + "</span><span>" +
+      dashEscape(t("dashPosMore")) + "</span></span>" +
       '<span class="dash-legend-item"><span class="dash-dot" ' +
-      'style="background:#e3a967"></span>' +
-      dashEscape(t("dashPosMore")) + "</span>" +
-      '<span class="dash-legend-item"><span class="dash-dot" ' +
-      'style="background:#83a9cb"></span>' +
-      dashEscape(t("dashNegMore")) + "</span>" +
-      '<span class="dash-legend-item"><span class="dash-dot" ' +
-      'style="background:#c7d2d4"></span>' +
+      'style="background:#d3dbdd"></span>' +
       dashEscape(t("dashNoWords")) + "</span></div>" +
       coverageLine + "</div>" +
       dashCredit("dashPolarityCredit") +
@@ -5683,7 +5693,7 @@
      map from a hash of the memo's date+text identity
      (the same identity dedupe uses) to "mastodon" or
      "manual", so the memos themselves and the JSON
-     export stay exactly {date, text, kind}. Memos from
+     shape stay exactly {date, text, kind}. Memos from
      before this was recorded, and memos read in from
      JSON, have no entry and count as unknown; a post a
      later sync meets again is recorded then, even when
@@ -5727,7 +5737,7 @@
     try{ localStorage.removeItem(ORIGIN_KEY); }catch(e){}
   }
   /* a stored value may be the plain memo array, an
-     {app, memos:[...]} export object, or the multi-room
+     {app, memos:[...]} object, or the multi-room
      trial's {rooms:[{memos:[...]}]} — all read the same */
   function extractMemos(parsed){
     if (Array.isArray(parsed)) return sanitizeMemos(parsed);
@@ -15684,38 +15694,6 @@
   /* ---------- JSON: dig the memos back up ---------- */
   var statusEl = document.getElementById("status");
   function setStatus(msg){ statusEl.textContent = msg; }
-  function exportData(){
-    return memos.map(function(m){
-      return { date:m.date, text:m.text, kind:KINDS[m.kind] ? m.kind : "other" };
-    });
-  }
-  document.getElementById("downloadBtn").addEventListener("click", function(){
-    var blob = new Blob([JSON.stringify(exportData(), null, 2)], { type:"application/json" });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement("a");
-    var d = new Date();
-    a.href = url;
-    a.download = "inner-room-" + d.getFullYear() + "-" +
-      String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0") + ".json";
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function(){ URL.revokeObjectURL(url); }, 800);
-    setStatus(t("exported", memos.length));
-  });
-  document.getElementById("copyBtn").addEventListener("click", function(){
-    var text = JSON.stringify(exportData(), null, 2);
-    function done(){ setStatus(t("copiedCount", memos.length)); }
-    if (navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
-    } else fallback();
-    function fallback(){
-      var ta = document.createElement("textarea");
-      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
-      document.body.appendChild(ta); ta.select();
-      try{ document.execCommand("copy"); done(); }
-      catch(e){ setStatus(t("copyJsonFail")); }
-      ta.remove();
-    }
-  });
   /* A real button opens the file picker: tapping a <label>
      for a hidden input does not reliably open it inside
      every in-app browser. The input carries no accept
