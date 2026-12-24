@@ -834,7 +834,7 @@
             <button type="button" id="clearBtn" class="danger">部屋をまっさらに</button>
           </div>
           <p class="status" id="status" role="status"></p>
-          <p class="credit-note">ジャンル判定には分類語彙表 新旧コード対応表（国立国語研究所、CC BY 4.0）の語彙とアプリ独自のキーワード2490語を併用しています。小物の選択も同対応表の分類（代表語の分類項目）に基づきます。固有名詞（車・バイク、ラーメン屋、鉄道、山、アニメ）はWikidata（CC0）から分野ごとに人気順（sitelinks数順）で最大800語ずつ（計3273語、ラーメン屋は73語）を取り込み、当たるとその分野の系統の小物になります。ラーメン・カフェ・鉄道の言葉（とんこつ、スタバ、特急など）はアプリ独自のリストで拾い、その系統の小物になります。アプリ独自キーワードの一部: 日本語ワードネット（2.1版）© 2009-2011 NICT, 2012-2015 Francis Bond and 2016-2024 Francis Bond, Takayuki Kuribayashi <a href="https://bond-lab.github.io/wnja/" target="_blank" rel="noopener">https://bond-lab.github.io/wnja/</a></p>
+          <p class="credit-note">ジャンル判定には分類語彙表 新旧コード対応表（国立国語研究所、CC BY 4.0）の語彙とアプリ独自のキーワード2490語を併用しています。グラフは当たった言葉の数そのままで数え、部屋への反映は、自分の投稿の中で珍しい言葉ほど重く、よく出るジャンルほど割り引く計算です（気持ちだけ半分、のような特例はありません）。小物の選択も同対応表の分類（代表語の分類項目）に基づきます。固有名詞（車・バイク、ラーメン屋、鉄道、山、アニメ）はWikidata（CC0）から分野ごとに人気順（sitelinks数順）で最大800語ずつ（計3273語、ラーメン屋は73語）を取り込み、当たるとその分野の系統の小物になります。ラーメン・カフェ・鉄道の言葉（とんこつ、スタバ、特急など）はアプリ独自のリストで拾い、その系統の小物になります。アプリ独自キーワードの一部: 日本語ワードネット（2.1版）© 2009-2011 NICT, 2012-2015 Francis Bond and 2016-2024 Francis Bond, Takayuki Kuribayashi <a href="https://bond-lab.github.io/wnja/" target="_blank" rel="noopener">https://bond-lab.github.io/wnja/</a></p>
         </div>
       </details>
       <div class="menu-sec">
@@ -1364,7 +1364,7 @@
     }
     var counts = {}, total = memos.length;
     memos.forEach(function(m){
-      addMemoKindShares(counts, m);
+      addRoomKindShares(counts, m);
     });
     var mood = roomMoodValence();
     var key = settings.theme + "|" + Object.keys(KINDS).map(function(k){
@@ -1474,7 +1474,7 @@
         return label + " ・ " + parts;
       },
       dashEmpty:"メモがまだありません。",
-      dashGenreCredit:"出典：分類語彙表 新旧コード対応表（国立国語研究所、CC BY 4.0）の語彙＋このアプリ独自のキーワード2490語（一部は日本語ワードネット由来）＋Wikidata（CC0）の固有名詞3273語（車・バイク、ラーメン屋、鉄道、山、アニメ。分野ごとに人気順（sitelinks数順）で最大800語、ラーメン屋は73語）。当たった言葉の数で数え、複数ジャンルに当たったら分けて、気持ちは他と重なると半分にします。部屋の小物は、代表語の分類（同対応表の分類項目）で系統を決めて選ばれます（だるい→飢渇・酔い・疲労・睡眠など→休息系、のように）。固有名詞が代表語のときは、その分野の系統（車・バイク置物系、ラーメン系、電車系、山系、アニメ系）から選ばれます。ラーメン・カフェ・鉄道の言葉（とんこつ、スタバ、特急など）もアプリ独自のリストで拾い、その系統の小物になります。同じ言葉なら同じ小物になります。家具の変化もこの判定です。",
+      dashGenreCredit:"出典：分類語彙表 新旧コード対応表（国立国語研究所、CC BY 4.0）の語彙＋このアプリ独自のキーワード2490語（一部は日本語ワードネット由来）＋Wikidata（CC0）の固有名詞3273語（車・バイク、ラーメン屋、鉄道、山、アニメ。分野ごとに人気順（sitelinks数順）で最大800語、ラーメン屋は73語）。グラフは当たった言葉の数そのままで数え、複数ジャンルに当たったら分けます（気持ちだけ半分、のような特例はありません）。部屋への反映（家具・骨格・床・照明・窓辺・降るもの・色調・小物）は計算が違い、自分の投稿の中で珍しい言葉ほど重く、よく出るジャンルほど割り引いて数えます（投稿が少ない間は、数だけの割合に寄せます）。部屋の小物は、代表語の分類（同対応表の分類項目）で系統を決めて選ばれます（だるい→飢渇・酔い・疲労・睡眠など→休息系、のように）。固有名詞が代表語のときは、その分野の系統（車・バイク置物系、ラーメン系、電車系、山系、アニメ系）から選ばれます。ラーメン・カフェ・鉄道の言葉（とんこつ、スタバ、特急など）もアプリ独自のリストで拾い、その系統の小物になります。同じ言葉なら同じ小物になります。",
       dashPolarityCredit:"出典：日本語評価極性辞書 ver.1.0（東北大学 乾・岡崎研究室）小林ほか2005／東山ほか2008。名詞編は高村大也氏『単語感情極性対応表』の一部をシードデータとして利用。",
       dashHoursCredit:"出典：メモの時刻（マストドンから取り込んだものは投稿時刻、手で記録したものは記録時刻）。",
       dashOpen:"グラフを開く", dashBack:"← 部屋に戻る",
@@ -1483,7 +1483,7 @@
       dashTabWave:"波", dashTabStar:"星空", dashTabStream:"流れ",
       dashInfoLabel:function(name){ return name + "の説明"; },
       dashCopyLabel:function(name){ return name + "の画像をコピー"; },
-      dashGenreInfo:"横軸は時間で、表示期間（直近1週間・1か月・3か月）の中の、色の帯の太さがその時期のジャンル割合です（前後の時期と少しなめらかにつないでいます。白くかすんだ時期は投稿がなかった時期です）。帯をタップすると、その時期の上位ジャンルが出ます。下の数字は全メモでの割合です。メモごとに、当たった言葉の数で自然・たべもの・動き・気持ち・つくる・その他の割合を分けています。複数のジャンルに当たったら、その分だけ分けて数えます（1メモの合計は1です）。気持ちは、他のジャンルにも当たっているときだけ半分の重さで数えます。部屋の小物は、メモ群で当たった言葉のうち割合の合計が一番大きい代表語で決まります。代表語を分類語彙表 新旧コード対応表の分類項目に当て、その分類に合う系統の小物から選びます（だるい→飢渇・酔い・疲労・睡眠など→休息系、うれしい→快・喜び→祝い・明るい系、猫→哺乳類→哺乳類系、のように）。同じ言葉なら同じ小物になり、小物をタップすると代表語と分類と系統が見られます（当たった言葉がない群は従来の選び方です）。車・バイクの名前、ラーメン屋、鉄道の駅・路線、山、アニメの固有名詞（Wikidata、CC0）も数え、代表語になるとその分野の系統の小物（車・バイク置物系、ラーメン系、電車系、山系、アニメ系）になります。ラーメン・カフェ・鉄道の言葉（とんこつ、みそ、しょうゆ、しお、まぜそば、スタバ、フラペチーノ、タンブラー、特急、通勤電車、蒸気機関車など）も数え、代表語になると言葉ごとに決まった小物（丼の色や具の違うラーメン、緑のカップやタンブラー、色違いの電車など）になります。駅・路線名は電車系の小物だけから選ばれ、代表的な駅・路線はそれぞれ違う色・種類の電車になります。家具の変化もこの割合をもとにしています。「はーー」のような感嘆や「しよう」「ほしい」は気持ちとして数えます。動詞・形容詞は活用形（がんばろう等）でも元の言葉として数えます。「かも」「しか」のような短いかなの言葉は、文の切れ目に立っているときだけ数えるので、「かもしれない」「ありがとう」の中では数えません。当てはまる言葉がないメモは「その他」になります。文の意味までは読めないので、目安として見てください。",
+      dashGenreInfo:"横軸は時間で、表示期間（直近1週間・1か月・3か月）の中の、色の帯の太さがその時期のジャンル割合です（前後の時期と少しなめらかにつないでいます。白くかすんだ時期は投稿がなかった時期です）。帯をタップすると、その時期の上位ジャンルが出ます。下の数字は全メモでの割合です。メモごとに、当たった言葉の数で自然・たべもの・動き・気持ち・つくる・その他の割合を分けています。複数のジャンルに当たったら、その分だけ分けて数えます（1メモの合計は1です）。このグラフは数そのままです。部屋への反映は計算が違い、家具・骨格・床・照明・窓辺の飾り・降るもの・色調・小物の色や代表語では、自分の投稿の中で珍しい言葉ほど重く、よく出るジャンルほど割り引いて数えます。よく出る言葉やジャンルが部屋を一色にしないための割り引きで、気持ちだけを半分にするような特例はありません。投稿が少ない間（200件ほどたまるまで）は、この割り引きを少しずつ効かせ、数だけの割合に寄せます。だからグラフの割合と、部屋の見た目から受ける割合は少し違います。部屋の小物は、メモ群で当たった言葉のうち、部屋用の重み付けで合計が一番大きい代表語で決まります。代表語を分類語彙表 新旧コード対応表の分類項目に当て、その分類に合う系統の小物から選びます（だるい→飢渇・酔い・疲労・睡眠など→休息系、うれしい→快・喜び→祝い・明るい系、猫→哺乳類→哺乳類系、のように）。同じ言葉なら同じ小物になり、小物をタップすると代表語と分類と系統が見られます（当たった言葉がない群は従来の選び方です）。車・バイクの名前、ラーメン屋、鉄道の駅・路線、山、アニメの固有名詞（Wikidata、CC0）も数え、代表語になるとその分野の系統の小物（車・バイク置物系、ラーメン系、電車系、山系、アニメ系）になります。ラーメン・カフェ・鉄道の言葉（とんこつ、みそ、しょうゆ、しお、まぜそば、スタバ、フラペチーノ、タンブラー、特急、通勤電車、蒸気機関車など）も数え、代表語になると言葉ごとに決まった小物（丼の色や具の違うラーメン、緑のカップやタンブラー、色違いの電車など）になります。駅・路線名は電車系の小物だけから選ばれ、代表的な駅・路線はそれぞれ違う色・種類の電車になります。家具の変化は、上記の部屋用の重み付けをもとにしています。「はーー」のような感嘆や「しよう」「ほしい」は気持ちとして数えます。動詞・形容詞は活用形（がんばろう等）でも元の言葉として数えます。「かも」「しか」のような短いかなの言葉は、文の切れ目に立っているときだけ数えるので、「かもしれない」「ありがとう」の中では数えません。当てはまる言葉がないメモは「その他」になります。文の意味までは読めないので、目安として見てください。",
       dashCoverageInfo:"点10個のうち、色がついた分が割合です。極性語（良い・悪い印象の言葉）が1つでも入っていたメモの割合で、低いと、ネガポジ推移は一部のメモだけで見ていることになります。当たらなかった＝普通・中立、ではありません。",
       dashWaveInfo:"横軸は時間です。波の高さは1日あたりの投稿数（前後の時期となめらかにつないだもの）で、高い時期ほど連投が多かった時期です。小さな点はその日の実際の件数です。高さは件数の平方根に比例させて圧縮しているので、件数が4倍の時期でも高さは2倍です（少ない時期も見えるようにするためです）。正確な件数はタップで出ます。波の色はネガポジの差です。明るい言葉（ポジ）が多めの時期は橙、つらい・悪い印象の言葉（ネガ）が多めの時期は青で、前後となめらかにつないだ1日あたりの差が小さいほど灰色（中立）に近く、差が大きいほど色が濃くなります（差が8語以上でいちばん濃くなります）。いちばん薄い灰色は判定できる言葉がなかった時期です。波をタップすると、その時期の1日あたり件数とポジ・ネガの数が出ます。言葉の数だけで、気持ちそのものの判定ではありません。表示期間は上のボタンで直近1週間・1か月・3か月から選べ、3枚の図すべてに効きます（いちばん新しいメモの日を右端にします）。期間より前のメモは全体のジャンル割合と判定カバー率にだけ入ります。",
       dashHoursInfo:"1つの点が1件のメモで、横軸は日付、縦軸は時刻です（上が0時、下が24時）。上のうすい帯が夜中・早朝（0〜5時）で、点がそこに集まってくる時期が見えます。右端の山は、時間帯ごとの件数の形です。時期をタップすると、その時期の夜中・早朝の割合が出ます。黄色の点がマストドンから取り込んだもので投稿した時刻、控えめな色の点は手で記録したもの（記録した時刻）と由来不明の分です。由来を記録していない分（これまでの分やJSONから読み込んだ分）は「不明」です。表示期間は上のボタンで選べます。",
@@ -1641,7 +1641,7 @@
         return label + " · " + parts;
       },
       dashEmpty:"No memos yet.",
-      dashGenreCredit:"Source: Bunrui Goihyo code correspondence table (NINJAL, CC BY 4.0) vocabulary + this app's own list of 2,490 keywords, some derived from Japanese WordNet, + 3,273 proper nouns from Wikidata (CC0): cars and motorbikes, ramen shops, railways, mountains and anime, taken in popularity order (by sitelink count) and capped at 800 per field (ramen shops 73). Matched words are counted, a memo matching several kinds is split between them, and feelings counts half when it overlaps another kind. Each item is chosen by its representative word's category in the same correspondence table, which decides the family of items it comes from (だるい → 飢渇・酔い・疲労・睡眠など → a rest item), so the same word always gives the same item; a proper noun as the representative word gives an item from its field’s family instead. Ramen, café and railway words (とんこつ, スタバ, 特急…) are matched from the app's own list and bring items from those families. The furniture follows this same matching.",
+      dashGenreCredit:"Source: Bunrui Goihyo code correspondence table (NINJAL, CC BY 4.0) vocabulary + this app's own list of 2,490 keywords, some derived from Japanese WordNet, + 3,273 proper nouns from Wikidata (CC0): cars and motorbikes, ramen shops, railways, mountains and anime, taken in popularity order (by sitelink count) and capped at 800 per field (ramen shops 73). The graph counts matched words as they are, splitting a memo that matches several kinds between them (no special case such as halving feelings). The room itself \u2014 furniture, skeleton features, floor, lamp, window decoration, falling things, colour tone and items \u2014 is worked out differently: words that are rare in your own posts count for more, and kinds that come up often are discounted (while posts are still few, it stays closer to the plain counts). Each item is chosen by its representative word's category in the same correspondence table, which decides the family of items it comes from (だるい → 飢渇・酔い・疲労・睡眠など → a rest item), so the same word always gives the same item; a proper noun as the representative word gives an item from its field’s family instead. Ramen, café and railway words (とんこつ, スタバ, 特急…) are matched from the app's own list and bring items from those families.",
       dashPolarityCredit:"Source: Japanese Sentiment Polarity Dictionary ver.1.0 (Tohoku University, Inui-Okazaki Lab), Kobayashi et al. 2005 / Higashiyama et al. 2008. The noun volume used part of Hiroya Takamura's word sentiment polarity table as seed data.",
       dashHoursCredit:"Source: memo times — posting time for imported Mastodon posts, recording time for memos recorded by hand.",
       dashOpen:"Open the graphs", dashBack:"← Back to the room",
@@ -1650,7 +1650,7 @@
       dashTabWave:"Wave", dashTabStar:"Stars", dashTabStream:"Flow",
       dashInfoLabel:function(name){ return "About: " + name; },
       dashCopyLabel:function(name){ return "Copy image: " + name; },
-      dashGenreInfo:"Time runs left to right across the chosen period (the latest week, month or three months) and the thickness of each coloured band is that period\u2019s share of the kind, smoothed a little into the periods either side; a washed-out stretch is a stretch with no posts. Tap a band for that period\u2019s leading kinds. The numbers below are the shares over all memos. Each memo is split among nature, food, movement, feelings, making and other by the number of matched words. If several kinds match, the memo is divided between them (each memo adds up to 1). Feelings counts at half weight only when another kind also matches. Each item in the room is chosen by the representative matched word for its group of memos (the word with the greatest total share): the word is looked up in the Bunrui Goihyo code correspondence table's categories, and the item comes from the family that fits that category (だるい → 飢渇・酔い・疲労・睡眠など → a rest item; うれしい → 快・喜び → a bright, celebratory item; 猫 → 哺乳類 → a mammal item). The same word always gives the same item, and tapping an item shows its representative word, category and family; a group with no matched word keeps the previous way of choosing. Proper nouns — car and motorbike names, ramen shops, railway stations and lines, mountains and anime titles (Wikidata, CC0) — also count, and as the representative word they bring an item from their field’s family (car and motorbike, ramen, trains, mountain or anime). Ramen, café and railway words (とんこつ, みそ, しょうゆ, しお, まぜそば, スタバ, フラペチーノ, タンブラー, 特急, 通勤電車, 蒸気機関車…) also count, and as the representative word each brings its own item — a ramen bowl in its own colours and toppings, a green cup or tumbler, a train in its own livery; a station or line name brings only a train item, and the major stations and lines each bring a different colour or kind of train. The furniture follows the same shares. Cries like 「はーー」, intentions (しよう) and ほしい count as feelings. Verbs and adjectives also match in their conjugated forms (がんばろう counts as がんばる). Short kana words such as かも or しか only count when they stand at a clause boundary, so they do not fire inside かもしれない or ありがとう. A memo with no matching word counts as other. It cannot read the meaning of a sentence, so take it as a rough guide.",
+      dashGenreInfo:"Time runs left to right across the chosen period (the latest week, month or three months) and the thickness of each coloured band is that period\u2019s share of the kind, smoothed a little into the periods either side; a washed-out stretch is a stretch with no posts. Tap a band for that period\u2019s leading kinds. The numbers below are the shares over all memos. Each memo is split among nature, food, movement, feelings, making and other by the number of matched words. If several kinds match, the memo is divided between them (each memo adds up to 1). That is the graph\u2019s plain counting. The room is worked out differently: for the furniture, skeleton features, floor, lamp, window decoration, falling things, colour tone, and the items\u2019 colours and representative words, a word that is rare in your own posts counts for more and a kind that comes up often is discounted, so common words and kinds do not paint the whole room one colour; there is no special case such as halving feelings alone. While posts are still few (until roughly 200 have gathered) the discount is eased in gradually, staying closer to the plain counts. So the shares in this graph and the balance you see in the room differ a little. Each item in the room is chosen by the representative matched word for its group of memos (the word with the greatest total under the room weighting): the word is looked up in the Bunrui Goihyo code correspondence table's categories, and the item comes from the family that fits that category (だるい → 飢渇・酔い・疲労・睡眠など → a rest item; うれしい → 快・喜び → a bright, celebratory item; 猫 → 哺乳類 → a mammal item). The same word always gives the same item, and tapping an item shows its representative word, category and family; a group with no matched word keeps the previous way of choosing. Proper nouns — car and motorbike names, ramen shops, railway stations and lines, mountains and anime titles (Wikidata, CC0) — also count, and as the representative word they bring an item from their field’s family (car and motorbike, ramen, trains, mountain or anime). Ramen, café and railway words (とんこつ, みそ, しょうゆ, しお, まぜそば, スタバ, フラペチーノ, タンブラー, 特急, 通勤電車, 蒸気機関車…) also count, and as the representative word each brings its own item — a ramen bowl in its own colours and toppings, a green cup or tumbler, a train in its own livery; a station or line name brings only a train item, and the major stations and lines each bring a different colour or kind of train. The furniture follows the room weighting described above. Cries like 「はーー」, intentions (しよう) and ほしい count as feelings. Verbs and adjectives also match in their conjugated forms (がんばろう counts as がんばる). Short kana words such as かも or しか only count when they stand at a clause boundary, so they do not fire inside かもしれない or ありがとう. A memo with no matching word counts as other. It cannot read the meaning of a sentence, so take it as a rough guide.",
       dashCoverageInfo:"The filled dots out of ten show the share. It is the share of memos containing at least one polarity word (a word with a good or bad impression). If this is low, the trend is based on only some of your memos. No match does not mean neutral.",
       dashWaveInfo:"Time runs left to right. The height of the wave is posts per day, smoothed into the periods either side, so a high stretch is a stretch of heavy posting; the small dots are each day\u2019s actual count. Height is compressed in proportion to the square root of the count, so a period with four times the posts stands twice as high (so quiet periods stay visible); tap for the exact numbers. The colour of the wave is the difference in tone: orange where bright words (positive) ran ahead and blue where hard or bad-impression words (negative) did. The smaller the smoothed difference per day, the closer the colour is to neutral grey; the larger the difference, the stronger the colour, reaching full strength at a difference of eight words or more. The palest grey is where no word matched. Tap the wave for that period\u2019s posts per day and positive / negative counts. It only counts words \u2014 it is not a judgment of how you actually felt. The period buttons above choose the latest week, month or three months for all three pictures at once, ending on the newest memo\u2019s day; memos before the window still count in the overall kind shares and the coverage.",
       dashHoursInfo:"One dot is one memo: date runs left to right and the time of day top (0h) to bottom (24h). The pale band at the top is night and early morning (0\u20135h), so a period when dots gather there is easy to see. The hill at the right edge is the shape of the counts by hour. Tap a period for its night / early-morning share. Mastodon posts are the yellow dots, at the time they were posted; memos recorded by hand (at the time they were recorded) and ones of unknown origin are muted. Memos with no recorded origin (older ones, and ones read in from JSON) are shown as unknown. The period buttons above choose how far back the picture runs.",
@@ -1929,8 +1929,9 @@
      majority-vote mode to switch back to. A group is not
      settled by majority vote.
      The item's colour is the group's kind palettes blended
-     in the group's own proportions — the shares of the
-     group's memos (see memoKindShares) added up, so a
+     in the group's own proportions — the room shares of
+     the group's memos (see roomMemoKindShares) added up,
+     so a
      group that is three-fifths food and two-fifths
      feelings by share makes a colour in that blend, and
      the minority stays in the colour instead of
@@ -3374,15 +3375,18 @@
 
   /* Classification is plain keyword matching, no AI: a
      memo is split among the kinds by how many distinct
-     words hit in each (word length plays no part), with
-     feelings counting at half weight when another kind
-     also hits, and a memo matching nothing is "other"
-     (see memoKindShares). On top of the plain matching,
+     words hit in each (word length plays no part, and
+     no kind is discounted), and a memo matching
+     nothing is "other" (see memoKindShares). The room
+     then weights those hits by rarity and kind
+     frequency (see roomKindWeights); the graph does
+     not. On top of the plain matching,
      short kana words need a clause boundary, conjugated
      forms count as their dictionary word, and cries,
      intention and desire count as feelings (see
      applyKindProcessing). The stored kind is the largest
-     share, a tie going to a kind other than feelings.
+     plain share, a tie going to the kind earlier in the
+     kind order.
      Three
      word lists are matched together: this app's own
      keywords below, the Bunrui Goihyo vocabulary
@@ -5597,17 +5601,19 @@
     return { scores:scores, hits:hits };
   }
 
-  /* One memo's shares of the kinds, adding up to 1: each
-     kind's weight is its hit-word count, except feelings,
-     which counts at half weight per word when another
-     kind also hit (feelings vocabulary is thick and
-     everyday words land in it easily, so it would
-     otherwise swallow mixed memos) and at full weight
-     when feelings is the only kind that hit. A memo
-     where nothing hit is wholly its fallback kind —
-     "other", or the kind an imported memo already
-     carries, so a stored kind with no matching word is
-     not silently reclassified by the shares. */
+  /* One memo's shares of the kinds, adding up to 1, by
+     plain hit-word count: each kind's weight is how many
+     distinct words hit in it, and no kind is discounted
+     — feelings counts the same as the rest. This is the
+     graph's counting, and the stored kind's. The room
+     weights the same hits differently (see
+     roomMemoKindShares), so the graph's shares and the
+     balance seen in the room differ a little, on
+     purpose. A memo where nothing hit is wholly its
+     fallback kind — "other", or the kind an imported
+     memo already carries, so a stored kind with no
+     matching word is not silently reclassified by the
+     shares. */
   function kindSharesFromHits(hits, fallbackKind){
     var order = ["nature","food","movement","feelings","making","other"];
     var counts = { nature:0, food:0, movement:0,
@@ -5626,26 +5632,22 @@
         ? fallbackKind : "other"] = 1;
       return shares;
     }
-    var feelingsWeight = counts.feelings *
-      (totalHits > counts.feelings ? .5 : 1);
-    var totalWeight = totalHits - counts.feelings + feelingsWeight;
     order.forEach(function(k){
       if (k === "other") return;
-      shares[k] = (k === "feelings" ? feelingsWeight : counts[k]) /
-                  totalWeight;
+      shares[k] = counts[k] / totalHits;
     });
     return shares;
   }
 
-  /* The one kind stored for a memo: its largest share,
-     with feelings never winning a tie — another kind at
-     the same share is stored instead. The shares
+  /* The one kind stored for a memo: its largest plain
+     share, a tie going to the kind earlier in the kind
+     order — no kind is singled out. The shares
      themselves are not stored; the memo JSON stays
      {date, text, kind} and the shares are worked out
      from the text whenever they are needed. */
   function detectKind(text){
     var shares = kindSharesFromHits(memoMatchedWords(text), "other");
-    var order = ["nature","food","movement","making","feelings","other"];
+    var order = ["nature","food","movement","feelings","making","other"];
     var best = "other", bestShare = -1;
     order.forEach(function(k){
       if (shares[k] > bestShare + 1e-12){
@@ -5717,10 +5719,10 @@
     }
     return shares;
   }
-  /* Add one memo's shares into a counts object, so every
-     aggregate in the room and the dashboard is in the
-     same units as before — one memo still adds up to 1,
-     it is just split among the kinds it hit. */
+  /* Add one memo's plain shares into a counts object,
+     for the dashboard's aggregates: one memo adds up
+     to 1, split among the kinds it hit. The room's
+     aggregates use addRoomKindShares instead. */
   function addMemoKindShares(counts, m){
     var shares = memoKindShares(m);
     ["nature","food","movement","feelings","making","other"]
@@ -5729,38 +5731,148 @@
       });
   }
 
+  /* The room's weighting of the same hits. The graph
+     counts plainly (kindSharesFromHits); the room — the
+     furniture and its taste, the skeleton features and
+     the window decoration, the floor, the lamp, what
+     falls, the colour tone, and the items' colours,
+     majority kind and representative word — weights
+     each hit word by how rare it is in this person's own
+     posts and discounts kinds that come up often, so a
+     common kind does not paint the whole room one
+     colour. One principle for every kind, feelings
+     included; there is no feelings-only halving any
+     more. The word weight is the self-IDF
+     ln((N+1)/(df+1))+1 — N the memo count, df how many
+     of the memos the word hit in — divided by the
+     square root of its kind's total hits across all the
+     memos (the class_weight='balanced' idea: a kind
+     that hits twice as often overall is discounted by
+     sqrt(2) per word). While memos are still few, df is
+     unstable, so the weighting is eased in: the full
+     weight is raised to lambda = min(1, N/200), which
+     is the plain count (weight 1 per word) at lambda 0
+     and the full weighting once about 200 memos have
+     gathered. Each memo's room shares still add up to
+     1, so everything built on them keeps its scale.
+     Nothing is stored: the statistics are worked out
+     from the memos in the browser and cached by count
+     and first/last memo, like the floor and style
+     caches. */
+  var roomWeightCache = null;
+  function roomKindWeights(){
+    if (typeof memos === "undefined" || !memos || !memos.length)
+      return null;
+    var key = memos.length + "|" + memos[0].date + "|" +
+              memos[0].text + "|" +
+              memos[memos.length - 1].date + "|" +
+              memos[memos.length - 1].text;
+    if (roomWeightCache && roomWeightCache.key === key)
+      return roomWeightCache.stats;
+    var df = Object.create(null);
+    var totals = { nature:0, food:0, movement:0,
+                   feelings:0, making:0 };
+    memos.forEach(function(m){
+      var seen = Object.create(null);
+      memoMatchedWords(m.text).forEach(function(hit){
+        if (!hit || seen[hit.w] ||
+            totals[hit.kind] === undefined) return;
+        seen[hit.w] = true;
+        df[hit.w] = (df[hit.w] || 0) + 1;
+        totals[hit.kind]++;
+      });
+    });
+    var stats = { n:memos.length, df:df, totals:totals,
+                  lambda:Math.min(1, memos.length / 200) };
+    roomWeightCache = { key:key, stats:stats };
+    return stats;
+  }
+  function roomWordWeight(hit, stats){
+    if (!stats || !stats.lambda) return 1;
+    var idf = Math.log((stats.n + 1) /
+                       ((stats.df[hit.w] || 0) + 1)) + 1;
+    var full = idf / Math.sqrt(
+      Math.max(1, stats.totals[hit.kind] || 0));
+    return Math.pow(full, stats.lambda);
+  }
+  /* One memo's room shares (see roomKindWeights): the
+     same fallback as the plain shares when nothing hit,
+     so a memo with no matching word is still wholly its
+     stored kind in the room too. */
+  function roomMemoKindShares(m){
+    var text = typeof m === "string" ? m
+      : String((m && m.text) || "");
+    var fallback = (m && typeof m === "object" &&
+        typeof KINDS !== "undefined" && KINDS[m.kind])
+      ? m.kind : "other";
+    var shares = { nature:0, food:0, movement:0,
+                   feelings:0, making:0, other:0 };
+    if (typeof KEYWORDS === "undefined" ||
+        typeof BUNRUI_WORDS === "undefined"){
+      shares[fallback] = 1;
+      return shares;
+    }
+    var stats = roomKindWeights();
+    var seen = Object.create(null), total = 0;
+    memoMatchedWords(text).forEach(function(hit){
+      if (!hit || seen[hit.w] ||
+          shares[hit.kind] === undefined ||
+          hit.kind === "other") return;
+      seen[hit.w] = true;
+      var w = roomWordWeight(hit, stats);
+      shares[hit.kind] += w;
+      total += w;
+    });
+    if (!total){
+      shares[fallback] = 1;
+      return shares;
+    }
+    Object.keys(shares).forEach(function(k){
+      shares[k] = shares[k] / total;
+    });
+    return shares;
+  }
+  /* Add one memo's room shares into a counts object, in
+     the same units as addMemoKindShares — one memo adds
+     up to 1 — for the room's aggregates. */
+  function addRoomKindShares(counts, m){
+    var shares = roomMemoKindShares(m);
+    ["nature","food","movement","feelings","making","other"]
+      .forEach(function(k){
+        if (shares[k]) counts[k] = (counts[k] || 0) + shares[k];
+      });
+  }
+
   /* The representative word of one item's group of memos:
      among the words that hit in the group, the one with
-     the greatest total share. In each memo, a kind's
-     share is divided among that kind's hit words in the
-     memo, so one memo contributes 1 in all, split the
-     same way its kind shares are split — a word in a
-     memo that is wholly its kind counts for more than a
-     word in a memo shared with other kinds, feelings
-     words carry their halved weight when they overlap
-     another kind, and word length plays no part. Ties
-     go to the word hit in more memos, then to a kind
-     other than feelings, then the earliest memo and
-     position, then kind order and the word itself, so
-     the choice is fully determined by the group's texts.
-     A group where nothing hit has no representative word
-     and keeps the previous way of choosing its item. */
+     the greatest total under the room weighting (see
+     roomKindWeights). In each memo the hit words' room
+     weights are normalised to add up to 1, so one memo
+     contributes 1 in all — a rare word, or a word of a
+     kind that seldom comes up, counts for more than an
+     everyday word of a common kind, and word length
+     plays no part. Ties go to the word hit in more
+     memos, then the earliest memo and position, then
+     kind order and the word itself, so the choice is
+     fully determined by the group's texts and the whole
+     memo list the weights come from. A group where
+     nothing hit has no representative word and keeps
+     the previous way of choosing its item. */
   function groupRepresentativeWord(group){
     var byKey = Object.create(null), list = [];
+    var stats = roomKindWeights();
     group.forEach(function(m, gi){
       var hits = memoMatchedWords(m.text);
       if (!hits.length) return;
-      var shares = memoKindShares(m);
-      var kindHitCounts = {}, seen = Object.create(null);
+      var seen = Object.create(null), unique = [], total = 0;
       hits.forEach(function(hit){
         if (seen[hit.w]) return;
         seen[hit.w] = true;
-        kindHitCounts[hit.kind] = (kindHitCounts[hit.kind] || 0) + 1;
+        unique.push(hit);
+        total += roomWordWeight(hit, stats);
       });
-      seen = Object.create(null);
-      hits.forEach(function(hit){
-        if (seen[hit.w]) return;
-        seen[hit.w] = true;
+      if (!total) return;
+      unique.forEach(function(hit){
         var key = hit.kind + "|" + hit.w;
         var entry = byKey[key];
         if (!entry){
@@ -5772,8 +5884,7 @@
           list.push(entry);
         }
         entry.memos++;
-        entry.score += (shares[hit.kind] || 0) /
-                       (kindHitCounts[hit.kind] || 1);
+        entry.score += roomWordWeight(hit, stats) / total;
       });
     });
     if (!list.length) return null;
@@ -5781,8 +5892,6 @@
       var scoreDiff = b.score - a.score;
       if (Math.abs(scoreDiff) > 1e-12) return scoreDiff;
       if (b.memos !== a.memos) return b.memos - a.memos;
-      if ((a.kind === "feelings") !== (b.kind === "feelings"))
-        return a.kind === "feelings" ? 1 : -1;
       if (a.firstMemo !== b.firstMemo) return a.firstMemo - b.firstMemo;
       if (a.firstPos !== b.firstPos) return a.firstPos - b.firstPos;
       var kindDiff = KIND_ORDER.indexOf(a.kind) -
@@ -6656,7 +6765,7 @@
         return m.text;
       }).join("\n");
       var counts = {}, texts = memos.map(function(m){
-        addMemoKindShares(counts, m);
+        addRoomKindShares(counts, m);
         return m.text.toLowerCase();
       });
       var best = "palewood", bestScore = -1;
@@ -6978,13 +7087,11 @@
     var counts = {}, total = memos.length;
     if (!total) return { kind:null, s:0, shape:false, alpha:0 };
     memos.forEach(function(m){
-      addMemoKindShares(counts, m);
+      addRoomKindShares(counts, m);
     });
     var order = KIND_ORDER.slice().sort(function(a, b){
       var diff = (counts[b] || 0) - (counts[a] || 0);
       if (Math.abs(diff) > 1e-12) return diff;
-      if ((a === "feelings") !== (b === "feelings"))
-        return a === "feelings" ? 1 : -1;
       return KIND_ORDER.indexOf(a) - KIND_ORDER.indexOf(b);
     });
     var top = order[0];
@@ -7095,7 +7202,7 @@
         return m.text;
       }).join("\n");
       var counts = {}, texts = memos.map(function(m){
-        addMemoKindShares(counts, m);
+        addRoomKindShares(counts, m);
         return m.text.toLowerCase();
       });
       var map = {};
@@ -9004,7 +9111,7 @@
   function fallKind(){
     if (!memos.length) return "other";
     var counts = {}, texts = memos.map(function(m){
-      addMemoKindShares(counts, m);
+      addRoomKindShares(counts, m);
       return normalizeMemoText(m.text);
     });
     var seed = memos.slice(0, 16).map(function(m){
@@ -9284,7 +9391,7 @@
     KIND_ORDER.forEach(function(k){ out[k] = 0; });
     if (!memos.length) return out;
     memos.forEach(function(m){
-      addMemoKindShares(counts, m);
+      addRoomKindShares(counts, m);
     });
     KIND_ORDER.forEach(function(k){
       /* cumulative count only, on a square-root curve so
@@ -10332,7 +10439,7 @@
       return m.text;
     }).join("\n") : "innerroom";
     var counts = {}, texts = memos.map(function(m){
-      addMemoKindShares(counts, m);
+      addRoomKindShares(counts, m);
       return normalizeMemoText(m.text);
     });
     var best = "bulb", bestScore = -1;
@@ -16363,7 +16470,7 @@
       var group = memos.slice(g*perItem, g*perItem + perItem);
       var gCounts = {}, gLast = {}, gValence = 0;
       group.forEach(function(m, gi){
-        var shares = memoKindShares(m);
+        var shares = roomMemoKindShares(m);
         KIND_ORDER.forEach(function(k){
           if (!shares[k]) return;
           gCounts[k] = (gCounts[k] || 0) + shares[k];
@@ -16375,9 +16482,7 @@
       Object.keys(gCounts).forEach(function(k){
         var diff = gCounts[k] - kindBest;
         var tieWin = Math.abs(diff) <= 1e-12 &&
-          ((k !== "feelings" && kind === "feelings") ||
-           ((k === "feelings") === (kind === "feelings") &&
-            (gLast[k] || 0) > kindLast));
+          (gLast[k] || 0) > kindLast;
         if (diff > 1e-12 || tieWin){
           kind = k; kindBest = gCounts[k]; kindLast = gLast[k] || 0;
         }
