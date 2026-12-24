@@ -472,18 +472,20 @@
     font-size:12.5px; font-style:italic; font-weight:700; line-height:1;
   }
   .dash-info-btn[aria-expanded="true"]{background:var(--accent); color:var(--accent-ink)}
-  /* a quiet copy icon at the right end of each graph heading */
+  /* the copy icon at the right end of each graph's
+     heading — the same icon as the room copy, copying
+     that one graph as a picture */
   .dash-copy-btn{
-    width:32px; height:32px; min-height:32px; padding:0; flex:none;
-    margin-left:auto; border-radius:50%; background:#eef3f5;
-    color:var(--muted); display:inline-flex; align-items:center;
-    justify-content:center;
+    width:34px; height:34px; min-height:34px; padding:0;
+    margin-left:auto; flex:none; border-radius:50%;
+    background:#eef3f5; color:var(--muted);
   }
   .dash-copy-btn svg{width:16px; height:16px; display:block}
-  .dash-copy-btn.copy-done{color:var(--accent)}
-  .copy-icon.copy-done{color:var(--accent)}
   .dash-copy-btn:focus-visible{outline:3px solid var(--accent);
     outline-offset:2px}
+  /* just copied: the copy icon (the room's and each
+     graph's) turns into a check for a few seconds */
+  .copy-icon.copied,.dash-copy-btn.copied{color:var(--accent)}
   .dash-info{
     margin:0 0 12px; padding:10px 12px; border-radius:12px;
     background:#f4f7f8; font-size:12.5px; line-height:1.65; color:var(--ink);
@@ -643,10 +645,21 @@
   .lamp-glow{animation:lampGlow 4.6s ease-in-out infinite;
     transform-box:fill-box; transform-origin:center; will-change:transform,opacity}
   @keyframes lampGlow{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+  /* the movement window train: it runs slowly back and
+     forth along the track at the top of the window, the
+     inline --run-x/--run-y keeping the glide on the
+     track's slope (no string, no sway). Page CSS only —
+     the copied PNG keeps the still train, centred */
+  .train-run{animation:trainRun 16s ease-in-out infinite alternate;
+    will-change:transform}
+  @keyframes trainRun{
+    from{transform:translate(calc(var(--run-x,24px) * -1),
+                             calc(var(--run-y,11px) * -1))}
+    to{transform:translate(var(--run-x,24px),var(--run-y,11px))}}
   @media (prefers-reduced-motion: reduce){
     .hoshi,.hoshi .glow,.meister-bob,.meister-face,.meister-eyes,
     .cloud,.curtain,.drop,.flake,.fall-particle,.fall-twinkle,
-    .obj-new,.ripple-ring,.orb-glow,.lamp-sway,.lamp-glow,
+    .obj-new,.ripple-ring,.orb-glow,.lamp-sway,.lamp-glow,.train-run,
     .dash-bubble .icon-wave,.dash-bubble .icon-dot,
     .dash-bubble .icon-grad-a,.dash-bubble .icon-grad-b,
     .dash-bubble .icon-grad-c,
@@ -660,7 +673,7 @@
 <body>
   <div class="room-wrap" id="roomWrap">
     <svg class="room" id="roomSvg" viewBox="50 -30 800 880" preserveAspectRatio="xMidYMid meet" role="group"
-         aria-label="画面の端まで壁と床が広がる部屋。床は投稿に応じて大理石、中央に敷いた葉の縁取りの丸い編みラグ（端は木の床）、濃い茶色の木、今みたいな淡い木、灰色のタイルカーペット、中央に敷いたピンクと白のヨーロピアンな絨毯（端は木の床）のどれかになります。右の壁の高いところに格子のない横長のフィックス窓があり、太陽はそこから見え、雲がゆっくり流れ、光が部屋に差し込んで床に光だまりを作っています。左の壁と右の壁の下の方の窓は引き違いで開いていて、カーテンが少し揺れ、悲しい投稿が続くと少しずつ閉じて開きが狭くなり（完全には閉じず、白い光が残ります）、嬉しい投稿が続くと開きます。白いシーツのベッドにメイスターが座っています。左に横長の棚、右に机と木の椅子、手前に大きくソファとローテーブルがあり、右手前には観葉植物が常設されていて（12月1日から25日まではクリスマスツリー、12月26日から1月7日までは門松になります）、ほしが部屋の中に浮かんで小さく光っています。天井からは投稿に応じた照明（シャンデリア、モダンなペンダント、和風の行灯風、裸電球、ガラスシェード、星型ランプのどれか）が吊るされ、丸く白くぼんやり光ってゆっくり揺れています。ジャンルごとのメモの累計で、窓辺の緑、キッチン棚、地図と玄関マット、厚いカーテンとクッション、作業台、積み重ねた箱などが増えて消えずに同居し、主ジャンルがはっきりするとソファ・棚・ベッド・机・ラグ・ローテーブルの形や素材もそのジャンルらしく変わり、家具ごとのテイスト（気持ちの白い猫足の棚や自然の木製の猫足の棚、パイプの棚、アンティークや武骨な机、ガラスやトレイ天板のローテーブル、ヨーロピアンやモダンなソファなど）も投稿の内容で人ごとに変わります。空気の中には主ジャンルに応じた花びらと葉、ピンぼけのような丸い光、紙飛行機、黄色く光るキラキラや薄いハート、星粒、シャボン玉のどれかが静かに漂い、嬉しい投稿が続くと増えて花びらや虹色のシャボン玉などが鮮やかになり、嬉しい投稿が多いときは黄色いキラキラが増えて降り、すごく嬉しいときは薄いハートが降り、普段や悲しい投稿が続くときはキラキラが少なく暗めになり、葉っぱだけになったりします。メモがたまると小物も増え、小物とメイスターはドラッグで動かせます。">
+         aria-label="画面の端まで壁と床が広がる部屋。床は投稿に応じて大理石、中央に敷いた葉の縁取りの丸い編みラグ（端は木の床）、濃い茶色の木、今みたいな淡い木、灰色のタイルカーペット、中央に敷いたピンクと白のヨーロピアンな絨毯（端は木の床）のどれかになります。右の壁の高いところに格子のない横長のフィックス窓があり、昼は太陽、夜は月がそこから見え（朝焼けと夕焼けは空の色だけです）、窓の外の空は時刻に合わせて朝焼け・昼・夕焼け・夜と変わり、雲がゆっくり流れ、光が部屋に差し込んで床に光だまりを作っています。左の壁と右の壁の下の方の窓は引き違いで開いていて、カーテンが少し揺れ、悲しい投稿が続くと少しずつ閉じて開きが狭くなり（完全には閉じず、白い光が残ります）、嬉しい投稿が続くと開きます。白いシーツのベッドにメイスターが座っています。左に横長の棚、右に机と木の椅子、手前に大きくソファとローテーブルがあり、右手前には観葉植物が常設されていて（12月1日から25日まではクリスマスツリー、12月26日から1月7日までは門松になります）、ほしが部屋の中に浮かんで小さく光っています。天井からは投稿に応じた照明（シャンデリア、モダンなペンダント、和風の行灯風、裸電球、ガラスシェード、星型ランプのどれか）が吊るされ、丸く白くぼんやり光ってゆっくり揺れています。ジャンルごとのメモの累計で、窓辺の飾り（形は今いちばん多いジャンルで変わり、自然は窓枠とプランターを這う蔦、たべものはハーブと小さな実、動きは窓の上部の線路をゆっくり走る小さな列車、気持ちは咲く花、つくるは紙のガーランドと吊る下がる折り紙、その他は多肉植物とサボテンになります）、キッチン棚、地図と玄関マット、厚いカーテンとクッション、作業台、積み重ねた箱などが増えて消えずに同居し、主ジャンルがはっきりするとソファ・棚・ベッド・机・ラグ・ローテーブルの形や素材もそのジャンルらしく変わり、家具ごとのテイスト（気持ちの白い猫足の棚や自然の木製の猫足の棚、パイプの棚、アンティークや武骨な机、ガラスやトレイ天板のローテーブル、ヨーロピアンやモダンなソファなど）も投稿の内容で人ごとに変わります。空気の中には主ジャンルに応じた花びらと葉、ピンぼけのような丸い光、紙飛行機、黄色く光るキラキラや薄いハート、星粒、シャボン玉のどれかが静かに漂い、嬉しい投稿が続くと増えて花びらや虹色のシャボン玉などが鮮やかになり、嬉しい投稿が多いときは黄色いキラキラが増えて降り、すごく嬉しいときは薄いハートが降り、普段や悲しい投稿が続くときはキラキラが少なく暗めになり、葉っぱだけになったりします。メモがたまると小物も増え、小物とメイスターはドラッグで動かせます。">
       <defs>
         <radialGradient id="lampGlowGrad"><stop offset="0" stop-color="#ffffff" stop-opacity=".92"/><stop offset=".42" stop-color="#ffffff" stop-opacity=".46"/><stop offset=".75" stop-color="#ffffff" stop-opacity=".16"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
         <radialGradient id="feelSparkGrad"><stop offset="0" stop-color="#ffedb0" stop-opacity=".62"/><stop offset=".55" stop-color="#ffd970" stop-opacity=".3"/><stop offset="1" stop-color="#ffd970" stop-opacity="0"/></radialGradient>
@@ -1466,7 +1479,7 @@
       dashTabsLabel:"グラフの種類",
       dashTabWave:"波", dashTabStar:"星空", dashTabStream:"流れ",
       dashInfoLabel:function(name){ return name + "の説明"; },
-      dashCopyGraph:function(name){ return name + "を画像でコピー"; },
+      dashCopyLabel:function(name){ return name + "の画像をコピー"; },
       dashGenreInfo:"横軸は時間で、表示期間（直近1週間・1か月・3か月）の中の、色の帯の太さがその時期のジャンル割合です（前後の時期と少しなめらかにつないでいます。白くかすんだ時期は投稿がなかった時期です）。帯をタップすると、その時期の上位ジャンルが出ます。下の数字は全メモでの割合です。メモごとに、当たった言葉の数で自然・たべもの・動き・気持ち・つくる・その他の割合を分けています。複数のジャンルに当たったら、その分だけ分けて数えます（1メモの合計は1です）。気持ちは、他のジャンルにも当たっているときだけ半分の重さで数えます。部屋の小物は、メモ群で当たった言葉のうち割合の合計が一番大きい代表語で決まります。代表語を分類語彙表 新旧コード対応表の分類項目に当て、その分類に合う系統の小物から選びます（だるい→飢渇・酔い・疲労・睡眠など→休息系、うれしい→快・喜び→祝い・明るい系、猫→哺乳類→哺乳類系、のように）。同じ言葉なら同じ小物になり、小物をタップすると代表語と分類と系統が見られます（当たった言葉がない群は従来の選び方です）。車・バイクの名前、ラーメン屋、鉄道の駅・路線、山、アニメの固有名詞（Wikidata、CC0）も数え、代表語になるとその分野の系統の小物（車・バイク置物系、ラーメン系、電車系、山系、アニメ系）になります。ラーメン・カフェ・鉄道の言葉（とんこつ、みそ、しょうゆ、しお、まぜそば、スタバ、フラペチーノ、タンブラー、特急、通勤電車、蒸気機関車など）も数え、代表語になると言葉ごとに決まった小物（丼の色や具の違うラーメン、緑のカップやタンブラー、色違いの電車など）になります。駅・路線名は電車系の小物だけから選ばれ、代表的な駅・路線はそれぞれ違う色・種類の電車になります。家具の変化もこの割合をもとにしています。「はーー」のような感嘆や「しよう」「ほしい」は気持ちとして数えます。動詞・形容詞は活用形（がんばろう等）でも元の言葉として数えます。「かも」「しか」のような短いかなの言葉は、文の切れ目に立っているときだけ数えるので、「かもしれない」「ありがとう」の中では数えません。当てはまる言葉がないメモは「その他」になります。文の意味までは読めないので、目安として見てください。",
       dashCoverageInfo:"点10個のうち、色がついた分が割合です。極性語（良い・悪い印象の言葉）が1つでも入っていたメモの割合で、低いと、ネガポジ推移は一部のメモだけで見ていることになります。当たらなかった＝普通・中立、ではありません。",
       dashWaveInfo:"横軸は時間です。波の高さは1日あたりの投稿数（前後の時期となめらかにつないだもの）で、高い時期ほど連投が多かった時期です。小さな点はその日の実際の件数です。高さは件数の平方根に比例させて圧縮しているので、件数が4倍の時期でも高さは2倍です（少ない時期も見えるようにするためです）。正確な件数はタップで出ます。波の色はネガポジの差です。明るい言葉（ポジ）が多めの時期は橙、つらい・悪い印象の言葉（ネガ）が多めの時期は青で、前後となめらかにつないだ1日あたりの差が小さいほど灰色（中立）に近く、差が大きいほど色が濃くなります（差が8語以上でいちばん濃くなります）。いちばん薄い灰色は判定できる言葉がなかった時期です。波をタップすると、その時期の1日あたり件数とポジ・ネガの数が出ます。言葉の数だけで、気持ちそのものの判定ではありません。表示期間は上のボタンで直近1週間・1か月・3か月から選べ、3枚の図すべてに効きます（いちばん新しいメモの日を右端にします）。期間より前のメモは全体のジャンル割合と判定カバー率にだけ入ります。",
@@ -1487,7 +1500,7 @@
       snsLeadLink:"連携する",
       pastMemos:"過去のメモ（JSON）",
       exportJson:"JSONを書き出す", copyJson:"JSONをコピー",
-      exportResult:function(n){ return n + "件を書き出しました。"; },
+      exported:function(n){ return n + "件のメモを書き出しました。"; },
       importJson:"JSONを読み込む", clearRoom:"部屋をまっさらに",
       clearConfirm:"ほんとうに消す",
       clearWarning:"部屋と、メモがすべて消えます。もう一度押すと消えます。",
@@ -1495,7 +1508,7 @@
       roomImage:"部屋の画像", share:"共有", download:"ダウンロード",
       close:"閉じる",
       pngNoteFail:"コピーできませんでした。画像を長押しして保存・共有するか、ダウンロードしてください。",
-      roomAria:"画面の端まで壁と床が広がる部屋。床は投稿に応じて大理石、中央に敷いた葉の縁取りの丸い編みラグ（端は木の床）、濃い茶色の木、今みたいな淡い木、灰色のタイルカーペット、中央に敷いたピンクと白のヨーロピアンな絨毯（端は木の床）のどれかになります。右の壁の高いところに格子のない横長のフィックス窓があり、太陽はそこから見え、雲がゆっくり流れ、光が部屋に差し込んで床に光だまりを作っています。左の壁と右の壁の下の方の窓は引き違いで開いていて、カーテンが少し揺れ、悲しい投稿が続くと少しずつ閉じて開きが狭くなり（完全には閉じず、白い光が残ります）、嬉しい投稿が続くと開きます。白いシーツのベッドにメイスターが座っています。左に横長の棚、右に机と木の椅子、手前に大きくソファとローテーブルがあり、右手前には観葉植物が常設されていて（12月1日から25日まではクリスマスツリー、12月26日から1月7日までは門松になります）、ほしが部屋の中に浮かんで小さく光っています。天井からは投稿に応じた照明（シャンデリア、モダンなペンダント、和風の行灯風、裸電球、ガラスシェード、星型ランプのどれか）が吊るされ、丸く白くぼんやり光ってゆっくり揺れています。ジャンルごとのメモの累計で、窓辺の緑、キッチン棚、地図と玄関マット、厚いカーテンとクッション、作業台、積み重ねた箱などが増えて消えずに同居し、主ジャンルがはっきりするとソファ・棚・ベッド・机・ラグ・ローテーブルの形や素材もそのジャンルらしく変わり、家具ごとのテイスト（気持ちの白い猫足の棚や自然の木製の猫足の棚、パイプの棚、アンティークや武骨な机、ガラスやトレイ天板のローテーブル、ヨーロピアンやモダンなソファなど）も投稿の内容で人ごとに変わります。空気の中には主ジャンルに応じた花びらと葉、ピンぼけのような丸い光、紙飛行機、黄色く光るキラキラや薄いハート、星粒、シャボン玉のどれかが静かに漂い、嬉しい投稿が続くと増えて花びらや虹色のシャボン玉などが鮮やかになり、嬉しい投稿が多いときは黄色いキラキラが増えて降り、すごく嬉しいときは薄いハートが降り、普段や悲しい投稿が続くときはキラキラが少なく暗めになり、葉っぱだけになったりします。メモがたまると小物も増え、小物とメイスターはドラッグで動かせます。",
+      roomAria:"画面の端まで壁と床が広がる部屋。床は投稿に応じて大理石、中央に敷いた葉の縁取りの丸い編みラグ（端は木の床）、濃い茶色の木、今みたいな淡い木、灰色のタイルカーペット、中央に敷いたピンクと白のヨーロピアンな絨毯（端は木の床）のどれかになります。右の壁の高いところに格子のない横長のフィックス窓があり、昼は太陽、夜は月がそこから見え（朝焼けと夕焼けは空の色だけです）、窓の外の空は時刻に合わせて朝焼け・昼・夕焼け・夜と変わり、雲がゆっくり流れ、光が部屋に差し込んで床に光だまりを作っています。左の壁と右の壁の下の方の窓は引き違いで開いていて、カーテンが少し揺れ、悲しい投稿が続くと少しずつ閉じて開きが狭くなり（完全には閉じず、白い光が残ります）、嬉しい投稿が続くと開きます。白いシーツのベッドにメイスターが座っています。左に横長の棚、右に机と木の椅子、手前に大きくソファとローテーブルがあり、右手前には観葉植物が常設されていて（12月1日から25日まではクリスマスツリー、12月26日から1月7日までは門松になります）、ほしが部屋の中に浮かんで小さく光っています。天井からは投稿に応じた照明（シャンデリア、モダンなペンダント、和風の行灯風、裸電球、ガラスシェード、星型ランプのどれか）が吊るされ、丸く白くぼんやり光ってゆっくり揺れています。ジャンルごとのメモの累計で、窓辺の飾り（形は今いちばん多いジャンルで変わり、自然は窓枠とプランターを這う蔦、たべものはハーブと小さな実、動きは窓の上部の線路をゆっくり走る小さな列車、気持ちは咲く花、つくるは紙のガーランドと吊る下がる折り紙、その他は多肉植物とサボテンになります）、キッチン棚、地図と玄関マット、厚いカーテンとクッション、作業台、積み重ねた箱などが増えて消えずに同居し、主ジャンルがはっきりするとソファ・棚・ベッド・机・ラグ・ローテーブルの形や素材もそのジャンルらしく変わり、家具ごとのテイスト（気持ちの白い猫足の棚や自然の木製の猫足の棚、パイプの棚、アンティークや武骨な机、ガラスやトレイ天板のローテーブル、ヨーロピアンやモダンなソファなど）も投稿の内容で人ごとに変わります。空気の中には主ジャンルに応じた花びらと葉、ピンぼけのような丸い光、紙飛行機、黄色く光るキラキラや薄いハート、星粒、シャボン玉のどれかが静かに漂い、嬉しい投稿が続くと増えて花びらや虹色のシャボン玉などが鮮やかになり、嬉しい投稿が多いときは黄色いキラキラが増えて降り、すごく嬉しいときは薄いハートが降り、普段や悲しい投稿が続くときはキラキラが少なく暗めになり、葉っぱだけになったりします。メモがたまると小物も増え、小物とメイスターはドラッグで動かせます。",
       meisterAria:"メイスター。ドラッグで移動できます",
       dragSuffix:"。タップで選ばれた理由、ドラッグで移動できます", item:"アイテム",
       whyRep:function(w, k){ return "代表語「" + w + "」（" + k + "）で選ばれた"; },
@@ -1633,7 +1646,7 @@
       dashTabsLabel:"Graph type",
       dashTabWave:"Wave", dashTabStar:"Stars", dashTabStream:"Flow",
       dashInfoLabel:function(name){ return "About: " + name; },
-      dashCopyGraph:function(name){ return "Copy " + name + " as an image"; },
+      dashCopyLabel:function(name){ return "Copy image: " + name; },
       dashGenreInfo:"Time runs left to right across the chosen period (the latest week, month or three months) and the thickness of each coloured band is that period\u2019s share of the kind, smoothed a little into the periods either side; a washed-out stretch is a stretch with no posts. Tap a band for that period\u2019s leading kinds. The numbers below are the shares over all memos. Each memo is split among nature, food, movement, feelings, making and other by the number of matched words. If several kinds match, the memo is divided between them (each memo adds up to 1). Feelings counts at half weight only when another kind also matches. Each item in the room is chosen by the representative matched word for its group of memos (the word with the greatest total share): the word is looked up in the Bunrui Goihyo code correspondence table's categories, and the item comes from the family that fits that category (だるい → 飢渇・酔い・疲労・睡眠など → a rest item; うれしい → 快・喜び → a bright, celebratory item; 猫 → 哺乳類 → a mammal item). The same word always gives the same item, and tapping an item shows its representative word, category and family; a group with no matched word keeps the previous way of choosing. Proper nouns — car and motorbike names, ramen shops, railway stations and lines, mountains and anime titles (Wikidata, CC0) — also count, and as the representative word they bring an item from their field’s family (car and motorbike, ramen, trains, mountain or anime). Ramen, café and railway words (とんこつ, みそ, しょうゆ, しお, まぜそば, スタバ, フラペチーノ, タンブラー, 特急, 通勤電車, 蒸気機関車…) also count, and as the representative word each brings its own item — a ramen bowl in its own colours and toppings, a green cup or tumbler, a train in its own livery; a station or line name brings only a train item, and the major stations and lines each bring a different colour or kind of train. The furniture follows the same shares. Cries like 「はーー」, intentions (しよう) and ほしい count as feelings. Verbs and adjectives also match in their conjugated forms (がんばろう counts as がんばる). Short kana words such as かも or しか only count when they stand at a clause boundary, so they do not fire inside かもしれない or ありがとう. A memo with no matching word counts as other. It cannot read the meaning of a sentence, so take it as a rough guide.",
       dashCoverageInfo:"The filled dots out of ten show the share. It is the share of memos containing at least one polarity word (a word with a good or bad impression). If this is low, the trend is based on only some of your memos. No match does not mean neutral.",
       dashWaveInfo:"Time runs left to right. The height of the wave is posts per day, smoothed into the periods either side, so a high stretch is a stretch of heavy posting; the small dots are each day\u2019s actual count. Height is compressed in proportion to the square root of the count, so a period with four times the posts stands twice as high (so quiet periods stay visible); tap for the exact numbers. The colour of the wave is the difference in tone: orange where bright words (positive) ran ahead and blue where hard or bad-impression words (negative) did. The smaller the smoothed difference per day, the closer the colour is to neutral grey; the larger the difference, the stronger the colour, reaching full strength at a difference of eight words or more. The palest grey is where no word matched. Tap the wave for that period\u2019s posts per day and positive / negative counts. It only counts words \u2014 it is not a judgment of how you actually felt. The period buttons above choose the latest week, month or three months for all three pictures at once, ending on the newest memo\u2019s day; memos before the window still count in the overall kind shares and the coverage.",
@@ -1654,7 +1667,7 @@
       snsLeadLink:"Link",
       pastMemos:"Past memos (JSON)",
       exportJson:"Export JSON", copyJson:"Copy JSON",
-      exportResult:function(n){
+      exported:function(n){
         return "Exported " + n + (n === 1 ? " memo." : " memos.");
       },
       importJson:"Import JSON", clearRoom:"Clear the room",
@@ -1664,7 +1677,7 @@
       roomImage:"Picture of the room", share:"Share", download:"Download",
       close:"Close",
       pngNoteFail:"Couldn't copy. Long-press the image to save or share it, or download it.",
-      roomAria:"A room with walls and a floor reaching to the edges of the screen; the floor is marble, a round woven rug with a leaf border laid in the middle with wood floor round its edges, dark brown wood, pale wood, grey tile carpet, or a pink-and-white European rug laid in the middle with wood floor round its edges, depending on the posts. High on the right wall is a long fixed window with no lattice, the sun is visible through it, clouds drift slowly past, and sunlight streams into the room, pooling on the floor. The lower windows on the left and right walls are sliding windows, open, with curtains swaying a little, drawing gradually in when recent posts run sad (never fully closed, white light always left in the middle) and opening when they run happy. Meister sits on a bed with white sheets. There is a long shelf on the left, a desk and wooden chair on the right, a large sofa and low table in front, and a houseplant in the front right corner (it becomes a Christmas tree from December 1 to 25 and a kadomatsu from December 26 to January 7). Hoshi floats inside the room, glowing softly. A ceiling lamp — a chandelier, a modern pendant, a Japanese andon-style pendant, a bare bulb, a glass shade, or a star lamp, depending on the posts — hangs glowing in a soft round white light and swaying slowly. As memos of each kind add up, greenery at the window, a kitchen shelf, a map and entry mat, thicker curtains and cushions, a work table, and stacked boxes appear and stay, several kinds coexisting in one room, and when one kind clearly dominates, the sofa, shelf, bed, desk, rug and low table themselves change shape and material to match it, and each piece's taste — a white cat-leg shelf for feelings, a wooden cat-leg shelf for nature, a pipe shelf, an antique or rugged desk, a glass or tray-top low table, a European or modern sofa — also varies from person to person with what they post. Petals and leaves, soft out-of-focus orbs of light, paper planes, yellow sparkles of light or pale hearts, star grains or soap bubbles drift quietly in the air depending on the main kind of post; when recent posts are happy there are more of them and they turn vivid, happy posts let more yellow sparkles fall, very happy posts let pale hearts fall, and ordinary or sad posts leave only a few dimmer sparkles, thin the rest out, slow them down, or leave only leaves. Small items also appear as memos add up, and the items and Meister can be dragged.",
+      roomAria:"A room with walls and a floor reaching to the edges of the screen; the floor is marble, a round woven rug with a leaf border laid in the middle with wood floor round its edges, dark brown wood, pale wood, grey tile carpet, or a pink-and-white European rug laid in the middle with wood floor round its edges, depending on the posts. High on the right wall is a long fixed window with no lattice, the sun by day and the moon by night are visible through it (dawn and dusk are coloured sky alone), the sky outside follows the time of day through dawn, day, dusk and night, clouds drift slowly past, and sunlight streams into the room, pooling on the floor. The lower windows on the left and right walls are sliding windows, open, with curtains swaying a little, drawing gradually in when recent posts run sad (never fully closed, white light always left in the middle) and opening when they run happy. Meister sits on a bed with white sheets. There is a long shelf on the left, a desk and wooden chair on the right, a large sofa and low table in front, and a houseplant in the front right corner (it becomes a Christmas tree from December 1 to 25 and a kadomatsu from December 26 to January 7). Hoshi floats inside the room, glowing softly. A ceiling lamp — a chandelier, a modern pendant, a Japanese andon-style pendant, a bare bulb, a glass shade, or a star lamp, depending on the posts — hangs glowing in a soft round white light and swaying slowly. As memos of each kind add up, a window-side decoration whose shape follows the leading kind of post (ivy creeping over the frame and planter for nature, herbs and small berries for food, a small train running slowly on a track along the top of the window for movement, blooming flowers for feelings, a paper garland and hanging origami for making, succulents and a cactus for other), a kitchen shelf, a map and entry mat, thicker curtains and cushions, a work table, and stacked boxes appear and stay, several kinds coexisting in one room, and when one kind clearly dominates, the sofa, shelf, bed, desk, rug and low table themselves change shape and material to match it, and each piece's taste — a white cat-leg shelf for feelings, a wooden cat-leg shelf for nature, a pipe shelf, an antique or rugged desk, a glass or tray-top low table, a European or modern sofa — also varies from person to person with what they post. Petals and leaves, soft out-of-focus orbs of light, paper planes, yellow sparkles of light or pale hearts, star grains or soap bubbles drift quietly in the air depending on the main kind of post; when recent posts are happy there are more of them and they turn vivid, happy posts let more yellow sparkles fall, very happy posts let pale hearts fall, and ordinary or sad posts leave only a few dimmer sparkles, thin the rest out, slow them down, or leave only leaves. Small items also appear as memos add up, and the items and Meister can be dragged.",
       meisterAria:"Meister. Drag to move",
       dragSuffix:". Tap for why it was chosen, drag to move", item:"Item",
       whyRep:function(w, k){
@@ -2252,26 +2265,34 @@
   /* a dashboard section heading with its i button: tapping
      the i opens a short note under the heading saying what
      the chart counts and how it is judged, so the numbers
-     never have to speak for themselves */
+     never have to speak for themselves. When the section
+     is one of the three graphs, a copy icon sits at the
+     right end of the heading too (copyView names the
+     graph), copying that graph as a picture the same way
+     the room is copied (see copyDashGraph); the empty
+     states pass no copyView, as there is no graph yet */
   function dashCredit(key){
     return '<p class="dash-credit">' + dashEscape(t(key)) + "</p>";
   }
-  function dashHead(id, title, info, copyable){
-    var copyBtn = copyable === false ? "" :
-      '<button type="button" class="dash-copy-btn"' +
-      ' data-dash-copy="' + id + '" aria-label="' +
-      dashEscape(t("dashCopyGraph", title)) + '" title="' +
-      dashEscape(t("dashCopyGraph", title)) + '">' +
-      '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none"' +
-      ' stroke="currentColor" stroke-width="1.8">' +
-      '<rect x="8" y="8" width="11" height="12" rx="2.5"/>' +
-      '<path d="M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-8A1.5 1.5 0 0 1 4.5 4h8' +
-      'A1.5 1.5 0 0 1 14 5.5V6"/></svg></button>';
+  function dashHead(id, title, info, copyView){
     return '<div class="dash-sec-head"><h3>' + dashEscape(title) +
       '</h3><button type="button" class="dash-info-btn"' +
       ' aria-expanded="false" aria-controls="dashInfo-' + id +
       '" aria-label="' + dashEscape(t("dashInfoLabel", title)) +
-      '">i</button>' + copyBtn + '</div>' +
+      '">i</button>' +
+      (copyView
+        ? '<button type="button" class="dash-copy-btn"' +
+          ' data-dash-copy="' + copyView + '"' +
+          ' aria-label="' + dashEscape(t("dashCopyLabel", title)) +
+          '" title="' + dashEscape(t("copyImage")) + '">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"' +
+          ' stroke-width="1.8" stroke-linecap="round"' +
+          ' stroke-linejoin="round" aria-hidden="true">' +
+          '<rect x="9" y="9" width="11" height="11" rx="2.5"/>' +
+          '<path d="M5 15H4.5A2.5 2.5 0 0 1 2 12.5v-8' +
+          'A2.5 2.5 0 0 1 4.5 2h8A2.5 2.5 0 0 1 15 4.5V5"/></svg></button>'
+        : "") +
+      '</div>' +
       '<p class="dash-info" id="dashInfo-' + id + '" hidden>' +
       dashEscape(info) + "</p>";
   }
@@ -2644,16 +2665,18 @@
   }
   /* how one morphing value travels: point lists, colours
      and dot geometry ride the eased progress (which
-     overshoots a little at the end); axis labels swap
-     their text halfway, dipping as they do */
+     overshoots a little at the end); axis labels name
+     the new period from the first frame — like the
+     heading, legend and readout, which update at once —
+     and only their opacity travels (the middle label
+     fading in or out), so the axis never lags a period
+     behind the button that was tapped */
   function dashInterpValue(type, from, to, e, t){
     if (type === "text"){
-      var dip = from.text === to.text ? 1
-        : Math.pow(Math.abs(2 * t - 1), .65);
       return {
-        text:t < .5 ? from.text : to.text,
+        text:to.text,
         opacity:Math.max(0, Math.min(1,
-          (from.opacity + (to.opacity - from.opacity) * t) * dip))
+          from.opacity + (to.opacity - from.opacity) * t))
       };
     }
     if (type === "path")
@@ -2664,24 +2687,12 @@
     return from.map(function(v, i){ return v + (to[i] - v) * e; });
   }
   function cancelDashAnim(){
-    if (dashAnimState && dashAnimState.raf)
-      cancelAnimationFrame(dashAnimState.raf);
-    if (dashAnimState && dashAnimState.timer)
-      clearTimeout(dashAnimState.timer);
-    dashAnimState = null;
-  }
-  /* settle a running morph on its final shapes at once:
-     used when the same period is tapped again, when the
-     frame clock stalls, and under reduced motion */
-  function finishDashAnim(){
-    if (!dashAnimState) return;
-    var state = dashAnimState;
-    if (state.raf) cancelAnimationFrame(state.raf);
-    if (state.timer) clearTimeout(state.timer);
-    state.t = 1; state.e = 1;
-    state.items.forEach(function(it){
-      if (it.el) it.apply(it.el, it.to);
-    });
+    if (dashAnimState){
+      if (dashAnimState.raf)
+        cancelAnimationFrame(dashAnimState.raf);
+      if (dashAnimState.timer)
+        clearTimeout(dashAnimState.timer);
+    }
     dashAnimState = null;
   }
   /* where the running morph has got to, by item key, so a
@@ -2698,10 +2709,13 @@
   }
   function startDashAnim(items){
     if (!items.length) return;
+    /* the markup is drawn at the morph's starting values,
+       so skipping the morph must still land on the final
+       ones — with reduced motion the pictures used to
+       stay drawn for the previous period while the
+       heading and counts already showed the new one */
     if (window.matchMedia &&
         window.matchMedia("(prefers-reduced-motion: reduce)").matches){
-      /* no morph, but the final shapes still have to land:
-         the markup starts from the previous window */
       items.forEach(function(it){
         if (it.el) it.apply(it.el, it.to);
       });
@@ -2729,17 +2743,22 @@
       applyAll();
       if (t < 1) state.raf = requestAnimationFrame(frame);
       else {
-        if (state.timer) clearTimeout(state.timer);
+        clearTimeout(state.timer);
         dashAnimState = null;
       }
     }
     state.raf = requestAnimationFrame(frame);
-    /* if the frame clock stalls (a backgrounded tab, a
-       busy main thread), settle on the final shapes by
-       timer instead of leaving the old window on screen */
+    /* a morph whose frames stop arriving (the tab hidden
+       mid-switch, a stalled frame) must not leave the
+       pictures drawn for the old period: settle on the
+       final values by timer as well */
     state.timer = setTimeout(function(){
-      if (dashAnimState === state) finishDashAnim();
-    }, 1000);
+      if (dashAnimState !== state) return;
+      state.t = 1;
+      state.e = 1;
+      applyAll();
+      dashAnimState = null;
+    }, dur + 350);
   }
   function renderDashboard(animate){
     var body = el("dashBody");
@@ -2755,7 +2774,7 @@
         stream:["genre", t("dashGenre"), t("dashGenreInfo")]
       }[dashView];
       body.innerHTML = '<div class="dash-sec">' +
-        dashHead(emptyHead[0], emptyHead[1], emptyHead[2], false) +
+        dashHead(emptyHead[0], emptyHead[1], emptyHead[2]) +
         '<p class="dash-empty">' +
         dashEscape(t("dashEmpty")) + "</p></div>";
       return;
@@ -2808,7 +2827,7 @@
       dashCurrentModel = null;
       el("dashPeriod").hidden = true;
       body.innerHTML = '<div class="dash-sec">' +
-        dashHead("genre", t("dashGenre"), t("dashGenreInfo"), false) +
+        dashHead("genre", t("dashGenre"), t("dashGenreInfo")) +
         genreLegend + coverageLine +
         dashCredit("dashGenreCredit") + "</div>";
       return;
@@ -2837,7 +2856,7 @@
        and the value it travels to */
     var animItems = [];
     function anim(key, type, from, to, apply){
-      if (type !== "text" && snapshot &&
+      if (snapshot &&
           Object.prototype.hasOwnProperty.call(snapshot, key))
         from = snapshot[key];
       animItems.push({ key:key, type:type, from:from, to:to,
@@ -2876,14 +2895,11 @@
         return new Date((model.windowStart.getTime() +
           model.lastDay.getTime()) / 2);
       }
-      /* axis labels name the chosen window from the first
-         frame: the heading and counts switch at once, so a
-         label still naming the old window reads as a bug */
       var specs = [
-        ["start", x0, "start", m.windowStart, m.windowStart, 1, 1],
-        ["mid", (x0 + x1) / 2, "middle", midDate(m), midDate(m),
-          m.spanDays > 60 ? 1 : 0, m.spanDays > 60 ? 1 : 0],
-        ["end", x1, "end", m.lastDay, m.lastDay, 1, 1]
+        ["start", x0, "start", fm.windowStart, m.windowStart, 1, 1],
+        ["mid", (x0 + x1) / 2, "middle", midDate(fm), midDate(m),
+          fm.spanDays > 60 ? 1 : 0, m.spanDays > 60 ? 1 : 0],
+        ["end", x1, "end", fm.lastDay, m.lastDay, 1, 1]
       ];
       var h = "";
       specs.forEach(function(spec){
@@ -2956,7 +2972,7 @@
     });
     waveSvg += "</svg>";
     html += '<div class="dash-sec">' +
-      dashHead("wave", t("dashWave"), t("dashWaveInfo")) +
+      dashHead("wave", t("dashWave"), t("dashWaveInfo"), "wave") +
       '<div class="dash-panel dash-panel-wave">' + waveSvg +
       '<p class="dash-readout" id="dashWaveReadout" ' +
       'aria-live="polite">' + dashEscape(
@@ -3053,7 +3069,7 @@
     });
     starLegend += "</div>";
     html += '<div class="dash-sec">' +
-      dashHead("hours", t("dashHours"), t("dashHoursInfo")) +
+      dashHead("hours", t("dashHours"), t("dashHoursInfo"), "star") +
       '<div class="dash-panel dash-panel-star">' + starSvg +
       '<p class="dash-readout" id="dashStarReadout" ' +
       'aria-live="polite">' + dashEscape(
@@ -3115,7 +3131,7 @@
       return m.shownKindCounts[b] - m.shownKindCounts[a];
     })[0];
     html += '<div class="dash-sec">' +
-      dashHead("genre", t("dashGenre"), t("dashGenreInfo")) +
+      dashHead("genre", t("dashGenre"), t("dashGenreInfo"), "stream") +
       '<div class="dash-panel dash-panel-stream">' + streamSvg +
       '<p class="dash-readout" id="dashStreamReadout" ' +
       'aria-live="polite">' + dashEscape(
@@ -3171,314 +3187,6 @@
           view === dashView ? "true" : "false");
       });
   }
-  /* Copying one graph as a picture: the section is redrawn
-     on a canvas — title, period line, the graph SVG itself,
-     readout, legend and its own source. (An earlier version
-     cloned the HTML into an SVG image; that
-     taints the canvas in some browsers, so toBlob threw and
-     the tap did nothing at all.) Every failure path calls
-     done(null) so the caller can always react. */
-  function dashGraphPngBlob(section, done){
-    var finished = false;
-    function finish(blob){
-      if (finished) return;
-      finished = true;
-      done(blob || null);
-    }
-    var guard = setTimeout(function(){ finish(null); }, 8000);
-    function finish2(blob){ clearTimeout(guard); finish(blob); }
-    try{
-      var width = Math.max(320,
-        Math.ceil(section.getBoundingClientRect().width));
-      var pad = 18, innerW = width - pad * 2;
-      var panel = section.querySelector(".dash-panel");
-      var svgEl = panel ? panel.querySelector("svg.dash-svg") : null;
-      if (!panel || !svgEl){ finish2(null); return; }
-      var titleEl = section.querySelector("h3");
-      var summaryEl = el("dashBody").querySelector(".dash-summary");
-      var readoutEl = panel.querySelector(".dash-readout");
-      var legendEl = panel.querySelector(".dash-legend");
-      var genreEl = section.querySelector(".genre-legend");
-      var covEl = panel.querySelector(".cov-line");
-      var creditEls = section.querySelectorAll(".dash-credit");
-      var ink = titleEl ?
-        window.getComputedStyle(titleEl).color : "#26313b";
-      var muted = summaryEl ?
-        window.getComputedStyle(summaryEl).color : "#6b7a86";
-      var panelBg = window.getComputedStyle(panel).backgroundColor;
-      var readoutColor = readoutEl ?
-        window.getComputedStyle(readoutEl).color : ink;
-      var legendColor = legendEl ?
-        window.getComputedStyle(legendEl).color : muted;
-      var font = "'Noto Sans JP','Hiragino Sans',sans-serif";
-      var measure = document.createElement("canvas").getContext("2d");
-      function wrap(text, fontSpec, maxW){
-        measure.font = fontSpec;
-        var lines = [], line = "";
-        String(text || "").split("").forEach(function(ch){
-          if (ch === "\n"){ lines.push(line); line = ""; return; }
-          if (line && measure.measureText(line + ch).width > maxW){
-            lines.push(line); line = ch.replace(/^\s+/, "");
-          } else line += ch;
-        });
-        if (line) lines.push(line);
-        return lines;
-      }
-      var titleLines = wrap(titleEl ? titleEl.textContent : "",
-        "700 16px " + font, innerW);
-      var summaryLines = summaryEl ?
-        wrap(summaryEl.textContent, "12.5px " + font, innerW) : [];
-      var panelInnerW = innerW - 24;
-      var vb = (svgEl.getAttribute("viewBox") || "0 0 640 200")
-        .split(/\s+/).map(Number);
-      var svgH = panelInnerW * (vb[3] / vb[2]);
-      var readoutLines = readoutEl ?
-        wrap(readoutEl.textContent, "12.5px " + font,
-          panelInnerW - 4) : [];
-      /* legend entries: tone scale, or dot + label items */
-      var toneLabels = null, legendItems = [];
-      if (legendEl){
-        var labels = legendEl.querySelectorAll(".dash-tone-labels span");
-        if (labels.length)
-          toneLabels = Array.prototype.map.call(labels,
-            function(n){ return n.textContent; });
-        Array.prototype.forEach.call(
-          legendEl.querySelectorAll(".dash-legend-item"),
-          function(item){
-            var dot = item.querySelector(".dash-dot");
-            legendItems.push({
-              color: dot ? window.getComputedStyle(dot)
-                .backgroundColor : "#d3dbdd",
-              text: item.textContent.trim()
-            });
-          });
-      }
-      var genreRows = [];
-      if (genreEl) Array.prototype.forEach.call(
-        genreEl.querySelectorAll(".genre-row"), function(row){
-          var dot = row.querySelector(".genre-dot");
-          genreRows.push({
-            color: dot ? window.getComputedStyle(dot)
-              .backgroundColor : "#cccccc",
-            name: row.querySelector(".g-name").textContent,
-            pct: row.querySelector(".g-pct").textContent,
-            n: row.querySelector(".g-n").textContent
-          });
-        });
-      var covText = "", covOn = 0, covTotal = 0;
-      if (covEl){
-        var covName = covEl.querySelector(".cov-name");
-        var covNote = covEl.querySelector(".cov-note-text");
-        covText = ((covName ? covName.textContent : "") + " " +
-          (covNote ? covNote.textContent : "")).trim();
-        covTotal = covEl.querySelectorAll(".cov-dot").length;
-        covOn = covEl.querySelectorAll(".cov-dot.on").length;
-      }
-      var covLines = covText ?
-        wrap(covText, "12.5px " + font, panelInnerW) : [];
-      var creditLines = [];
-      Array.prototype.forEach.call(creditEls, function(c){
-        wrap(c.textContent, "10.5px " + font, innerW)
-          .forEach(function(l){ creditLines.push(l); });
-      });
-      /* heights */
-      var y = pad;
-      var titleH = titleLines.length * 22;
-      var summaryH = summaryLines.length ?
-        summaryLines.length * 20 + 6 : 0;
-      var panelY = y + titleH + 6 + summaryH;
-      var panelH = 12 + svgH + 8 + readoutLines.length * 19;
-      if (toneLabels) panelH += 8 + 10 + 4 + 16;
-      if (legendItems.length) panelH += 8 + 18;
-      if (covLines.length || covTotal)
-        panelH += 12 + covLines.length * 19 +
-          (covTotal ? 16 : 0);
-      panelH += 10;
-      var genreCols = width > 440 ? 2 : 1;
-      var genreH = genreRows.length ?
-        10 + Math.ceil(genreRows.length / genreCols) * 22 : 0;
-      var creditH = creditLines.length ?
-        10 + creditLines.length * 17 : 0;
-      var height = Math.ceil(panelY + panelH + genreH + creditH + pad);
-      /* the graph picture itself: a plain SVG image */
-      var svgClone = svgEl.cloneNode(true);
-      svgClone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-      svgClone.setAttribute("width", panelInnerW);
-      svgClone.setAttribute("height", svgH);
-      Array.prototype.forEach.call(
-        svgClone.querySelectorAll("text"), function(tx){
-          if (!tx.getAttribute("font-family"))
-            tx.setAttribute("font-family", font);
-        });
-      var svgUrl = URL.createObjectURL(new Blob(
-        [new XMLSerializer().serializeToString(svgClone)],
-        { type:"image/svg+xml;charset=utf-8" }));
-      var img = new Image();
-      img.onload = function(){
-        try{
-          var scale = 2;
-          var canvas = document.createElement("canvas");
-          canvas.width = width * scale;
-          canvas.height = height * scale;
-          var ctx = canvas.getContext("2d");
-          ctx.scale(scale, scale);
-          ctx.fillStyle = "#ffffff";
-          ctx.fillRect(0, 0, width, height);
-          ctx.textBaseline = "alphabetic";
-          var cy = y + 16;
-          ctx.fillStyle = ink;
-          ctx.font = "700 16px " + font;
-          titleLines.forEach(function(l){
-            ctx.fillText(l, pad, cy); cy += 22;
-          });
-          cy += 6 - 22 + 16;
-          if (summaryLines.length){
-            ctx.fillStyle = muted;
-            ctx.font = "12.5px " + font;
-            summaryLines.forEach(function(l){
-              ctx.fillText(l, pad, cy); cy += 20;
-            });
-            cy += 6;
-          }
-          /* panel */
-          ctx.fillStyle = panelBg;
-          ctx.beginPath();
-          if (ctx.roundRect)
-            ctx.roundRect(pad, panelY, innerW, panelH, 16);
-          else ctx.rect(pad, panelY, innerW, panelH);
-          ctx.fill();
-          var px = pad + 12, py = panelY + 12;
-          ctx.drawImage(img, px, py, panelInnerW, svgH);
-          URL.revokeObjectURL(svgUrl);
-          py += svgH + 8 + 13;
-          ctx.fillStyle = readoutColor;
-          ctx.font = "12.5px " + font;
-          readoutLines.forEach(function(l){
-            ctx.fillText(l, px + 2, py); py += 19;
-          });
-          if (toneLabels){
-            py += 8 - 19 + 6;
-            var grad = ctx.createLinearGradient(px, 0, px + panelInnerW, 0);
-            grad.addColorStop(0, "#477fb5");
-            grad.addColorStop(.5, "#b7bfc1");
-            grad.addColorStop(1, "#de8433");
-            ctx.fillStyle = grad;
-            ctx.beginPath();
-            if (ctx.roundRect)
-              ctx.roundRect(px, py, panelInnerW, 10, 5);
-            else ctx.rect(px, py, panelInnerW, 10);
-            ctx.fill();
-            py += 10 + 4 + 12;
-            ctx.fillStyle = legendColor;
-            ctx.font = "11.5px " + font;
-            ctx.fillText(toneLabels[0] || "", px, py);
-            var mid = toneLabels[1] || "";
-            ctx.fillText(mid, px + (panelInnerW -
-              ctx.measureText(mid).width) / 2, py);
-            var last = toneLabels[2] || "";
-            ctx.fillText(last, px + panelInnerW -
-              ctx.measureText(last).width, py);
-            py += 16;
-          }
-          if (legendItems.length){
-            if (!toneLabels) py += 8 - 19 + 12;
-            ctx.font = "11.5px " + font;
-            var lx = px;
-            legendItems.forEach(function(item){
-              var w = 15 + ctx.measureText(item.text).width + 14;
-              if (lx + w > px + panelInnerW && lx > px){
-                lx = px; py += 18;
-              }
-              ctx.fillStyle = item.color;
-              ctx.beginPath();
-              ctx.arc(lx + 5, py - 4, 5, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.fillStyle = legendColor;
-              ctx.fillText(item.text, lx + 15, py);
-              lx += w;
-            });
-            py += 18;
-          }
-          if (covLines.length || covTotal){
-            py += 12 - 18 + 13;
-            ctx.fillStyle = readoutColor;
-            ctx.font = "12.5px " + font;
-            covLines.forEach(function(l){
-              ctx.fillText(l, px, py); py += 19;
-            });
-            if (covTotal){
-              for (var i = 0; i < covTotal; i++){
-                ctx.fillStyle = i < covOn ? "#5b8a72" : "#d3dde0";
-                ctx.beginPath();
-                ctx.arc(px + 4 + i * 11, py - 4, 4, 0, Math.PI * 2);
-                ctx.fill();
-              }
-              py += 16;
-            }
-          }
-          var gy = panelY + panelH;
-          if (genreRows.length){
-            gy += 10 + 14;
-            ctx.font = "13px " + font;
-            var colW = innerW / genreCols;
-            genreRows.forEach(function(row, i){
-              var gx = pad + (i % genreCols) * colW;
-              var rowY = gy + Math.floor(i / genreCols) * 22;
-              ctx.fillStyle = row.color;
-              ctx.beginPath();
-              if (ctx.roundRect)
-                ctx.roundRect(gx, rowY - 10, 12, 12, 4);
-              else ctx.rect(gx, rowY - 10, 12, 12);
-              ctx.fill();
-              ctx.fillStyle = ink;
-              ctx.fillText(row.name, gx + 20, rowY);
-              ctx.font = "700 13px " + font;
-              var pctW = ctx.measureText(row.pct).width;
-              ctx.fillText(row.pct, gx + colW - 64 - pctW, rowY);
-              ctx.font = "13px " + font;
-              ctx.fillStyle = muted;
-              var nW = ctx.measureText(row.n).width;
-              ctx.fillText(row.n, gx + colW - nW, rowY);
-            });
-            gy += Math.ceil(genreRows.length / genreCols) * 22;
-          }
-          if (creditLines.length){
-            var creditY = gy + 10 + 11;
-            ctx.fillStyle = muted;
-            ctx.font = "10.5px " + font;
-            creditLines.forEach(function(l){
-              ctx.fillText(l, pad, creditY); creditY += 17;
-            });
-          }
-          canvas.toBlob(function(blob){ finish2(blob); },
-            "image/png");
-        }catch(e){
-          URL.revokeObjectURL(svgUrl);
-          finish2(null);
-        }
-      };
-      img.onerror = function(){
-        URL.revokeObjectURL(svgUrl);
-        finish2(null);
-      };
-      img.src = svgUrl;
-    }catch(e){ finish2(null); }
-  }
-  function copyDashGraph(btn){
-    var section = btn.closest ? btn.closest(".dash-sec") : null;
-    if (!section){ showToast(t("pngFail")); return; }
-    var view = btn.getAttribute("data-dash-copy") || "graph";
-    var titleEl = section.querySelector("h3");
-    var title = titleEl ? titleEl.textContent : t("dashboard");
-    var blobPromise = new Promise(function(resolve, reject){
-      dashGraphPngBlob(section, function(blob){
-        if (blob) resolve(blob);
-        else reject(new Error("graph png render failed"));
-      });
-    });
-    copyPngPromise(blobPromise, "inner-room-" + view + ".png",
-      title, btn);
-  }
   (function wireDashboard(){
     var stage = el("dashOverlay");
     var wrap = el("roomWrap");
@@ -3511,6 +3219,8 @@
       if (typeof closeItemWhy === "function") closeItemWhy();
       dashIsOpen = true;
       dashView = "wave";
+      /* each opening starts from one week, as the wave
+         does; the period chosen last time is not kept */
       dashPeriodDays = 7;
       renderDashboard();
       stage.hidden = false;
@@ -3602,17 +3312,21 @@
       if (tab) tab.focus();
       ev.preventDefault();
     });
-    /* the i buttons toggle their note; delegated, because
-       the stage's contents are rebuilt on every open */
+    /* the i buttons toggle their note and the copy icon
+       copies its graph; delegated, because the stage's
+       contents are rebuilt on every open */
     body.addEventListener("click", function(ev){
-      var copyBtn = ev.target.closest
-        ? ev.target.closest("[data-dash-copy]") : null;
-      if (copyBtn){ copyDashGraph(copyBtn); return; }
       var tap = ev.target.closest
         ? ev.target.closest("[data-readout]") : null;
       if (tap){
         var out = el(tap.getAttribute("data-readout-target"));
         if (out) out.textContent = tap.getAttribute("data-readout");
+        return;
+      }
+      var copyBtn = ev.target.closest
+        ? ev.target.closest(".dash-copy-btn") : null;
+      if (copyBtn){
+        copyDashGraph(copyBtn);
         return;
       }
       var infoBtn = ev.target.closest
@@ -3629,7 +3343,16 @@
         ? ev.target.closest("[data-days]") : null;
       if (!opt) return;
       var days = parseInt(opt.getAttribute("data-days"), 10);
-      if (days === dashPeriodDays){ finishDashAnim(); return; }
+      if (days === dashPeriodDays){
+        /* tapping the chosen period again while its morph
+           is still travelling settles the pictures on it
+           at once, instead of leaving them mid-flight */
+        if (dashAnimState){
+          cancelSwitch();
+          renderDashboard();
+        }
+        return;
+      }
       dashPeriodDays = days;
       syncDashPeriodButtons();
       cancelSwitch();
@@ -6450,15 +6173,131 @@
     return '<path d="M' + x1 + ' ' + y1 + ' L' + x2 + ' ' + y2 + '" stroke="' + stroke +
       '" stroke-width="' + w + '" stroke-linecap="round" fill="none"' + (extra||"") + '/>';
   }
+  /* The sky outside the windows follows the local clock:
+     dawn glow, day, the dark sky over an orange horizon at
+     dusk, and night with a crescent moon and stars. The
+     palette is interpolated smoothly between keyframes
+     anchored to an approximate sunrise and sunset for the
+     season (Japan), so the boundary between the dark upper
+     sky and the orange horizon at dawn and dusk melts
+     rather than steps, and a page left open across dusk
+     changes gradually (see refreshSky and its timer). The
+     colours sit a step lighter than a real sky so the pane
+     belongs to the pastel room instead of floating in it.
+     The sun belongs to the day only and the moon to the
+     night only: dawn and dusk are glow alone, with neither
+     body in them. The day's weather still rides on top:
+     cloud and precipitation grey the palette toward
+     overcast, hide the stars and dim the sun or moon
+     behind the cloud rather than erasing it, and in winter
+     precipitation is snow, exactly as before. Everything
+     is plain SVG
+     shapes and a gradient — no page CSS — so the copied
+     PNG shows the same sky. The room itself is untouched:
+     walls, floor and furniture keep their colours at every
+     hour, and only the window light follows the daylight
+     (see sunParams), so the room never goes gloomy at
+     night — the lamp and a faint shaft of moonlight carry
+     it. */
+  function skyByTime(now){
+    var hour = now.getHours() + now.getMinutes() / 60 +
+               now.getSeconds() / 3600;
+    var jan1 = new Date(now.getFullYear(), 0, 0);
+    var doy = Math.floor((now - jan1) / 86400000);
+    /* 1 at the summer solstice, -1 at the winter one */
+    var season = Math.cos((doy - 172) / 365 * 2 * Math.PI);
+    var sunrise = 6.05 - 1.05 * season;   /* 5.0 .. 7.1 */
+    var sunset = 18.25 + 1.05 * season;   /* 17.2 .. 19.3 */
+    /* [top, middle, horizon, cloud, darkness 0..1] — every
+       phase lifted a little in lightness (the night and the
+       twilights most), so the sky reads as part of the room */
+    var night = ["#3a4a75", "#4a5d8a", "#5d719c", "#66799f", 1];
+    var day = ["#b2e0f7", "#c8ecfa", "#e8f6fd", "#ffffff", 0];
+    var keys = [
+      [0, night],
+      [sunrise - 1.7, night],
+      [sunrise - .7, ["#46547e", "#7a7194", "#dba08d", "#8a7f9c", .82]],
+      [sunrise + .15, ["#6479b0", "#d99aa0", "#f9ae66", "#f5c6ae", .38]],
+      [sunrise + 1.3, ["#9fd3f0", "#cdeaf8", "#f8e3c2", "#ffffff", .08]],
+      [sunrise + 2.8, day],
+      [sunset - 2.8, day],
+      [sunset - 1.3, ["#a2d2f0", "#d6ecf5", "#f6e4bd", "#fdf6e8", .08]],
+      [sunset - .1, ["#4a5a8a", "#bb7486", "#fc9a4e", "#77658a", .42]],
+      [sunset + .8, ["#3c4a78", "#756388", "#e08a5c", "#5f557e", .78]],
+      [sunset + 1.7, night],
+      [24, night]
+    ];
+    var a = keys[0], b = keys[keys.length - 1];
+    for (var i = 0; i < keys.length - 1; i++){
+      if (hour >= keys[i][0] && hour <= keys[i + 1][0]){
+        a = keys[i]; b = keys[i + 1]; break;
+      }
+    }
+    var span = Math.max(.001, b[0] - a[0]);
+    var t = Math.min(1, Math.max(0, (hour - a[0]) / span));
+    t = t * t * (3 - 2 * t); /* ease, so each phase lingers */
+    function mix(i){ return mixHex(a[1][i], b[1][i], t); }
+    var dark = a[1][4] + (b[1][4] - a[1][4]) * t;
+    /* where the one sun (or, at night, the moon) stands in
+       its arc — 0 at rising, 1 at setting — and how high;
+       daylight is how much light the room gets from it.
+       vis is whether the body itself shows: the sun only
+       once the dawn glow has passed and until the dusk glow
+       begins, the moon only once night has settled and
+       until it starts to lift — so dawn and dusk hold
+       neither, just the coloured sky. */
+    function ramp(x, a, b){
+      var u = Math.min(1, Math.max(0, (x - a) / (b - a)));
+      return u * u * (3 - 2 * u);
+    }
+    var body, daylight = 0;
+    if (hour >= sunrise && hour <= sunset){
+      var p = (hour - sunrise) / (sunset - sunrise);
+      var alt = Math.sin(Math.PI * p);
+      body = { moon:false, p:p, alt:alt,
+               vis:ramp(hour, sunrise + .55, sunrise + 1.25) *
+                   (1 - ramp(hour, sunset - 1.25, sunset - .55)) };
+      daylight = Math.min(1, alt * 1.7);
+    } else {
+      var sinceSet = hour > sunset ? hour - sunset
+                                   : hour + 24 - sunset;
+      var q = sinceSet / (24 - (sunset - sunrise));
+      body = { moon:true, p:q, alt:Math.sin(Math.PI * q),
+               vis:hour > sunset
+                 ? ramp(hour, sunset + 1.05, sunset + 1.75)
+                 : 1 - ramp(hour, sunrise - 1.75, sunrise - 1.05) };
+    }
+    /* twilight glow either side of rising and setting, so
+       the room's light never dips as the sun crosses the
+       horizon */
+    var toEdge = Math.min(Math.abs(hour - sunrise),
+                          Math.abs(hour - sunset));
+    daylight = Math.max(daylight, .14 * (1 - toEdge / .9), 0);
+    return { top:mix(0), mid:mix(1), hor:mix(2), cloud:mix(3),
+             dark:dark, daylight:daylight, body:body };
+  }
   function weather(){
     var now = new Date(), month = now.getMonth() + 1;
     var dateKey = now.getFullYear() + "-" + month + "-" + now.getDate();
     var r = hashStr(dateKey) % 9;
     var precip = r < 2, cloudy = r === 2;
     var snowy = month === 12 || month === 1 || month === 2;
-    /* one flat sky colour per weather — no gradient */
-    var sky = precip ? "#b3c7d1" : cloudy ? "#c3d6df" : "#b9e0f4";
-    return { precip:precip, cloudy:cloudy, snowy:snowy, dateKey:dateKey, sky:sky };
+    var sky = skyByTime(now);
+    if (precip || cloudy){
+      /* overcast greys the whole sky toward the weather's
+         own tone — pale by day, deep by night — so a snowy
+         dusk is a muted orange under dark grey, not a clear
+         sunset with flakes pasted on */
+      var grey = mixHex("#b6c7d1", "#465873", sky.dark);
+      var f = precip ? .5 : .38;
+      sky.top = mixHex(sky.top, grey, f);
+      sky.mid = mixHex(sky.mid, grey, f);
+      sky.hor = mixHex(sky.hor, grey, f);
+      sky.cloud = mixHex(sky.cloud,
+                         mixHex("#eef3f4", "#5d6f8f", sky.dark), .55);
+    }
+    return { precip:precip, cloudy:cloudy, snowy:snowy,
+             dateKey:dateKey, sky:sky };
   }
   /* one flat cloud: a single solid colour, a flat underside
      and three round bumps on top — no gradient, no shadow,
@@ -6473,38 +6312,114 @@
       '<circle cx="' + f1(cx + w*.04) + '" cy="' + f1(yb - h*.56) + '" r="' + f1(h*.46) + '"/>' +
       '<circle cx="' + f1(cx + w*.31) + '" cy="' + f1(yb - h*.46) + '" r="' + f1(h*.31) + '"/></g>';
   }
-  function skyScene(wx, x, y, w, h, clipId, showSun, fix){
-    var out = '<g clip-path="url(#' + clipId + ')">' + rect(x, y, w, h, wx.sky);
-    if (showSun && !wx.precip && !wx.cloudy){
-      /* the one sun lives in the high FIX window on the right
-         wall, toward its back-corner (left) end where the
-         pane sits highest, sized to fit inside the pane.
-         Flat, like the cloud: one solid disc, no halo. */
-      var sunX = fix ? x + w*.18 : x + w*.7;
-      var sunY = fix ? y + h*.32 : y + h*.26;
-      var sunR = fix ? 15 : w*.12;
-      out += '<circle cx="' + f1(sunX) + '" cy="' + f1(sunY) + '" r="' + f1(sunR) + '" fill="#f2d492"/>';
+  /* the sun by day, the crescent moon by night — one body
+     only, in the high FIX window, travelling its arc from
+     the back-corner end at rising to the front end at
+     setting, warm and low at the day's edges, pale and
+     high at midday; at dawn and dusk neither shows (see
+     vis in skyByTime). Colour only, no outline: the
+     crescent is a single filled path, the glow a
+     translucent disc. Cloud and precipitation — snow
+     included — dim it behind the weather instead of
+     erasing it, so a snowy night still holds its moon. */
+  function skyBody(wx, x, y, w, h){
+    var body = wx.sky.body;
+    if (body.vis <= .02) return "";
+    var dim = wx.precip ? .55 : wx.cloudy ? .7 : 1;
+    var fx = .14 + .72 * body.p;
+    var cx = x + w * fx;
+    /* the pane's centreline at this x, the body offset
+       toward its lower edge when low, its upper when high */
+    var cy = y + h * (.298 + .406 * fx) +
+             (body.moon ? 30 - 62 * body.alt
+                        : 38 - 76 * body.alt);
+    if (body.moon){
+      var mop = body.vis * dim *
+                Math.min(1, .35 + .65 * body.alt * 2.5);
+      if (mop <= .02) return "";
+      var r = 12;
+      return '<circle cx="' + f1(cx) + '" cy="' + f1(cy) + '" r="24" ' +
+               'fill="#f8f0d8" opacity="' + (.16 * mop).toFixed(3) + '"/>' +
+             '<path d="M' + f1(cx) + ' ' + f1(cy - r) +
+               ' A' + r + ' ' + r + ' 0 1 0 ' + f1(cx) + ' ' + f1(cy + r) +
+               ' A' + f1(r * .78) + ' ' + r + ' 0 1 1 ' + f1(cx) + ' ' +
+               f1(cy - r) + 'Z" fill="#f8f0d8" opacity="' +
+               mop.toFixed(3) + '"/>';
+    }
+    var sop = body.vis * dim *
+              Math.min(1, .35 + .65 * body.alt * 2.2);
+    var sunCol = mixHex("#ffa257", "#f4d99b",
+                        Math.min(1, body.alt * 1.6));
+    return '<circle cx="' + f1(cx) + '" cy="' + f1(cy) + '" r="30" fill="' +
+             sunCol + '" opacity="' +
+             ((.30 * (1 - body.alt) + .10) * sop).toFixed(3) + '"/>' +
+           '<circle cx="' + f1(cx) + '" cy="' + f1(cy) + '" r="15" fill="' +
+             sunCol + '" opacity="' + sop.toFixed(3) + '"/>';
+  }
+  function skyScene(wx, x, y, w, h, clipId, showSun, fix, side){
+    var sky = wx.sky;
+    /* the gradient runs across the pane, perpendicular to
+       its slanted top and bottom edges, so the horizon
+       colour hugs the whole lower edge — the orange band
+       at dusk is level in the window, not tilted with the
+       bounding box */
+    var slope = side === "L" ? -.46 : .46;
+    var thick = h - Math.abs(slope) * w;
+    var half = thick * .91 / 2;
+    var cxm = x + w / 2, cym = y + h / 2;
+    var dx = -slope * .91, dy = .91;
+    var stops = [sky.top, sky.mid, mixHex(sky.mid, sky.hor, .65), sky.hor];
+    var offs = [0, .48, .8, 1];
+    var out = '<g clip-path="url(#' + clipId + ')">' +
+      '<defs><linearGradient id="' + clipId + 'Sky" ' +
+        'gradientUnits="userSpaceOnUse" x1="' + f1(cxm - dx * half) +
+        '" y1="' + f1(cym - dy * half) + '" x2="' + f1(cxm + dx * half) +
+        '" y2="' + f1(cym + dy * half) + '">';
+    stops.forEach(function(c, i){
+      out += '<stop id="' + clipId + 'Stop' + i + '" offset="' + offs[i] +
+             '" stop-color="' + c + '"/>';
+    });
+    out += '</linearGradient></defs>' +
+           rect(x, y, w, h, "url(#" + clipId + 'Sky)');
+    /* stars, always drawn but only as visible as the night
+       is dark and clear, so refreshSky can fade them in at
+       dusk without rebuilding the window */
+    var starOp = (wx.precip || wx.cloudy) ? 0 :
+      Math.min(1, Math.max(0, (sky.dark - .3) / .7));
+    var sr = rng(hashStr(clipId + "stars"));
+    out += '<g id="' + clipId + 'Stars" opacity="' + starOp.toFixed(3) + '">';
+    var nStars = fix ? 16 : 9;
+    for (var s = 0; s < nStars; s++){
+      out += '<circle cx="' + f1(x + 6 + sr() * (w - 12)) + '" cy="' +
+             f1(y + 6 + sr() * (h - 12)) + '" r="' + f1(.9 + sr() * .9) +
+             '" fill="#fdf6d8" opacity="' + (.35 + .6 * sr()).toFixed(2) + '"/>';
+    }
+    out += '</g>';
+    if (showSun){
+      out += '<g id="skyBody">' + skyBody(wx, x, y, w, h) + '</g>';
     }
     /* in the FIX pane the cloud drifts lower and toward the
-       front (right) end, clear of the sun; a small flat pill
-       cloud keeps it company. Both are the one solid colour.
-       The pair repeats one window-width to each side and the
-       whole track flows left to right by exactly that width
-       (see .cloud), so clouds keep entering from the left
-       and leaving on the right, slowly, in every window;
-       each pane starts at its own point in the flow. The
-       sun stays fixed in the FIX pane. */
-    var cloudFill = wx.precip || wx.cloudy ? "#e8eff1" : "#ffffff";
+       front (right) end, clear of the sun's midday place; a
+       small flat pill cloud keeps it company. Both are the
+       one solid colour — white by day, lit pink at dawn, a
+       dark silhouette against the dusk, deep blue-grey at
+       night. The pair repeats one window-width to each side
+       and the whole track flows left to right by exactly
+       that width (see .cloud), so clouds keep entering from
+       the left and leaving on the right, slowly, in every
+       window; each pane starts at its own point in the flow. */
     var cloudDur = w / 4.5;
     var cloudDelay = -((hashStr(clipId) % 100) / 100) * cloudDur;
-    out += '<g class="cloud" style="--cloud-shift:' + f1(w) +
+    out += '<g class="cloud" id="' + clipId + 'Clouds" opacity="' +
+      (1 - .35 * sky.dark).toFixed(3) +
+      '" style="--cloud-shift:' + f1(w) +
       'px;animation-duration:' + f1(cloudDur) +
       's;animation-delay:' + f1(cloudDelay) + 's">';
     [-w, 0, w].forEach(function(off){
       out += flatCloud(x + off + w*(fix ? .62 : .46), y + h*(fix ? .56 : .4),
-                w*(fix ? .52 : .66), fix ? 27 : 17, cloudFill) +
+                w*(fix ? .52 : .66), fix ? 27 : 17, sky.cloud) +
              flatCloud(x + off + w*(fix ? .82 : .68), y + h*(fix ? .38 : .62),
-                w*(fix ? .3 : .4), fix ? 17 : 12, cloudFill);
+                w*(fix ? .3 : .4), fix ? 17 : 12, sky.cloud);
     });
     out += '</g>';
     if (wx.precip){
@@ -6516,11 +6431,54 @@
                  '" fill="#ffffff" opacity=".9" style="animation-delay:-' + d + 's"/>';
         } else {
           out += '<line class="drop" x1="' + f1(px) + '" y1="' + f1(py) + '" x2="' + f1(px-4) + '" y2="' + f1(py+13) +
-                 '" stroke="#9dbccb" stroke-width="2.4" stroke-linecap="round" opacity=".8" style="animation-delay:-' + d + 's"/>';
+                 '" stroke="' + mixHex("#9dbccb", "#c7d6e8", sky.dark) +
+                 '" stroke-width="2.4" stroke-linecap="round" opacity=".8" style="animation-delay:-' + d + 's"/>';
         }
       }
     }
     return out + '</g>';
+  }
+  /* recolour the sky in place as the clock moves — gradient
+     stops, stars, the sun/moon, cloud colour, and the
+     window light — without rebuilding the room, so the
+     drifting clouds and curtains never jump and a drag in
+     progress is undisturbed */
+  function refreshSky(){
+    var wx = weather(), sky = wx.sky;
+    var stops = [sky.top, sky.mid, mixHex(sky.mid, sky.hor, .65), sky.hor];
+    WINDOWS.forEach(function(w){
+      stops.forEach(function(c, i){
+        var el = document.getElementById(w.clip + "Stop" + i);
+        if (el) el.setAttribute("stop-color", c);
+      });
+      var stars = document.getElementById(w.clip + "Stars");
+      if (stars) stars.setAttribute("opacity",
+        ((wx.precip || wx.cloudy) ? 0 :
+          Math.min(1, Math.max(0, (sky.dark - .3) / .7))).toFixed(3));
+      var clouds = document.getElementById(w.clip + "Clouds");
+      if (clouds){
+        clouds.setAttribute("opacity", (1 - .35 * sky.dark).toFixed(3));
+        var parts = clouds.querySelectorAll("g");
+        for (var i = 0; i < parts.length; i++)
+          parts[i].setAttribute("fill", sky.cloud);
+      }
+      if (w.sun){
+        var body = document.getElementById("skyBody");
+        if (body){
+          var s = windowShape(w);
+          var xs = s.map(function(p){ return p[0]; }),
+              ys = s.map(function(p){ return p[1]; });
+          body.innerHTML = skyBody(wx, Math.min.apply(null, xs),
+            Math.min.apply(null, ys),
+            Math.max.apply(null, xs) - Math.min.apply(null, xs),
+            Math.max.apply(null, ys) - Math.min.apply(null, ys));
+        }
+      }
+    });
+    var pool = document.getElementById("floorPool");
+    if (pool) pool.innerHTML = floorPool();
+    var shaft = document.getElementById("sunlight");
+    if (shaft) shaft.innerHTML = sunlight();
   }
 
   /* High on the right wall, a long FIX window — one fixed
@@ -6568,7 +6526,8 @@
     var xs = s.map(function(p){ return p[0]; }), ys = s.map(function(p){ return p[1]; });
     var h = skyScene(wx, Math.min.apply(null,xs), Math.min.apply(null,ys),
                      Math.max.apply(null,xs)-Math.min.apply(null,xs),
-                     Math.max.apply(null,ys)-Math.min.apply(null,ys), w.clip, w.sun, w.fix);
+                     Math.max.apply(null,ys)-Math.min.apply(null,ys),
+                     w.clip, w.sun, w.fix, w.side);
     if (w.fix){
       /* one plain pane and a simple frame — no lattice,
          nothing to open, no sheen over the flat sky */
@@ -6582,9 +6541,12 @@
        the room over the front pane, with a small handle by
        the meeting rail. The breeze from the opening is
        what stirs the curtains. */
+    /* the open half's extra brightness is daylight's, so
+       at night it all but vanishes against the dark sky */
+    var openOp = (.04 + .10 * wx.sky.daylight).toFixed(3);
     h += polyP([wallPt(w.side,w.a0,.34),wallPt(w.side,am,.34),
                 wallPt(w.side,am,.66),wallPt(w.side,w.a0,.66)],
-               "#ffffff", ' opacity=".14"');
+               "#ffffff", ' opacity="' + openOp + '"');
     var c = wallPt(w.side,am,.50), d = wallPt(w.side,w.a1,.50);
     h += line(c[0],c[1],d[0],d[1],frame,5);
     var inward = w.side === "L" ? [5,2.5] : [-5,2.5];
@@ -6592,7 +6554,8 @@
                 wallPt(w.side,w.a1,.66),wallPt(w.side,am,.66)]
                .map(function(p){ return [p[0]+inward[0], p[1]+inward[1]]; });
     h += polyP(sash, "#ffffff",
-               ' fill-opacity=".16" stroke="' + frame + '" stroke-width="5" stroke-linejoin="round"');
+               ' fill-opacity="' + (.05 + .11 * wx.sky.daylight).toFixed(3) +
+               '" stroke="' + frame + '" stroke-width="5" stroke-linejoin="round"');
     var a = wallPt(w.side,am,.34), b = wallPt(w.side,am,.66);
     h += line(a[0],a[1],b[0],b[1],frame,6);
     var h1 = wallPt(w.side,am+.025,.455), h2 = wallPt(w.side,am+.025,.545);
@@ -8592,10 +8555,25 @@
   function sunParams(){
     var wx = weather(), mood = roomMoodValence();
     var sad = Math.max(0, Math.min(1, -mood));
+    /* the light follows the clock with the sky: full at
+       midday, warm and weaker as the sun nears the horizon,
+       and at night only a faint cool shaft of moonlight, so
+       the room's own colours and the lamp carry the night
+       and nothing glares against the dark windows. The sad
+       stretch's comforting floor stays, scaled by the same
+       daylight — a soft moonlight at night, the full white
+       pour by day. */
+    var daylight = wx.sky.daylight;
     var strength = (wx.precip ? .22 : wx.cloudy ? .42 : 1.12) *
-      (1 + 1.75 * sad);
-    if (sad) strength = Math.max(strength, 1.0 * sad);
+      (1 + 1.75 * sad) * (.10 + .90 * daylight);
+    if (sad) strength = Math.max(strength, sad * (.30 + .70 * daylight));
     var col = wx.precip ? "#eef3f6" : wx.cloudy ? "#f5f9fc" : "#f8fbff";
+    if (wx.sky.body.moon){
+      col = mixHex(col, "#d9e4f2", .5 * wx.sky.dark);
+    } else {
+      var warmth = Math.min(1, Math.max(0, 1 - wx.sky.body.alt * 2.2));
+      col = mixHex(col, "#ffcf9e", .45 * warmth);
+    }
     /* sadder, whiter — the light is white, never yellow */
     if (sad > .02) col = mixHex(col, "#ffffff", .55 * sad);
     return { strength:strength, col:col };
@@ -9020,8 +8998,17 @@
      one architectural feature, placed where it interferes
      least with the draggable items — on the walls, around
      the windows, on the floor and in the corners:
-       nature   greenery: a planter under the FIX window,
-                vines over its frame and the left window
+       (window) a planter under the FIX window whose
+                decoration follows the leading kind — ivy
+                for nature, herbs and berries for food,
+                a train running on a track along the
+                top of the window for movement, flowers
+                for feelings, a paper garland with
+                origami for making, succulents and a
+                cactus for other — and is earned and
+                grown by that leading kind's own count,
+                so any kind can earn it, not nature alone
+                (see skeletonWindowWall)
        food     a kitchen shelf with jars and hanging pans
                 on the left wall
        movement a map and travel poster on the right wall,
@@ -9039,9 +9026,14 @@
      lately; but liking nature, or cooking, or making
      things is something that accumulates, so these added
      features only ever grow: writing a hundred food memos
-     after twenty nature memos leaves the vines exactly as
-     strong as they were, with the kitchen shelf grown in
-     beside them. Several kinds therefore coexist at the
+     after twenty nature memos grows the kitchen shelf in
+     beside the rest, and the window decoration — the one
+     feature whose form follows the leading kind instead
+     of coexisting — switches from ivy to herbs and
+     berries at the food count's greater strength, never
+     shrinking or disappearing, because the leading
+     kind's cumulative count can only rise as memos are
+     added. Several kinds therefore coexist at the
      strengths each has earned — nature and cooking, say,
      both fully present in one room. Features are built in
      three stages that fade in as the count grows; nothing
@@ -9110,50 +9102,568 @@
            polyP([P(u0,v0,h1),P(u1,v0,h1),P(u1,v1,h1),P(u0,v1,h1)], top);
   }
 
-  function skeletonNatureWall(s){
+  function skeletonWindowWall(str){
+    /* The window planter and its decoration are earned and
+       grown by the leading kind's own cumulative memo
+       count — each kind's decoration appears and grows on
+       that kind's count, so food, movement, feelings,
+       making and other memos earn it just as nature memos
+       do (it is not nature's feature alone) — and once
+       earned it never goes away. What decorates the
+       window follows the room's current state instead of
+       staying fixed at the form it was earned in: the
+       leading kind of memo (the same top kind
+       furnitureFamily reports, tie-broken the same way)
+       decides the form, so it changes as the genre balance
+       shifts, each kind in its own idiom:
+         nature   ivy creeping over the frame, down both
+                  sides and along the planter's front
+         food     herb sprigs with small berries
+         movement a small train running slowly on a
+                  track along the top of the window
+         feelings flowers blooming along the vine
+         making   a paper garland strung across the window
+                  and the planter, origami hanging on strings
+         other    succulent rosettes, a cactus, and strands
+                  of pearl succulents hanging down
+       The planter and the stages keep their places; the
+       strength is the leading kind's own (str[kind], the
+       same curve every skeleton feature uses), so a room
+       led by food shows the herbs at the strength its
+       food memos earned. The leading count is the largest
+       cumulative count, so it can only rise as memos are
+       added: when the lead changes hands the decoration
+       switches form at a strength no weaker than before,
+       and once earned it never disappears. Fill only, no
+       outlines, like the rest of the room. */
+    var fam = furnitureFamily();
+    var kind = fam.kind || "nature";
+    var s = (str && str[kind]) || 0;
     var greens = ["#7aa883", "#8ab596", "#93b79b", "#6f9e7c"];
+    var vineGreens = {
+      nature:greens,
+      food:["#7fae6d", "#93bd7c", "#a4c68a", "#739e63"],
+      movement:["#7aa79b", "#8ab5a6", "#93bcae", "#6f9c8f"],
+      feelings:["#93b79b", "#a8c3a4", "#b5c9a8", "#87ac90"],
+      making:["#6f9e7c", "#7aa883", "#83ad8b", "#64936f"],
+      other:["#8aa899", "#97b3a2", "#a3bba9", "#7f9c8c"]
+    }[kind];
+    var paper = ["#f2c4d4", "#a9c9d8", "#f2d38a",
+                 "#a8c8ae", "#c9b8dd", "#f6b48a"];
+    var paperDark = ["#e8a7b8", "#93b8c9", "#eec25e",
+                     "#93b79b", "#b8a3d1", "#eda87e"];
+    function flower(x, y, r, petal, center){
+      var out = "";
+      for (var i = 0; i < 5; i++){
+        var a = -Math.PI / 2 + i * Math.PI * 2 / 5;
+        out += aC(f1(x + Math.cos(a) * r * .62),
+                  f1(y + Math.sin(a) * r * .62), f1(r * .58), petal);
+      }
+      return out + aC(x, y, f1(r * .42), center);
+    }
+    function bud(x, y, rot, fill){
+      return aL("M" + x + " " + (y + 14) + " Q" + (x + 2) + " " +
+                (y + 6) + " " + x + " " + y, "#87ac90", 2.4) +
+             aE(x, y - 4, 5, 8.5, fill, rot);
+    }
+    function rosette(x, y, r, cols){
+      var out = "";
+      for (var i = 0; i < 8; i++){
+        var a = i * Math.PI / 4;
+        out += aE(f1(x + Math.cos(a) * r * .55),
+                  f1(y + Math.sin(a) * r * .38),
+                  f1(r * .44), f1(r * .24), cols[i % cols.length],
+                  Math.round(a * 180 / Math.PI));
+      }
+      return out + aC(x, y, f1(r * .34), cols[1]);
+    }
+    /* a lobed ivy leaf, tip up, turned by rot */
+    function ivyLeaf(x, y, size, rot, fill){
+      var v = size;
+      return '<g transform="translate(' + x + ' ' + y + ') rotate(' +
+        rot + ')"><path d="M0 ' + f1(v * .62) +
+        ' C' + f1(-v * .78) + ' ' + f1(v * .28) + ' ' + f1(-v * .98) +
+        ' ' + f1(-v * .30) + ' ' + f1(-v * .46) + ' ' + f1(-v * .40) +
+        ' C' + f1(-v * .52) + ' ' + f1(-v * .86) + ' ' + f1(-v * .16) +
+        ' ' + f1(-v * .74) + ' 0 ' + f1(-v) +
+        ' C' + f1(v * .16) + ' ' + f1(-v * .74) + ' ' + f1(v * .52) +
+        ' ' + f1(-v * .86) + ' ' + f1(v * .46) + ' ' + f1(-v * .40) +
+        ' C' + f1(v * .98) + ' ' + f1(-v * .30) + ' ' + f1(v * .78) +
+        ' ' + f1(v * .28) + ' 0 ' + f1(v * .62) +
+        'Z" fill="' + fill + '"/></g>';
+    }
+    /* a cluster of small berries on a short stem */
+    function berries(x, y, cols){
+      return aL("M" + x + " " + (y - 13) + " Q" + (x + 2) + " " +
+                (y - 6) + " " + x + " " + y, "#739e63", 2.4) +
+             aC(x, y, 4.6, cols[0]) + aC(x - 7, y + 4, 3.9, cols[1]) +
+             aC(x + 7, y + 4, 3.9, cols[0]) + aC(x - 3, y + 10, 3.7, cols[1]) +
+             aC(x + 4, y + 11, 3.5, cols[0]) +
+             aC(x - 1.6, y - 1.6, 1.3, "#fdf3ec") +
+             aC(x + 5.6, y + 2.6, 1.1, "#fdf3ec");
+    }
+    /* one herb sprig: a stem with small leaflets */
+    function herbSprig(x, y, lean, fill){
+      return aL("M" + x + " " + y + " Q" + f1(x + lean * .4) + " " +
+                (y - 24) + " " + (x + lean) + " " + (y - 46),
+                "#739e63", 2.6) +
+             skLeaf(x - 9, y - 15, 25, 7.5, -148, fill) +
+             skLeaf(x + 9, y - 20, 25, 7.5, -32, fill) +
+             skLeaf(x - 8, y - 29, 23, 7, -142, fill) +
+             skLeaf(x + 9, y - 34, 23, 7, -38, fill) +
+             skLeaf(x + lean, y - 50, 27, 8, -90 + lean * 2, fill);
+    }
+    /* the movement train: small trains in flat colour, no
+       outlines — body, roof and stripe per car, cream
+       windows, slate wheels with cream hubs. Drawn centred
+       on (0, 0), the body's middle, front to the right,
+       wheels reaching to about y 22 */
+    var trainCols = [["#6fa8a0", "#4f857c", "#f2d38a"],
+                     ["#e08a6d", "#c96f52", "#fdf3d8"],
+                     ["#eec25e", "#d9a83e", "#6fa8a0"],
+                     ["#93b8c9", "#7399ad", "#f2c4d4"],
+                     ["#e8a7b8", "#d18a9e", "#a8c8ae"]];
+    function trainCar(i){
+      var c = trainCols[i % trainCols.length];
+      return aR(-30, -19, 60, 8, 4, c[1]) +
+             aR(-28, -13, 56, 26, 6, c[0]) +
+             aR(-28, 6, 56, 5, 2.5, c[2]) +
+             aR(-21, -8, 11, 11, 3, "#fdf6e8") +
+             aR(-5.5, -8, 11, 11, 3, "#fdf6e8") +
+             aR(10, -8, 11, 11, 3, "#fdf6e8") +
+             aC(-17, 16, 6, "#5a6a72") + aC(17, 16, 6, "#5a6a72") +
+             aC(-17, 16, 2.2, "#fdf6e8") + aC(17, 16, 2.2, "#fdf6e8");
+    }
+    function trainLoco(i){
+      var c = trainCols[i % trainCols.length];
+      return aR(-30, -26, 20, 39, 5, c[1]) +
+             aR(-33, -29, 26, 7, 3.5, "#5a6a72") +
+             aR(-26, -21, 12, 12, 3, "#fdf6e8") +
+             aR(-12, -14, 38, 24, 9, c[0]) +
+             aR(-12, 4, 38, 5, 2.5, c[2]) +
+             aR(15, -26, 9, 14, 3, "#5a6a72") +
+             aR(13, -29, 13, 6, 3, "#5a6a72") +
+             aC(1, -15, 6, c[2]) +
+             aC(27, -2, 4.5, "#fdf3d8") +
+             aC(-20, 16, 7, "#5a6a72") + aC(3, 17, 5.5, "#5a6a72") +
+             aC(19, 17, 5.5, "#5a6a72") +
+             aC(-20, 16, 2.6, "#fdf6e8") + aC(3, 17, 2, "#fdf6e8") +
+             aC(19, 17, 2, "#fdf6e8");
+    }
+    /* a length of track from (x0, y0) to (x1, y1): a pale
+       wooden bed, sleepers across it and two slate rails,
+       all flat colour with no outlines */
+    function trackLine(x0, y0, x1, y1){
+      var dx = x1 - x0, dy = y1 - y0,
+          len = Math.sqrt(dx * dx + dy * dy),
+          ux = dx / len, uy = dy / len,
+          nx = -uy, ny = ux, out = "", d, px, py;
+      out += aL("M" + x0 + " " + y0 + " L" + x1 + " " + y1,
+                "#e0c9a3", 14);
+      for (d = 9; d < len - 4; d += 17){
+        px = x0 + ux * d; py = y0 + uy * d;
+        out += aL("M" + f1(px - nx * 8.5) + " " + f1(py - ny * 8.5) +
+                  " L" + f1(px + nx * 8.5) + " " + f1(py + ny * 8.5),
+                  "#b57f6d", 4.5);
+      }
+      [-4.5, 4.5].forEach(function(off){
+        out += aL("M" + f1(x0 + nx * off) + " " + f1(y0 + ny * off) +
+                  " L" + f1(x1 + nx * off) + " " + f1(y1 + ny * off),
+                  "#7a8a92", 2.6);
+      });
+      return out;
+    }
+    /* a train running on its track: the consist (cars and
+       locomotive at local offsets, front to the right) is
+       centred at (cx, cy), turned to the track's slope by
+       rot and scaled by sc, and glides slowly back and
+       forth along the slope — runX/runY is half the travel,
+       dur/delay keep the several trains out of step. No
+       string and no sway; the still position is centred */
+    function runningTrain(cx, cy, sc, rot, runX, runY,
+                          dur, delay, consist){
+      var inner = "";
+      consist.forEach(function(c, i){
+        if (i){
+          var mid = (consist[i - 1][0] + c[0]) / 2;
+          inner += aR(f1(mid - 6), 7, 12, 4.5, 2.2, "#5a6a72");
+        }
+        inner += '<g transform="translate(' + c[0] + ' 0)">' +
+                 (c[2] ? trainLoco(c[1]) : trainCar(c[1])) + '</g>';
+      });
+      return '<g class="train-run" style="--run-x:' + runX +
+        'px;--run-y:' + runY + 'px;animation-duration:' + dur +
+        's;animation-delay:' + delay + 's">' +
+        '<g transform="translate(' + cx + ' ' + cy + ') rotate(' +
+        rot + ') scale(' + sc + ')">' + inner + '</g></g>';
+    }
+    /* a small dwarf signal standing beside the track at
+       (x, railY): a short post and a slate head with red
+       and green lights, flat colour, nothing hanging */
+    function trackSignal(x, railY){
+      return aR(x - 7, railY - 3, 14, 5, 2.5, "#b57f6d") +
+             aR(x - 2, railY - 12, 4, 10, 2, "#5a6a72") +
+             aR(x - 7.5, railY - 34, 15, 24, 6, "#5a6a72") +
+             aC(x, railY - 27, 3.6, "#d96a5a") +
+             aC(x, railY - 16, 3.6, "#8ab596");
+    }
+    /* an origami crane in flat paper colours */
+    function crane(x, y, sc, i, flip){
+      var c = paper[i % 6], d = paperDark[i % 6];
+      return '<g transform="translate(' + x + ' ' + y + ') scale(' +
+        f1(flip * sc) + ' ' + sc + ')">' +
+        aP("-2,-3 -15,-25 9,-6", d) +
+        aP("-19,2 -32,-13 -11,-3", d) +
+        aP("13,-2 26,-19 31,-16 20,1", c) +
+        aP("26,-19 35,-15 27,-12", d) +
+        aP("-19,2 0,-5 21,0 2,8", c) +
+        aP("0,-4 7,-29 17,-3", paper[(i + 2) % 6]) + '</g>';
+    }
+    function paperBall(x, y, r, i){
+      return aC(x, y, r, paper[i % 6]) +
+        aP(x + "," + (y - r) + " " + f1(x + r * .72) + "," + y + " " +
+           x + "," + (y + r) + " " + f1(x - r * .72) + "," + y,
+           paper[(i + 2) % 6]) +
+        aP(x + "," + (y - r) + " " + f1(x + r * .72) + "," + y + " " +
+           x + "," + y, paperDark[i % 6]) +
+        aP(x + "," + (y + r) + " " + f1(x - r * .72) + "," + y + " " +
+           x + "," + y, paperDark[(i + 1) % 6]);
+    }
+    function paperStar(x, y, r, i){
+      return aStar(x, y, r, paper[i % 6]) +
+             aStar(x, y, f1(r * .52), paperDark[(i + 2) % 6]);
+    }
+    /* a piece of origami hanging on a string from (x, topY) */
+    function hanging(x, topY, len, piece){
+      return aL("M" + x + " " + topY + " L" + x + " " + (topY + len),
+                "#b8a88f", 1.8) + piece;
+    }
+    /* one triangular paper flag on a garland string */
+    function flag(x, y, w, h, rot, i){
+      return '<g transform="translate(' + x + ' ' + y + ') rotate(' +
+        rot + ')">' + aP(f1(-w / 2) + ",0 " + f1(w / 2) + ",0 0," + h,
+                         paper[i % 6]) +
+        aP("0,0 " + f1(w / 2) + ",0 0," + h, paperDark[i % 6]) + '</g>';
+    }
+    /* a hanging strand of pearl succulents */
+    function pearls(x, y, n){
+      var out = aL("M" + x + " " + y + " Q" + (x + 5) + " " +
+                   (y + n * 5) + " " + (x + 2) + " " + (y + n * 10),
+                   "#7f9c8c", 2);
+      for (var i = 0; i < n; i++)
+        out += aC(f1(x + Math.sin(i * 1.2) * 3.4), y + 7 + i * 10,
+                  f1(4.6 - i * .35), i % 2 ? "#a8c8ae" : "#8fb8a4");
+      return out;
+    }
+    /* one cluster standing on the planter rim at (x, y);
+       drawn before the planter so its base tucks behind
+       the rim — for making, origami hanging above it */
+    function cluster(x, y, i){
+      if (kind === "food"){
+        if (i % 2) /* herb sprigs with small red berries */
+          return herbSprig(x - 15, y, -7, "#93bd7c") +
+                 herbSprig(x + 2, y, 3, "#7fae6d") +
+                 herbSprig(x + 17, y, 9, "#a4c68a") +
+                 berries(x - 9, y - 34, ["#d96a5a", "#c95a4c"]) +
+                 berries(x + 13, y - 42, ["#d96a5a", "#e07a63"]) +
+                 aC(x + 1, y - 56, 3.6, "#fdf3d8");
+        /* a leafy herb mound with orange and purple berries */
+        return aC(x - 14, y - 16, 16, "#7fae6d") +
+               aC(x + 14, y - 18, 17, "#93bd7c") +
+               aC(x, y - 29, 18, "#86b573") +
+               skLeaf(x - 20, y - 26, 40, 10, -128, "#739e63") +
+               skLeaf(x + 20, y - 28, 40, 10, -52, "#739e63") +
+               berries(x - 12, y - 30, ["#eda87e", "#e08a5a"]) +
+               berries(x + 11, y - 38, ["#8a7bb8", "#7565a8"]) +
+               berries(x + 2, y - 18, ["#d96a5a", "#c95a4c"]);
+      }
+      if (kind === "movement"){
+        /* no planter clusters: the train runs on the track
+           along the top of the window instead, drawn once
+           with the planter below */
+        return "";
+      }
+      if (kind === "feelings"){
+        var petals = i % 2 ? ["#fdf3ec", "#f2c4d4"] : ["#f2c4d4", "#fdf3ec"];
+        return aC(x - 14, y - 16, 16, "#a8c3a4") +
+               aC(x + 14, y - 18, 17, "#93b79b") +
+               aC(x, y - 28, 18, "#b5c9a8") +
+               skLeaf(x - 19, y - 24, 42, 11, -126, "#87ac90") +
+               skLeaf(x + 19, y - 26, 42, 11, -54, "#87ac90") +
+               flower(x - 13, y - 33, 11, petals[0], "#f2d38a") +
+               flower(x + 13, y - 39, 12, petals[1], "#eec25e") +
+               flower(x + 1, y - 18, 9.5, "#e8a7b8", "#fdf3d8") +
+               flower(x - 2, y - 46, 8.5, petals[0], "#eec25e") +
+               bud(x + 22, y - 30, 18, "#f2c4d4") +
+               bud(x - 23, y - 24, -18, "#e8a7b8");
+      }
+      if (kind === "making"){
+        /* origami hanging on strings above the planter:
+           a crane, a paper star and a folded ball in turn */
+        var ly = y - 54 - (i % 2) * 9, ry = y - 42 + (i % 2) * 7;
+        var left = i % 3 === 0 ? crane(x - 15, ly, .85, i, 1)
+                 : i % 3 === 1 ? paperStar(x - 15, ly, 15, i)
+                 : paperBall(x - 15, ly, 13, i);
+        var right = i % 3 === 0 ? paperBall(x + 16, ry, 12, i + 2)
+                  : i % 3 === 1 ? crane(x + 16, ry, .8, i + 3, -1)
+                  : paperStar(x + 16, ry, 14, i + 1);
+        return hanging(x - 15, y - 98, ly - 14 - (y - 98), left) +
+               hanging(x + 16, y - 92, ry - 14 - (y - 92), right);
+      }
+      if (kind === "other"){
+        if (i % 2) /* a small cactus with one flower */
+          return aR(x - 20, y - 40, 11, 24, 5.5, "#7fae94") +
+                 aR(x - 20, y - 24, 22, 10, 5, "#7fae94") +
+                 aR(x + 10, y - 46, 11, 26, 5.5, "#86b59a") +
+                 aR(x - 2, y - 28, 23, 10, 5, "#86b59a") +
+                 aR(x - 10, y - 58, 20, 58, 10, "#74a487") +
+                 aR(x - 4, y - 56, 5, 52, 2.5, "#86b59a") +
+                 aC(x - 5, y - 40, 1.8, "#fdf3d8") +
+                 aC(x + 4, y - 30, 1.8, "#fdf3d8") +
+                 aC(x - 2, y - 20, 1.8, "#fdf3d8") +
+                 flower(x, y - 62, 7, "#f2c4d4", "#f2d38a");
+        /* succulent rosettes */
+        return rosette(x - 13, y - 14, 24,
+                       ["#8fb8a4", "#a8c8ae", "#7aa88f"]) +
+               rosette(x + 15, y - 20, 27,
+                       ["#97bda9", "#b2d0b6", "#86b096"]) +
+               rosette(x + 1, y - 34, 19,
+                       ["#a8c8ae", "#c2d8bc", "#93b79b"]);
+      }
+      /* nature: ivy creeping up and sideways from the rim */
+      return aC(x, y - 13, 17, greens[(i + 2) % 4]) +
+             aL("M" + (x - 3) + " " + y + " Q" + (x - 30) + " " +
+                (y - 14) + " " + (x - 33) + " " + (y - 42),
+                "#5d8a68", 3) +
+             aL("M" + (x + 3) + " " + y + " Q" + (x + 28) + " " +
+                (y - 12) + " " + (x + 31) + " " + (y - 38),
+                "#5d8a68", 3) +
+             aL("M" + x + " " + y + " Q" + (x - 4) + " " + (y - 26) +
+                " " + x + " " + (y - 48), "#64936f", 3) +
+             ivyLeaf(x - 31, y - 38, 17, -42, greens[i % 4]) +
+             ivyLeaf(x - 19, y - 18, 15, -74, greens[(i + 1) % 4]) +
+             ivyLeaf(x, y - 50, 19, -6, greens[(i + 2) % 4]) +
+             ivyLeaf(x - 7, y - 30, 14, -28, greens[(i + 3) % 4]) +
+             ivyLeaf(x + 16, y - 24, 16, 44, greens[(i + 1) % 4]) +
+             ivyLeaf(x + 30, y - 36, 17, 34, greens[i % 4]) +
+             ivyLeaf(x + 8, y - 12, 13, 68, greens[(i + 2) % 4]);
+    }
     var h = "";
-    /* a long planter under the FIX window, plants first so
-       their bases tuck behind its rim */
+    /* a long planter under the FIX window, clusters first
+       so their bases tuck behind its rim */
     var plants = "";
     [[532,134],[578,155],[624,176],[668,197],[702,212]].forEach(function(p, i){
-      plants += aC(p[0], p[1] - 18, 21, greens[(i + 2) % 4]) +
-                skLeaf(p[0] - 17, p[1] - 20, 68, 17, -128, greens[i % 4]) +
-                skLeaf(p[0], p[1] - 32, 82, 19, -92, greens[(i + 1) % 4]) +
-                skLeaf(p[0] + 18, p[1] - 19, 64, 16, -55, greens[(i + 2) % 4]);
+      plants += cluster(p[0], p[1], i);
     });
-    h += sk(s, 0, plants +
+    var mainTrain = kind === "movement"
+      ? trackLine(506, 12, 714, 108) +
+        runningTrain(610, 52, .66, 24.7, 26, 12, 16, -5,
+                     [[-62, 1, false], [2, 3, false],
+                      [66, 0, true]])
+      : "";
+    h += sk(s, 0, plants + mainTrain +
       polyP([[504,130],[716,222],[716,256],[504,164]], "#c98f7a") +
       polyP([[498,122],[722,214],[722,230],[498,138]], "#b57f6d"));
-    /* a vine over the top of the frame, strands hanging at
-       both ends */
-    var vine = aL("M502 -6 Q610 34 716 84", "#7aa883", 4);
-    [[522,0,-42],[562,17,-118],[602,33,-36],[644,49,-112],
-     [684,67,-32],[712,83,-96]].forEach(function(p, i){
-      vine += skLeaf(p[0], p[1], 58, 15, p[2], greens[i % 4]);
-    });
-    vine += aL("M712 92 Q728 150 720 214", "#7aa883", 3.6) +
-      skLeaf(726, 128, 42, 11, -28, greens[1]) +
-      skLeaf(716, 168, 42, 11, -142, greens[2]) +
-      skLeaf(724, 202, 40, 10, -48, greens[0]) +
-      aL("M506 2 Q490 58 498 118", "#7aa883", 3.6) +
-      skLeaf(490, 44, 42, 11, -152, greens[3]) +
-      skLeaf(502, 84, 40, 10, -24, greens[1]);
-    h += sk(s, 1, vine);
-    /* big leaves at the planter's end, flowers among the
-       plants, and a second vine over the left window */
-    var extra = skLeaf(714, 188, 96, 24, -68, "#6f9e7c") +
-                skLeaf(688, 174, 84, 21, -106, "#7aa883");
-    [[548,126],[596,148],[646,170],[686,190]].forEach(function(p){
-      extra += aC(p[0], p[1], 6, "#e8a7b8") + aC(p[0] + 11, p[1] + 5, 5, "#fdf3d8");
-    });
-    extra += aL("M340 200 Q298 212 258 234", "#7aa883", 3.6) +
-      skLeaf(324, 202, 44, 11, -56, greens[1]) +
-      skLeaf(294, 214, 44, 11, -122, greens[0]) +
-      skLeaf(266, 228, 42, 11, -58, greens[2]) +
-      aL("M258 234 Q252 276 258 314", "#7aa883", 3.4) +
-      skLeaf(248, 268, 38, 10, -150, greens[2]) +
-      skLeaf(260, 300, 36, 10, -34, greens[1]);
+    /* over the top of the frame and along the planter's
+       front, in the leading kind's own idiom */
+    var top = "", front = "";
+    var frontPts = [[542,163],[582,184],[622,202],[661,217],[690,227]];
+    if (kind === "making"){
+      /* a paper garland sagging across the window, origami
+         hanging at both ends, and a second garland draped
+         along the planter's front */
+      top = aL("M502 2 Q610 58 716 90", "#b8a88f", 2.2);
+      [[524,13,17],[556,29,15],[588,43,14],[620,56,13],
+       [652,69,12],[684,80,11]].forEach(function(p, i){
+        top += flag(p[0], p[1], 27, 25, p[2], i);
+      });
+      top += hanging(506, 4, 44, crane(508, 62, .9, 1, 1)) +
+             hanging(714, 90, 40, paperStar(714, 146, 15, 3)) +
+             hanging(610, 46, 30, paperBall(610, 90, 12, 4));
+      front = aL("M512 146 Q612 206 710 232", "#b8a88f", 2);
+      frontPts.forEach(function(p, i){
+        front += flag(p[0], p[1], 23, 19, 16 - i * 2, i + 2);
+      });
+    } else if (kind === "other"){
+      /* pearl succulents hanging from the frame and over
+         the planter's front, rosettes at the corners */
+      top = pearls(524, -2, 5) + pearls(556, 16, 5) + pearls(606, 34, 6) +
+            pearls(652, 52, 5) + pearls(712, 88, 6) +
+            pearls(502, 6, 5);
+      frontPts.forEach(function(p){
+        front += pearls(p[0], p[1] - 6, 3);
+      });
+    } else if (kind === "movement"){
+      /* a dwarf signal standing at each end of the track
+         along the top of the window, and a second length
+         of track along the planter's front */
+      top = trackSignal(516, 17) + trackSignal(706, 104);
+      front = trackLine(512, 153, 712, 245);
+    } else if (kind === "food"){
+      /* a herb vine over the frame, berries along it and
+         along the planter's front */
+      top = aL("M502 -6 Q610 34 716 84", "#739e63", 3.4);
+      [[522,0],[562,17],[602,33],[644,49],[684,67],[712,83]].forEach(function(p, i){
+        top += skLeaf(p[0], p[1], 40, 9, i % 2 ? -118 : -42,
+                      vineGreens[i % 4]) +
+               skLeaf(p[0] + 8, p[1] + 6, 34, 8, i % 2 ? -30 : -132,
+                      vineGreens[(i + 1) % 4]);
+      });
+      top += berries(548, 16, ["#d96a5a", "#c95a4c"]) +
+             berries(628, 48, ["#eda87e", "#e08a5a"]) +
+             berries(700, 80, ["#8a7bb8", "#7565a8"]) +
+             aL("M712 92 Q728 150 720 214", "#739e63", 3.2) +
+             herbSprig(722, 196, 6, "#93bd7c") +
+             berries(718, 140, ["#d96a5a", "#e07a63"]) +
+             aL("M506 2 Q490 58 498 118", "#739e63", 3.2) +
+             berries(494, 66, ["#eda87e", "#e08a5a"]) +
+             skLeaf(492, 40, 38, 9, -140, vineGreens[1]);
+      front = aL("M512 148 Q612 208 710 234", "#739e63", 2.8);
+      frontPts.forEach(function(p, i){
+        front += i % 2
+          ? berries(p[0], p[1] + 2,
+                    i % 4 === 1 ? ["#d96a5a", "#c95a4c"]
+                                : ["#8a7bb8", "#7565a8"])
+          : skLeaf(p[0], p[1] + 4, 34, 8, -150 + i * 22,
+                   vineGreens[i % 4]);
+      });
+    } else if (kind === "feelings"){
+      /* a vine over the frame with flowers blooming along
+         it, down both sides and over the planter's front */
+      top = aL("M502 -6 Q610 34 716 84", vineGreens[3], 3.4);
+      [[522,0],[562,17],[602,33],[644,49],[684,67],[712,83]].forEach(function(p, i){
+        top += skLeaf(p[0], p[1], 44, 11, i % 2 ? -118 : -42,
+                      vineGreens[i % 4]);
+      });
+      top += flower(544, 10, 12, "#f2c4d4", "#f2d38a") +
+             flower(612, 38, 13, "#fdf3ec", "#eec25e") +
+             flower(678, 66, 12, "#e8a7b8", "#fdf3d8") +
+             bud(578, 22, -16, "#f2c4d4") + bud(646, 52, 16, "#e8a7b8") +
+             aL("M712 92 Q728 150 720 214", vineGreens[3], 3.2) +
+             flower(724, 132, 11, "#f2c4d4", "#eec25e") +
+             flower(716, 180, 10, "#fdf3ec", "#f2d38a") +
+             bud(726, 206, 20, "#e8a7b8") +
+             aL("M506 2 Q490 58 498 118", vineGreens[3], 3.2) +
+             flower(492, 52, 11, "#fdf3ec", "#eec25e") +
+             bud(500, 92, -18, "#f2c4d4");
+      front = aL("M512 148 Q612 208 710 234", vineGreens[3], 2.8);
+      frontPts.forEach(function(p, i){
+        front += i % 2
+          ? bud(p[0], p[1] + 2, i % 4 === 1 ? -14 : 14, "#f2c4d4")
+          : flower(p[0], p[1] + 4, 10.5,
+                   i % 4 === 0 ? "#f2c4d4" : "#fdf3ec", "#f2d38a");
+      });
+    } else {
+      /* nature: ivy creeping over the top of the frame,
+         strands hanging at both ends with curling
+         tendrils, and a trail along the planter's front */
+      top = aL("M502 -6 Q610 34 716 84", "#5d8a68", 3.8);
+      [[522,-2,-46],[562,13,-18],[602,29,14],[644,45,-34],
+       [684,61,22],[712,77,48]].forEach(function(p, i){
+        top += ivyLeaf(p[0], p[1], 20, p[2], greens[i % 4]);
+      });
+      top += aL("M712 92 Q728 150 720 214", "#5d8a68", 3.4) +
+             ivyLeaf(726, 128, 16, 138, greens[1]) +
+             ivyLeaf(716, 168, 15, 188, greens[2]) +
+             ivyLeaf(724, 202, 14, 152, greens[0]) +
+             aL("M720 214 q15 3 12 14 q-2 9 -11 6 q-7 -2 -4 -9",
+                "#64936f", 2.4) +
+             aL("M506 2 Q490 58 498 118", "#5d8a68", 3.4) +
+             ivyLeaf(490, 44, 15, -138, greens[3]) +
+             ivyLeaf(502, 84, 14, 166, greens[1]) +
+             aL("M498 118 q-13 5 -9 15 q3 8 11 4 q6 -3 3 -9",
+                "#64936f", 2.4);
+      front = aL("M512 148 Q612 208 710 234", "#5d8a68", 3);
+      frontPts.forEach(function(p, i){
+        front += ivyLeaf(p[0], p[1] + 5, 14, 168 + (i % 3) * 16,
+                         greens[i % 4]);
+      });
+      front += aL("M710 234 q14 6 9 16 q-4 8 -12 3", "#64936f", 2.4);
+    }
+    h += sk(s, 1, top + front);
+    /* growth at the planter's end in the same idiom, and
+       the same decoration reaching the left window */
+    var extra = "";
+    if (kind === "food")
+      extra = herbSprig(700, 216, -8, "#7fae6d") +
+              herbSprig(722, 222, 8, "#93bd7c") +
+              berries(712, 182, ["#d96a5a", "#c95a4c"]) +
+              berries(690, 196, ["#eda87e", "#e08a5a"]);
+    else if (kind === "movement")
+      /* a second, smaller train running on the track
+         along the planter's front, out of step with the
+         one at the top of the window */
+      extra = runningTrain(616, 192, .58, 24.7, 22, 10, 19, -11,
+                           [[-33, 2, false], [33, 4, true]]);
+    else if (kind === "feelings")
+      extra = skLeaf(714, 196, 88, 22, -68, "#87ac90") +
+              skLeaf(688, 182, 78, 20, -106, "#93b79b") +
+              flower(706, 184, 13, "#f2c4d4", "#f2d38a") +
+              flower(728, 204, 11, "#fdf3ec", "#eec25e") +
+              flower(688, 164, 10, "#e8a7b8", "#fdf3d8") +
+              bud(720, 224, 18, "#f2c4d4");
+    else if (kind === "making")
+      extra = hanging(736, 84, 50, crane(738, 150, .95, 2, -1));
+    else if (kind === "other")
+      extra = rosette(706, 198, 30, ["#8fb8a4", "#a8c8ae", "#7aa88f"]) +
+              rosette(730, 214, 22, ["#97bda9", "#b2d0b6", "#86b096"]) +
+              pearls(726, 196, 4) +
+              flower(706, 192, 7, "#f2c4d4", "#f2d38a");
+    else
+      extra = aL("M700 210 Q728 216 732 240", "#5d8a68", 3.2) +
+              ivyLeaf(712, 196, 18, 62, greens[1]) +
+              ivyLeaf(728, 218, 16, 132, greens[2]) +
+              ivyLeaf(718, 242, 14, 176, greens[0]) +
+              aL("M732 240 q12 8 5 17 q-5 7 -12 1", "#64936f", 2.4);
+    if (kind === "making"){
+      /* a small garland over the left window, a paper star
+         hanging at its end */
+      extra += aL("M342 194 Q300 222 258 238", "#b8a88f", 2);
+      [[320,206],[292,220],[268,232]].forEach(function(p, i){
+        extra += flag(p[0], p[1], 22, 19, -14 + i * 4, i + 1);
+      });
+      extra += hanging(258, 238, 40, paperStar(258, 292, 14, 0)) +
+               hanging(300, 218, 26, paperBall(300, 256, 11, 2));
+    } else if (kind === "other"){
+      extra += pearls(330, 198, 4) + pearls(296, 212, 5) +
+               pearls(262, 230, 6) +
+               rosette(336, 196, 15, ["#8fb8a4", "#a8c8ae", "#7aa88f"]);
+    } else if (kind === "movement"){
+      /* a smaller track along the top of the left window,
+         with a tiny train running slowly on it */
+      extra += trackLine(252, 290, 332, 253) +
+               runningTrain(290, 267, .42, -24.7, 11, -5, 14, -4,
+                            [[-33, 3, false], [33, 1, true]]);
+    } else if (kind === "food"){
+      extra += aL("M340 200 Q298 212 258 234", "#739e63", 3.2) +
+               skLeaf(324, 202, 40, 9, -56, vineGreens[1]) +
+               skLeaf(294, 214, 40, 9, -122, vineGreens[0]) +
+               skLeaf(266, 228, 38, 9, -58, vineGreens[2]) +
+               berries(306, 222, ["#d96a5a", "#c95a4c"]) +
+               berries(272, 240, ["#eda87e", "#e08a5a"]) +
+               aL("M258 234 Q252 276 258 314", "#739e63", 3) +
+               berries(254, 282, ["#8a7bb8", "#7565a8"]) +
+               skLeaf(262, 302, 36, 8, -40, vineGreens[1]);
+    } else if (kind === "feelings"){
+      extra += aL("M340 200 Q298 212 258 234", vineGreens[3], 3.2) +
+               skLeaf(324, 202, 42, 11, -56, vineGreens[1]) +
+               skLeaf(294, 214, 42, 11, -122, vineGreens[0]) +
+               skLeaf(266, 228, 40, 11, -58, vineGreens[2]) +
+               flower(310, 212, 11, "#f2c4d4", "#f2d38a") +
+               flower(272, 236, 10, "#fdf3ec", "#eec25e") +
+               aL("M258 234 Q252 276 258 314", vineGreens[3], 3) +
+               flower(252, 274, 10, "#e8a7b8", "#fdf3d8") +
+               bud(262, 304, -16, "#f2c4d4");
+    } else {
+      extra += aL("M340 200 Q298 212 258 234", "#5d8a68", 3.4) +
+               ivyLeaf(324, 200, 16, -52, greens[1]) +
+               ivyLeaf(294, 212, 16, -118, greens[0]) +
+               ivyLeaf(266, 226, 15, -54, greens[2]) +
+               aL("M258 234 Q252 276 258 314", "#5d8a68", 3.2) +
+               ivyLeaf(248, 268, 14, -146, greens[2]) +
+               ivyLeaf(260, 300, 13, 172, greens[1]) +
+               aL("M258 314 q-12 6 -8 15 q3 7 10 3", "#64936f", 2.4);
+    }
     h += sk(s, 2, extra);
     return h;
   }
@@ -9359,7 +9869,7 @@
            skeletonMakingWall(str.making) +
            skeletonFoodWall(str.food) +
            skeletonFeelingsWall(str.feelings) +
-           skeletonNatureWall(str.nature);
+           skeletonWindowWall(str);
   }
 
   function skeletonFloor(str){
@@ -9769,7 +10279,7 @@
     /* the pool of window light on the floor, over the rug
        but under every piece of furniture, so the sofa and
        table stand in it rather than glowing through it */
-    h += floorPool();
+    h += '<g id="floorPool">' + floorPool() + '</g>';
     /* every piece of furniture takes the mood's lightness
        step together, so a sad room's shelf, desk, bed,
        sofa and low table all sit clearly darker than a
@@ -16012,7 +16522,23 @@
   });
 
   /* ---------- room as a PNG, for sharing ---------- */
-  function roomPngBlob(done){
+  /* done is called exactly once, whatever happens: a
+     render that throws or never finishes must still
+     settle, or the clipboard write waiting on it hangs
+     and the tap looks like it did nothing at all */
+  function pngDoneOnce(done){
+    var finished = false;
+    var timer = setTimeout(function(){ finish(null); }, 15000);
+    function finish(blob){
+      if (finished) return;
+      finished = true;
+      clearTimeout(timer);
+      done(blob || null);
+    }
+    return finish;
+  }
+  function roomPngBlob(done0){
+    var done = pngDoneOnce(done0);
     var svg = document.getElementById("roomSvg");
     var clone = svg.cloneNode(true);
     var vb = (svg.getAttribute("viewBox") || "0 0 800 680").split(/\s+/).map(Number);
@@ -16029,6 +16555,7 @@
     var url = URL.createObjectURL(new Blob([xml], { type:"image/svg+xml;charset=utf-8" }));
     var img = new Image();
     img.onload = function(){
+     try{
       /* full-bleed, like the garden: the room as it fills the
          screen, with a small label pill in the corner */
       var W = 1170, H = Math.round(W * vb[3] / vb[2]);
@@ -16057,6 +16584,358 @@
       ctx.fillStyle = "#3d4a56";
       ctx.fillText(label, px + 22, py + 39);
       canvas.toBlob(function(blob){ done(blob); }, "image/png");
+     }catch(e){ URL.revokeObjectURL(url); done(null); }
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); done(null); };
+    img.src = url;
+  }
+  /* One dashboard graph as a PNG, for sharing the same
+     way: the heading, the period line, the coloured panel
+     with the picture, the numbers under it and its legend
+     (and, for the wave, the coverage dots; for the stream,
+     the kind shares under the panel), then the source line
+     that sits under that graph on screen — so the picture
+     still says what it counts once it leaves the page.
+     Everything is read from the section as it stands, so
+     a readout the reader tapped out is the one copied.
+     Nothing is stored or changed by copying. */
+  function dashGraphPngBlob(sec, done0){
+    var done = pngDoneOnce(done0);
+    var panel = sec.querySelector(".dash-panel");
+    var svg = panel ? panel.querySelector("svg.dash-svg") : null;
+    if (!panel || !svg){ done(null); return; }
+    var titleEl = sec.querySelector("h3");
+    var title = titleEl ? titleEl.textContent : "";
+    /* the period line above the picture, minus the tap
+       instruction, which means nothing in a still picture */
+    var summaryEl = document.querySelector(".dash-summary");
+    var summary = summaryEl ? summaryEl.textContent
+      .replace(/ ・ 図をタップするとその時期の数字が出ます$/, "")
+      .replace(/ · tap a picture for that period's numbers$/, "")
+      : "";
+    var readoutEl = panel.querySelector(".dash-readout");
+    var readout = readoutEl ? readoutEl.textContent : "";
+    function dotColor(item){
+      var dot = item.querySelector(".dash-dot,.genre-dot");
+      return dot ? getComputedStyle(dot).backgroundColor : "#8494a0";
+    }
+    /* the wave's legend is the tone scale itself; the star
+       field's is a row of coloured dots */
+    var toneEl = panel.querySelector(".dash-tone-legend");
+    var toneLabels = [], toneItem = null, legendItems = [];
+    if (toneEl){
+      Array.prototype.forEach.call(
+        toneEl.querySelectorAll(".dash-tone-labels span"),
+        function(span){ toneLabels.push(span.textContent); });
+      var toneItemEl = toneEl.querySelector(".dash-legend-item");
+      if (toneItemEl) toneItem = {
+        text:toneItemEl.textContent.trim(), color:dotColor(toneItemEl) };
+    } else {
+      Array.prototype.forEach.call(
+        panel.querySelectorAll(".dash-legend-item"),
+        function(item){
+          legendItems.push({ text:item.textContent.trim(),
+                             color:dotColor(item) });
+        });
+    }
+    /* the wave panel also carries the coverage dots */
+    var covEl = panel.querySelector(".cov-line");
+    var cov = null;
+    if (covEl){
+      var covDots = covEl.querySelectorAll(".cov-dot");
+      var covOn = covEl.querySelector(".cov-dot.on");
+      var covOff = covEl.querySelector(".cov-dot:not(.on)");
+      cov = {
+        name:covEl.querySelector(".cov-name").textContent,
+        pct:covEl.querySelector("b").textContent,
+        note:covEl.querySelector(".cov-note-text").textContent,
+        dots:covDots.length,
+        on:covEl.querySelectorAll(".cov-dot.on").length,
+        onColor:covOn ? getComputedStyle(covOn).backgroundColor
+                      : "#5f8fb4",
+        offColor:covOff ? getComputedStyle(covOff).backgroundColor
+                        : "#d3dde0"
+      };
+    }
+    /* the stream's kind shares sit under its panel */
+    var genreRows = [];
+    Array.prototype.forEach.call(
+      sec.querySelectorAll(".genre-row"), function(row){
+        genreRows.push({
+          name:row.querySelector(".g-name").textContent,
+          pct:row.querySelector(".g-pct").textContent,
+          n:row.querySelector(".g-n").textContent,
+          color:dotColor(row)
+        });
+      });
+    var credits = [];
+    Array.prototype.forEach.call(
+      sec.querySelectorAll(".dash-credit"),
+      function(credit){ credits.push(credit.textContent); });
+    var panelBg = getComputedStyle(panel).backgroundColor;
+    var readoutColor = readoutEl
+      ? getComputedStyle(readoutEl).color : "#3d4a56";
+    var legendEl = panel.querySelector(".dash-legend");
+    var legendColor = legendEl
+      ? getComputedStyle(legendEl).color : "#8494a0";
+
+    var clone = svg.cloneNode(true);
+    var vb = (svg.getAttribute("viewBox") || "0 0 480 168")
+      .split(/\s+/).map(Number);
+    clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    clone.setAttribute("width", Math.round(vb[2] * 3));
+    clone.setAttribute("height", Math.round(vb[3] * 3));
+    /* the axis labels inherit the page font on screen;
+       the serialized picture needs it named */
+    clone.setAttribute("font-family",
+      "'Noto Sans JP','Hiragino Sans','Yu Gothic UI',sans-serif");
+    /* the invisible tap areas are only hidden by their
+       opacity, and they carry the readouts as attributes —
+       the copied picture drops them, like the room drops
+       its drag hit areas */
+    var taps = clone.querySelectorAll(".dash-tap");
+    for (var ti = taps.length - 1; ti >= 0; ti--) taps[ti].remove();
+    var xml = new XMLSerializer().serializeToString(clone);
+    var url = URL.createObjectURL(
+      new Blob([xml], { type:"image/svg+xml;charset=utf-8" }));
+
+    var sansFont = "'Noto Sans JP','Hiragino Sans','Yu Gothic UI',sans-serif";
+    var ink = "#3d4a56", muted = "#8494a0";
+    var W = 1170, PAD = 56, CW = W - PAD * 2;
+    var panelPad = 28, innerW = CW - panelPad * 2;
+    var svgH = innerW * vb[3] / vb[2];
+    var measure = document.createElement("canvas").getContext("2d");
+    /* wrap by character (Japanese has no spaces to break
+       on), backing up to the last space when there is one
+       nearby so English words stay whole */
+    function wrap(text, font, maxW){
+      measure.font = font;
+      var lines = [], line = "";
+      for (var i = 0; i < text.length; i++){
+        var ch = text[i];
+        if (line && measure.measureText(line + ch).width > maxW){
+          var sp = line.lastIndexOf(" ");
+          /* a run of letters/digits (a year, ver.1.0) is
+             not split across lines either */
+          var run = /[A-Za-z0-9][A-Za-z0-9._%/-]*$/.exec(line);
+          if (sp > line.length - 14 && sp > 0){
+            lines.push(line.slice(0, sp));
+            line = line.slice(sp + 1);
+          } else if (run && /[A-Za-z0-9]/.test(ch) &&
+                     run.index > 0 && run[0].length < 24){
+            lines.push(line.slice(0, run.index));
+            line = run[0];
+          } else {
+            lines.push(line);
+            line = "";
+          }
+          if (ch === " " && !line) continue;
+        }
+        line += ch;
+      }
+      if (line) lines.push(line);
+      return lines;
+    }
+    var summaryLines = summary
+      ? wrap(summary, "500 30px " + sansFont, CW) : [];
+    var readoutLines = readout
+      ? wrap(readout, "34px " + sansFont, innerW - 8) : [];
+    var covNoteLines = cov
+      ? wrap(cov.note, "30px " + sansFont, innerW - 8) : [];
+    var creditLines = credits.map(function(credit){
+      return wrap(credit, "26px " + sansFont, CW);
+    });
+    /* the star legend flows onto a second row if the
+       counts ever grow long */
+    var legendRows = 0;
+    if (legendItems.length){
+      measure.font = "32px " + sansFont;
+      var rowW = 0;
+      legendRows = 1;
+      legendItems.forEach(function(item){
+        var itemW = 24 + 12 + measure.measureText(item.text).width;
+        if (rowW && rowW + 40 + itemW > innerW){
+          legendRows++;
+          rowW = itemW;
+        } else {
+          rowW += (rowW ? 40 : 0) + itemW;
+        }
+      });
+    }
+    var legendH = toneEl ? 18 + 24 + 12 + 40 + (toneItem ? 14 + 42 : 0)
+      : legendRows ? 18 + legendRows * 44 : 0;
+    var covH = cov ? 22 + 46 + covNoteLines.length * 42 : 0;
+    var panelH = panelPad + svgH + 22 + readoutLines.length * 50 +
+      legendH + covH + panelPad;
+    var genreH = genreRows.length
+      ? 28 + Math.ceil(genreRows.length / 2) * 50 : 0;
+    var creditH = 0;
+    creditLines.forEach(function(lines){
+      creditH += 22 + lines.length * 40;
+    });
+    var H = Math.round(48 + 58 +
+      (summaryLines.length ? 12 + summaryLines.length * 44 : 0) +
+      28 + panelH + genreH + creditH + 48);
+
+    var img = new Image();
+    img.onload = function(){
+     try{
+      var canvas = document.createElement("canvas");
+      canvas.width = W; canvas.height = H;
+      var ctx = canvas.getContext("2d");
+      function rr(x, y, w, h, r){
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+      function dot(x, y, r, color){
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      function drawLines(lines, x, y, font, color, lh){
+        ctx.font = font;
+        ctx.fillStyle = color;
+        ctx.textAlign = "left";
+        lines.forEach(function(line, i){
+          ctx.fillText(line, x, y + i * lh);
+        });
+        return y + lines.length * lh;
+      }
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, W, H);
+      var y = 48;
+      ctx.font = "700 46px " + sansFont;
+      ctx.fillStyle = ink;
+      ctx.textAlign = "left";
+      ctx.fillText(title, PAD, y + 46);
+      ctx.font = "500 28px " + sansFont;
+      ctx.fillStyle = muted;
+      ctx.textAlign = "right";
+      ctx.fillText("InnerRoom", PAD + CW, y + 46);
+      y += 58;
+      if (summaryLines.length)
+        y = drawLines(summaryLines, PAD, y + 12 + 32,
+          "500 30px " + sansFont, muted, 44) - 32;
+      y += 28;
+      var panelY = y;
+      rr(PAD, panelY, CW, panelH, 36);
+      ctx.fillStyle = panelBg;
+      ctx.fill();
+      ctx.drawImage(img, PAD + panelPad, panelY + panelPad,
+        innerW, svgH);
+      URL.revokeObjectURL(url);
+      y = panelY + panelPad + svgH + 22;
+      y = drawLines(readoutLines, PAD + panelPad + 4, y + 36,
+        "34px " + sansFont, readoutColor, 50) - 36;
+      if (toneEl){
+        y += 18;
+        /* the same scale as .dash-tone-bar on screen */
+        var grad = ctx.createLinearGradient(
+          PAD + panelPad, 0, PAD + panelPad + innerW, 0);
+        grad.addColorStop(0, "#477fb5");
+        grad.addColorStop(.5, "#b7bfc1");
+        grad.addColorStop(1, "#de8433");
+        rr(PAD + panelPad, y, innerW, 24, 12);
+        ctx.fillStyle = grad;
+        ctx.fill();
+        y += 24 + 12;
+        ctx.font = "30px " + sansFont;
+        ctx.fillStyle = legendColor;
+        if (toneLabels[0]){
+          ctx.textAlign = "left";
+          ctx.fillText(toneLabels[0], PAD + panelPad, y + 30);
+        }
+        if (toneLabels[1]){
+          ctx.textAlign = "center";
+          ctx.fillText(toneLabels[1], PAD + CW / 2, y + 30);
+        }
+        if (toneLabels[2]){
+          ctx.textAlign = "right";
+          ctx.fillText(toneLabels[2], PAD + panelPad + innerW, y + 30);
+        }
+        y += 40;
+        if (toneItem){
+          y += 14;
+          dot(PAD + panelPad + 12, y + 20, 12, toneItem.color);
+          ctx.font = "32px " + sansFont;
+          ctx.fillStyle = legendColor;
+          ctx.textAlign = "left";
+          ctx.fillText(toneItem.text, PAD + panelPad + 36, y + 32);
+          y += 42;
+        }
+      } else if (legendItems.length){
+        y += 18;
+        ctx.font = "32px " + sansFont;
+        var lx = PAD + panelPad;
+        legendItems.forEach(function(item){
+          var itemW = 24 + 12 + ctx.measureText(item.text).width;
+          if (lx > PAD + panelPad && lx + itemW > PAD + panelPad + innerW){
+            lx = PAD + panelPad;
+            y += 44;
+          }
+          dot(lx + 12, y + 20, 12, item.color);
+          ctx.fillStyle = legendColor;
+          ctx.textAlign = "left";
+          ctx.fillText(item.text, lx + 36, y + 32);
+          lx += itemW + 40;
+        });
+        y += 44;
+      }
+      if (cov){
+        y += 22;
+        ctx.font = "32px " + sansFont;
+        ctx.fillStyle = muted;
+        ctx.textAlign = "left";
+        ctx.fillText(cov.name, PAD + panelPad, y + 34);
+        var covX = PAD + panelPad +
+          ctx.measureText(cov.name).width + 22;
+        for (var di = 0; di < cov.dots; di++)
+          dot(covX + di * 30 + 10, y + 22, 10,
+            di < cov.on ? cov.onColor : cov.offColor);
+        ctx.font = "700 34px " + sansFont;
+        ctx.fillStyle = ink;
+        ctx.fillText(cov.pct, covX + cov.dots * 30 + 14, y + 34);
+        y += 46;
+        y = drawLines(covNoteLines, PAD + panelPad + 4, y + 30,
+          "30px " + sansFont, muted, 42) - 30;
+      }
+      y = panelY + panelH;
+      if (genreRows.length){
+        y += 28;
+        var colW = (CW - 48) / 2;
+        genreRows.forEach(function(row, i){
+          var gx = PAD + (i % 2) * (colW + 48);
+          var gy = y + Math.floor(i / 2) * 50;
+          rr(gx, gy + 8, 28, 28, 9);
+          ctx.fillStyle = row.color;
+          ctx.fill();
+          ctx.font = "34px " + sansFont;
+          ctx.fillStyle = ink;
+          ctx.textAlign = "left";
+          ctx.fillText(row.name, gx + 44, gy + 36);
+          ctx.font = "32px " + sansFont;
+          ctx.fillStyle = muted;
+          ctx.textAlign = "right";
+          ctx.fillText(row.n, gx + colW, gy + 36);
+          var nW = ctx.measureText(row.n).width;
+          ctx.font = "700 34px " + sansFont;
+          ctx.fillStyle = ink;
+          ctx.fillText(row.pct, gx + colW - nW - 22, gy + 36);
+        });
+        y += Math.ceil(genreRows.length / 2) * 50;
+      }
+      creditLines.forEach(function(lines){
+        y = drawLines(lines, PAD, y + 22 + 28,
+          "26px " + sansFont, muted, 40) - 28;
+      });
+      canvas.toBlob(function(blob){ done(blob); }, "image/png");
+     }catch(e){ URL.revokeObjectURL(url); done(null); }
     };
     img.onerror = function(){ URL.revokeObjectURL(url); done(null); };
     img.src = url;
@@ -16086,15 +16965,18 @@
       });
     });
   }
-  function showPngOverlay(blob, filename, alt){
+  function showPngOverlay(blob, filename, label){
     pngBlob = blob;
     pngFilename = filename || "inner-room.png";
-    pngDownload.download = pngFilename;
-    pngImg.alt = alt || t("roomImage");
+    if (label){
+      pngOverlay.setAttribute("aria-label", label);
+      pngImg.alt = label;
+    }
     if (pngObjectUrl) URL.revokeObjectURL(pngObjectUrl);
     pngObjectUrl = URL.createObjectURL(blob);
     pngImg.src = pngObjectUrl;
     pngDownload.href = pngObjectUrl;
+    pngDownload.download = pngFilename;
     pngNote.textContent = t("pngNoteFail");
     var canShareFile = false;
     try{
@@ -16124,30 +17006,34 @@
       }
     );
   });
-  /* a successful copy turns the tapped icon into a check
-     mark for a few seconds, so the tap visibly landed */
-  function flashCopyCheck(btn){
-    if (!btn || btn.dataset.copyChecking) return;
-    var orig = btn.innerHTML;
-    btn.dataset.copyChecking = "1";
-    btn.classList.add("copy-done");
-    btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" ' +
-      'fill="none" stroke="currentColor" stroke-width="2.4" ' +
-      'stroke-linecap="round" stroke-linejoin="round">' +
-      '<path d="M4.5 12.5l5 5L19.5 6.5"/></svg>';
-    setTimeout(function(){
-      btn.innerHTML = orig;
-      btn.classList.remove("copy-done");
-      delete btn.dataset.copyChecking;
+  /* the one copy path, for the room and for each graph:
+     the ClipboardItem is handed over synchronously inside
+     the tap, carrying the still-rendering PNG as a Promise.
+     On success the tapped icon itself turns into a check
+     for a few seconds, beside the toast */
+  var COPY_CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none"' +
+    ' stroke="currentColor" stroke-width="2.4"' +
+    ' stroke-linecap="round" stroke-linejoin="round"' +
+    ' aria-hidden="true"><path d="M4 12.5 9.5 18 20 6.5"/></svg>';
+  function showCopiedCheck(btn){
+    if (!btn) return;
+    if (!btn._copyIconHtml) btn._copyIconHtml = btn.innerHTML;
+    btn.innerHTML = COPY_CHECK_SVG;
+    btn.classList.add("copied");
+    if (btn._copyCheckTimer) clearTimeout(btn._copyCheckTimer);
+    btn._copyCheckTimer = setTimeout(function(){
+      btn._copyCheckTimer = null;
+      btn.innerHTML = btn._copyIconHtml;
+      btn.classList.remove("copied");
     }, 2400);
   }
-  function copyPngPromise(blobPromise, filename, alt, btn){
+  function copyPngBlob(blobPromise, filename, label, btn){
     blobPromise.catch(function(){}); /* handled on every path below */
     var settled = false;
     function copied(){
       if (settled) return; settled = true;
       showToast(t("copied"));
-      flashCopyCheck(btn);
+      showCopiedCheck(btn);
     }
     function fallback(){
       if (settled) return; settled = true;
@@ -16157,20 +17043,27 @@
         if (navigator.clipboard && window.ClipboardItem){
           var item;
           try{ item = new ClipboardItem({ "image/png": blob }); }
-          catch(e){ showPngOverlay(blob, filename, alt); return; }
-          navigator.clipboard.write([item]).then(
+          catch(e){ showPngOverlay(blob, filename, label); return; }
+          var write;
+          try{ write = navigator.clipboard.write([item]); }
+          catch(e){
+            showToast(t("copyFail"));
+            showPngOverlay(blob, filename, label);
+            return;
+          }
+          write.then(
             function(){
               showToast(t("copied"));
-              flashCopyCheck(btn);
+              showCopiedCheck(btn);
             },
             function(){
               showToast(t("copyFail"));
-              showPngOverlay(blob, filename, alt);
+              showPngOverlay(blob, filename, label);
             }
           );
         } else {
           showToast(t("copyUnsupported"));
-          showPngOverlay(blob, filename, alt);
+          showPngOverlay(blob, filename, label);
         }
       }, function(){ showToast(t("pngFail")); });
     }
@@ -16184,9 +17077,25 @@
     }
   }
   document.getElementById("pngCopyBtn").addEventListener("click", function(){
-    copyPngPromise(roomPngPromise(), "inner-room.png",
-      t("roomImage"), this);
+    copyPngBlob(roomPngPromise(), "inner-room.png", t("roomImage"), this);
   });
+  /* a graph's copy icon: render that section and copy it
+     through the same path as the room, still inside the
+     tap so the clipboard accepts the Promise */
+  function copyDashGraph(btn){
+    var sec = btn.closest ? btn.closest(".dash-sec") : null;
+    if (!sec) return;
+    var titleEl = sec.querySelector("h3");
+    var blobPromise = new Promise(function(resolve, reject){
+      dashGraphPngBlob(sec, function(blob){
+        if (blob) resolve(blob);
+        else reject(new Error("png render failed"));
+      });
+    });
+    copyPngBlob(blobPromise,
+      "inner-room-" + btn.getAttribute("data-dash-copy") + ".png",
+      titleEl ? titleEl.textContent : t("dashboard"), btn);
+  }
 
   /* ---------- JSON: dig the memos back up ---------- */
   var statusEl = document.getElementById("status");
@@ -16199,60 +17108,6 @@
      below is what checks the shape. The JSON format
      itself is unchanged: an array of {date, text, kind},
      or {app, memos:[{date, text, kind}]} as before. */
-  /* Writing the memos back out, in the same shape the
-     import accepts — {app, memos:[{date, text, kind}]} —
-     so an export reads straight back in. Only the three
-     memo fields travel; origins and placements stay here. */
-  function memoExportText(){
-    return JSON.stringify({
-      app:"inner-room",
-      memos:memos.map(function(m){
-        return { date:m.date, text:m.text, kind:m.kind };
-      })
-    }, null, 2);
-  }
-  document.getElementById("exportBtn").addEventListener("click", function(){
-    var blob = new Blob([memoExportText()],
-      { type:"application/json" });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement("a");
-    a.href = url;
-    a.download = "inner-room-memos.json";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
-    var msg = t("exportResult", memos.length);
-    setStatus(msg);
-    showToast(msg);
-  });
-  document.getElementById("copyJsonBtn").addEventListener("click", function(){
-    var text = memoExportText();
-    function done(){
-      setStatus(t("copied"));
-      showToast(t("copied"));
-    }
-    function fallback(){
-      var area = document.createElement("textarea");
-      area.value = text;
-      area.setAttribute("readonly", "");
-      area.style.position = "fixed";
-      area.style.left = "-10000px";
-      document.body.appendChild(area);
-      area.select();
-      var ok = false;
-      try{ ok = document.execCommand("copy"); }catch(e){}
-      document.body.removeChild(area);
-      if (ok) done();
-      else {
-        setStatus(t("copyFail"));
-        showToast(t("copyFail"));
-      }
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText)
-      navigator.clipboard.writeText(text).then(done, fallback);
-    else fallback();
-  });
   document.getElementById("importBtn").addEventListener("click", function(){
     document.getElementById("importFile").click();
   });
@@ -16322,6 +17177,62 @@
       };
       reader.readAsText(file);
     }
+  });
+
+  /* Writing the memos back out, as a download or a copy.
+     The passphrase check means nobody else's posts can be
+     imported any more, so handing your own memos out is
+     safe again. The shape is the one the import above
+     reads — {app, memos:[{date, text, kind}]} — so a
+     written-out file reads straight back in. Nothing is
+     stored or changed by writing out. */
+  function memosJson(){
+    return JSON.stringify({
+      app: "InnerRoom",
+      memos: memos.map(function(m){
+        return { date:m.date, text:m.text, kind:m.kind };
+      })
+    }, null, 2);
+  }
+  document.getElementById("exportBtn").addEventListener("click", function(){
+    var blob = new Blob([memosJson()], { type:"application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "inner-room-memos.json";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    var msg = t("exported", memos.length);
+    setStatus(msg);
+    showToast(msg);
+  });
+  document.getElementById("copyJsonBtn").addEventListener("click", function(){
+    var text = memosJson();
+    function done(){
+      setStatus(t("copied"));
+      showToast(t("copied"));
+    }
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      var ok = false;
+      try{ ok = document.execCommand("copy"); }catch(e){}
+      ta.remove();
+      if (ok) done();
+      else {
+        setStatus(t("copyFail"));
+        showToast(t("copyFail"));
+      }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText)
+      navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
   });
 
   /* ---------- SNS: Mastodon public + unlisted posts ----------
@@ -16937,6 +17848,14 @@
     var next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 5);
     setTimeout(function(){ renderRoom(); scheduleMidnight(); }, next - now);
   })();
+  /* the sky outside follows the clock while the page stays
+     open — dawn, day, dusk and night melt into each other
+     a half-minute step at a time, recoloured in place so
+     nothing else in the room moves (see refreshSky) */
+  setInterval(refreshSky, 30000);
+  document.addEventListener("visibilitychange", function(){
+    if (!document.hidden) refreshSky();
+  });
   var resizeTimer = null;
   window.addEventListener("resize", function(){
     clearTimeout(resizeTimer);
