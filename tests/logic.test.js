@@ -11,7 +11,7 @@ test.before(async () => {
 test.after(() => browser.close());
 
 const call = (name, ...args) =>
-  page.evaluate(([n, a]) => window.__app[n](...a), [name, args]);
+  page.evaluate(([n, a]) => window[n](...a), [name, args]);
 const words = async text => (await call("memoMatchedWords", text)).map(h => h.w);
 
 test("the split-out guide image loads", async () => {
@@ -82,4 +82,13 @@ test("memos with the same instant and text are one memo", async () => {
     { date: "2026-01-01T00:00:00Z", text: "y" },
   ];
   assert.equal((await call("dedupeMemos", list)).length, 2);
+});
+
+/* the first wording is applied from main.js, after every file has loaded */
+test("a saved English setting is in place right after load", async () => {
+  const app = await openApp(browser, { storage: { "hakoniwa-memo-v1-lang-v1": "en" } });
+  assert.equal(await app.page.evaluate(() => document.documentElement.lang), "en");
+  assert.equal(await app.page.textContent("#dashBubbleLabel"), "Graphs");
+  assert.deepEqual(app.errors, []);
+  await app.page.close();
 });
