@@ -4,8 +4,8 @@ const path = require("node:path");
 const { chromium } = require("playwright");
 
 const ROOT = path.join(__dirname, "..");
-const SOURCE = path.join(ROOT, "index.html");
-const TYPES = { ".js": "text/javascript; charset=utf-8", ".jpg": "image/jpeg" };
+const APP = path.join(ROOT, "js", "app.js");
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".jpg": "image/jpeg" };
 const URL_UNDER_TEST = "http://app.local/";
 const KEY = "hakoniwa-memo-v1";
 const EXPOSED = ["parseHandle", "htmlToText", "compareIds", "maxStatusId", "passNorm",
@@ -14,12 +14,12 @@ const EXPOSED = ["parseHandle", "htmlToText", "compareIds", "maxStatusId", "pass
 
 /* The app is one closure, so the served copy (never the file on disk)
    gets a line that hands the pure functions to the tests. */
-function instrumentedHtml() {
-  const html = fs.readFileSync(SOURCE, "utf8");
-  const end = html.lastIndexOf("})();\n</script>");
+function instrumentedApp() {
+  const code = fs.readFileSync(APP, "utf8");
+  const end = code.lastIndexOf("})();");
   if (end < 0) throw new Error("end of the app closure not found");
-  return html.slice(0, end) +
-    "window.__app = {" + EXPOSED.join(",") + "};\n" + html.slice(end);
+  return code.slice(0, end) +
+    "window.__app = {" + EXPOSED.join(",") + "};\n" + code.slice(end);
 }
 
 /* storage seeds localStorage before the first load only; all network is cut. */
@@ -27,11 +27,13 @@ async function openApp(browser, { storage = {}, now = "2026-06-10T12:00:00+09:00
   const page = await browser.newPage({ viewport: { width, height: 844 }, timezoneId: "Asia/Tokyo" });
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));
-  const body = instrumentedHtml();
+  const app = instrumentedApp();
   await page.route("**/*", route => {
     const url = route.request().url();
     if (url === URL_UNDER_TEST)
-      return route.fulfill({ contentType: "text/html; charset=utf-8", body });
+      return route.fulfill({ contentType: TYPES[".html"], path: path.join(ROOT, "index.html") });
+    if (url === URL_UNDER_TEST + "js/app.js")
+      return route.fulfill({ contentType: TYPES[".js"], body: app });
     if (url.startsWith(URL_UNDER_TEST)) {
       const file = path.join(ROOT, new URL(url).pathname);
       const contentType = TYPES[path.extname(file)];
