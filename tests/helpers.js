@@ -3,7 +3,9 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { chromium } = require("playwright");
 
-const SOURCE = path.join(__dirname, "..", "index.html");
+const ROOT = path.join(__dirname, "..");
+const SOURCE = path.join(ROOT, "index.html");
+const TYPES = { ".js": "text/javascript; charset=utf-8", ".jpg": "image/jpeg" };
 const URL_UNDER_TEST = "http://app.local/";
 const KEY = "hakoniwa-memo-v1";
 const EXPOSED = ["parseHandle", "htmlToText", "compareIds", "maxStatusId", "passNorm",
@@ -26,9 +28,17 @@ async function openApp(browser, { storage = {}, now = "2026-06-10T12:00:00+09:00
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));
   const body = instrumentedHtml();
-  await page.route("**/*", route => route.request().url() === URL_UNDER_TEST
-    ? route.fulfill({ contentType: "text/html; charset=utf-8", body })
-    : route.abort());
+  await page.route("**/*", route => {
+    const url = route.request().url();
+    if (url === URL_UNDER_TEST)
+      return route.fulfill({ contentType: "text/html; charset=utf-8", body });
+    if (url.startsWith(URL_UNDER_TEST)) {
+      const file = path.join(ROOT, new URL(url).pathname);
+      const contentType = TYPES[path.extname(file)];
+      if (contentType && fs.existsSync(file)) return route.fulfill({ contentType, path: file });
+    }
+    return route.abort();
+  });
   await page.clock.setFixedTime(new Date(now));
   await page.addInitScript(entries => {
     if (sessionStorage.getItem("seeded")) return;

@@ -14,6 +14,15 @@ const call = (name, ...args) =>
   page.evaluate(([n, a]) => window.__app[n](...a), [name, args]);
 const words = async text => (await call("memoMatchedWords", text)).map(h => h.w);
 
+test("the split-out guide image loads", async () => {
+  assert.ok(await page.evaluate(async () => {
+    const img = new Image();
+    img.src = document.getElementById("snsGuideLink").getAttribute("href");
+    await img.decode();
+    return img.naturalWidth > 0;
+  }));
+});
+
 test("parseHandle accepts handles and profile URLs, rejects the rest", async () => {
   const expected = { user: "alice", instance: "example.social", handle: "@alice@example.social" };
   for (const raw of ["@alice@example.social", " alice@Example.Social. ", "https://example.social/@alice/"])
