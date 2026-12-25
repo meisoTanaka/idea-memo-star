@@ -32,8 +32,20 @@
     backdrop-filter:blur(4px);
   }
   .copy-icon svg{width:19px; height:19px; display:block}
+  /* language toggle, just to the left of the copy icon:
+     a small round chip in the same style, so switching
+     to English (or back) needs no trip into the menu */
+  .lang-icon{
+    position:absolute; top:16px; right:112px; z-index:4;
+    width:38px; height:38px; min-height:38px; padding:0; border-radius:50%;
+    background:rgba(255,255,255,.82); color:var(--ink);
+    box-shadow:0 4px 16px rgba(51,80,94,.12);
+    backdrop-filter:blur(4px);
+    font-size:11px; font-weight:700; letter-spacing:0;
+  }
   /* hamburger button, just to the right of the copy icon:
-     everything except the copy icon lives in this menu */
+     everything except the copy and language icons lives
+     in this menu */
   .menu-icon{
     position:absolute; top:14px; right:14px; z-index:6;
     width:42px; height:42px; min-height:42px; padding:0; border-radius:50%;
@@ -51,13 +63,6 @@
     box-shadow:0 12px 32px rgba(51,80,94,.18); backdrop-filter:blur(4px);
   }
   .menu-panel[hidden]{display:none}
-  .menu-row{
-    width:100%; min-height:46px; padding:0 12px; border-radius:12px;
-    background:transparent; color:var(--ink);
-    font-size:14px; font-weight:400; justify-content:flex-start;
-    text-align:left;
-  }
-  .menu-row:active{background:#f2f6f6; opacity:1}
   .menu-panel>details{border-top:1px solid var(--line)}
   /* no line above the first section (SNS連携) */
   .menu-panel>.sns-details{border-top:none}
@@ -216,6 +221,7 @@
   @media (max-width:560px){
     .head{top:10px; left:10px}
     .copy-icon{top:10px; right:60px}
+    .lang-icon{top:12px; right:108px}
     .menu-icon{top:10px; right:10px}
     .menu-panel{top:60px; right:10px; max-height:calc(100% - 70px)}
     .bar{padding:8px 10px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
@@ -270,7 +276,7 @@
   .room{transition:transform .68s cubic-bezier(.55,.06,.35,1),
     opacity .55s ease,visibility 0s}
   .head{transition:opacity .45s ease,transform .55s ease}
-  .copy-icon{transition:opacity .45s ease,transform .55s ease,
+  .copy-icon,.lang-icon{transition:opacity .45s ease,transform .55s ease,
     visibility 0s linear .45s}
   .room-wrap.dash-open .room{
     transform:translateY(52px) scale(.945); opacity:0;
@@ -278,7 +284,7 @@
     transition:transform .68s cubic-bezier(.55,.06,.35,1),
       opacity .55s ease,visibility 0s linear .68s}
   .room-wrap.dash-open .head{opacity:0; transform:translateY(-14px)}
-  .room-wrap.dash-open .copy-icon{opacity:0; visibility:hidden;
+  .room-wrap.dash-open .copy-icon,.room-wrap.dash-open .lang-icon{opacity:0; visibility:hidden;
     transform:translateY(-10px) scale(.85); pointer-events:none}
   .dash-bubble{
     position:absolute; bottom:16px; right:14px; z-index:5;
@@ -653,6 +659,6 @@
     .dash-bubble .icon-grad-c,
     .dash-stage,.dash-card,#dashBody,
     #dashBody .dash-panel{animation:none}
-    .room,.head,.copy-icon,.dash-bubble,.dash-tabs::before,
+    .room,.head,.copy-icon,.lang-icon,.dash-bubble,.dash-tabs::before,
     .dash-tab,.dash-tab svg{transition:none}
   }

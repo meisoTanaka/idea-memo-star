@@ -415,14 +415,14 @@
     el("roomSvg").setAttribute("aria-label", t("roomAria"));
     el("meisterPos").setAttribute("aria-label", t("meisterAria"));
     var toggle = el("langToggle");
-    toggle.textContent = lang === "en" ? "Language　日本語" : "言語　English";
+    toggle.textContent = lang === "en" ? "日本語" : "EN";
     var toggleLabel = lang === "en" ? "日本語に切り替え" : "Switch to English";
     toggle.setAttribute("aria-label", toggleLabel);
     toggle.title = toggleLabel;
   }
-  /* the hamburger opens the menu — SNS, JSON,
-     settings and language all live in there; only the copy
-     icon stays out. Choosing a setting applies and saves
+  /* the hamburger opens the menu — SNS, JSON and
+     settings live in there; the copy and language icons
+     stay out beside it. Choosing a setting applies and saves
      it at once and leaves the menu open, so colours and
      frequency can be tried in the room behind it. A tap
      elsewhere, or Escape, closes it. */
