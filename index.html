@@ -389,10 +389,15 @@
     <div class="tidy-stage" id="tidyBoxPanel" hidden role="dialog"
          aria-modal="true" aria-label="お片付け箱">
       <div class="tidy-card">
+        <!-- the × is a direct child of the scrolling card,
+             not of the head row, so sticky can hold it in
+             the top-right corner while the list scrolls
+             underneath it (see .tidy-close in the CSS);
+             the head row is pulled up beside it -->
+        <button type="button" id="tidyBoxClose" class="tidy-close"
+                aria-label="閉じる">×</button>
         <div class="tidy-head">
           <h2 id="tidyBoxTitle">お片付け箱</h2>
-          <button type="button" id="tidyBoxClose" class="tidy-close"
-                  aria-label="閉じる">×</button>
         </div>
         <p class="tidy-note" id="tidyBoxNote"></p>
         <p class="tidy-full" id="tidyBoxFull" hidden></p>

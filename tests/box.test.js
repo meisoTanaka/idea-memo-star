@@ -852,3 +852,222 @@ test("the swap guide and short note follow in English", () => {
       assert.deepEqual(await stored(page), memos);
     });
 });
+
+test("the box wobbles strongly like the graph entry, balls with it", () => {
+  const memos = makeMemos(6);
+  return withApp({ ...perOne, [KEY]: JSON.stringify(memos) }, async page => {
+    /* sample the running animations at set points of
+       their cycle (paused, then stepped), so the strength
+       of the squash, stretch and lean is measured, not
+       guessed from the stylesheet */
+    const sample = await page.evaluate(() => {
+      const at = (el, phase) => {
+        const anim = el.getAnimations()[0];
+        anim.pause();
+        const timing = anim.effect.getTiming();
+        anim.currentTime = timing.delay + phase * timing.duration;
+        const m = getComputedStyle(el).transform
+          .match(/matrix\(([^)]+)\)/)[1].split(",").map(Number);
+        return {
+          duration: timing.duration, delay: timing.delay,
+          scaleX: Math.hypot(m[0], m[1]),
+          scaleY: Math.hypot(m[2], m[3]),
+          rotate: Math.atan2(m[1], m[0]) * 180 / Math.PI,
+          x: m[4], y: m[5],
+        };
+      };
+      const box = document.querySelector(".tidy-box-bob");
+      const balls = [...document.querySelectorAll(".tidy-ball")];
+      return {
+        squash: at(box, .22), stretch: at(box, .42),
+        squashOther: at(box, .62),
+        ballsSquash: balls.map(b => at(b, .22)),
+        ballsStretch: balls.map(b => at(b, .42)),
+      };
+    });
+
+    /* a clear squash-and-stretch, far stronger than the
+       old barely-there rock (scaleY .988–1.008, ±1.1°),
+       in the spirit of the graph wave beside it, but
+       still bounded so it never turns noisy */
+    assert.ok(sample.squash.scaleY <= .96,
+      `squashed flat: scaleY ${sample.squash.scaleY}`);
+    assert.ok(sample.squash.scaleX >= 1.03,
+      `squashed wide: scaleX ${sample.squash.scaleX}`);
+    assert.ok(sample.stretch.scaleY >= 1.04,
+      `stretched tall: scaleY ${sample.stretch.scaleY}`);
+    assert.ok(sample.stretch.scaleX <= .99,
+      `stretched narrow: scaleX ${sample.stretch.scaleX}`);
+    assert.ok(sample.stretch.scaleY - sample.squash.scaleY >= .09,
+      "the height visibly breathes");
+    assert.ok(sample.squash.rotate <= -2,
+      `leans one way: ${sample.squash.rotate}deg`);
+    assert.ok(sample.squashOther.rotate >= 2,
+      `leans the other way: ${sample.squashOther.rotate}deg`);
+    for (const pose of [sample.squash, sample.stretch, sample.squashOther]) {
+      assert.ok(pose.scaleY >= .92 && pose.scaleY <= 1.08,
+        "not so strong it turns noisy");
+      assert.ok(Math.abs(pose.rotate) <= 3.5,
+        "not so strong it turns noisy");
+    }
+
+    /* the balls ride the same cycle as the box, each
+       lagging only a touch behind the last: they pop up
+       and stretch as the box squashes, then settle and
+       flatten as it stretches */
+    assert.deepEqual(
+      sample.ballsSquash.map(b => b.duration),
+      [sample.squash.duration, sample.squash.duration,
+       sample.squash.duration],
+      "balls and box share one cycle");
+    const delays = sample.ballsSquash.map(b => b.delay);
+    assert.equal(new Set(delays).size, 3, "each ball lags a little");
+    for (const d of delays)
+      assert.ok(Math.abs(d) <= 400, `only a touch behind: ${d}ms`);
+    for (const ball of sample.ballsSquash) {
+      assert.ok(ball.y <= -4, `popped up as the box squashes: ${ball.y}`);
+      assert.ok(ball.scaleY >= 1.04, "stretched as it pops");
+    }
+    for (const ball of sample.ballsStretch) {
+      assert.ok(ball.y >= 0, `settled as the box stretches: ${ball.y}`);
+      assert.ok(ball.scaleY <= .97, "flattened as it settles");
+    }
+
+    /* held still while the box is being dragged: a real
+       press-and-move on the box body pauses the box and
+       every ball, and letting go starts them again */
+    const body = await page.locator(".tidy-body-front").boundingBox();
+    await page.mouse.move(body.x + body.width / 2, body.y + body.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(body.x + body.width / 2 - 30,
+      body.y + body.height / 2 - 20, { steps: 5 });
+    const held = await page.evaluate(() => ({
+      dragging: document.getElementById("tidyBox")
+        .classList.contains("dragging"),
+      states: [document.querySelector(".tidy-box-bob"),
+        ...document.querySelectorAll(".tidy-ball")]
+        .map(el => getComputedStyle(el).animationPlayState),
+    }));
+    assert.ok(held.dragging, "the drag is under way");
+    assert.deepEqual(held.states,
+      ["paused", "paused", "paused", "paused"]);
+    await page.mouse.up();
+    assert.ok(!(await page.locator("#tidyBoxPanel").isVisible()),
+      "a drag does not open the list");
+
+    /* the copied picture keeps the still box: like
+       roomPngBlob, the serialized room carries no page
+       CSS and no inline transform on the wobbling parts */
+    const copied = await page.evaluate(() => {
+      const clone = document.getElementById("roomSvg").cloneNode(true);
+      clone.querySelectorAll(".hit").forEach(el => el.remove());
+      const parts = [clone.querySelector(".tidy-box-bob"),
+        ...clone.querySelectorAll(".tidy-ball")];
+      return {
+        /* just the box's own subtree: other room things
+           carry inline animation timings that are inert
+           without the page CSS, and are not this test's
+           business */
+        xml: new XMLSerializer().serializeToString(
+          clone.querySelector("#tidyBox")),
+        inline: parts.map(el => [el.getAttribute("transform"),
+          el.getAttribute("style")]),
+      };
+    });
+    assert.ok(!copied.xml.includes("tidyBoxBob") &&
+      !copied.xml.includes("tidyBallBob") &&
+      !copied.xml.includes("animation"),
+      "no animation travels into the copied picture");
+    assert.deepEqual(copied.inline,
+      [[null, null], [null, null], [null, null], [null, null]]);
+
+    /* reduced motion stills the box and every ball */
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.reload();
+    const stilled = await page.evaluate(() =>
+      [document.querySelector(".tidy-box-bob"),
+       ...document.querySelectorAll(".tidy-ball")]
+        .map(el => getComputedStyle(el).animationName));
+    assert.deepEqual(stilled, ["none", "none", "none", "none"]);
+    assert.deepEqual(await stored(page), memos);
+  });
+});
+
+test("the box list's × stays in its corner while the list scrolls", () => {
+  const memos = makeMemos(46);
+  const settings = { perItem: 1, theme: "ao", roomLimit: 20 };
+  return withApp(
+    { [KEY + "-settings-v1"]: JSON.stringify(settings),
+      [KEY]: JSON.stringify(memos) },
+    async page => {
+      assert.equal(await roomCount(page), 20);
+      assert.equal(await boxLabel(page), "26");
+      await openBox(page);
+      assert.ok(!(await page.locator("#tidyBoxPanel").textContent())
+        .includes(SECRET), "post text is never shown");
+
+      const geometry = () => page.evaluate(() => {
+        const card = document.querySelector(".tidy-card");
+        const close = document.getElementById("tidyBoxClose");
+        const title = document.getElementById("tidyBoxTitle");
+        const r = el => {
+          const b = el.getBoundingClientRect();
+          return { x: b.x, y: b.y, width: b.width, height: b.height,
+            right: b.right, bottom: b.bottom };
+        };
+        const cb = close.getBoundingClientRect();
+        const atCentre = document.elementFromPoint(
+          cb.x + cb.width / 2, cb.y + cb.height / 2);
+        return {
+          card: r(card), close: r(close), title: r(title),
+          scrollTop: card.scrollTop,
+          scrollable: card.scrollHeight - card.clientHeight,
+          position: getComputedStyle(close).position,
+          centreHitsClose: atCentre === close,
+        };
+      });
+
+      /* at rest the × sits in the card's top-right corner,
+       level with the title, big enough to tap */
+      const before = await geometry();
+      assert.equal(before.position, "sticky");
+      assert.ok(before.scrollable > 400,
+        `the list really scrolls: ${before.scrollable}px`);
+      assert.ok(before.close.width >= 40 && before.close.height >= 40,
+        "a comfortable tap target");
+      assert.ok(Math.abs(before.close.y - (before.card.y + 16)) <= 1,
+        "in the top corner");
+      assert.ok(Math.abs(before.close.right -
+        (before.card.right - 18)) <= 1, "in the right corner");
+      assert.ok(Math.abs(
+        (before.close.y + before.close.height / 2) -
+        (before.title.y + before.title.height / 2)) <= 1,
+        "level with the title");
+      assert.ok(before.centreHitsClose);
+
+      /* scrolled to the very bottom, the title has long
+         gone but the × has not moved a pixel, still floats
+         over the items underneath, and a tap right on it
+         (no scrolling it into view first) closes the list */
+      await page.evaluate(() => {
+        const card = document.querySelector(".tidy-card");
+        card.scrollTop = card.scrollHeight;
+      });
+      const after = await geometry();
+      assert.ok(after.scrollTop > 400,
+        `scrolled far: ${after.scrollTop}px`);
+      assert.ok(after.title.bottom < after.card.y,
+        "the content scrolled away underneath");
+      assert.ok(Math.abs(after.close.x - before.close.x) <= 1 &&
+        Math.abs(after.close.y - before.close.y) <= 1,
+        "the × stayed in its one place");
+      assert.ok(after.centreHitsClose,
+        "nothing covers the × after scrolling");
+      await page.mouse.click(
+        after.close.x + after.close.width / 2,
+        after.close.y + after.close.height / 2);
+      assert.ok(!(await page.locator("#tidyBoxPanel").isVisible()),
+        "tapping the floated × closes the list");
+      assert.deepEqual(await stored(page), memos);
+    });
+});

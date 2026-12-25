@@ -131,14 +131,28 @@
     box-shadow:0 16px 44px rgba(51,80,94,.28);
   }
   .tidy-head{
-    display:flex; align-items:center; justify-content:space-between;
-    gap:12px;
+    display:flex; align-items:center;
+    /* pulled up beside the sticky close button above it,
+       keeping clear of the corner it floats in */
+    min-height:40px; margin-top:-40px; padding-right:52px;
   }
   .tidy-head h2{margin:0; font-size:16px; font-weight:700; letter-spacing:.03em}
+  /* the × floats in the card's top-right corner: it is a
+     direct child of the scrolling card (see index.html),
+     so sticky keeps it in that one place however far the
+     list is scrolled, over the items passing underneath
+     but covering only its own corner. top:0 is the
+     card's content edge, just under its top padding —
+     the button's own resting place, so it never jumps
+     as it sticks */
   .tidy-close{
-    width:32px; height:32px; min-height:32px; padding:0; flex:none;
+    position:sticky; top:0; z-index:2;
+    display:block; margin:0 0 0 auto;
+    width:40px; height:40px; min-height:40px; padding:0;
     border-radius:50%; background:#f2f6f6; color:var(--muted);
-    font-size:16px; line-height:1;
+    box-shadow:0 2px 10px rgba(51,80,94,.18),
+      inset 0 0 0 1px rgba(61,74,86,.08);
+    font-size:18px; line-height:1;
   }
   .tidy-note{margin:8px 0 0; font-size:12.5px; line-height:1.65; color:var(--muted)}
   .tidy-full{
@@ -671,26 +685,38 @@
   .drag-item.dragging .tidy-box-bob,
   .drag-item.dragging .tidy-ball{
     animation-play-state:paused}
-  /* the tidy box: a slow, quiet rock and squash anchored
-     at its base, with the balls peeking out of the top
-     bobbing out of step, so it reads as something you
-     can open rather than another small item. Page CSS
-     only — the copied PNG keeps the still box */
-  .tidy-box-bob{animation:tidyBoxBob 3.8s ease-in-out infinite;
+  /* the tidy box: a soft, jelly-like wobble anchored at
+     its base, in the same spirit as the graph entry's
+     wave beside it (dashWaveNyun) — squash and lean one
+     way, stretch tall, squash and lean the other — but
+     gentler than the wave's, since the box is the bigger
+     shape and its count label rides along. The balls
+     peeking out of the top move with it on the same
+     cycle: they pop up and stretch as the box squashes,
+     settle and flatten as it stretches, each lagging a
+     touch behind the last so it reads as something soft
+     rather than a mechanism. Held still while dragged
+     and under reduced motion (above and below), and
+     page CSS only — the copied PNG keeps the still box */
+  .tidy-box-bob{animation:tidyBoxBob 3.2s ease-in-out infinite;
     transform-box:fill-box; transform-origin:50% 100%; will-change:transform}
   @keyframes tidyBoxBob{
     0%,100%{transform:rotate(0deg) scale(1,1)}
-    30%{transform:rotate(-1.1deg) scale(1.012,.988)}
-    55%{transform:rotate(0deg) scale(.996,1.008)}
-    80%{transform:rotate(1.1deg) scale(1.012,.988)}
+    22%{transform:rotate(-2.6deg) scale(1.045,.945)}
+    42%{transform:rotate(-.6deg) scale(.975,1.055)}
+    62%{transform:rotate(2.6deg) scale(1.045,.945)}
+    82%{transform:rotate(.6deg) scale(.985,1.04)}
   }
-  .tidy-ball{animation:tidyBallBob 2.6s ease-in-out infinite;
+  .tidy-ball{animation:tidyBallBob 3.2s ease-in-out infinite;
     transform-box:fill-box; transform-origin:center; will-change:transform}
-  .tidy-ball-late{animation-delay:-.9s}
-  .tidy-ball-later{animation-delay:-1.7s}
+  .tidy-ball-late{animation-delay:-.18s}
+  .tidy-ball-later{animation-delay:-.36s}
   @keyframes tidyBallBob{
-    0%,100%{transform:translateY(0)}
-    50%{transform:translateY(-4.5px)}
+    0%,100%{transform:translate(0,0) scale(1,1)}
+    22%{transform:translate(-2px,-7px) scale(.94,1.08)}
+    42%{transform:translate(-.5px,1.5px) scale(1.06,.94)}
+    62%{transform:translate(2px,-7px) scale(.94,1.08)}
+    82%{transform:translate(.5px,1px) scale(1.04,.96)}
   }
   @keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
   @keyframes pulse{0%,100%{opacity:.4; transform:scale(1)}50%{opacity:.8; transform:scale(1.18)}}
