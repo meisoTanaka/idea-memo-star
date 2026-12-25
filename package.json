@@ -1,0 +1,11 @@
+{
+  "name": "innerroom",
+  "private": true,
+  "scripts": {
+    "test": "node --test --test-concurrency=1 tests/*.test.js",
+    "test:update-snapshots": "UPDATE_SNAPSHOTS=1 node --test tests/render.test.js"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}
