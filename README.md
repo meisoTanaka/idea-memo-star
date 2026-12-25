@@ -33,3 +33,19 @@
 - ジャンル判定の語彙の一部: 日本語ワードネット（2.1版）© 2009-2011 NICT, 2012-2015 Francis Bond and 2016-2024 Francis Bond, Takayuki Kuribayashi https://bond-lab.github.io/wnja/
 - 固有名詞の語彙（車・バイク／ラーメン屋／鉄道／山／アニメ、人気順3273語）と小物選択の系統: Wikidata（CC0） https://www.wikidata.org/
 - ネガポジ判定: 日本語評価極性辞書 ver.1.0（東北大学 乾・岡崎研究室）。小林のぞみ・乾健太郎・松本裕治・立石健二・福島俊一 (2005)／東山昌彦・乾健太郎・松本裕治 (2008)。名詞編の作成に当たり、知識獲得のシードデータとして高村大也氏（東京工業大学）の「単語感情極性対応表」の一部が利用されています http://www.cl.ecei.tohoku.ac.jp/Open_Resources-Japanese_Sentiment_Polarity_Dictionary.html
+
+## 開発
+
+`js/` は機能ごとのファイルで、関数と変数はグローバルを共有します。`index.html` の `<script>` の並び順が読み込み順です。読み込み時にすぐ実行する処理は、後ろのファイルを参照できません（`typeof` で守った呼び出しは、エラーなしで飛ばされます）。
+
+画面は `index.html`、見た目は `css/`、ロジックは `js/`、語彙と小物の表は `data/`、画像は `images/` にあります。ビルドは不要ですが、公開するときは `index.html` と4つのフォルダを同じ構成のまま置きます。
+
+```bash
+npm install
+```
+
+```bash
+npm test
+```
+
+見た目を意図して変えたときは `npm run test:update-snapshots` で描画の期待値を更新します。

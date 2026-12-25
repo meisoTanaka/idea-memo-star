@@ -1,0 +1,578 @@
+"use strict";
+/* 画像としての書き出しとコピー */
+  /* ---------- room as a PNG, for sharing ---------- */
+  /* done is called exactly once, whatever happens: a
+     render that throws or never finishes must still
+     settle, or the clipboard write waiting on it hangs
+     and the tap looks like it did nothing at all */
+  function pngDoneOnce(done){
+    var finished = false;
+    var timer = setTimeout(function(){ finish(null); }, 15000);
+    function finish(blob){
+      if (finished) return;
+      finished = true;
+      clearTimeout(timer);
+      done(blob || null);
+    }
+    return finish;
+  }
+  function roomPngBlob(done0){
+    var done = pngDoneOnce(done0);
+    var svg = document.getElementById("roomSvg");
+    var clone = svg.cloneNode(true);
+    var vb = (svg.getAttribute("viewBox") || "0 0 800 680").split(/\s+/).map(Number);
+    clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    clone.setAttribute("width", Math.round(vb[2] * 2));
+    clone.setAttribute("height", Math.round(vb[3] * 2));
+    /* the invisible drag hit areas are only hidden by page CSS,
+       which does not travel with the serialized SVG — left in,
+       they render as black circles in the copied PNG, so the
+       clone drops them (the live room keeps them for dragging) */
+    var hits = clone.querySelectorAll(".hit");
+    for (var i = hits.length - 1; i >= 0; i--) hits[i].remove();
+    var xml = new XMLSerializer().serializeToString(clone);
+    var url = URL.createObjectURL(new Blob([xml], { type:"image/svg+xml;charset=utf-8" }));
+    var img = new Image();
+    img.onload = function(){
+     try{
+      /* full-bleed, like the garden: the room as it fills the
+         screen, with a small label pill in the corner */
+      var W = 1170, H = Math.round(W * vb[3] / vb[2]);
+      var canvas = document.createElement("canvas");
+      canvas.width = W; canvas.height = H;
+      var ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#d9eaf8";
+      ctx.fillRect(0, 0, W, H);
+      ctx.drawImage(img, 0, 0, W, H);
+      URL.revokeObjectURL(url);
+      var sansFont = "'Noto Sans JP','Hiragino Sans',sans-serif";
+      var d = new Date();
+      var label = t("pngLabel", memos.length,
+        d.getFullYear() + "." + (d.getMonth()+1) + "." + d.getDate());
+      ctx.font = "500 30px " + sansFont;
+      var tw = ctx.measureText(label).width;
+      ctx.fillStyle = "rgba(255,255,255,.82)";
+      var px = 28, py = H - 84, pw = tw + 44, ph = 56, pr2 = 28;
+      ctx.beginPath();
+      ctx.moveTo(px+pr2, py);
+      ctx.arcTo(px+pw, py, px+pw, py+ph, pr2);
+      ctx.arcTo(px+pw, py+ph, px, py+ph, pr2);
+      ctx.arcTo(px, py+ph, px, py, pr2);
+      ctx.arcTo(px, py, px+pw, py, pr2);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#3d4a56";
+      ctx.fillText(label, px + 22, py + 39);
+      canvas.toBlob(function(blob){ done(blob); }, "image/png");
+     }catch(e){ URL.revokeObjectURL(url); done(null); }
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); done(null); };
+    img.src = url;
+  }
+  /* One dashboard graph as a PNG, for sharing the same
+     way: the heading, the period line, the coloured panel
+     with the picture, the numbers under it and its legend
+     (and, for the wave, the coverage dots; for the stream,
+     the kind shares under the panel), then the source line
+     that sits under that graph on screen — so the picture
+     still says what it counts once it leaves the page.
+     Everything is read from the section as it stands, so
+     a readout the reader tapped out is the one copied.
+     Nothing is stored or changed by copying. */
+  function dashGraphPngBlob(sec, done0){
+    var done = pngDoneOnce(done0);
+    var panel = sec.querySelector(".dash-panel");
+    var svg = panel ? panel.querySelector("svg.dash-svg") : null;
+    if (!panel || !svg){ done(null); return; }
+    var titleEl = sec.querySelector("h3");
+    var title = titleEl ? titleEl.textContent : "";
+    /* the period line above the picture, minus the tap
+       instruction, which means nothing in a still picture */
+    var summaryEl = document.querySelector(".dash-summary");
+    var summary = summaryEl ? summaryEl.textContent
+      .replace(/ ・ 図をタップするとその時期の数字が出ます$/, "")
+      .replace(/ · tap a picture for that period's numbers$/, "")
+      : "";
+    var readoutEl = panel.querySelector(".dash-readout");
+    var readout = readoutEl ? readoutEl.textContent : "";
+    function dotColor(item){
+      var dot = item.querySelector(".dash-dot,.genre-dot");
+      return dot ? getComputedStyle(dot).backgroundColor : "#8494a0";
+    }
+    /* the wave's legend is the tone scale itself; the star
+       field's is a row of coloured dots */
+    var toneEl = panel.querySelector(".dash-tone-legend");
+    var toneLabels = [], toneItem = null, legendItems = [];
+    if (toneEl){
+      Array.prototype.forEach.call(
+        toneEl.querySelectorAll(".dash-tone-labels span"),
+        function(span){ toneLabels.push(span.textContent); });
+      var toneItemEl = toneEl.querySelector(".dash-legend-item");
+      if (toneItemEl) toneItem = {
+        text:toneItemEl.textContent.trim(), color:dotColor(toneItemEl) };
+    } else {
+      Array.prototype.forEach.call(
+        panel.querySelectorAll(".dash-legend-item"),
+        function(item){
+          legendItems.push({ text:item.textContent.trim(),
+                             color:dotColor(item) });
+        });
+    }
+    /* the wave panel also carries the coverage dots */
+    var covEl = panel.querySelector(".cov-line");
+    var cov = null;
+    if (covEl){
+      var covDots = covEl.querySelectorAll(".cov-dot");
+      var covOn = covEl.querySelector(".cov-dot.on");
+      var covOff = covEl.querySelector(".cov-dot:not(.on)");
+      cov = {
+        name:covEl.querySelector(".cov-name").textContent,
+        pct:covEl.querySelector("b").textContent,
+        note:covEl.querySelector(".cov-note-text").textContent,
+        dots:covDots.length,
+        on:covEl.querySelectorAll(".cov-dot.on").length,
+        onColor:covOn ? getComputedStyle(covOn).backgroundColor
+                      : "#5f8fb4",
+        offColor:covOff ? getComputedStyle(covOff).backgroundColor
+                        : "#d3dde0"
+      };
+    }
+    /* the stream's kind shares sit under its panel */
+    var genreRows = [];
+    Array.prototype.forEach.call(
+      sec.querySelectorAll(".genre-row"), function(row){
+        genreRows.push({
+          name:row.querySelector(".g-name").textContent,
+          pct:row.querySelector(".g-pct").textContent,
+          n:row.querySelector(".g-n").textContent,
+          color:dotColor(row)
+        });
+      });
+    var credits = [];
+    Array.prototype.forEach.call(
+      sec.querySelectorAll(".dash-credit"),
+      function(credit){ credits.push(credit.textContent); });
+    var panelBg = getComputedStyle(panel).backgroundColor;
+    var readoutColor = readoutEl
+      ? getComputedStyle(readoutEl).color : "#3d4a56";
+    var legendEl = panel.querySelector(".dash-legend");
+    var legendColor = legendEl
+      ? getComputedStyle(legendEl).color : "#8494a0";
+
+    var clone = svg.cloneNode(true);
+    var vb = (svg.getAttribute("viewBox") || "0 0 480 168")
+      .split(/\s+/).map(Number);
+    clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    clone.setAttribute("width", Math.round(vb[2] * 3));
+    clone.setAttribute("height", Math.round(vb[3] * 3));
+    /* the axis labels inherit the page font on screen;
+       the serialized picture needs it named */
+    clone.setAttribute("font-family",
+      "'Noto Sans JP','Hiragino Sans','Yu Gothic UI',sans-serif");
+    /* the invisible tap areas are only hidden by their
+       opacity, and they carry the readouts as attributes —
+       the copied picture drops them, like the room drops
+       its drag hit areas */
+    var taps = clone.querySelectorAll(".dash-tap");
+    for (var ti = taps.length - 1; ti >= 0; ti--) taps[ti].remove();
+    var xml = new XMLSerializer().serializeToString(clone);
+    var url = URL.createObjectURL(
+      new Blob([xml], { type:"image/svg+xml;charset=utf-8" }));
+
+    var sansFont = "'Noto Sans JP','Hiragino Sans','Yu Gothic UI',sans-serif";
+    var ink = "#3d4a56", muted = "#8494a0";
+    var W = 1170, PAD = 56, CW = W - PAD * 2;
+    var panelPad = 28, innerW = CW - panelPad * 2;
+    var svgH = innerW * vb[3] / vb[2];
+    var measure = document.createElement("canvas").getContext("2d");
+    /* wrap by character (Japanese has no spaces to break
+       on), backing up to the last space when there is one
+       nearby so English words stay whole */
+    function wrap(text, font, maxW){
+      measure.font = font;
+      var lines = [], line = "";
+      for (var i = 0; i < text.length; i++){
+        var ch = text[i];
+        if (line && measure.measureText(line + ch).width > maxW){
+          var sp = line.lastIndexOf(" ");
+          /* a run of letters/digits (a year, ver.1.0) is
+             not split across lines either */
+          var run = /[A-Za-z0-9][A-Za-z0-9._%/-]*$/.exec(line);
+          if (sp > line.length - 14 && sp > 0){
+            lines.push(line.slice(0, sp));
+            line = line.slice(sp + 1);
+          } else if (run && /[A-Za-z0-9]/.test(ch) &&
+                     run.index > 0 && run[0].length < 24){
+            lines.push(line.slice(0, run.index));
+            line = run[0];
+          } else {
+            lines.push(line);
+            line = "";
+          }
+          if (ch === " " && !line) continue;
+        }
+        line += ch;
+      }
+      if (line) lines.push(line);
+      return lines;
+    }
+    var summaryLines = summary
+      ? wrap(summary, "500 30px " + sansFont, CW) : [];
+    var readoutLines = readout
+      ? wrap(readout, "34px " + sansFont, innerW - 8) : [];
+    var covNoteLines = cov
+      ? wrap(cov.note, "30px " + sansFont, innerW - 8) : [];
+    var creditLines = credits.map(function(credit){
+      return wrap(credit, "26px " + sansFont, CW);
+    });
+    /* the star legend flows onto a second row if the
+       counts ever grow long */
+    var legendRows = 0;
+    if (legendItems.length){
+      measure.font = "32px " + sansFont;
+      var rowW = 0;
+      legendRows = 1;
+      legendItems.forEach(function(item){
+        var itemW = 24 + 12 + measure.measureText(item.text).width;
+        if (rowW && rowW + 40 + itemW > innerW){
+          legendRows++;
+          rowW = itemW;
+        } else {
+          rowW += (rowW ? 40 : 0) + itemW;
+        }
+      });
+    }
+    var legendH = toneEl ? 18 + 24 + 12 + 40 + (toneItem ? 14 + 42 : 0)
+      : legendRows ? 18 + legendRows * 44 : 0;
+    var covH = cov ? 22 + 46 + covNoteLines.length * 42 : 0;
+    var panelH = panelPad + svgH + 22 + readoutLines.length * 50 +
+      legendH + covH + panelPad;
+    var genreH = genreRows.length
+      ? 28 + Math.ceil(genreRows.length / 2) * 50 : 0;
+    var creditH = 0;
+    creditLines.forEach(function(lines){
+      creditH += 22 + lines.length * 40;
+    });
+    var H = Math.round(48 + 58 +
+      (summaryLines.length ? 12 + summaryLines.length * 44 : 0) +
+      28 + panelH + genreH + creditH + 48);
+
+    var img = new Image();
+    img.onload = function(){
+     try{
+      var canvas = document.createElement("canvas");
+      canvas.width = W; canvas.height = H;
+      var ctx = canvas.getContext("2d");
+      function rr(x, y, w, h, r){
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+      function dot(x, y, r, color){
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      function drawLines(lines, x, y, font, color, lh){
+        ctx.font = font;
+        ctx.fillStyle = color;
+        ctx.textAlign = "left";
+        lines.forEach(function(line, i){
+          ctx.fillText(line, x, y + i * lh);
+        });
+        return y + lines.length * lh;
+      }
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, W, H);
+      var y = 48;
+      ctx.font = "700 46px " + sansFont;
+      ctx.fillStyle = ink;
+      ctx.textAlign = "left";
+      ctx.fillText(title, PAD, y + 46);
+      ctx.font = "500 28px " + sansFont;
+      ctx.fillStyle = muted;
+      ctx.textAlign = "right";
+      ctx.fillText("InnerRoom", PAD + CW, y + 46);
+      y += 58;
+      if (summaryLines.length)
+        y = drawLines(summaryLines, PAD, y + 12 + 32,
+          "500 30px " + sansFont, muted, 44) - 32;
+      y += 28;
+      var panelY = y;
+      rr(PAD, panelY, CW, panelH, 36);
+      ctx.fillStyle = panelBg;
+      ctx.fill();
+      ctx.drawImage(img, PAD + panelPad, panelY + panelPad,
+        innerW, svgH);
+      URL.revokeObjectURL(url);
+      y = panelY + panelPad + svgH + 22;
+      y = drawLines(readoutLines, PAD + panelPad + 4, y + 36,
+        "34px " + sansFont, readoutColor, 50) - 36;
+      if (toneEl){
+        y += 18;
+        /* the same scale as .dash-tone-bar on screen */
+        var grad = ctx.createLinearGradient(
+          PAD + panelPad, 0, PAD + panelPad + innerW, 0);
+        grad.addColorStop(0, "#477fb5");
+        grad.addColorStop(.5, "#b7bfc1");
+        grad.addColorStop(1, "#de8433");
+        rr(PAD + panelPad, y, innerW, 24, 12);
+        ctx.fillStyle = grad;
+        ctx.fill();
+        y += 24 + 12;
+        ctx.font = "30px " + sansFont;
+        ctx.fillStyle = legendColor;
+        if (toneLabels[0]){
+          ctx.textAlign = "left";
+          ctx.fillText(toneLabels[0], PAD + panelPad, y + 30);
+        }
+        if (toneLabels[1]){
+          ctx.textAlign = "center";
+          ctx.fillText(toneLabels[1], PAD + CW / 2, y + 30);
+        }
+        if (toneLabels[2]){
+          ctx.textAlign = "right";
+          ctx.fillText(toneLabels[2], PAD + panelPad + innerW, y + 30);
+        }
+        y += 40;
+        if (toneItem){
+          y += 14;
+          dot(PAD + panelPad + 12, y + 20, 12, toneItem.color);
+          ctx.font = "32px " + sansFont;
+          ctx.fillStyle = legendColor;
+          ctx.textAlign = "left";
+          ctx.fillText(toneItem.text, PAD + panelPad + 36, y + 32);
+          y += 42;
+        }
+      } else if (legendItems.length){
+        y += 18;
+        ctx.font = "32px " + sansFont;
+        var lx = PAD + panelPad;
+        legendItems.forEach(function(item){
+          var itemW = 24 + 12 + ctx.measureText(item.text).width;
+          if (lx > PAD + panelPad && lx + itemW > PAD + panelPad + innerW){
+            lx = PAD + panelPad;
+            y += 44;
+          }
+          dot(lx + 12, y + 20, 12, item.color);
+          ctx.fillStyle = legendColor;
+          ctx.textAlign = "left";
+          ctx.fillText(item.text, lx + 36, y + 32);
+          lx += itemW + 40;
+        });
+        y += 44;
+      }
+      if (cov){
+        y += 22;
+        ctx.font = "32px " + sansFont;
+        ctx.fillStyle = muted;
+        ctx.textAlign = "left";
+        ctx.fillText(cov.name, PAD + panelPad, y + 34);
+        var covX = PAD + panelPad +
+          ctx.measureText(cov.name).width + 22;
+        for (var di = 0; di < cov.dots; di++)
+          dot(covX + di * 30 + 10, y + 22, 10,
+            di < cov.on ? cov.onColor : cov.offColor);
+        ctx.font = "700 34px " + sansFont;
+        ctx.fillStyle = ink;
+        ctx.fillText(cov.pct, covX + cov.dots * 30 + 14, y + 34);
+        y += 46;
+        y = drawLines(covNoteLines, PAD + panelPad + 4, y + 30,
+          "30px " + sansFont, muted, 42) - 30;
+      }
+      y = panelY + panelH;
+      if (genreRows.length){
+        y += 28;
+        var colW = (CW - 48) / 2;
+        genreRows.forEach(function(row, i){
+          var gx = PAD + (i % 2) * (colW + 48);
+          var gy = y + Math.floor(i / 2) * 50;
+          rr(gx, gy + 8, 28, 28, 9);
+          ctx.fillStyle = row.color;
+          ctx.fill();
+          ctx.font = "34px " + sansFont;
+          ctx.fillStyle = ink;
+          ctx.textAlign = "left";
+          ctx.fillText(row.name, gx + 44, gy + 36);
+          ctx.font = "32px " + sansFont;
+          ctx.fillStyle = muted;
+          ctx.textAlign = "right";
+          ctx.fillText(row.n, gx + colW, gy + 36);
+          var nW = ctx.measureText(row.n).width;
+          ctx.font = "700 34px " + sansFont;
+          ctx.fillStyle = ink;
+          ctx.fillText(row.pct, gx + colW - nW - 22, gy + 36);
+        });
+        y += Math.ceil(genreRows.length / 2) * 50;
+      }
+      creditLines.forEach(function(lines){
+        y = drawLines(lines, PAD, y + 22 + 28,
+          "26px " + sansFont, muted, 40) - 28;
+      });
+      canvas.toBlob(function(blob){ done(blob); }, "image/png");
+     }catch(e){ URL.revokeObjectURL(url); done(null); }
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); done(null); };
+    img.src = url;
+  }
+  /* Copying an image is finicky, especially on iOS Safari and
+     in webviews: the ClipboardItem has to be handed to the
+     clipboard synchronously inside the tap, with a Promise for
+     the PNG that is still being rendered — waiting for the
+     render first loses the tap's permission and the write is
+     refused, so nothing lands on the clipboard to paste.
+     If the clipboard still refuses (or does not exist here),
+     the finished PNG is shown in an overlay instead, where it
+     can be long-pressed to save/share or downloaded. The
+     toast only claims success when a write actually resolves. */
+  var pngOverlay = document.getElementById("pngOverlay");
+  var pngImg = document.getElementById("pngImg");
+  var pngNote = document.getElementById("pngNote");
+  var pngDownload = document.getElementById("pngDownload");
+  var pngShareBtn = document.getElementById("pngShare");
+  var pngObjectUrl = null, pngBlob = null;
+  var pngFilename = "inner-room.png";
+  function roomPngPromise(){
+    return new Promise(function(resolve, reject){
+      roomPngBlob(function(blob){
+        if (blob) resolve(blob);
+        else reject(new Error("png render failed"));
+      });
+    });
+  }
+  function showPngOverlay(blob, filename, label){
+    pngBlob = blob;
+    pngFilename = filename || "inner-room.png";
+    if (label){
+      pngOverlay.setAttribute("aria-label", label);
+      pngImg.alt = label;
+    }
+    if (pngObjectUrl) URL.revokeObjectURL(pngObjectUrl);
+    pngObjectUrl = URL.createObjectURL(blob);
+    pngImg.src = pngObjectUrl;
+    pngDownload.href = pngObjectUrl;
+    pngDownload.download = pngFilename;
+    pngNote.textContent = t("pngNoteFail");
+    var canShareFile = false;
+    try{
+      canShareFile = !!(navigator.canShare && navigator.share &&
+        navigator.canShare({ files:[new File([blob], pngFilename, { type:"image/png" })] }));
+    }catch(e){ canShareFile = false; }
+    pngShareBtn.hidden = !canShareFile;
+    pngOverlay.hidden = false;
+    document.getElementById("pngClose").focus();
+  }
+  function hidePngOverlay(){ pngOverlay.hidden = true; }
+  document.getElementById("pngClose").addEventListener("click", hidePngOverlay);
+  pngOverlay.addEventListener("click", function(ev){
+    if (ev.target === pngOverlay) hidePngOverlay();
+  });
+  document.addEventListener("keydown", function(ev){
+    if (ev.key === "Escape" && !pngOverlay.hidden) hidePngOverlay();
+  });
+  pngShareBtn.addEventListener("click", function(){
+    if (!pngBlob || !navigator.share) return;
+    var file = new File([pngBlob], pngFilename, { type:"image/png" });
+    navigator.share({ files:[file], title:"InnerRoom" }).then(
+      function(){ showToast(t("shared")); },
+      function(err){
+        if (err && err.name === "AbortError") return;
+        showToast(t("shareFail"));
+      }
+    );
+  });
+  /* the one copy path, for the room and for each graph:
+     the ClipboardItem is handed over synchronously inside
+     the tap, carrying the still-rendering PNG as a Promise.
+     On success the tapped icon itself turns into a check
+     for a few seconds, beside the toast */
+  var COPY_CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none"' +
+    ' stroke="currentColor" stroke-width="2.4"' +
+    ' stroke-linecap="round" stroke-linejoin="round"' +
+    ' aria-hidden="true"><path d="M4 12.5 9.5 18 20 6.5"/></svg>';
+  function showCopiedCheck(btn){
+    if (!btn) return;
+    if (!btn._copyIconHtml) btn._copyIconHtml = btn.innerHTML;
+    btn.innerHTML = COPY_CHECK_SVG;
+    btn.classList.add("copied");
+    if (btn._copyCheckTimer) clearTimeout(btn._copyCheckTimer);
+    btn._copyCheckTimer = setTimeout(function(){
+      btn._copyCheckTimer = null;
+      btn.innerHTML = btn._copyIconHtml;
+      btn.classList.remove("copied");
+    }, 2400);
+  }
+  function copyPngBlob(blobPromise, filename, label, btn){
+    blobPromise.catch(function(){}); /* handled on every path below */
+    var settled = false;
+    function copied(){
+      if (settled) return; settled = true;
+      showToast(t("copied"));
+      showCopiedCheck(btn);
+    }
+    function fallback(){
+      if (settled) return; settled = true;
+      blobPromise.then(function(blob){
+        /* one more try with the finished Blob, for browsers
+           whose ClipboardItem does not accept a Promise */
+        if (navigator.clipboard && window.ClipboardItem){
+          var item;
+          try{ item = new ClipboardItem({ "image/png": blob }); }
+          catch(e){ showPngOverlay(blob, filename, label); return; }
+          var write;
+          try{ write = navigator.clipboard.write([item]); }
+          catch(e){
+            showToast(t("copyFail"));
+            showPngOverlay(blob, filename, label);
+            return;
+          }
+          write.then(
+            function(){
+              showToast(t("copied"));
+              showCopiedCheck(btn);
+            },
+            function(){
+              showToast(t("copyFail"));
+              showPngOverlay(blob, filename, label);
+            }
+          );
+        } else {
+          showToast(t("copyUnsupported"));
+          showPngOverlay(blob, filename, label);
+        }
+      }, function(){ showToast(t("pngFail")); });
+    }
+    if (navigator.clipboard && window.ClipboardItem){
+      try{
+        var item = new ClipboardItem({ "image/png": blobPromise });
+        navigator.clipboard.write([item]).then(copied, fallback);
+      }catch(e){ fallback(); }
+    } else {
+      fallback();
+    }
+  }
+  document.getElementById("pngCopyBtn").addEventListener("click", function(){
+    copyPngBlob(roomPngPromise(), "inner-room.png", t("roomImage"), this);
+  });
+  /* a graph's copy icon: render that section and copy it
+     through the same path as the room, still inside the
+     tap so the clipboard accepts the Promise */
+  function copyDashGraph(btn){
+    var sec = btn.closest ? btn.closest(".dash-sec") : null;
+    if (!sec) return;
+    var titleEl = sec.querySelector("h3");
+    var blobPromise = new Promise(function(resolve, reject){
+      dashGraphPngBlob(sec, function(blob){
+        if (blob) resolve(blob);
+        else reject(new Error("png render failed"));
+      });
+    });
+    copyPngBlob(blobPromise,
+      "inner-room-" + btn.getAttribute("data-dash-copy") + ".png",
+      titleEl ? titleEl.textContent : t("dashboard"), btn);
+  }
+
