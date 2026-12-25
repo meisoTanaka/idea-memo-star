@@ -16,8 +16,9 @@
      ones when the room was already over the cap, and
      any item put away by hand from its tap card, a
      dragged one included — lives in the box drawn in
-     the room, to the left of the graph entry at the
-     lower right, instead of not being drawn at all.
+     the room, in the one shared frame with the graph
+     entry at the lower right, instead of not being
+     drawn at all.
      Nothing is deleted to enforce the cap: an item
      pushed into the box keeps its record and its
      dragged place, and comes back on its own when a
@@ -214,33 +215,94 @@
   }
 
   /* the box in the room: its saved place (or, to start,
-     on the floor just left of the graph entry pill at
-     the lower right, its bottom roughly level with the
-     pill's; a place dragged to by hand is never moved),
-     the count on its label, and its name for assistive
-     tech, refreshed on every render. The pill is HTML
-     over the SVG room, so its place is converted into
-     room coordinates through the current viewBox. */
+     its home place in the shared frame at the lower
+     right, just left of the graph entry pill, its foot
+     roughly level with the graph picture's; a place
+     dragged to by hand is never moved), the frame
+     itself, the count on its label, and its name for
+     assistive tech, refreshed on every render. The
+     pill is HTML over the SVG room, so its place is
+     converted into room coordinates through the
+     current viewBox, and the frame — drawn in the room
+     behind the box — is sized around the pill and the
+     box together, so the two sit in the one frame
+     however the room is fitted to the screen. A box
+     dragged well away from home keeps its saved place
+     and the frame holds the graph entry alone until
+     the box is dragged back near home. While the
+     graphs are open the pill is slipped away by a CSS
+     transform, so its measured place is not its
+     resting place: the home place and the frame keep
+     their last resting geometry until it returns. */
+  var tidyBoxHome = null;
 
-  function tidyBoxDefaultPlace(){
+  function dashIsSlippedAway(){
+    var wrap = document.getElementById("roomWrap");
+    return !!(wrap && wrap.classList.contains("dash-open"));
+  }
+  /* the graph pill's place in room coordinates, and
+     the room units per screen pixel, or null */
+  function graphPillPlace(){
     var rect = currentRect || [50, -30, 800, 880];
     var svg = document.getElementById("roomSvg");
     var pill = document.getElementById("dashBubble");
-    if (svg && pill){
-      var sr = svg.getBoundingClientRect();
-      var pr = pill.getBoundingClientRect();
-      if (sr.width && pr.width){
-        var scale = rect[2] / sr.width;
-        return {
-          x: Math.max(rect[0] + 72,
-               Math.min(rect[0] + rect[2] - 72,
-                 rect[0] + (pr.left - sr.left) * scale - 78)),
-          y: rect[1] + (pr.bottom - sr.top) * scale
-        };
-      }
+    if (!svg || !pill) return null;
+    var sr = svg.getBoundingClientRect();
+    var pr = pill.getBoundingClientRect();
+    if (!sr.width || !pr.width) return null;
+    var scale = rect[2] / sr.width;
+    return {
+      rect: rect, scale: scale,
+      left: rect[0] + (pr.left - sr.left) * scale,
+      top: rect[1] + (pr.top - sr.top) * scale,
+      right: rect[0] + (pr.right - sr.left) * scale,
+      bottom: rect[1] + (pr.bottom - sr.top) * scale
+    };
+  }
+
+  function tidyBoxDefaultPlace(){
+    if (dashIsSlippedAway() && tidyBoxHome) return tidyBoxHome;
+    var rect = currentRect || [50, -30, 800, 880];
+    var pill = graphPillPlace();
+    if (pill){
+      tidyBoxHome = {
+        x: Math.max(rect[0] + 72,
+             Math.min(rect[0] + rect[2] - 72, pill.left - 70)),
+        y: pill.bottom - 10 * pill.scale
+      };
+      return tidyBoxHome;
     }
     return { x: rect[0] + rect[2] - 300,
              y: Math.max(840, rect[1] + rect[3] - 110) };
+  }
+
+  /* size the shared frame around the graph pill and,
+     while the box is at or near home, the box as well */
+  function updateFloorEntryFrame(pos){
+    var frame = document.getElementById("floorEntryFrame");
+    if (!frame || dashIsSlippedAway()) return;
+    var pill = graphPillPlace();
+    if (!pill) return;
+    var home = tidyBoxDefaultPlace();
+    var nearHome = Math.hypot(pos.x - home.x, pos.y - home.y) <= 170;
+    var pad = 9 * pill.scale;
+    var left = pill.left, top = pill.top,
+        right = pill.right, bottom = pill.bottom;
+    if (nearHome){
+      left = Math.min(left, pos.x - 54);
+      top = Math.min(top, pos.y - 92);
+      bottom = Math.max(bottom, pos.y + 6);
+    }
+    left -= pad; top -= pad; right += pad; bottom += pad;
+    var rx = Math.min(24 * pill.scale, (bottom - top) / 2);
+    Array.prototype.forEach.call(frame.querySelectorAll("rect"),
+      function(r){
+        r.setAttribute("x", f1(left));
+        r.setAttribute("y", f1(top));
+        r.setAttribute("width", f1(right - left));
+        r.setAttribute("height", f1(bottom - top));
+        r.setAttribute("rx", f1(rx));
+      });
   }
 
   function updateTidyBox(){
@@ -258,10 +320,14 @@
       "translate(" + f1(pos.x) + " " + f1(pos.y) + ")");
     box.setAttribute("data-x", f1(pos.x));
     box.setAttribute("data-y", f1(pos.y));
-    box.setAttribute("aria-label", t("tidyBoxAria", tidyBoxedCount));
+    /* the drag lift scales the picture up; settle it
+       back to its own size once the drag is over */
+    var visual = box.querySelector(".item-visual");
+    if (visual) visual.setAttribute("transform",
+      "scale(" + (box.getAttribute("data-scale") || 1) + ")");
+    updateFloorEntryFrame(pos);
+    box.setAttribute("aria-label", t("tidyBoxAria"));
     box.setAttribute("aria-expanded", tidyBoxOpen ? "true" : "false");
-    var count = document.getElementById("tidyBoxCountText");
-    if (count) count.textContent = tidyBoxedCount;
     settleTidySwap();
     if (tidyBoxOpen) renderTidyBoxList();
   }

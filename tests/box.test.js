@@ -8,6 +8,8 @@
    only on tap. An item comes back at once while the
    room holds fewer than the cap, and at the cap it
    swaps with a room item tapped after the guide. The
+   box and the graph entry sit in one shared frame at
+   the lower right and both tap open. The
    same word must not pile up the same item. Memos,
    their {date, text, kind} shape and dragged places
    must not change along the way. */
@@ -48,7 +50,10 @@ async function withApp(storage, body) {
   finally { await page.close(); }
 }
 const roomCount = page => page.locator("#objects .drag-item").count();
-const boxLabel = page => page.textContent("#tidyBoxCountText");
+/* no number is written on the box itself; how much is
+   inside is counted from the catalog the room built */
+const boxedCount = page => page.evaluate(() =>
+  String(window.tidyCatalog.filter(it => it.inBox).length));
 const openBox = async page => {
   await page.locator("#tidyBox").focus();
   await page.keyboard.press("Enter");
@@ -68,7 +73,12 @@ test("items past 40 go to the box, grouped by kind, with no memo text", () => {
   const memos = makeMemos(46);
   return withApp({ ...perOne, [KEY]: JSON.stringify(memos) }, async page => {
     assert.equal(await roomCount(page), 40);
-    assert.equal(await boxLabel(page), "6");
+    assert.equal(await boxedCount(page), "6");
+    /* but no number is written on the box itself, and
+       its name carries no count either */
+    assert.equal(await page.locator("#tidyBox text").count(), 0);
+    assert.equal(await page.getAttribute("#tidyBox", "aria-label"),
+      "お片付け箱。タップで開く、ドラッグで移動できます");
     assert.equal(await page.textContent("#totalCount"), "46");
     assert.match(await page.getAttribute("#roomSvg", "aria-label"),
       /部屋の小物は40個まで/);
@@ -125,7 +135,7 @@ test("an item put in the box stays there after reload and can come back", () => 
     { ...perOne, [KEY]: JSON.stringify(memos), [POS_KEY]: JSON.stringify(places) },
     async page => {
       assert.equal(await roomCount(page), 6);
-      assert.equal(await boxLabel(page), "0");
+      assert.equal(await boxedCount(page), "0");
       const before = await transforms(page);
 
       const item = page.locator("#objects .drag-item").first();
@@ -135,7 +145,7 @@ test("an item put in the box stays there after reload and can come back", () => 
       await page.locator(".why-box-btn").click();
 
       assert.equal(await roomCount(page), 5);
-      assert.equal(await boxLabel(page), "1");
+      assert.equal(await boxedCount(page), "1");
       assert.deepEqual(await stored(page, BOX_KEY),
         { boxed: [key], returned: [] });
       /* the others did not move, and no record changed */
@@ -147,12 +157,12 @@ test("an item put in the box stays there after reload and can come back", () => 
 
       await page.reload();
       assert.equal(await roomCount(page), 5);
-      assert.equal(await boxLabel(page), "1");
+      assert.equal(await boxedCount(page), "1");
 
       await openBox(page);
       await page.locator(".tidy-return").click();
       assert.equal(await roomCount(page), 6);
-      assert.equal(await boxLabel(page), "0");
+      assert.equal(await boxedCount(page), "0");
       assert.deepEqual(await transforms(page), before);
       /* brought back by hand, so it is marked returned
          and stays ahead of automatic items */
@@ -169,7 +179,7 @@ test("at the cap, boxing one item lets an overflow item back in", () => {
   const memos = makeMemos(42);
   return withApp({ ...perOne, [KEY]: JSON.stringify(memos) }, async page => {
     assert.equal(await roomCount(page), 40);
-    assert.equal(await boxLabel(page), "2");
+    assert.equal(await boxedCount(page), "2");
     const before = await transforms(page);
 
     const item = page.locator("#objects .drag-item").first();
@@ -179,7 +189,7 @@ test("at the cap, boxing one item lets an overflow item back in", () => {
     await page.locator(".why-box-btn").click();
     /* no backfill: the room simply has one fewer */
     assert.equal(await roomCount(page), 39);
-    assert.equal(await boxLabel(page), "3");
+    assert.equal(await boxedCount(page), "3");
 
     await openBox(page);
     assert.ok(!(await page.locator("#tidyBoxFull").isVisible()));
@@ -190,7 +200,7 @@ test("at the cap, boxing one item lets an overflow item back in", () => {
     await row.locator(".tidy-return").click();
 
     assert.equal(await roomCount(page), 40);
-    assert.equal(await boxLabel(page), "2");
+    assert.equal(await boxedCount(page), "2");
     const after = await transforms(page);
     assert.ok(after[returnedKey], "the returned item is in the room");
     assert.ok(!after[boxedKey], "the boxed item is not");
@@ -202,7 +212,7 @@ test("at the cap, boxing one item lets an overflow item back in", () => {
 
     await page.reload();
     assert.equal(await roomCount(page), 40);
-    assert.equal(await boxLabel(page), "2");
+    assert.equal(await boxedCount(page), "2");
     assert.deepEqual(await transforms(page), after);
 
     /* the returned item put away by hand can come back
@@ -210,14 +220,14 @@ test("at the cap, boxing one item lets an overflow item back in", () => {
        straight back into the box for being past the cap */
     await putInBox(page, returnedKey);
     assert.equal(await roomCount(page), 39);
-    assert.equal(await boxLabel(page), "3");
+    assert.equal(await boxedCount(page), "3");
     assert.deepEqual(await stored(page, BOX_KEY),
       { boxed: [boxedKey, returnedKey], returned: [] });
     await openBox(page);
     await page.locator(`.tidy-row[data-key="${returnedKey}"] .tidy-return`)
       .click();
     assert.equal(await roomCount(page), 40);
-    assert.equal(await boxLabel(page), "2");
+    assert.equal(await boxedCount(page), "2");
     assert.deepEqual(await transforms(page), after);
     assert.deepEqual(await stored(page, BOX_KEY),
       { boxed: [boxedKey], returned: [returnedKey] });
@@ -236,11 +246,11 @@ test("clearing the room also clears the box state", () => {
       await tap();
       await tap();
       assert.equal(await page.textContent("#totalCount"), "0");
-      assert.equal(await boxLabel(page), "0");
+      assert.equal(await boxedCount(page), "0");
       assert.equal(await stored(page, BOX_KEY), null);
       await page.reload();
       assert.equal(await page.textContent("#totalCount"), "0");
-      assert.equal(await boxLabel(page), "0");
+      assert.equal(await boxedCount(page), "0");
     });
 });
 
@@ -248,7 +258,7 @@ test("dragged items past 40 stay first, but the room never passes 40", () => {
   const memos = makeMemos(46);
   return withApp({ ...perOne, [KEY]: JSON.stringify(memos) }, async page => {
     assert.equal(await roomCount(page), 40);
-    assert.equal(await boxLabel(page), "6");
+    assert.equal(await boxedCount(page), "6");
     const before = await transforms(page);
     const catalog = await page.evaluate(() => window.tidyCatalog);
     const keyAt = i => catalog.find(it => it.index === i).key;
@@ -266,7 +276,7 @@ test("dragged items past 40 stay first, but the room never passes 40", () => {
     await page.reload();
 
     assert.equal(await roomCount(page), 40);
-    assert.equal(await boxLabel(page), "6");
+    assert.equal(await boxedCount(page), "6");
     const placed = await transforms(page);
     assert.equal(placed[keyAt(41)], "translate(210 760)");
     assert.equal(placed[keyAt(44)], "translate(640 760)");
@@ -306,7 +316,7 @@ test("dragged items past 40 stay first, but the room never passes 40", () => {
        or brought back is never pulled in this way) */
     await putInBox(page, keyAt(41));
     assert.equal(await roomCount(page), 40);
-    assert.equal(await boxLabel(page), "6");
+    assert.equal(await boxedCount(page), "6");
     const refilled = await transforms(page);
     assert.ok(!refilled[keyAt(41)]);
     assert.equal(refilled[keyAt(38)], before[keyAt(38)],
@@ -337,7 +347,7 @@ test("dragged items past 40 stay first, but the room never passes 40", () => {
 
     assert.ok(!(await page.locator("#tidySwapGuide").isVisible()));
     assert.equal(await roomCount(page), 40);
-    assert.equal(await boxLabel(page), "6");
+    assert.equal(await boxedCount(page), "6");
     const swapped = await transforms(page);
     assert.equal(swapped[keyAt(41)], "translate(210 760)");
     assert.equal(swapped[keyAt(44)], "translate(640 760)");
@@ -353,7 +363,7 @@ test("dragged items past 40 stay first, but the room never passes 40", () => {
 
     await page.reload();
     assert.equal(await roomCount(page), 40);
-    assert.equal(await boxLabel(page), "6");
+    assert.equal(await boxedCount(page), "6");
     assert.deepEqual(await transforms(page), swapped);
   });
 });
@@ -363,7 +373,7 @@ test("the room cap is a setting: 20/40/60/all, saved and reloaded", () => {
   const SETTINGS_KEY = KEY + "-settings-v1";
   return withApp({ ...perOne, [KEY]: JSON.stringify(memos) }, async page => {
     assert.equal(await roomCount(page), 40);
-    assert.equal(await boxLabel(page), "6");
+    assert.equal(await boxedCount(page), "6");
 
     await page.locator("#menuBtn").click();
     assert.equal(await page.textContent("#setRoomLimitLabel"),
@@ -375,7 +385,7 @@ test("the room cap is a setting: 20/40/60/all, saved and reloaded", () => {
     /* 20: saved inside the existing settings entry only */
     await opt("20").click();
     assert.equal(await roomCount(page), 20);
-    assert.equal(await boxLabel(page), "26");
+    assert.equal(await boxedCount(page), "26");
     assert.deepEqual(await stored(page, SETTINGS_KEY),
       { perItem: 1, theme: "ao", roomLimit: 20 });
     assert.deepEqual(await stored(page), memos);
@@ -387,7 +397,7 @@ test("the room cap is a setting: 20/40/60/all, saved and reloaded", () => {
     /* the choice survives a reload */
     await page.reload();
     assert.equal(await roomCount(page), 20);
-    assert.equal(await boxLabel(page), "26");
+    assert.equal(await boxedCount(page), "26");
     await page.locator("#menuBtn").click();
     assert.equal(await opt("20").getAttribute("aria-pressed"), "true");
     assert.equal(await opt("40").getAttribute("aria-pressed"), "false");
@@ -395,13 +405,13 @@ test("the room cap is a setting: 20/40/60/all, saved and reloaded", () => {
     /* 60 lets every overflow item back into the room */
     await opt("60").click();
     assert.equal(await roomCount(page), 46);
-    assert.equal(await boxLabel(page), "0");
+    assert.equal(await boxedCount(page), "0");
 
     /* all: nothing is boxed on its own, but an item put
        away by hand stays in the box, across a reload */
     await opt("all").click();
     assert.equal(await roomCount(page), 46);
-    assert.equal(await boxLabel(page), "0");
+    assert.equal(await boxedCount(page), "0");
     assert.deepEqual(await stored(page, SETTINGS_KEY),
       { perItem: 1, theme: "ao", roomLimit: "all" });
     await page.locator("#menuBtn").click();
@@ -409,10 +419,10 @@ test("the room cap is a setting: 20/40/60/all, saved and reloaded", () => {
       .getAttribute("data-key");
     await putInBox(page, key);
     assert.equal(await roomCount(page), 45);
-    assert.equal(await boxLabel(page), "1");
+    assert.equal(await boxedCount(page), "1");
     await page.reload();
     assert.equal(await roomCount(page), 45);
-    assert.equal(await boxLabel(page), "1");
+    assert.equal(await boxedCount(page), "1");
 
     await openBox(page);
     assert.match(await page.textContent("#tidyBoxNote"), /「全部」/);
@@ -426,8 +436,8 @@ test("the room cap is a setting: 20/40/60/all, saved and reloaded", () => {
 
     /* the wording follows in English too, and the
        hand-boxed item can still come back */
-    await page.locator("#langToggle").click();
     await page.locator("#menuBtn").click();
+    await page.locator("#langToggle").click();
     assert.equal(await page.textContent("#setRoomLimitLabel"),
       "Items shown in the room");
     assert.equal((await opt("all").textContent()).trim(), "All");
@@ -440,7 +450,7 @@ test("the room cap is a setting: 20/40/60/all, saved and reloaded", () => {
       /choose 20, 40, 60 or all in settings/);
     await page.locator(".tidy-return").click();
     assert.equal(await roomCount(page), 46);
-    assert.equal(await boxLabel(page), "0");
+    assert.equal(await boxedCount(page), "0");
     assert.deepEqual(await stored(page), memos);
     assert.deepEqual(await stored(page, SETTINGS_KEY),
       { perItem: 1, theme: "ao", roomLimit: "all" });
@@ -537,18 +547,23 @@ test("the same word does not pile up the same item", () => {
   });
 });
 
-test("the box sits left of the graph entry and gently moves", () => {
+test("the box and graph entry share one frame and gently move", () => {
   const memos = makeMemos(6);
   return withApp({ ...perOne, [KEY]: JSON.stringify(memos) }, async page => {
     /* the default place is just left of the graph entry
-       pill at the lower right, roughly level with it and
-       still inside the room */
+       pill at the lower right, roughly level with it,
+       still inside the room, and the one shared frame
+       holds both pictures with room to spare */
     const place = await page.evaluate(() => {
       const box = document.getElementById("tidyBox");
       const vb = document.getElementById("roomSvg")
         .getAttribute("viewBox").split(/\s+/).map(Number);
       const r = box.getBoundingClientRect();
+      const pic = box.querySelector(".tidy-box-picture")
+        .getBoundingClientRect();
       const pill = document.getElementById("dashBubble")
+        .getBoundingClientRect();
+      const frame = document.getElementById("floorEntryFrame")
         .getBoundingClientRect();
       const wrap = document.getElementById("roomWrap")
         .getBoundingClientRect();
@@ -558,6 +573,9 @@ test("the box sits left of the graph entry and gently moves", () => {
         boxBottom: r.bottom, pillBottom: pill.bottom,
         boxTop: r.top, pillTop: pill.top,
         wrapBottom: wrap.bottom, wrapTop: wrap.top,
+        frame, pic,
+        pill: { left: pill.left, right: pill.right,
+                top: pill.top, bottom: pill.bottom },
       };
     });
     assert.ok(place.boxRight <= place.pillLeft + 24,
@@ -568,64 +586,120 @@ test("the box sits left of the graph entry and gently moves", () => {
     assert.ok(place.boxBottom <= place.wrapBottom + 30,
       "inside the room (the tap area reaches a little lower)");
     assert.ok(place.boxTop >= place.wrapTop);
+    /* the same frame: its one ground contains the whole
+       box picture and the whole graph pill, at the
+       lower right of the room */
+    for (const [name, r] of [["box", place.pic], ["graph", place.pill]]) {
+      assert.ok(place.frame.left <= r.left + 1 &&
+        place.frame.right >= r.right - 1 &&
+        place.frame.top <= r.top + 1 &&
+        place.frame.bottom >= r.bottom - 1,
+        `the shared frame holds the ${name}`);
+    }
+    assert.ok(place.frame.width > place.pill.right - place.pill.left + 60,
+      "the frame is wider than the graph pill alone");
+    assert.ok(place.frame.bottom <= place.wrapBottom + 1,
+      "the frame stays in the room");
 
-    /* the box rocks slowly and the balls on top bob,
-       out of step with each other */
+    /* the box itself does not move in its place in the
+       frame; only the flat circles inside it wobble, out
+       of step with each other */
     const motion = await page.evaluate(() => {
       const name = sel => getComputedStyle(document.querySelector(sel))
         .animationName;
       const delays = [...document.querySelectorAll(".tidy-ball")]
         .map(el => getComputedStyle(el).animationDelay);
       return {
-        box: name(".tidy-box-bob"),
+        box: name(".tidy-box-picture"),
         balls: document.querySelectorAll(".tidy-ball").length,
         ball: name(".tidy-ball"),
         delays: new Set(delays).size,
       };
     });
-    assert.equal(motion.box, "tidyBoxBob");
+    assert.equal(motion.box, "none");
     assert.equal(motion.balls, 3);
     assert.equal(motion.ball, "tidyBallBob");
     assert.equal(motion.delays, 3);
 
-    /* it is drawn as a toy box, not in the floor's own
-       pale wood: a coral body, its lid open behind the
-       balls, a latch and a hand hole in the side, all
-       flat colour with no main outline, and the three
-       balls keep their colours */
+    /* it is drawn flat, in the graph entry's spirit:
+       flat planes of solid colour only — an open box
+       with no lid, no latch, square corners (no rounded
+       corner anywhere), a slate rim, a cream front with
+       a solid blue wave along its foot, and three flat
+       solid-colour circles inside it. No number, badge
+       or plate, no gradient, highlight, shadow or 3D
+       side, and no main outline anywhere */
     const look = await page.evaluate(() => {
       const box = document.getElementById("tidyBox");
       const fill = sel => box.querySelector(sel).getAttribute("fill");
+      const parts = [...box.querySelectorAll(".tidy-box-picture *")];
       return {
-        lid: fill(".tidy-lid"),
-        front: fill(".tidy-body-front"),
-        side: fill(".tidy-body-side"),
+        lid: !!box.querySelector(".tidy-lid"),
         latch: !!box.querySelector(".tidy-latch"),
+        side: !!box.querySelector(".tidy-body-side"),
         handHole: !!box.querySelector(".tidy-hand-hole"),
+        front: fill(".tidy-body-front"),
+        wave: fill(".tidy-wave"),
+        rim: fill(".tidy-rim"),
         balls: [...box.querySelectorAll(".tidy-ball")]
           .map(el => el.getAttribute("fill")),
-        stroked: [...box.querySelectorAll("*")]
-          .filter(el => el.hasAttribute("stroke")).length,
+        /* every part is one flat solid colour: no
+           gradient fill, no opacity shading, and the
+           circles carry nothing but their fill */
+        gradientFills: parts.filter(el =>
+          (el.getAttribute("fill") || "").includes("url(")).length,
+        gradients: box.querySelectorAll("linearGradient, radialGradient")
+          .length,
+        shaded: parts.filter(el =>
+          el.hasAttribute("opacity") ||
+          el.hasAttribute("fill-opacity")).length,
+        ballExtras: [...box.querySelectorAll(".tidy-ball")]
+          .flatMap(el => [...el.attributes].map(a => a.name))
+          .filter(name => !["class", "cx", "cy", "r", "fill"]
+            .includes(name)),
+        /* square corners: no rx/ry on any part, and the
+           front and rim are plain rectangles */
+        rounded: parts.filter(el =>
+          el.hasAttribute("rx") || el.hasAttribute("ry")).length,
+        frontTag: box.querySelector(".tidy-body-front").tagName,
+        rimTag: box.querySelector(".tidy-rim").tagName,
+        texts: box.querySelectorAll("text").length,
+        dots: box.querySelectorAll(".tidy-dot").length,
+        stroked: parts.filter(el => el.hasAttribute("stroke")).length,
+        ellipses: box.querySelectorAll("ellipse").length,
       };
     });
     assert.deepEqual(look, {
-      lid: "#bcdff2",
-      front: "#e9856f",
-      side: "#d46552",
-      latch: true,
-      handHole: true,
-      balls: ["#f2b8c6", "#a8d8c8", "#f6d98a"],
+      lid: false,
+      latch: false,
+      side: false,
+      handHole: false,
+      front: "#f0d7ab",
+      wave: "#83a9cb",
+      rim: "#4e6b7a",
+      balls: ["#e3a967", "#b39aa6", "#83a9cb"],
+      gradientFills: 0,
+      gradients: 0,
+      shaded: 0,
+      ballExtras: [],
+      rounded: 0,
+      frontTag: "rect",
+      rimTag: "rect",
+      texts: 0,
+      dots: 0,
       stroked: 0,
+      ellipses: 0,
     });
 
-    /* reduced motion stills both */
+    /* reduced motion stills the circles (the box and
+       its wave never move) */
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.reload();
     const stilled = await page.evaluate(() => [
-      getComputedStyle(document.querySelector(".tidy-box-bob")).animationName,
-      getComputedStyle(document.querySelector(".tidy-ball")).animationName,
-    ]);
-    assert.deepEqual(stilled, ["none", "none"]);
+      ".tidy-box-picture", ".tidy-ball", ".tidy-wave", ".tidy-rim",
+    ].map(sel =>
+      getComputedStyle(document.querySelector(sel)).animationName));
+    assert.deepEqual(stilled, ["none", "none", "none", "none"]);
     assert.deepEqual(await stored(page), memos);
   });
 });
@@ -639,6 +713,29 @@ test("a dragged box place is never moved by the new default", () => {
     async page => {
       assert.equal(await page.getAttribute("#tidyBox", "transform"),
         "translate(200 700)");
+      /* dragged well away from home, the box keeps its
+         saved place and the shared frame holds the
+         graph entry alone */
+      const away = await page.evaluate(() => {
+        const frame = document.getElementById("floorEntryFrame")
+          .getBoundingClientRect();
+        const pill = document.getElementById("dashBubble")
+          .getBoundingClientRect();
+        const pic = document.querySelector(".tidy-box-picture")
+          .getBoundingClientRect();
+        return { frame, pill, pic };
+      });
+      assert.ok(away.frame.left <= away.pill.left + 1 &&
+        away.frame.right >= away.pill.right - 1 &&
+        away.frame.top <= away.pill.top + 1 &&
+        away.frame.bottom >= away.pill.bottom - 1,
+        "the frame still holds the graph entry");
+      assert.ok(away.frame.width <
+        (away.pill.right - away.pill.left) + 30,
+        "and only the graph entry");
+      assert.ok(away.pic.right < away.frame.left ||
+        away.pic.bottom < away.frame.top,
+        "the dragged box sits outside the frame, unmoved");
       await page.reload();
       assert.equal(await page.getAttribute("#tidyBox", "transform"),
         "translate(200 700)");
@@ -651,7 +748,7 @@ test("at the cap, tapping a room item swaps it with the chosen item", () => {
   const memos = makeMemos(42);
   return withApp({ ...perOne, [KEY]: JSON.stringify(memos) }, async page => {
     assert.equal(await roomCount(page), 40);
-    assert.equal(await boxLabel(page), "2");
+    assert.equal(await boxedCount(page), "2");
     const catalog = await page.evaluate(() => window.tidyCatalog);
     const desired = catalog.find(it => it.index === 40).key;
     const row = page.locator(`.tidy-row[data-key="${desired}"]`);
@@ -674,7 +771,7 @@ test("at the cap, tapping a room item swaps it with the chosen item", () => {
     assert.ok(!(await page.locator("#tidySwapGuide").isVisible()));
     assert.ok(await page.locator("#tidyBoxPanel").isVisible());
     assert.equal(await roomCount(page), 40);
-    assert.equal(await boxLabel(page), "2");
+    assert.equal(await boxedCount(page), "2");
     assert.equal(await stored(page, BOX_KEY), null);
 
     /* tapping Meister while choosing waits; tapping
@@ -711,7 +808,7 @@ test("at the cap, tapping a room item swaps it with the chosen item", () => {
 
     assert.ok(!(await page.locator("#tidySwapGuide").isVisible()));
     assert.equal(await roomCount(page), 40);
-    assert.equal(await boxLabel(page), "2");
+    assert.equal(await boxedCount(page), "2");
     const after = await transforms(page);
     assert.ok(after[desired], "the chosen item came out");
     assert.ok(!after[target.key], "the tapped item went in the box");
@@ -725,7 +822,7 @@ test("at the cap, tapping a room item swaps it with the chosen item", () => {
 
     await page.reload();
     assert.equal(await roomCount(page), 40);
-    assert.equal(await boxLabel(page), "2");
+    assert.equal(await boxedCount(page), "2");
     assert.deepEqual(await transforms(page), after);
   });
 });
@@ -751,7 +848,7 @@ test("more dragged items than the cap: still strict, swap picks the chosen one",
     await page.reload();
 
     assert.equal(await roomCount(page), 20);
-    assert.equal(await boxLabel(page), "26");
+    assert.equal(await boxedCount(page), "26");
     const placed = await transforms(page);
     for (let i = 20; i < 40; i++)
       assert.equal(placed[keyAt(i)],
@@ -777,7 +874,7 @@ test("more dragged items than the cap: still strict, swap picks the chosen one",
     await page.keyboard.press("Enter");
 
     assert.equal(await roomCount(page), 20);
-    assert.equal(await boxLabel(page), "26");
+    assert.equal(await boxedCount(page), "26");
     const after = await transforms(page);
     assert.equal(after[keyAt(45)],
       `translate(${places[keyAt(45)].x} ${places[keyAt(45)].y})`);
@@ -790,7 +887,7 @@ test("more dragged items than the cap: still strict, swap picks the chosen one",
 
     await page.reload();
     assert.equal(await roomCount(page), 20);
-    assert.equal(await boxLabel(page), "26");
+    assert.equal(await boxedCount(page), "26");
     assert.deepEqual(await transforms(page), after);
   });
 });
@@ -802,7 +899,7 @@ test("the swap guide and short note follow in English", () => {
       [KEY + "-lang-v1"]: "en" },
     async page => {
       assert.equal(await roomCount(page), 40);
-      assert.equal(await boxLabel(page), "2");
+      assert.equal(await boxedCount(page), "2");
       await openBox(page);
       const note = await page.textContent("#tidyBoxNote");
       assert.match(note, /Up to 40 items in the room/);
@@ -825,7 +922,9 @@ test("the swap guide and short note follow in English", () => {
       assert.equal(await roomCount(page), 40);
 
       /* the guide follows a language switch mid-swap */
+      await page.locator("#menuBtn").click();
       await page.locator("#langToggle").click();
+      await page.locator("#menuBtn").click();
       assert.ok(await page.locator("#tidySwapGuide").isVisible());
       assert.equal(await page.textContent("#tidySwapText"),
         "上限を超えるので、部屋の小物を1つしまってください");
@@ -837,7 +936,7 @@ test("the swap guide and short note follow in English", () => {
       assert.ok(!(await page.locator("#tidySwapGuide").isVisible()));
       assert.ok(await page.locator("#tidyBoxPanel").isVisible());
       assert.equal(await roomCount(page), 40);
-      assert.equal(await boxLabel(page), "2");
+      assert.equal(await boxedCount(page), "2");
       assert.equal(await stored(page, BOX_KEY), null);
 
       /* raising the cap while a swap is waiting simply
@@ -848,18 +947,38 @@ test("the swap guide and short note follow in English", () => {
       await page.locator('[data-room-limit="60"]').click();
       assert.ok(!(await page.locator("#tidySwapGuide").isVisible()));
       assert.equal(await roomCount(page), 42);
-      assert.equal(await boxLabel(page), "0");
+      assert.equal(await boxedCount(page), "0");
       assert.deepEqual(await stored(page), memos);
     });
 });
 
-test("the box wobbles strongly like the graph entry, balls with it", () => {
+test("the box stays still, only the balls inside wobble", () => {
   const memos = makeMemos(6);
   return withApp({ ...perOne, [KEY]: JSON.stringify(memos) }, async page => {
-    /* sample the running animations at set points of
-       their cycle (paused, then stepped), so the strength
-       of the squash, stretch and lean is measured, not
-       guessed from the stylesheet */
+    /* the box picture, its rim, front and wave carry
+       no animation at all in this position; only the
+       three flat circles inside wobble */
+    const still = await page.evaluate(() => {
+      const name = el => getComputedStyle(el).animationName;
+      return {
+        box: name(document.querySelector(".tidy-box-picture")),
+        rim: name(document.querySelector(".tidy-rim")),
+        front: name(document.querySelector(".tidy-body-front")),
+        wave: name(document.querySelector(".tidy-wave")),
+        balls: [...document.querySelectorAll(".tidy-ball")].map(name),
+      };
+    });
+    assert.deepEqual(still, {
+      box: "none", rim: "none", front: "none", wave: "none",
+      balls: ["tidyBallBob", "tidyBallBob", "tidyBallBob"],
+    });
+
+    /* sample the balls' running animations at set points
+       of their cycle (paused, then stepped), so the
+       strength of the wobble is measured, not guessed
+       from the stylesheet: they pop up and stretch, then
+       settle and flatten, each lagging a touch behind
+       the last, bounded so it never turns noisy */
     const sample = await page.evaluate(() => {
       const at = (el, phase) => {
         const anim = el.getAnimations()[0];
@@ -872,70 +991,35 @@ test("the box wobbles strongly like the graph entry, balls with it", () => {
           duration: timing.duration, delay: timing.delay,
           scaleX: Math.hypot(m[0], m[1]),
           scaleY: Math.hypot(m[2], m[3]),
-          rotate: Math.atan2(m[1], m[0]) * 180 / Math.PI,
           x: m[4], y: m[5],
         };
       };
-      const box = document.querySelector(".tidy-box-bob");
       const balls = [...document.querySelectorAll(".tidy-ball")];
       return {
-        squash: at(box, .22), stretch: at(box, .42),
-        squashOther: at(box, .62),
-        ballsSquash: balls.map(b => at(b, .22)),
-        ballsStretch: balls.map(b => at(b, .42)),
+        pop: balls.map(b => at(b, .22)),
+        settle: balls.map(b => at(b, .42)),
       };
     });
-
-    /* a clear squash-and-stretch, far stronger than the
-       old barely-there rock (scaleY .988–1.008, ±1.1°),
-       in the spirit of the graph wave beside it, but
-       still bounded so it never turns noisy */
-    assert.ok(sample.squash.scaleY <= .96,
-      `squashed flat: scaleY ${sample.squash.scaleY}`);
-    assert.ok(sample.squash.scaleX >= 1.03,
-      `squashed wide: scaleX ${sample.squash.scaleX}`);
-    assert.ok(sample.stretch.scaleY >= 1.04,
-      `stretched tall: scaleY ${sample.stretch.scaleY}`);
-    assert.ok(sample.stretch.scaleX <= .99,
-      `stretched narrow: scaleX ${sample.stretch.scaleX}`);
-    assert.ok(sample.stretch.scaleY - sample.squash.scaleY >= .09,
-      "the height visibly breathes");
-    assert.ok(sample.squash.rotate <= -2,
-      `leans one way: ${sample.squash.rotate}deg`);
-    assert.ok(sample.squashOther.rotate >= 2,
-      `leans the other way: ${sample.squashOther.rotate}deg`);
-    for (const pose of [sample.squash, sample.stretch, sample.squashOther]) {
-      assert.ok(pose.scaleY >= .92 && pose.scaleY <= 1.08,
-        "not so strong it turns noisy");
-      assert.ok(Math.abs(pose.rotate) <= 3.5,
-        "not so strong it turns noisy");
-    }
-
-    /* the balls ride the same cycle as the box, each
-       lagging only a touch behind the last: they pop up
-       and stretch as the box squashes, then settle and
-       flatten as it stretches */
-    assert.deepEqual(
-      sample.ballsSquash.map(b => b.duration),
-      [sample.squash.duration, sample.squash.duration,
-       sample.squash.duration],
-      "balls and box share one cycle");
-    const delays = sample.ballsSquash.map(b => b.delay);
+    assert.deepEqual(sample.pop.map(b => b.duration),
+      [3200, 3200, 3200], "the balls share one cycle");
+    const delays = sample.pop.map(b => b.delay);
     assert.equal(new Set(delays).size, 3, "each ball lags a little");
     for (const d of delays)
       assert.ok(Math.abs(d) <= 400, `only a touch behind: ${d}ms`);
-    for (const ball of sample.ballsSquash) {
-      assert.ok(ball.y <= -4, `popped up as the box squashes: ${ball.y}`);
+    for (const ball of sample.pop) {
+      assert.ok(ball.y <= -4, `popped up inside the box: ${ball.y}`);
       assert.ok(ball.scaleY >= 1.04, "stretched as it pops");
+      assert.ok(ball.scaleY <= 1.12, "not so strong it turns noisy");
     }
-    for (const ball of sample.ballsStretch) {
-      assert.ok(ball.y >= 0, `settled as the box stretches: ${ball.y}`);
+    for (const ball of sample.settle) {
+      assert.ok(ball.y >= 0, `settled back down: ${ball.y}`);
       assert.ok(ball.scaleY <= .97, "flattened as it settles");
+      assert.ok(ball.scaleY >= .9, "not so strong it turns noisy");
     }
 
     /* held still while the box is being dragged: a real
-       press-and-move on the box body pauses the box and
-       every ball, and letting go starts them again */
+       press-and-move on the box body pauses every ball,
+       and letting go starts them again */
     const body = await page.locator(".tidy-body-front").boundingBox();
     await page.mouse.move(body.x + body.width / 2, body.y + body.height / 2);
     await page.mouse.down();
@@ -944,51 +1028,63 @@ test("the box wobbles strongly like the graph entry, balls with it", () => {
     const held = await page.evaluate(() => ({
       dragging: document.getElementById("tidyBox")
         .classList.contains("dragging"),
-      states: [document.querySelector(".tidy-box-bob"),
-        ...document.querySelectorAll(".tidy-ball")]
+      states: [...document.querySelectorAll(".tidy-ball")]
         .map(el => getComputedStyle(el).animationPlayState),
     }));
     assert.ok(held.dragging, "the drag is under way");
-    assert.deepEqual(held.states,
-      ["paused", "paused", "paused", "paused"]);
+    assert.deepEqual(held.states, ["paused", "paused", "paused"]);
     await page.mouse.up();
     assert.ok(!(await page.locator("#tidyBoxPanel").isVisible()),
       "a drag does not open the list");
 
-    /* the copied picture keeps the still box: like
-       roomPngBlob, the serialized room carries no page
-       CSS and no inline transform on the wobbling parts */
+    /* the copied picture keeps the still box and
+       circles: like roomPngBlob, the serialized room
+       carries no page CSS and no inline transform on
+       the parts, and no number travels into the copy */
     const copied = await page.evaluate(() => {
       const clone = document.getElementById("roomSvg").cloneNode(true);
       clone.querySelectorAll(".hit").forEach(el => el.remove());
-      const parts = [clone.querySelector(".tidy-box-bob"),
-        ...clone.querySelectorAll(".tidy-ball")];
+      const parts = [clone.querySelector(".tidy-box-picture"),
+        ...clone.querySelectorAll(".tidy-ball"),
+        clone.querySelector(".tidy-wave")];
       return {
-        /* just the box's own subtree: other room things
-           carry inline animation timings that are inert
-           without the page CSS, and are not this test's
-           business */
         xml: new XMLSerializer().serializeToString(
           clone.querySelector("#tidyBox")),
         inline: parts.map(el => [el.getAttribute("transform"),
           el.getAttribute("style")]),
+        texts: clone.querySelectorAll("#tidyBox text").length,
       };
     });
-    assert.ok(!copied.xml.includes("tidyBoxBob") &&
-      !copied.xml.includes("tidyBallBob") &&
+    assert.ok(!copied.xml.includes("tidyBallBob") &&
       !copied.xml.includes("animation"),
       "no animation travels into the copied picture");
     assert.deepEqual(copied.inline,
-      [[null, null], [null, null], [null, null], [null, null]]);
+      [[null, null], [null, null], [null, null], [null, null],
+       [null, null]]);
+    assert.equal(copied.texts, 0,
+      "no number is written on the box in the copy");
+    /* the box is flat solid colour only, so nothing but
+       the shapes themselves travels into the copied
+       picture — no gradient definition to carry (the
+       shared frame does not travel either: roomPngBlob
+       drops it, since the graph entry it also holds is
+       not pictured there) */
+    assert.ok(!copied.xml.includes("Gradient") &&
+      !copied.xml.includes("url(#"),
+      "no gradient or shading travels with the box");
 
-    /* reduced motion stills the box and every ball */
+    /* reduced motion stills every circle (the box and
+       its wave never move) */
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.reload();
     const stilled = await page.evaluate(() =>
-      [document.querySelector(".tidy-box-bob"),
-       ...document.querySelectorAll(".tidy-ball")]
+      [document.querySelector(".tidy-box-picture"),
+       ...document.querySelectorAll(".tidy-ball"),
+       document.querySelector(".tidy-wave"),
+       document.querySelector(".tidy-rim")]
         .map(el => getComputedStyle(el).animationName));
-    assert.deepEqual(stilled, ["none", "none", "none", "none"]);
+    assert.deepEqual(stilled,
+      ["none", "none", "none", "none", "none", "none"]);
     assert.deepEqual(await stored(page), memos);
   });
 });
@@ -1001,7 +1097,7 @@ test("the box list's × stays in its corner while the list scrolls", () => {
       [KEY]: JSON.stringify(memos) },
     async page => {
       assert.equal(await roomCount(page), 20);
-      assert.equal(await boxLabel(page), "26");
+      assert.equal(await boxedCount(page), "26");
       await openBox(page);
       assert.ok(!(await page.locator("#tidyBoxPanel").textContent())
         .includes(SECRET), "post text is never shown");
@@ -1070,4 +1166,118 @@ test("the box list's × stays in its corner while the list scrolls", () => {
         "tapping the floated × closes the list");
       assert.deepEqual(await stored(page), memos);
     });
+});
+
+test("one frame, both tap open, reduced motion stills both", () => {
+  const memos = makeMemos(6);
+  return withApp({ ...perOne, [KEY]: JSON.stringify(memos) }, async page => {
+    /* the box picture and the graph pill sit side by
+       side inside the one shared frame at the lower
+       right, the box on the left, the graph on the
+       right, neither overlapping the other */
+    const geo = await page.evaluate(() => {
+      const r = el => {
+        const b = el.getBoundingClientRect();
+        return { left: b.left, right: b.right, top: b.top,
+                 bottom: b.bottom, width: b.width, height: b.height };
+      };
+      return {
+        frame: r(document.getElementById("floorEntryFrame")),
+        box: r(document.querySelector(".tidy-box-picture")),
+        pill: r(document.getElementById("dashBubble")),
+        wrap: r(document.getElementById("roomWrap")),
+        aria: document.getElementById("roomSvg")
+          .getAttribute("aria-label"),
+      };
+    });
+    for (const [name, r] of [["box", geo.box], ["graph", geo.pill]])
+      assert.ok(geo.frame.left <= r.left + 1 &&
+        geo.frame.right >= r.right - 1 &&
+        geo.frame.top <= r.top + 1 &&
+        geo.frame.bottom >= r.bottom - 1,
+        `the shared frame holds the ${name}`);
+    assert.ok(geo.box.right <= geo.pill.left + 1,
+      "the box sits left of the graph, not over it");
+    assert.ok(geo.frame.right > geo.wrap.right - 24 &&
+      geo.frame.bottom > geo.wrap.bottom - 24,
+      "the frame is at the lower right of the floor");
+    assert.match(geo.aria, /右下のフロアでグラフと並んで同じ枠に入ったお片付け箱/);
+
+    /* the box stays still and only its flat circles
+       wobble; the graph wave beside it breathes with
+       its dots and gradient */
+    const moving = await page.evaluate(() => [
+      ".tidy-box-picture", ".tidy-ball", ".tidy-wave", ".tidy-rim",
+      "#dashBubble .icon-wave", "#dashBubble .icon-dot",
+      "#dashBubble .icon-grad-a", "#dashBubble .icon-grad-b",
+      "#dashBubble .icon-grad-c",
+    ].map(sel =>
+      getComputedStyle(document.querySelector(sel)).animationName));
+    assert.deepEqual(moving.slice(0, 4),
+      ["none", "tidyBallBob", "none", "none"],
+      "only the circles inside the still box move");
+    assert.ok(moving.slice(4).every(name => name !== "none"),
+      `the graph entry moves: ${moving.slice(4).join(", ")}`);
+
+    /* tapping the graph side of the frame opens the
+       dashboard, and coming back restores the frame */
+    await page.locator("#dashBubble").click();
+    assert.ok(await page.locator("#dashOverlay").isVisible(),
+      "tapping the graph opens the dashboard");
+    await page.locator("#dashClose").click();
+    await page.waitForFunction(() =>
+      document.getElementById("dashOverlay").hidden);
+    const back = await page.evaluate(() => {
+      const frame = document.getElementById("floorEntryFrame")
+        .getBoundingClientRect();
+      const pill = document.getElementById("dashBubble")
+        .getBoundingClientRect();
+      const box = document.querySelector(".tidy-box-picture")
+        .getBoundingClientRect();
+      return { frame, pill, box };
+    });
+    assert.ok(back.frame.left <= back.box.left + 1 &&
+      back.frame.right >= back.pill.right - 1,
+      "the frame holds both again after the dashboard");
+
+    /* tapping the box side of the frame (a real tap on
+       a point of the box picture nothing covers) opens
+       the box list, and its × closes it */
+    const tap = await page.evaluate(() => {
+      const box = document.querySelector(".tidy-box-picture")
+        .getBoundingClientRect();
+      for (let y = box.top + 4; y < box.bottom; y += 4)
+        for (let x = box.left + 4; x < box.right; x += 4) {
+          const hit = document.elementFromPoint(x, y);
+          const g = hit && hit.closest
+            ? hit.closest(".drag-item") : null;
+          if (g && g.id === "tidyBox") return { x, y };
+        }
+      return null;
+    });
+    assert.ok(tap, "a point of the box can be tapped");
+    await page.mouse.click(tap.x, tap.y);
+    assert.ok(await page.locator("#tidyBoxPanel").isVisible(),
+      "tapping the box opens its list");
+    await page.locator("#tidyBoxClose").click();
+    assert.ok(!(await page.locator("#tidyBoxPanel").isVisible()),
+      "the × closes the list");
+
+    /* reduced motion stills every moving part of both
+       entries in the frame, and nothing was recorded
+       or moved along the way */
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.reload();
+    const stilled = await page.evaluate(() => [
+      ".tidy-box-picture", ".tidy-ball", ".tidy-wave", ".tidy-rim",
+      "#dashBubble .icon-wave", "#dashBubble .icon-dot",
+      "#dashBubble .icon-grad-a", "#dashBubble .icon-grad-b",
+      "#dashBubble .icon-grad-c",
+    ].map(sel =>
+      getComputedStyle(document.querySelector(sel)).animationName));
+    assert.deepEqual(stilled, Array(9).fill("none"));
+    assert.deepEqual(await stored(page), memos);
+    assert.equal(await stored(page, POS_KEY), null);
+    assert.equal(await stored(page, BOX_KEY), null);
+  });
 });

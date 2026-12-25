@@ -89,8 +89,8 @@
       close:"閉じる",
       pngNoteFail:"コピーできませんでした。画像を長押しして保存・共有するか、ダウンロードしてください。",
       roomAria:function(cap){ return "画面の端まで壁と床が広がる部屋。床は投稿に応じて大理石、中央に敷いた葉の縁取りの丸い編みラグ（端は木の床）、濃い茶色の木、今みたいな淡い木、灰色のタイルカーペット、中央に敷いたピンクと白のヨーロピアンな絨毯（端は木の床）のどれかになります。右の壁の高いところに格子のない横長のフィックス窓があり、昼は太陽、夜は月がそこから見え（朝焼けと夕焼けは空の色だけです）、窓の外の空は時刻に合わせて朝焼け・昼・夕焼け・夜と変わり、雲がゆっくり流れ、光が部屋に差し込んで床に光だまりを作っています。左の壁と右の壁の下の方の窓は引き違いで開いていて、カーテンが少し揺れ、悲しい投稿が続くと少しずつ閉じて開きが狭くなり（完全には閉じず、白い光が残ります）、嬉しい投稿が続くと開きます。白いシーツのベッドにメイスターが座っています。左に横長の棚、右に机と木の椅子、手前に大きくソファとローテーブルがあり、右手前には観葉植物が常設されていて（12月1日から25日まではクリスマスツリー、12月26日から1月7日までは門松になります）、ほしが部屋の中に浮かんで小さく光っています。天井からは投稿に応じた照明（シャンデリア、モダンなペンダント、和風の行灯風、裸電球、ガラスシェード、星型ランプのどれか）が吊るされ、丸く白くぼんやり光ってゆっくり揺れています。ジャンルごとのメモの累計で、窓辺の飾り（形は今いちばん多いジャンルで変わり、自然は窓枠とプランターを這う蔦、たべものはハーブと小さな実、動きは窓の上部の線路をゆっくり走る小さな列車、気持ちは咲く花、つくるは紙のガーランドと吊る下がる折り紙、その他は多肉植物とサボテンになります）、キッチン棚、地図と玄関マット、厚いカーテンとクッション、作業台、積み重ねた箱などが増えて消えずに同居し、主ジャンルがはっきりするとソファ・棚・ベッド・机・ラグ・ローテーブルの形や素材もそのジャンルらしく変わり、家具ごとのテイスト（気持ちの白い猫足の棚や自然の木製の猫足の棚、パイプの棚、アンティークや武骨な机、ガラスやトレイ天板のローテーブル、ヨーロピアンやモダンなソファなど）も投稿の内容で人ごとに変わります。空気の中には主ジャンルに応じた花びらと葉、ピンぼけのような丸い光、紙飛行機、黄色く光るキラキラや薄いハート、星粒、シャボン玉のどれかが静かに漂い（最近約100件の投稿に鉄道・車・山・アニメ・ラーメン・カフェの固有名詞や言葉があれば、小さな列車・車・山・フィルム・ラーメン丼・カップが代わりに流れます）、嬉しい投稿が続くと増えて花びらや虹色のシャボン玉などが鮮やかになり、嬉しい投稿が多いときは黄色いキラキラが増えて降り、すごく嬉しいときは薄いハートが降り、普段や悲しい投稿が続くときはキラキラが少なく暗めになり、葉っぱだけになったりします。メモがたまると小物も増え、" + (cap === Infinity
-        ? "小物は全部部屋に出て、手で箱に入れた分だけがグラフの左横のお片付け箱に入ります。"
-        : "部屋の小物は" + cap + "個までで、ドラッグした小物と箱から戻した小物が優先され、超えた分はグラフの左横のお片付け箱に入ります。") + "小物とメイスターと箱はドラッグで動かせます。"; },
+        ? "小物は全部部屋に出て、手で箱に入れた分だけが、右下のフロアでグラフと並んで同じ枠に入ったお片付け箱に入ります。"
+        : "部屋の小物は" + cap + "個までで、ドラッグした小物と箱から戻した小物が優先され、超えた分は、右下のフロアでグラフと並んで同じ枠に入ったお片付け箱に入ります。") + "小物とメイスターと箱はドラッグで動かせます。"; },
       meisterAria:"メイスター。ドラッグで移動できます",
       dragSuffix:"。タップで選ばれた理由、ドラッグで移動できます", item:"アイテム",
       whyRep:function(w, k){ return "代表語「" + w + "」（" + k + "）で選ばれた"; },
@@ -100,10 +100,7 @@
       whyNoWord:"当たった言葉がなかったので、ジャンルの割合から選ばれた",
       whyKinds:"ジャンルの割合：", whyJoin:"・",
       tidyBox:"お片付け箱",
-      tidyBoxAria:function(n){
-        return "お片付け箱。中に小物が" + n +
-          "個あります。タップで開く、ドラッグで移動できます";
-      },
+      tidyBoxAria:"お片付け箱。タップで開く、ドラッグで移動できます",
       tidyBoxNote:function(room, cap, boxed){
         if (cap === Infinity)
           return "部屋の小物は「全部」です（設定で20・40・60・全部から選べます。いま" +
@@ -286,8 +283,8 @@
       close:"Close",
       pngNoteFail:"Couldn't copy. Long-press the image to save or share it, or download it.",
       roomAria:function(cap){ return "A room with walls and a floor reaching to the edges of the screen; the floor is marble, a round woven rug with a leaf border laid in the middle with wood floor round its edges, dark brown wood, pale wood, grey tile carpet, or a pink-and-white European rug laid in the middle with wood floor round its edges, depending on the posts. High on the right wall is a long fixed window with no lattice, the sun by day and the moon by night are visible through it (dawn and dusk are coloured sky alone), the sky outside follows the time of day through dawn, day, dusk and night, clouds drift slowly past, and sunlight streams into the room, pooling on the floor. The lower windows on the left and right walls are sliding windows, open, with curtains swaying a little, drawing gradually in when recent posts run sad (never fully closed, white light always left in the middle) and opening when they run happy. Meister sits on a bed with white sheets. There is a long shelf on the left, a desk and wooden chair on the right, a large sofa and low table in front, and a houseplant in the front right corner (it becomes a Christmas tree from December 1 to 25 and a kadomatsu from December 26 to January 7). Hoshi floats inside the room, glowing softly. A ceiling lamp — a chandelier, a modern pendant, a Japanese andon-style pendant, a bare bulb, a glass shade, or a star lamp, depending on the posts — hangs glowing in a soft round white light and swaying slowly. As memos of each kind add up, a window-side decoration whose shape follows the leading kind of post (ivy creeping over the frame and planter for nature, herbs and small berries for food, a small train running slowly on a track along the top of the window for movement, blooming flowers for feelings, a paper garland and hanging origami for making, succulents and a cactus for other), a kitchen shelf, a map and entry mat, thicker curtains and cushions, a work table, and stacked boxes appear and stay, several kinds coexisting in one room, and when one kind clearly dominates, the sofa, shelf, bed, desk, rug and low table themselves change shape and material to match it, and each piece's taste — a white cat-leg shelf for feelings, a wooden cat-leg shelf for nature, a pipe shelf, an antique or rugged desk, a glass or tray-top low table, a European or modern sofa — also varies from person to person with what they post. Petals and leaves, soft out-of-focus orbs of light, paper planes, yellow sparkles of light or pale hearts, star grains or soap bubbles drift quietly in the air depending on the main kind of post (when a railway, car, mountain, anime, ramen or cafe name appears in roughly the latest hundred posts, small trains, cars, mountains, film frames, ramen bowls or cups drift through instead); when recent posts are happy there are more of them and they turn vivid, happy posts let more yellow sparkles fall, very happy posts let pale hearts fall, and ordinary or sad posts leave only a few dimmer sparkles, thin the rest out, slow them down, or leave only leaves. Small items also appear as memos add up; " + (cap === Infinity
-        ? "all of them are placed in the room, and only items put away by hand go in the tidy box to the left of the graph entry. "
-        : "at most " + cap + " items are in the room at once, dragged items and items brought back from the box stay first, and the rest go in the tidy box to the left of the graph entry. ") + "The items, Meister and the box can be dragged."; },
+        ? "all of them are placed in the room, and only items put away by hand go in the tidy box beside the graph entry, in the same frame at the lower right. "
+        : "at most " + cap + " items are in the room at once, dragged items and items brought back from the box stay first, and the rest go in the tidy box beside the graph entry, in the same frame at the lower right. ") + "The items, Meister and the box can be dragged."; },
       meisterAria:"Meister. Drag to move",
       dragSuffix:". Tap for why it was chosen, drag to move", item:"Item",
       whyRep:function(w, k){
@@ -300,10 +297,7 @@
       whyNoWord:"No word matched, so it was chosen from the kind shares",
       whyKinds:"Kind shares: ", whyJoin:", ",
       tidyBox:"Tidy box",
-      tidyBoxAria:function(n){
-        return "Tidy box with " + n + (n === 1 ? " item" : " items") +
-          " inside. Tap to open, drag to move";
-      },
+      tidyBoxAria:"Tidy box. Tap to open, drag to move",
       tidyBoxNote:function(room, cap, boxed){
         if (cap === Infinity)
           return "All items are shown in the room (choose 20, 40, 60 or all in settings; " +
@@ -483,14 +477,14 @@
       t("roomAria", roomItemLimit()));
     el("meisterPos").setAttribute("aria-label", t("meisterAria"));
     var toggle = el("langToggle");
-    toggle.textContent = lang === "en" ? "日本語" : "EN";
+    toggle.textContent = lang === "en" ? "Language　日本語" : "言語　English";
     var toggleLabel = lang === "en" ? "日本語に切り替え" : "Switch to English";
     toggle.setAttribute("aria-label", toggleLabel);
     toggle.title = toggleLabel;
   }
-  /* the hamburger opens the menu — SNS, JSON and
-     settings live in there; the copy and language icons
-     stay out beside it. Choosing a setting applies and saves
+  /* the hamburger opens the menu — SNS, JSON,
+     settings and language all live in there; only the copy
+     icon stays out. Choosing a setting applies and saves
      it at once and leaves the menu open, so colours and
      frequency can be tried in the room behind it. A tap
      elsewhere, or Escape, closes it. */

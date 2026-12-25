@@ -30,6 +30,12 @@
        clone drops them (the live room keeps them for dragging) */
     var hits = clone.querySelectorAll(".hit");
     for (var i = hits.length - 1; i >= 0; i--) hits[i].remove();
+    /* the shared frame at the lower right holds the
+       graph entry too, which is not part of the room
+       picture, so the frame itself stays out of the
+       copied PNG (the box in it stays, where it sits) */
+    var frame = clone.querySelector("#floorEntryFrame");
+    if (frame) frame.remove();
     var xml = new XMLSerializer().serializeToString(clone);
     var url = URL.createObjectURL(new Blob([xml], { type:"image/svg+xml;charset=utf-8" }));
     var img = new Image();

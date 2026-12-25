@@ -32,20 +32,9 @@
     backdrop-filter:blur(4px);
   }
   .copy-icon svg{width:19px; height:19px; display:block}
-  /* language toggle, just to the left of the copy icon:
-     a small round chip in the same style, so switching
-     to English (or back) needs no trip into the menu */
-  .lang-icon{
-    position:absolute; top:16px; right:112px; z-index:4;
-    width:38px; height:38px; min-height:38px; padding:0; border-radius:50%;
-    background:rgba(255,255,255,.82); color:var(--ink);
-    box-shadow:0 4px 16px rgba(51,80,94,.12);
-    backdrop-filter:blur(4px);
-    font-size:11px; font-weight:700; letter-spacing:0;
-  }
   /* hamburger button, just to the right of the copy icon:
-     everything except the copy and language icons lives
-     in this menu */
+     everything except the copy icon lives in this menu,
+     the language switch included */
   .menu-icon{
     position:absolute; top:14px; right:14px; z-index:6;
     width:42px; height:42px; min-height:42px; padding:0; border-radius:50%;
@@ -63,6 +52,13 @@
     box-shadow:0 12px 32px rgba(51,80,94,.18); backdrop-filter:blur(4px);
   }
   .menu-panel[hidden]{display:none}
+  .menu-row{
+    width:100%; min-height:46px; padding:0 12px; border-radius:12px;
+    background:transparent; color:var(--ink);
+    font-size:14px; font-weight:400; justify-content:flex-start;
+    text-align:left;
+  }
+  .menu-row:active{background:#f2f6f6; opacity:1}
   .menu-panel>details{border-top:1px solid var(--line)}
   /* no line above the first section (SNS連携) */
   .menu-panel>.sns-details{border-top:none}
@@ -322,7 +318,6 @@
   @media (max-width:560px){
     .head{top:10px; left:10px}
     .copy-icon{top:10px; right:60px}
-    .lang-icon{top:12px; right:108px}
     .menu-icon{top:10px; right:10px}
     .menu-panel{top:60px; right:10px; max-height:calc(100% - 70px)}
     .bar{padding:8px 10px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
@@ -362,8 +357,12 @@
 
 
   /* dashboard: a rounded pill on the floor at the
-     lower right of the room, flush right — no
-     speech-bubble tail and no coloured rim. The little
+     lower right of the room, flush right, sitting in
+     the one shared frame (#floorEntryFrame, drawn in
+     the room SVG) with the tidy box beside it — the
+     frame carries the white ground and the shadow, so
+     the pill itself has neither a tail, a coloured rim
+     nor a shadow of its own. The little
      picture inside it is the plain wave with its three
      dots, orange shading into blue, but alive: the
      dots sway, the wave itself grows and shrinks
@@ -377,7 +376,7 @@
   .room{transition:transform .68s cubic-bezier(.55,.06,.35,1),
     opacity .55s ease,visibility 0s}
   .head{transition:opacity .45s ease,transform .55s ease}
-  .copy-icon,.lang-icon{transition:opacity .45s ease,transform .55s ease,
+  .copy-icon{transition:opacity .45s ease,transform .55s ease,
     visibility 0s linear .45s}
   .room-wrap.dash-open .room{
     transform:translateY(52px) scale(.945); opacity:0;
@@ -385,16 +384,17 @@
     transition:transform .68s cubic-bezier(.55,.06,.35,1),
       opacity .55s ease,visibility 0s linear .68s}
   .room-wrap.dash-open .head{opacity:0; transform:translateY(-14px)}
-  .room-wrap.dash-open .copy-icon,.room-wrap.dash-open .lang-icon{opacity:0; visibility:hidden;
+  .room-wrap.dash-open .copy-icon{opacity:0; visibility:hidden;
     transform:translateY(-10px) scale(.85); pointer-events:none}
   .dash-bubble{
     position:absolute; bottom:16px; right:14px; z-index:5;
     width:132px; height:62px; min-height:62px; padding:7px 12px;
     border:none; border-radius:22px;
-    background:rgba(255,255,255,.94);
+    /* no ground of its own: it sits directly in the
+       shared frame, whose white ground is behind it */
+    background:transparent;
     color:var(--ink);
-    box-shadow:0 10px 28px rgba(51,80,94,.18);
-    backdrop-filter:blur(5px); gap:8px;
+    gap:8px;
     font-size:13px; font-weight:700; white-space:nowrap;
     transition:opacity .45s ease,transform .55s ease,
       visibility 0s linear 0s;
@@ -682,31 +682,17 @@
      whole visual instead) */
   .drag-item.dragging .meister-bob,.drag-item.dragging .meister-face,
   .drag-item.dragging .meister-eyes,
-  .drag-item.dragging .tidy-box-bob,
   .drag-item.dragging .tidy-ball{
     animation-play-state:paused}
-  /* the tidy box: a soft, jelly-like wobble anchored at
-     its base, in the same spirit as the graph entry's
-     wave beside it (dashWaveNyun) — squash and lean one
-     way, stretch tall, squash and lean the other — but
-     gentler than the wave's, since the box is the bigger
-     shape and its count label rides along. The balls
-     peeking out of the top move with it on the same
-     cycle: they pop up and stretch as the box squashes,
-     settle and flatten as it stretches, each lagging a
-     touch behind the last so it reads as something soft
-     rather than a mechanism. Held still while dragged
-     and under reduced motion (above and below), and
-     page CSS only — the copied PNG keeps the still box */
-  .tidy-box-bob{animation:tidyBoxBob 3.2s ease-in-out infinite;
-    transform-box:fill-box; transform-origin:50% 100%; will-change:transform}
-  @keyframes tidyBoxBob{
-    0%,100%{transform:rotate(0deg) scale(1,1)}
-    22%{transform:rotate(-2.6deg) scale(1.045,.945)}
-    42%{transform:rotate(-.6deg) scale(.975,1.055)}
-    62%{transform:rotate(2.6deg) scale(1.045,.945)}
-    82%{transform:rotate(.6deg) scale(.985,1.04)}
-  }
+  /* the tidy box itself stays still in its place in
+     the shared frame — rim, front and wave do not move.
+     Only the three flat circles inside it wobble jelly-like
+     (うにょうにょ): they pop up and stretch, then settle
+     and flatten, each lagging a touch behind the last
+     so it reads as something soft rather than a
+     mechanism. Held still while the box is dragged and
+     under reduced motion (above and below), and page
+     CSS only — the copied PNG keeps the still balls */
   .tidy-ball{animation:tidyBallBob 3.2s ease-in-out infinite;
     transform-box:fill-box; transform-origin:center; will-change:transform}
   .tidy-ball-late{animation-delay:-.18s}
@@ -718,6 +704,15 @@
     62%{transform:translate(2px,-7px) scale(.94,1.08)}
     82%{transform:translate(.5px,1px) scale(1.04,.96)}
   }
+  /* the shared frame at the lower right holding the
+     tidy box and the graph entry as one group: a soft
+     white ground with a pale wash of the graph wave's
+     gradient across it, drawn in the room behind the
+     box (its size is set on every render, around the
+     box's home place and the graph pill, in
+     js/tidy-box.js). The shadow is page CSS only, and
+     the frame is dropped from the copied PNG */
+  #floorEntryFrame{filter:drop-shadow(0 10px 18px rgba(51,80,94,.18))}
   @keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
   @keyframes pulse{0%,100%{opacity:.4; transform:scale(1)}50%{opacity:.8; transform:scale(1.18)}}
   /* clouds flow slowly left to right across every window.
@@ -790,12 +785,12 @@
     .hoshi,.hoshi .glow,.meister-bob,.meister-face,.meister-eyes,
     .cloud,.curtain,.drop,.flake,.fall-particle,.fall-twinkle,
     .obj-new,.ripple-ring,.orb-glow,.lamp-sway,.lamp-glow,.train-run,
-    .tidy-box-bob,.tidy-ball,
+    .tidy-ball,
     .dash-bubble .icon-wave,.dash-bubble .icon-dot,
     .dash-bubble .icon-grad-a,.dash-bubble .icon-grad-b,
     .dash-bubble .icon-grad-c,
     .dash-stage,.dash-card,#dashBody,
     #dashBody .dash-panel{animation:none}
-    .room,.head,.copy-icon,.lang-icon,.dash-bubble,.dash-tabs::before,
+    .room,.head,.copy-icon,.dash-bubble,.dash-tabs::before,
     .dash-tab,.dash-tab svg{transition:none}
   }

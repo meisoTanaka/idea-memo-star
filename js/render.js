@@ -339,8 +339,8 @@
     var mVisual = meister.querySelector(".item-visual");
     if (mVisual) mVisual.setAttribute("transform", "scale(1)");
 
-    /* the tidy box: saved place, count on its label, and
-       its list if it is open (see js/tidy-box.js) */
+    /* the tidy box: saved place, and its list if it is
+       open (see js/tidy-box.js) */
     if (typeof updateTidyBox === "function") updateTidyBox();
 
     document.getElementById("totalCount").textContent = total;
