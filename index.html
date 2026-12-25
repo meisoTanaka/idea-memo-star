@@ -2548,9 +2548,6 @@
     return m.bucketDays === 1 ? dashFmtDate(start)
       : dashFmtShort(start) + "–" + dashFmtShort(end);
   }
-  function dashBucketX(m, i){
-    return DASH_X0 + (i + .5) / m.nB * (DASH_X1 - DASH_X0);
-  }
   function dashBucketLeft(m, i){
     return DASH_X0 + i / m.nB * (DASH_X1 - DASH_X0);
   }
@@ -6273,7 +6270,7 @@
      small draggable items and, by their kinds' proportions,
      the room's skeleton features (see skeletonStrengths);
      every other fixed piece is initial furniture. */
-  var INK = "#b9cdd8", WOOD = "#f0dcbc", WOOD2 = "#e6c99e";
+  var WOOD = "#f0dcbc", WOOD2 = "#e6c99e";
   function rect(x,y,w,h,fill,rx,extra){
     return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (rx||0) +
       '" fill="' + fill + '"' + (extra||"") + '/>';
@@ -10742,12 +10739,6 @@
   function aHeart(cx,cy,sc,f){
     return '<path d="M0 11 C-15 -1 -9 -15 0 -7 C9 -15 15 -1 0 11Z" fill="' + f +
       '" transform="translate(' + cx + ' ' + cy + ') scale(' + sc + ')"/>';
-  }
-  /* a flat rectangle lying on a wall, skewed with the wall */
-  function aWall(w,h,meta,f){
-    var dy = (meta && meta.side === "L" ? -1 : 1) * w * .5;
-    return aP((-w/2) + "," + (-dy/2) + " " + (w/2) + "," + (dy/2) + " " +
-              (w/2) + "," + (dy/2 + h) + " " + (-w/2) + "," + (-dy/2 + h), f);
   }
   function aPot(w,h,f){
     return aD("M" + (-w/2) + " 0 L" + (-w/2 + 3) + " " + (-h) + " L" + (w/2 - 3) + " " + (-h) +
@@ -16664,7 +16655,6 @@
 
   /* ---------- drag earned items by hand ---------- */
   var svgEl = document.getElementById("roomSvg");
-  var objectsEl = document.getElementById("objects");
   function svgPoint(ev){
     var pt = svgEl.createSVGPoint();
     pt.x = ev.clientX; pt.y = ev.clientY;
