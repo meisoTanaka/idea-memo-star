@@ -387,15 +387,17 @@
   .room-wrap.dash-open .copy-icon{opacity:0; visibility:hidden;
     transform:translateY(-10px) scale(.85); pointer-events:none}
   .dash-bubble{
-    position:absolute; bottom:16px; right:14px; z-index:5;
-    width:132px; height:62px; min-height:62px; padding:7px 12px;
+    position:absolute; bottom:26px; right:14px; z-index:5;
+    width:78px; height:70px; min-height:70px; padding:6px 6px 5px;
+    display:flex; flex-direction:column; align-items:center;
+    justify-content:flex-start;
     border:none; border-radius:22px;
     /* no ground of its own: it sits directly in the
        shared frame, whose white ground is behind it */
     background:transparent;
     color:var(--ink);
-    gap:8px;
-    font-size:13px; font-weight:700; white-space:nowrap;
+    gap:2px;
+    font-size:13px; line-height:1.25; font-weight:700; white-space:nowrap;
     transition:opacity .45s ease,transform .55s ease,
       visibility 0s linear 0s;
   }
@@ -408,7 +410,7 @@
   /* the picture inside the pill: just the wave and its
      three dots. Only the picture moves, never the
      button itself, so the tap target stays still */
-  .dash-bubble-icon{width:58px; height:40px; flex:none; display:block}
+  .dash-bubble-icon{width:56px; height:35px; flex:none; display:block}
   /* the wave grows and shrinks from its flat bottom,
      squash-and-stretch like something soft breathing */
   .dash-bubble .icon-wave{
@@ -453,7 +455,7 @@
     0%,100%{transform:translate(-1.4px,1.4px) scale(1)}
     50%{transform:translate(1.4px,-2px) scale(1.18)}}
   @media (max-width:560px){
-    .dash-bubble{bottom:12px; right:10px; width:126px}
+    .dash-bubble{bottom:22px; right:10px; width:74px}
   }
   /* the graph stage takes the room picture's place, over
      the room as it leaves; the bar below stays */
@@ -698,11 +700,8 @@
   .tidy-ball-late{animation-delay:-.18s}
   .tidy-ball-later{animation-delay:-.36s}
   @keyframes tidyBallBob{
-    0%,100%{transform:translate(0,0) scale(1,1)}
-    22%{transform:translate(-2px,-7px) scale(.94,1.08)}
-    42%{transform:translate(-.5px,1.5px) scale(1.06,.94)}
-    62%{transform:translate(2px,-7px) scale(.94,1.08)}
-    82%{transform:translate(.5px,1px) scale(1.04,.96)}
+    0%,100%{transform:translateY(0)}
+    50%{transform:translateY(-7px)}
   }
   /* the shared frame at the lower right holding the
      tidy box and the graph entry as one group: a soft

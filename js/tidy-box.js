@@ -265,10 +265,15 @@
     var rect = currentRect || [50, -30, 800, 880];
     var pill = graphPillPlace();
     if (pill){
+      /* level with the graph entry: the box's foot on
+         the graph picture's foot (the label sits under
+         each picture), its centre a picture's width
+         left of the pill */
       tidyBoxHome = {
-        x: Math.max(rect[0] + 72,
-             Math.min(rect[0] + rect[2] - 72, pill.left - 70)),
-        y: pill.bottom - 10 * pill.scale
+        x: Math.max(rect[0] + 40,
+             Math.min(rect[0] + rect[2] - 40,
+               pill.left - (60 + 10 * pill.scale))),
+        y: pill.top + 41 * pill.scale
       };
       return tidyBoxHome;
     }
@@ -285,13 +290,13 @@
     if (!pill) return;
     var home = tidyBoxDefaultPlace();
     var nearHome = Math.hypot(pos.x - home.x, pos.y - home.y) <= 170;
-    var pad = 9 * pill.scale;
+    var pad = 7 * pill.scale;
     var left = pill.left, top = pill.top,
         right = pill.right, bottom = pill.bottom;
     if (nearHome){
-      left = Math.min(left, pos.x - 54);
-      top = Math.min(top, pos.y - 92);
-      bottom = Math.max(bottom, pos.y + 6);
+      left = Math.min(left, pos.x - 62);
+      top = Math.min(top, pos.y - 76);
+      bottom = Math.max(bottom, pos.y + 38);
     }
     left -= pad; top -= pad; right += pad; bottom += pad;
     var rx = Math.min(24 * pill.scale, (bottom - top) / 2);
@@ -327,6 +332,8 @@
       "scale(" + (box.getAttribute("data-scale") || 1) + ")");
     updateFloorEntryFrame(pos);
     box.setAttribute("aria-label", t("tidyBoxAria"));
+    var label = document.getElementById("tidyBoxLabel");
+    if (label) label.textContent = t("tidyBoxShort");
     box.setAttribute("aria-expanded", tidyBoxOpen ? "true" : "false");
     settleTidySwap();
     if (tidyBoxOpen) renderTidyBoxList();

@@ -76,7 +76,8 @@ test("items past 40 go to the box, grouped by kind, with no memo text", () => {
     assert.equal(await boxedCount(page), "6");
     /* but no number is written on the box itself, and
        its name carries no count either */
-    assert.equal(await page.locator("#tidyBox text").count(), 0);
+    assert.equal(await page.locator("#tidyBox text").count(), 1);
+    assert.equal(await page.textContent("#tidyBoxLabel"), "箱");
     assert.equal(await page.getAttribute("#tidyBox", "aria-label"),
       "お片付け箱。タップで開く、ドラッグで移動できます");
     assert.equal(await page.textContent("#totalCount"), "46");
@@ -567,8 +568,15 @@ test("the box and graph entry share one frame and gently move", () => {
         .getBoundingClientRect();
       const wrap = document.getElementById("roomWrap")
         .getBoundingClientRect();
+      const rr = el => { const b = el.getBoundingClientRect();
+        return { left: b.left, right: b.right, top: b.top,
+                 bottom: b.bottom, width: b.width, height: b.height }; };
       return {
         y: Number(box.dataset.y), bottom: vb[1] + vb[3],
+        boxBody: rr(box.querySelector(".tidy-body")),
+        boxLabel: rr(document.getElementById("tidyBoxLabel")),
+        graphIcon: rr(document.querySelector(".dash-bubble-icon")),
+        graphLabel: rr(document.getElementById("dashBubbleLabel")),
         boxRight: r.right, pillLeft: pill.left,
         boxBottom: r.bottom, pillBottom: pill.bottom,
         boxTop: r.top, pillTop: pill.top,
@@ -596,10 +604,28 @@ test("the box and graph entry share one frame and gently move", () => {
         place.frame.bottom >= r.bottom - 1,
         `the shared frame holds the ${name}`);
     }
-    assert.ok(place.frame.width > place.pill.right - place.pill.left + 60,
+    assert.ok(place.frame.width > place.pill.right - place.pill.left + 40,
       "the frame is wider than the graph pill alone");
     assert.ok(place.frame.bottom <= place.wrapBottom + 1,
       "the frame stays in the room");
+    /* the two entries line up: pictures level with each
+       other, each label under its own picture and level
+       with the other label, the frame no taller than it
+       needs to be, and clear of the bar below the room */
+    assert.ok(Math.abs(place.boxBody.bottom -
+      place.graphIcon.bottom) < 8,
+      `picture feet level: box ${place.boxBody.bottom}, ` +
+      `graph ${place.graphIcon.bottom}`);
+    assert.ok(place.boxLabel.top >= place.boxBody.bottom - 2,
+      "the box label sits under its picture");
+    assert.ok(place.graphLabel.top >= place.graphIcon.bottom - 2,
+      "the graph label sits under its picture");
+    assert.ok(Math.abs(place.boxLabel.top -
+      place.graphLabel.top) < 8, "the labels line up");
+    assert.ok(place.frame.height < 96,
+      `the frame is short: ${place.frame.height}px`);
+    assert.ok(place.wrapBottom - place.frame.bottom >= 10,
+      "a gap is kept above the linked-account bar");
 
     /* the box itself does not move in its place in the
        frame; only the flat circles inside it wobble, out
@@ -622,13 +648,12 @@ test("the box and graph entry share one frame and gently move", () => {
     assert.equal(motion.delays, 3);
 
     /* it is drawn flat, in the graph entry's spirit:
-       flat planes of solid colour only — an open box
-       with no lid, no latch, square corners (no rounded
-       corner anywhere), a slate rim, a cream front with
-       a solid blue wave along its foot, and three flat
-       solid-colour circles inside it. No number, badge
-       or plate, no gradient, highlight, shadow or 3D
-       side, and no main outline anywhere */
+       one straight-edged trapezoid in the graph wave's
+       gradient, like the trial — no lid, latch, rim,
+       plate, rounded corner, number, highlight, shadow
+       or 3D side, no main outline, three flat
+       solid-colour circles inside it and its label
+       under the picture */
     const look = await page.evaluate(() => {
       const box = document.getElementById("tidyBox");
       const fill = sel => box.querySelector(sel).getAttribute("fill");
@@ -638,14 +663,14 @@ test("the box and graph entry share one frame and gently move", () => {
         latch: !!box.querySelector(".tidy-latch"),
         side: !!box.querySelector(".tidy-body-side"),
         handHole: !!box.querySelector(".tidy-hand-hole"),
-        front: fill(".tidy-body-front"),
-        wave: fill(".tidy-wave"),
-        rim: fill(".tidy-rim"),
+        body: fill(".tidy-body"),
+        bodyD: box.querySelector(".tidy-body").getAttribute("d"),
+        label: box.querySelector(".tidy-box-label").textContent,
         balls: [...box.querySelectorAll(".tidy-ball")]
           .map(el => el.getAttribute("fill")),
-        /* every part is one flat solid colour: no
-           gradient fill, no opacity shading, and the
-           circles carry nothing but their fill */
+        /* the one trapezoid carries the wave gradient;
+           no opacity shading anywhere, and the circles
+           carry nothing but their fill */
         gradientFills: parts.filter(el =>
           (el.getAttribute("fill") || "").includes("url(")).length,
         gradients: box.querySelectorAll("linearGradient, radialGradient")
@@ -657,12 +682,9 @@ test("the box and graph entry share one frame and gently move", () => {
           .flatMap(el => [...el.attributes].map(a => a.name))
           .filter(name => !["class", "cx", "cy", "r", "fill"]
             .includes(name)),
-        /* square corners: no rx/ry on any part, and the
-           front and rim are plain rectangles */
         rounded: parts.filter(el =>
           el.hasAttribute("rx") || el.hasAttribute("ry")).length,
-        frontTag: box.querySelector(".tidy-body-front").tagName,
-        rimTag: box.querySelector(".tidy-rim").tagName,
+        bodyTag: box.querySelector(".tidy-body").tagName,
         texts: box.querySelectorAll("text").length,
         dots: box.querySelectorAll(".tidy-dot").length,
         stroked: parts.filter(el => el.hasAttribute("stroke")).length,
@@ -674,29 +696,28 @@ test("the box and graph entry share one frame and gently move", () => {
       latch: false,
       side: false,
       handHole: false,
-      front: "#f0d7ab",
-      wave: "#83a9cb",
-      rim: "#4e6b7a",
+      body: "url(#tidyBoxGrad)",
+      bodyD: "M-46 -34 L46 -34 L38 0 L-38 0 Z",
+      label: "箱",
       balls: ["#e3a967", "#b39aa6", "#83a9cb"],
-      gradientFills: 0,
+      gradientFills: 1,
       gradients: 0,
       shaded: 0,
       ballExtras: [],
       rounded: 0,
-      frontTag: "rect",
-      rimTag: "rect",
-      texts: 0,
+      bodyTag: "path",
+      texts: 1,
       dots: 0,
       stroked: 0,
       ellipses: 0,
     });
 
-    /* reduced motion stills the circles (the box and
-       its wave never move) */
+    /* reduced motion stills the circles (the box
+       itself never moves) */
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.reload();
     const stilled = await page.evaluate(() => [
-      ".tidy-box-picture", ".tidy-ball", ".tidy-wave", ".tidy-rim",
+      ".tidy-box-picture", ".tidy-ball", ".tidy-body", ".tidy-box-label",
     ].map(sel =>
       getComputedStyle(document.querySelector(sel)).animationName));
     assert.deepEqual(stilled, ["none", "none", "none", "none"]);
@@ -952,7 +973,7 @@ test("the swap guide and short note follow in English", () => {
     });
 });
 
-test("the box stays still, only the balls inside wobble", () => {
+test("the box stays still, only the balls inside move up and down", () => {
   const memos = makeMemos(6);
   return withApp({ ...perOne, [KEY]: JSON.stringify(memos) }, async page => {
     /* the box picture, its rim, front and wave carry
@@ -962,31 +983,31 @@ test("the box stays still, only the balls inside wobble", () => {
       const name = el => getComputedStyle(el).animationName;
       return {
         box: name(document.querySelector(".tidy-box-picture")),
-        rim: name(document.querySelector(".tidy-rim")),
-        front: name(document.querySelector(".tidy-body-front")),
-        wave: name(document.querySelector(".tidy-wave")),
+        body: name(document.querySelector(".tidy-body")),
+        label: name(document.querySelector(".tidy-box-label")),
         balls: [...document.querySelectorAll(".tidy-ball")].map(name),
       };
     });
     assert.deepEqual(still, {
-      box: "none", rim: "none", front: "none", wave: "none",
+      box: "none", body: "none", label: "none",
       balls: ["tidyBallBob", "tidyBallBob", "tidyBallBob"],
     });
 
     /* sample the balls' running animations at set points
        of their cycle (paused, then stepped), so the
-       strength of the wobble is measured, not guessed
-       from the stylesheet: they pop up and stretch, then
-       settle and flatten, each lagging a touch behind
-       the last, bounded so it never turns noisy */
+       strength of the motion is measured, not guessed
+       from the stylesheet: straight up and down, no
+       stretch or flatten, each lagging a touch behind
+       the last */
     const sample = await page.evaluate(() => {
       const at = (el, phase) => {
         const anim = el.getAnimations()[0];
         anim.pause();
         const timing = anim.effect.getTiming();
         anim.currentTime = timing.delay + phase * timing.duration;
-        const m = getComputedStyle(el).transform
-          .match(/matrix\(([^)]+)\)/)[1].split(",").map(Number);
+        const raw = getComputedStyle(el).transform;
+        const m = raw === "none" ? [1, 0, 0, 1, 0, 0]
+          : raw.match(/matrix\(([^)]+)\)/)[1].split(",").map(Number);
         return {
           duration: timing.duration, delay: timing.delay,
           scaleX: Math.hypot(m[0], m[1]),
@@ -996,8 +1017,8 @@ test("the box stays still, only the balls inside wobble", () => {
       };
       const balls = [...document.querySelectorAll(".tidy-ball")];
       return {
-        pop: balls.map(b => at(b, .22)),
-        settle: balls.map(b => at(b, .42)),
+        pop: balls.map(b => at(b, .5)),
+        settle: balls.map(b => at(b, 0)),
       };
     });
     assert.deepEqual(sample.pop.map(b => b.duration),
@@ -1007,20 +1028,20 @@ test("the box stays still, only the balls inside wobble", () => {
     for (const d of delays)
       assert.ok(Math.abs(d) <= 400, `only a touch behind: ${d}ms`);
     for (const ball of sample.pop) {
-      assert.ok(ball.y <= -4, `popped up inside the box: ${ball.y}`);
-      assert.ok(ball.scaleY >= 1.04, "stretched as it pops");
-      assert.ok(ball.scaleY <= 1.12, "not so strong it turns noisy");
+      assert.ok(ball.y <= -4, `risen inside the box: ${ball.y}`);
+      assert.equal(ball.x, 0, "straight up, no sideways drift");
+      assert.ok(Math.abs(ball.scaleX - 1) < .01 &&
+        Math.abs(ball.scaleY - 1) < .01, "no stretch or flatten");
     }
     for (const ball of sample.settle) {
-      assert.ok(ball.y >= 0, `settled back down: ${ball.y}`);
-      assert.ok(ball.scaleY <= .97, "flattened as it settles");
-      assert.ok(ball.scaleY >= .9, "not so strong it turns noisy");
+      assert.ok(Math.abs(ball.y) < .01, `back down: ${ball.y}`);
+      assert.ok(Math.abs(ball.scaleY - 1) < .01, "still round");
     }
 
     /* held still while the box is being dragged: a real
        press-and-move on the box body pauses every ball,
        and letting go starts them again */
-    const body = await page.locator(".tidy-body-front").boundingBox();
+    const body = await page.locator(".tidy-body").boundingBox();
     await page.mouse.move(body.x + body.width / 2, body.y + body.height / 2);
     await page.mouse.down();
     await page.mouse.move(body.x + body.width / 2 - 30,
@@ -1044,47 +1065,45 @@ test("the box stays still, only the balls inside wobble", () => {
     const copied = await page.evaluate(() => {
       const clone = document.getElementById("roomSvg").cloneNode(true);
       clone.querySelectorAll(".hit").forEach(el => el.remove());
-      const parts = [clone.querySelector(".tidy-box-picture"),
-        ...clone.querySelectorAll(".tidy-ball"),
-        clone.querySelector(".tidy-wave")];
+      const parts = [...clone.querySelectorAll(".tidy-ball"),
+        clone.querySelector(".tidy-body")];
       return {
         xml: new XMLSerializer().serializeToString(
           clone.querySelector("#tidyBox")),
         inline: parts.map(el => [el.getAttribute("transform"),
           el.getAttribute("style")]),
         texts: clone.querySelectorAll("#tidyBox text").length,
+        hasGrad: !!clone.querySelector("#tidyBoxGrad"),
       };
     });
     assert.ok(!copied.xml.includes("tidyBallBob") &&
       !copied.xml.includes("animation"),
       "no animation travels into the copied picture");
     assert.deepEqual(copied.inline,
-      [[null, null], [null, null], [null, null], [null, null],
-       [null, null]]);
-    assert.equal(copied.texts, 0,
-      "no number is written on the box in the copy");
-    /* the box is flat solid colour only, so nothing but
-       the shapes themselves travels into the copied
-       picture — no gradient definition to carry (the
-       shared frame does not travel either: roomPngBlob
-       drops it, since the graph entry it also holds is
-       not pictured there) */
-    assert.ok(!copied.xml.includes("Gradient") &&
-      !copied.xml.includes("url(#"),
-      "no gradient or shading travels with the box");
+      [[null, null], [null, null], [null, null], [null, null]]);
+    assert.equal(copied.texts, 1,
+      "only the label travels with the box, no number");
+    /* the trapezoid's gradient definition lives in the
+       room's defs, so it travels with the whole picture
+       (the shared frame does not: roomPngBlob drops it,
+       since the graph entry it also holds is not
+       pictured there) */
+    assert.ok(copied.xml.includes("url(#tidyBoxGrad)"),
+      "the box keeps the wave gradient in the copy");
+    assert.ok(copied.hasGrad,
+      "and its definition is in the copied room");
 
-    /* reduced motion stills every circle (the box and
-       its wave never move) */
+    /* reduced motion stills every circle (the box
+       itself never moves) */
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.reload();
     const stilled = await page.evaluate(() =>
       [document.querySelector(".tidy-box-picture"),
        ...document.querySelectorAll(".tidy-ball"),
-       document.querySelector(".tidy-wave"),
-       document.querySelector(".tidy-rim")]
+       document.querySelector(".tidy-body")]
         .map(el => getComputedStyle(el).animationName));
     assert.deepEqual(stilled,
-      ["none", "none", "none", "none", "none", "none"]);
+      ["none", "none", "none", "none", "none"]);
     assert.deepEqual(await stored(page), memos);
   });
 });
@@ -1199,15 +1218,16 @@ test("one frame, both tap open, reduced motion stills both", () => {
     assert.ok(geo.box.right <= geo.pill.left + 1,
       "the box sits left of the graph, not over it");
     assert.ok(geo.frame.right > geo.wrap.right - 24 &&
-      geo.frame.bottom > geo.wrap.bottom - 24,
-      "the frame is at the lower right of the floor");
+      geo.frame.bottom > geo.wrap.bottom - 40 &&
+      geo.wrap.bottom - geo.frame.bottom >= 10,
+      "the frame is at the lower right, clear of the bar below");
     assert.match(geo.aria, /右下のフロアでグラフと並んで同じ枠に入ったお片付け箱/);
 
     /* the box stays still and only its flat circles
        wobble; the graph wave beside it breathes with
        its dots and gradient */
     const moving = await page.evaluate(() => [
-      ".tidy-box-picture", ".tidy-ball", ".tidy-wave", ".tidy-rim",
+      ".tidy-box-picture", ".tidy-ball", ".tidy-body", ".tidy-box-label",
       "#dashBubble .icon-wave", "#dashBubble .icon-dot",
       "#dashBubble .icon-grad-a", "#dashBubble .icon-grad-b",
       "#dashBubble .icon-grad-c",
@@ -1269,7 +1289,7 @@ test("one frame, both tap open, reduced motion stills both", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.reload();
     const stilled = await page.evaluate(() => [
-      ".tidy-box-picture", ".tidy-ball", ".tidy-wave", ".tidy-rim",
+      ".tidy-box-picture", ".tidy-ball", ".tidy-body", ".tidy-box-label",
       "#dashBubble .icon-wave", "#dashBubble .icon-dot",
       "#dashBubble .icon-grad-a", "#dashBubble .icon-grad-b",
       "#dashBubble .icon-grad-c",

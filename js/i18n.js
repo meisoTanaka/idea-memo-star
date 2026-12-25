@@ -99,7 +99,7 @@
       },
       whyNoWord:"当たった言葉がなかったので、ジャンルの割合から選ばれた",
       whyKinds:"ジャンルの割合：", whyJoin:"・",
-      tidyBox:"お片付け箱",
+      tidyBox:"お片付け箱", tidyBoxShort:"箱",
       tidyBoxAria:"お片付け箱。タップで開く、ドラッグで移動できます",
       tidyBoxNote:function(room, cap, boxed){
         if (cap === Infinity)
@@ -296,7 +296,7 @@
       },
       whyNoWord:"No word matched, so it was chosen from the kind shares",
       whyKinds:"Kind shares: ", whyJoin:", ",
-      tidyBox:"Tidy box",
+      tidyBox:"Tidy box", tidyBoxShort:"Box",
       tidyBoxAria:"Tidy box. Tap to open, drag to move",
       tidyBoxNote:function(room, cap, boxed){
         if (cap === Infinity)

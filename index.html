@@ -35,6 +35,13 @@
           <stop offset=".52" stop-color="#e9dde2"/>
           <stop offset="1" stop-color="#d7e6f2"/>
         </linearGradient>
+        <!-- the tidy box's own gradient: the same orange,
+             mauve and blue as the graph entry's wave -->
+        <linearGradient id="tidyBoxGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#e3a967"/>
+          <stop offset=".52" stop-color="#b39aa6"/>
+          <stop offset="1" stop-color="#83a9cb"/>
+        </linearGradient>
       </defs>
       <rect id="bgRect" x="-1600" y="-1600" width="4200" height="4200" fill="#d9eaf8"/>
       <g id="roomGeo"><g id="built"></g></g>
@@ -67,50 +74,43 @@
            cap (20, 40, 60 or all) of small items, dragged
            and brought-back ones first, and the rest live
            in here (see js/tidy-box.js).
-           Drawn flat, in the same spirit as the graph
-           entry's little picture beside it — flat planes
-           of solid colour only, no main outline, no
-           shading: an open box with no lid and square
-           corners, a slate rim, a cream front with a
-           solid blue wave along its foot, and three flat
-           solid-colour circles inside it (the graph
-           gradient's orange, mauve and blue as plain
-           colours; no highlight, shadow or roundness
-           beyond the circle itself). No number is
-           written on the box, here or in the copied PNG.
-           The box stays still in its place in the frame;
-           only the circles inside it wobble. Tap to open
-           the list, drag to move it like an item; its
-           place is saved in itemPos under "tidy-box" -->
+           Drawn flat like the graph entry's little
+           picture beside it: one straight-edged trapezoid
+           in the wave's orange-to-blue gradient — no lid,
+           no rounded corners, no rim, plate, shadow or
+           number — with three flat solid-colour circles
+           inside it (no highlight or roundness beyond
+           the circle itself) and its label under the
+           picture, level with the graph label. The box
+           stays still in its place in the frame; only
+           the circles inside it move, up and down. Tap
+           to open the list, drag to move it like an
+           item; its place is saved in itemPos under
+           "tidy-box" -->
       <g id="tidyBox" class="drag-item tidy-box" tabindex="0" role="button"
          aria-label="お片付け箱。タップで開く、ドラッグで移動できます"
          aria-expanded="false" aria-controls="tidyBoxPanel"
          data-key="tidy-box" data-x="150" data-y="840" data-scale="1"
          transform="translate(150 840)">
-        <circle class="hit" cx="0" cy="-24" r="64" fill="transparent" fill-opacity="0" opacity="0"/>
+        <circle class="hit" cx="0" cy="-12" r="52" fill="transparent" fill-opacity="0" opacity="0"/>
         <g class="item-visual" transform="scale(1)">
-          <g class="tidy-box-picture">
-            <!-- three flat circles inside the open box,
-                 peeking out of the top; they alone wobble,
-                 out of step with each other, while the box
-                 itself stays still -->
-            <circle class="tidy-ball" cx="-27" cy="-57" r="12" fill="#e3a967"/>
-            <circle class="tidy-ball tidy-ball-late" cx="0" cy="-63" r="13.5" fill="#b39aa6"/>
-            <circle class="tidy-ball tidy-ball-later" cx="27" cy="-57" r="12" fill="#83a9cb"/>
-            <!-- the cream front, square-cornered, with a
-                 flat wave along its foot -->
-            <rect class="tidy-body-front" x="-50" y="-48" width="100" height="48"
-                  fill="#f0d7ab"/>
-            <path class="tidy-wave" fill="#83a9cb"
-                  d="M-50 -19 C-37 -29 -25 -13 -11 -21
-                     C1 -28 11 -15 25 -23
-                     C35 -28 44 -23 50 -19
-                     L50 0 L-50 0 Z"/>
-            <!-- the slate rim over the circles' bottoms,
-                 so they sit inside the box; square corners,
-                 like the box itself -->
-            <rect class="tidy-rim" x="-52" y="-52" width="104" height="9"
-                  fill="#4e6b7a"/>
+          <g class="tidy-box-picture" transform="scale(1.25)">
+            <!-- three flat circles inside the box, peeking
+                 out of the top; they alone move, up and
+                 down out of step, while the box stays
+                 still -->
+            <circle class="tidy-ball" cx="-24" cy="-42" r="10" fill="#e3a967"/>
+            <circle class="tidy-ball tidy-ball-late" cx="0" cy="-47" r="11" fill="#b39aa6"/>
+            <circle class="tidy-ball tidy-ball-later" cx="24" cy="-42" r="10" fill="#83a9cb"/>
+            <!-- the box itself: one flat trapezoid in the
+                 graph wave's gradient, straight edges
+                 only -->
+            <path class="tidy-body" fill="url(#tidyBoxGrad)"
+                  d="M-46 -34 L46 -34 L38 0 L-38 0 Z"/>
+            <!-- its label, under the picture -->
+            <text class="tidy-box-label" id="tidyBoxLabel" x="0" y="24"
+                  text-anchor="middle" font-size="22" font-weight="700"
+                  fill="#3d4a56">箱</text>
           </g>
         </g>
       </g>
