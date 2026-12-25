@@ -5921,10 +5921,12 @@
      {date, text, kind} — the JSON format is unchanged) and
      dragged item positions in hakoniwa-memo-v1-item-pos.
      Recovery rules, after a build showed 0 memos on a phone
-     that had 200: every known key is read (the main key,
-     the brief multi-room trial's -rooms-v1, a backup copy,
-     and the previous app's idea-memo-star-v1), and their
-     memos are merged with duplicates dropped by date+text.
+     that had 200: the main key and the brief multi-room
+     trial's -rooms-v1 are always read and merged, with
+     duplicates dropped by date+text. Only when both give
+     nothing (and the room was not cleared) are the backup
+     copy, then the previous app's idea-memo-star-v1, then
+     any other memo-shaped key read instead.
      An empty or unreadable main key never hides memos that
      survive in another key, nothing is written back on load
      unless a merge actually recovered something, and save()
