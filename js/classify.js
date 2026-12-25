@@ -218,9 +218,10 @@
      (とんこつ brings the とんこつラーメン bowl, みそ
      the みそラーメン, スタバ a green paper cup,
      フラペチーノ a whipped cold drink, 特急 an
-     express train), so the same word always brings
-     the same thing and different words bring
-     different things. Unlike the Wikidata words, a
+     express train), so the same word brings the same
+     thing (unless it is already among the items — see
+     dedupeVariant) and different words bring different
+     things. Unlike the Wikidata words, a
      topic word wins over an ordinary keyword of the
      same spelling (特急, カフェ, ココア), while a
      longer ordinary word still wins over a topic

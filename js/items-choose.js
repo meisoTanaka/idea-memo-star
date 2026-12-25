@@ -18,8 +18,11 @@
      table (see BUNRUI_CODES): the word's category decides
      a family of items whose meaning fits it, and the
      word itself picks deterministically inside that
-     family, so the same word always brings the same
-     thing and the connection can be read off the tap
+     family, so the same word brings the same thing —
+     unless that thing is already among the items, when
+     renderRoom swaps in an as-yet-unseen item from the
+     same family instead (see dedupeVariant) — and the
+     connection can be read off the tap
      card (だるい is 飢渇・酔い・疲労・睡眠など, so a rest
      item; うれしい is 快・喜び, so a bright, celebratory
      one; いたわり is 好悪・愛憎, so an affection item —
@@ -184,6 +187,48 @@
             (TITLE_SPOTS[entry.kind][entry.index] || "floor")
               .split("|")[0]];
   }
+  /* every title of one kind as pool entries (the
+     station/line-name trains stay out of movement, as
+     in VARIANTS), for the families that are a whole
+     kind: a word with no category, or the melted and
+     majority choices in renderRoom */
+  var kindEntriesCache = {};
+  function kindEntries(kind){
+    if (kindEntriesCache[kind]) return kindEntriesCache[kind];
+    var titles = TITLES[kind] || [];
+    if (kind === "movement")
+      titles = titles.slice(0, STATION_TRAIN_FIRST_INDEX);
+    var entries = titles.map(function(title, i){
+      return { kind:kind, index:i, title:title };
+    });
+    kindEntriesCache[kind] = entries;
+    return entries;
+  }
+  /* No two items are the same thing while their family
+     still has unseen things in it: when the shape a
+     group would bring is already among the items (by
+     title — the same title under another kind is the
+     same drawing), an unseen entry from the same
+     family takes its place, picked deterministically
+     from the group's own memos, so re-rendering never
+     reshuffles it and appending new memos never changes
+     an item that came earlier. The first item of its
+     kind is never swapped. Only the shape changes: the
+     spot, colour, count and any dragged place are
+     worked out in renderRoom exactly as before. When
+     every entry of the family has appeared, the
+     original shape repeats. */
+  function dedupeVariant(variant, entries, drawnTitles, seedStr){
+    if (!variant || !entries || !entries.length) return variant;
+    if (!drawnTitles[itemTitle(variant[0])]) return variant;
+    var start = hashStr(seedStr + "|dedupe|" + variant[0]) %
+                entries.length;
+    for (var i = 0; i < entries.length; i++){
+      var entry = entries[(start + i) % entries.length];
+      if (!drawnTitles[entry.title]) return variantOf(entry);
+    }
+    return variant;
+  }
   /* Representative station and line names, each with its
      own train: no two of these names bring the same item.
      Shinkansen lines bring shinkansen colours, subway
@@ -277,23 +322,27 @@
          into the trains left over, so the same name always
          brings the same train and never a representative
          name's one */
-      var namedTitle = RAILWAY_NAME_TITLES[repWord.w];
-      if (namedTitle)
-        return { variant:variantOf(titleEntry(namedTitle)),
-                 category:category };
       if (!railwayFallbackEntries)
         railwayFallbackEntries = poolEntries(poolName)
           .filter(function(entry){
             return !RAILWAY_NAME_TITLE_SET[entry.title];
           });
+      var namedTitle = RAILWAY_NAME_TITLES[repWord.w];
+      if (namedTitle)
+        return { variant:variantOf(titleEntry(namedTitle)),
+                 category:category,
+                 entries:railwayFallbackEntries };
       var fallbackTrain = railwayFallbackEntries[
         hashStr("railway|" + repWord.w) %
         railwayFallbackEntries.length];
       return { variant:variantOf(fallbackTrain),
-               category:category };
+               category:category,
+               entries:railwayFallbackEntries };
     }
     var exact = titleEntry(TITLE_ALIASES[repWord.w] || repWord.w);
-    if (exact) return { variant:variantOf(exact), category:category };
+    if (exact) return { variant:variantOf(exact), category:category,
+      entries:poolName ? poolEntries(poolName)
+                       : kindEntries(exact.kind) };
     if (poolName){
       var entries = poolEntries(poolName), best = null;
       entries.forEach(function(entry){
@@ -304,7 +353,8 @@
       var chosen = best || entries[hashStr(
         (field ? repWord.field : code) + "|" + repWord.w) %
         entries.length];
-      return { variant:variantOf(chosen), category:category };
+      return { variant:variantOf(chosen), category:category,
+               entries:entries };
     }
     var titles = TITLES[repWord.kind];
     if (repWord.kind === "movement")
@@ -323,7 +373,8 @@
       : hashStr(repWord.kind + "|" + repWord.w) % titles.length;
     return {
       variant:variantOf({ kind:repWord.kind, index:index }),
-      category:null
+      category:null,
+      entries:kindEntries(repWord.kind)
     };
   }
   /* spot type -> concrete places it may use */

@@ -90,14 +90,46 @@
        within a kind, a shape only repeats once every shape
        of that kind has appeared, and repeats then go to the
        least-shown shapes first, so the room fills with
-       different things instead of many of the same. */
+       different things instead of many of the same. The
+       word-driven choice is held to the same rule below
+       (see dedupeVariant): a shape already among the items
+       is swapped for an unseen one from the same family,
+       so three of the same cushion cannot pile up just
+       because the same word kept coming up. */
     var perItem = settings.perItem;
     itemWhy = {};
     var occupied = {}, items = [], newPos = null, usedShapes = {},
-        drawnShapes = {};
+        drawnShapes = {}, drawnTitles = {};
     var itemCount = Math.floor(total / perItem);
-    var limit = Math.min(itemCount, MAX_RENDERED);
-    for (var g=0;g<limit;g++){
+    /* every item is worked out, not just the room's.
+       Which of them are in the room is settled before
+       the loop, from their keys alone: the chosen cap
+       (settings.roomLimit) is strict, dragged items
+       included, and the room fills with brought-back
+       items first, then dragged ones, then the oldest
+       up to the cap (see tidyRoomKeySet in
+       js/tidy-box.js); the rest, and any put away by
+       hand, go to the tidy box's list by kind and
+       picture instead of being drawn in the room, and
+       with the cap at "all" only hand-boxed items are
+       in the box. The shape, colour and spot sequence
+       runs over all of them in earned order exactly as
+       before, and a boxed item still counts as
+       occupying its spot, so boxing one item never
+       moves another and a returned item lands where
+       it was. */
+    tidyCatalog = [];
+    tidyRoomCount = 0;
+    tidyBoxedCount = 0;
+    var itemKeys = [], itemSeeds = [];
+    for (var k=0;k<itemCount;k++){
+      var keySeed = hashStr(memos.slice(k*perItem, k*perItem + perItem)
+        .map(function(m){ return m.date + "|" + m.text; }).join("||"));
+      itemSeeds.push(keySeed);
+      itemKeys.push(keySeed.toString(16));
+    }
+    var tidyRoomKeys = tidyRoomKeySet(itemKeys);
+    for (var g=0;g<itemCount;g++){
       var group = memos.slice(g*perItem, g*perItem + perItem);
       var gCounts = {}, gLast = {}, gValence = 0;
       group.forEach(function(m, gi){
@@ -119,8 +151,8 @@
         }
       });
       var seedStr = group.map(function(m){ return m.date + "|" + m.text; }).join("||");
-      var seed = hashStr(seedStr);
-      var itemKey = seed.toString(16);
+      var seed = itemSeeds[g];
+      var itemKey = itemKeys[g];
       var rand = rng(seed);
       var pool = VARIANTS_BY_KIND[kind];
       var leastUsed = Infinity;
@@ -141,8 +173,13 @@
          in this group: its representative word, through
          that word's Bunrui Goihyo category, picks the
          item (see groupRepresentativeWord /
-         wordDrivenVariant), so the same word always
-         brings the same thing into the room. Only the
+         wordDrivenVariant), so the same word brings the
+         same thing into the room — unless that thing is
+         already among the items, when dedupeVariant
+         swaps in an unseen one from the same family
+         (the first of its kind never changes, and a
+         family that has run out of unseen things
+         repeats). Only the
          shape follows the word — the spot, jitter, scale
          and colour below are worked out exactly as before
          from the group's hash and its melted kind
@@ -151,7 +188,8 @@
          becomes the thing its word's category names. A
          group where no word hit keeps the melted shape
          choice as before. */
-      var drawVariant = variant, repCategory = null;
+      var drawVariant = variant, repCategory = null,
+          drawEntries = kindEntries(kind);
       color = blendKindColor(gCounts, group.length, colorIndex);
       var repWord = groupRepresentativeWord(group);
       if (repWord){
@@ -159,14 +197,24 @@
         if (driven && driven.variant){
           drawVariant = driven.variant;
           repCategory = driven.category;
+          if (driven.entries) drawEntries = driven.entries;
         }
       } else {
         var meltKind = meltedKind(gCounts, group.length, seedStr);
-        if (meltKind !== kind)
+        if (meltKind !== kind){
           drawVariant = meltedVariant(meltKind, variant[1],
                                       seedStr, drawnShapes) || variant;
+          drawEntries = kindEntries(meltKind);
+        }
       }
+      /* the same thing twice only once its family is
+         exhausted; the swap is by title over every item
+         in earned order, boxed ones included, so the
+         cap and the box never reshuffle a shape */
+      drawVariant = dedupeVariant(drawVariant, drawEntries,
+                                  drawnTitles, seedStr);
       drawnShapes[drawVariant[0]] = (drawnShapes[drawVariant[0]] || 0) + 1;
+      drawnTitles[itemTitle(drawVariant[0])] = true;
       /* the tap card's facts for this item: kind shares of
          the group as whole percents summing to 100
          (largest remainder), biggest first */
@@ -190,6 +238,27 @@
                         category:repCategory } : null,
         shares:shareRows.filter(function(r){ return r.whole > 0; })
       };
+      var inBox = !tidyRoomKeys[itemKey];
+      if (inBox) tidyBoxedCount++; else tidyRoomCount++;
+      /* a boxed item carries its own picture for the
+         box list, drawn plainly (no wall strings) in
+         the colour and feeling it would have in the
+         room; room items are drawn below as before */
+      var boxSvg = "";
+      if (inBox){
+        try{
+          boxSvg = tintItemColors(
+            softenItemColors(
+              drawItem(drawVariant[0], null, color, null)),
+            gValence / group.length) || "";
+        }
+        catch(e){ boxSvg = ""; }
+      }
+      tidyCatalog.push({
+        key:itemKey, title:itemTitle(drawVariant[0]),
+        kind:kind, inBox:inBox, index:g,
+        shape:drawVariant[0], svg:boxSvg
+      });
       var allowedTypes = SPOT_TYPES[variant[1]];
       var allowed = [];
       for (var s=0;s<SPOTS.length;s++){
@@ -217,6 +286,10 @@
       var custom = itemPos[itemKey];
       if (custom){ x = custom.x; y = custom.y; }
       var scale = spot.scale * (.92 + rand()*.16) * (layer ? Math.max(.66, 1-layer*.1) : 1);
+      /* in the box: counted and listed, not drawn — its
+         spot above stays occupied on paper so nothing
+         else in the room shifts */
+      if (inBox) continue;
       var isWall = spot.type === "wallL" || spot.type === "wallR";
       var meta = { side: spot.side || "R", wall: isWall };
       /* one bad drawing must never blank the whole room:
@@ -265,6 +338,10 @@
     meister.setAttribute("data-y", f1(mp.y));
     var mVisual = meister.querySelector(".item-visual");
     if (mVisual) mVisual.setAttribute("transform", "scale(1)");
+
+    /* the tidy box: saved place, count on its label, and
+       its list if it is open (see js/tidy-box.js) */
+    if (typeof updateTidyBox === "function") updateTidyBox();
 
     document.getElementById("totalCount").textContent = total;
   }
@@ -370,9 +447,24 @@
     closeBtn.textContent = "×";
     closeBtn.setAttribute("aria-label", t("close"));
     closeBtn.addEventListener("click", closeItemWhy);
+    /* and the way into the tidy box: the item leaves the
+       room and its place is kept; nothing past the cap
+       takes its spot (an automatic item the strict cap
+       had pushed into the box may come back, though) */
+    var boxBtn = document.createElement("button");
+    boxBtn.type = "button";
+    boxBtn.className = "why-box-btn";
+    boxBtn.textContent = t("putInBox");
+    boxBtn.addEventListener("click", function(){
+      tidyMoveToBox(key);
+      closeItemWhy();
+      renderRoom();
+      showToast(t("boxedToast"));
+    });
     whyCard.appendChild(head);
     whyCard.appendChild(why);
     whyCard.appendChild(kinds);
+    whyCard.appendChild(boxBtn);
     whyCard.appendChild(closeBtn);
     whyCard.hidden = false;
     whyOpenKey = key;
@@ -455,9 +547,23 @@
     renderRoom();
     /* a press that never moved is a tap, not a drag: it
        toggles the why card for that item (メイスター has
-       none, so tapping there just closes) */
+       none, so tapping there just closes), and tapping
+       the tidy box opens or closes its list */
     if (isTap && !finished.moved){
-      if (whyOpenKey === finished.key) closeItemWhy();
+      if (finished.key === "tidy-box"){
+        /* tapping the box calls a waiting swap off */
+        cancelTidySwap(false);
+        closeItemWhy();
+        toggleTidyBox();
+      }
+      /* while a swap is waiting, tapping a room item
+         puts it in the box and brings the chosen item
+         out instead of opening its card (メイスター is
+         not a small item, so tapping there waits) */
+      else if (tidySwapKey && finished.key !== "meister")
+        completeTidySwap(finished.key);
+      else if (tidySwapKey) { /* keep waiting */ }
+      else if (whyOpenKey === finished.key) closeItemWhy();
       else showItemWhy(finished.key);
     }
   }
@@ -470,7 +576,15 @@
     if (ev.key === "Enter" || ev.key === " "){
       ev.preventDefault();
       var tapKey = g.getAttribute("data-key");
-      if (whyOpenKey === tapKey) closeItemWhy();
+      if (tapKey === "tidy-box"){
+        cancelTidySwap(false);
+        closeItemWhy();
+        toggleTidyBox();
+      }
+      else if (tidySwapKey && tapKey !== "meister")
+        completeTidySwap(tapKey);
+      else if (tidySwapKey) { /* keep waiting */ }
+      else if (whyOpenKey === tapKey) closeItemWhy();
       else showItemWhy(tapKey);
       return;
     }

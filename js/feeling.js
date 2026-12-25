@@ -20,8 +20,9 @@
      The shape is chosen by the representative word that
      actually hit in the group (see
      groupRepresentativeWord / wordDrivenVariant): the
-     same word always brings the same thing, tinted by
-     everything else in the group. Only a group where no
+     same word brings the same thing (unless it is
+     already among the items — see dedupeVariant),
+     tinted by everything else in the group. Only a group where no
      word hit falls back to proportions: a deterministic
      value hashed from the group's memos falls into the
      kinds' shares, so a kind with two of five memos

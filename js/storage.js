@@ -123,6 +123,52 @@
     memoOrigins = {};
     try{ localStorage.removeItem(ORIGIN_KEY); }catch(e){}
   }
+  /* Which items are in the tidy box, in its own storage
+     entry so the memos, the JSON shape {date, text, kind}
+     and every existing key stay exactly as they were.
+     Two lists of item keys (the same hash keys itemPos
+     uses): `boxed` for items put away by hand, and
+     `returned` for items brought back by hand. The cap
+     (settings.roomLimit, all of them when the setting
+     is "all") is strict, dragged items included: the
+     room fills with returned items first, then items
+     dragged to a place (itemPos), then the oldest
+     items up to the cap, and the rest are in the box —
+     worked out on every render, so enforcing the cap
+     writes nothing and deletes no record or place.
+     Keys for items that no longer exist (the frequency setting regrouped the
+     memos, say) are kept, not pruned, so switching back
+     finds the box as it was; they simply match nothing
+     meanwhile. Clearing the room drops the box state
+     with the memos. */
+  var BOX_KEY = STORAGE_KEY + "-tidy-box-v1";
+  var tidyBoxState = { boxed:[], returned:[] };
+  try{
+    var savedBox = JSON.parse(localStorage.getItem(BOX_KEY) || "null");
+    if (savedBox && typeof savedBox === "object" &&
+        !Array.isArray(savedBox)){
+      ["boxed", "returned"].forEach(function(list){
+        if (!Array.isArray(savedBox[list])) return;
+        savedBox[list].forEach(function(k){
+          if (typeof k === "string" && k &&
+              tidyBoxState[list].indexOf(k) === -1 &&
+              tidyBoxState.boxed.indexOf(k) === -1 &&
+              tidyBoxState.returned.indexOf(k) === -1)
+            tidyBoxState[list].push(k);
+        });
+      });
+    }
+  }catch(e){}
+  function saveTidyBoxState(){
+    try{
+      localStorage.setItem(BOX_KEY, JSON.stringify(tidyBoxState));
+      return true;
+    }catch(e){ return false; }
+  }
+  function clearTidyBoxState(){
+    tidyBoxState = { boxed:[], returned:[] };
+    try{ localStorage.removeItem(BOX_KEY); }catch(e){}
+  }
   /* a stored value may be the plain memo array, an
      {app, memos:[...]} object, or the multi-room
      trial's {rooms:[{memos:[...]}]} — all read the same */
@@ -202,7 +248,7 @@
             var k = localStorage.key(i);
             if (!k || k === STORAGE_KEY || k === ROOMS_KEY ||
                 k === BACKUP_KEY || k === OLD_KEY || k === CLEARED_KEY ||
-                k === ORIGIN_KEY) continue;
+                k === ORIGIN_KEY || k === BOX_KEY) continue;
             if (!/hakoniwa|inside-?room|idea-memo/i.test(k)) continue;
             if (/pos/i.test(k)) continue;
             if (addAll(readStored(k).memos)){ loadNeedsSave = true; break; }

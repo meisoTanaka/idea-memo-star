@@ -5,6 +5,9 @@
      the memo JSON shape, the records and the dragged
      positions are untouched by any setting. perItem is
      how many memos make one item (the grouping follows it);
+     roomLimit is how many small items the room holds
+     at most — 20, 40, 60 or "all", strict even for
+     dragged items (see js/tidy-box.js);
      theme recolours the walls, floor, sofa, rug, bed throw
      and curtains as one harmonised set. There is no
      「無意識」 on/off any more: a group's kinds always melt
@@ -48,15 +51,24 @@
         ctop:"#eae2f6", cfront:"#d6c8ea", cside:"#bda9d6",
         btop:"#d2c2e6", bside:"#9d88bf", seam:"#937fb8" } }
   };
-  var settings = { perItem:5, theme:"ao" };
+  var settings = { perItem:5, theme:"ao", roomLimit:DEFAULT_ROOM_LIMIT };
   try{
     var savedSettings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null");
     if (savedSettings){
       if ([1,3,5,10].indexOf(savedSettings.perItem) !== -1)
         settings.perItem = savedSettings.perItem;
       if (THEMES[savedSettings.theme]) settings.theme = savedSettings.theme;
+      if ([20, 40, 60, "all"].indexOf(savedSettings.roomLimit) !== -1)
+        settings.roomLimit = savedSettings.roomLimit;
     }
   }catch(e){}
+  /* the room cap as a number: "all" never fills up, so
+     nothing is boxed by the cap alone and a return from
+     the box never needs a swap */
+  function roomItemLimit(){
+    return settings.roomLimit === "all" ? Infinity
+                                        : settings.roomLimit;
+  }
   /* The chosen theme is the base, and the memos lean on it:
      every room colour (walls, floor, planks, tint, curtain,
      frame, sofa) is mixed toward one colour made from all

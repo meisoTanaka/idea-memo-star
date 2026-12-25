@@ -107,6 +107,93 @@
     border-radius:50%; background:transparent; color:var(--muted);
     font-size:15px; line-height:1;
   }
+  .item-why .why-box-btn{
+    min-height:34px; margin-top:8px; padding:0 14px;
+    border-radius:999px; background:#f2f6f6; color:var(--ink);
+    font-size:12.5px; font-weight:500;
+  }
+
+  /* the tidy box list: a card over the dimmed room, the
+     items inside grouped by kind and shown as pictures
+     (a name only when its picture is tapped), each with
+     its way back — post text is never shown */
+  .tidy-stage{
+    position:absolute; inset:0; z-index:7; display:flex;
+    align-items:center; justify-content:center;
+    padding:18px;
+    background:rgba(51,65,78,.38);
+  }
+  .tidy-stage[hidden]{display:none}
+  .tidy-card{
+    width:min(440px,100%); max-height:100%; overflow:auto;
+    padding:16px 18px 18px; border-radius:20px;
+    background:rgba(255,255,255,.97); color:var(--ink);
+    box-shadow:0 16px 44px rgba(51,80,94,.28);
+  }
+  .tidy-head{
+    display:flex; align-items:center; justify-content:space-between;
+    gap:12px;
+  }
+  .tidy-head h2{margin:0; font-size:16px; font-weight:700; letter-spacing:.03em}
+  .tidy-close{
+    width:32px; height:32px; min-height:32px; padding:0; flex:none;
+    border-radius:50%; background:#f2f6f6; color:var(--muted);
+    font-size:16px; line-height:1;
+  }
+  .tidy-note{margin:8px 0 0; font-size:12.5px; line-height:1.65; color:var(--muted)}
+  .tidy-full{
+    margin:10px 0 0; padding:10px 12px; border-radius:12px;
+    background:#f7efe2; font-size:12.5px; line-height:1.65; color:var(--ink);
+  }
+  .tidy-full[hidden]{display:none}
+  .tidy-empty{margin:14px 0 2px; font-size:13.5px; color:var(--muted)}
+  .tidy-sec{margin-top:16px}
+  .tidy-sec h3{
+    display:flex; align-items:center; gap:7px;
+    margin:0 0 6px; font-size:13.5px; font-weight:700;
+  }
+  .tidy-dot{width:11px; height:11px; border-radius:4px; flex:none}
+  .tidy-kind-count{color:var(--muted); font-size:12px; font-weight:400}
+  .tidy-row{
+    display:inline-flex; flex-direction:column; align-items:center;
+    gap:5px; width:92px; vertical-align:top;
+    margin:0 6px 10px 0; padding:9px 6px 10px;
+    border-radius:14px; background:#f7f9f9;
+  }
+  .tidy-item-pic{
+    width:66px; height:66px; min-height:66px; padding:4px; flex:none;
+    border-radius:12px; background:#ffffff; color:var(--ink);
+    box-shadow:inset 0 0 0 1px var(--line);
+  }
+  .tidy-item-pic svg{width:100%; height:100%; display:block}
+  .tidy-item-name{
+    min-width:0; font-size:12.5px; line-height:1.45; text-align:center;
+  }
+  .tidy-item-name[hidden]{display:none}
+  .tidy-return{
+    min-height:32px; padding:0 11px; border-radius:999px; flex:none;
+    background:#eef3f3; color:var(--ink); font-size:12px; font-weight:500;
+  }
+  /* the swap guide over the room at the cap: a short
+     pill near the top, clear of the head chip and the
+     corner icons; it takes no taps itself, so the room
+     items underneath stay tappable, only the cancel
+     button does */
+  .tidy-swap-guide{
+    position:absolute; top:64px; left:50%; transform:translateX(-50%);
+    z-index:5; display:flex; align-items:center; gap:10px;
+    width:max-content; max-width:calc(100% - 24px);
+    padding:9px 10px 9px 16px; border-radius:999px;
+    background:rgba(255,255,255,.95); color:var(--ink);
+    box-shadow:0 8px 24px rgba(51,80,94,.22); backdrop-filter:blur(4px);
+    font-size:13px; line-height:1.5; pointer-events:none;
+  }
+  .tidy-swap-guide[hidden]{display:none}
+  .tidy-swap-cancel{
+    min-height:32px; padding:0 14px; border-radius:999px; flex:none;
+    background:#f2f6f6; color:var(--ink);
+    font-size:12.5px; font-weight:500; pointer-events:auto;
+  }
 
   /* one neat bottom bar, flat against the screen edge like the garden */
   .bar{
@@ -580,8 +667,31 @@
   /* held still while being dragged (the drag lift scales the
      whole visual instead) */
   .drag-item.dragging .meister-bob,.drag-item.dragging .meister-face,
-  .drag-item.dragging .meister-eyes{
+  .drag-item.dragging .meister-eyes,
+  .drag-item.dragging .tidy-box-bob,
+  .drag-item.dragging .tidy-ball{
     animation-play-state:paused}
+  /* the tidy box: a slow, quiet rock and squash anchored
+     at its base, with the balls peeking out of the top
+     bobbing out of step, so it reads as something you
+     can open rather than another small item. Page CSS
+     only — the copied PNG keeps the still box */
+  .tidy-box-bob{animation:tidyBoxBob 3.8s ease-in-out infinite;
+    transform-box:fill-box; transform-origin:50% 100%; will-change:transform}
+  @keyframes tidyBoxBob{
+    0%,100%{transform:rotate(0deg) scale(1,1)}
+    30%{transform:rotate(-1.1deg) scale(1.012,.988)}
+    55%{transform:rotate(0deg) scale(.996,1.008)}
+    80%{transform:rotate(1.1deg) scale(1.012,.988)}
+  }
+  .tidy-ball{animation:tidyBallBob 2.6s ease-in-out infinite;
+    transform-box:fill-box; transform-origin:center; will-change:transform}
+  .tidy-ball-late{animation-delay:-.9s}
+  .tidy-ball-later{animation-delay:-1.7s}
+  @keyframes tidyBallBob{
+    0%,100%{transform:translateY(0)}
+    50%{transform:translateY(-4.5px)}
+  }
   @keyframes bob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
   @keyframes pulse{0%,100%{opacity:.4; transform:scale(1)}50%{opacity:.8; transform:scale(1.18)}}
   /* clouds flow slowly left to right across every window.
@@ -654,6 +764,7 @@
     .hoshi,.hoshi .glow,.meister-bob,.meister-face,.meister-eyes,
     .cloud,.curtain,.drop,.flake,.fall-particle,.fall-twinkle,
     .obj-new,.ripple-ring,.orb-glow,.lamp-sway,.lamp-glow,.train-run,
+    .tidy-box-bob,.tidy-ball,
     .dash-bubble .icon-wave,.dash-bubble .icon-dot,
     .dash-bubble .icon-grad-a,.dash-bubble .icon-grad-b,
     .dash-bubble .icon-grad-c,
