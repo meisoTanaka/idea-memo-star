@@ -765,6 +765,55 @@ test("a dragged box place is never moved by the new default", () => {
     });
 });
 
+test("a box place saved near home settles level in the frame", () => {
+  const memos = makeMemos(6);
+  /* a place saved by an older layout, near the frame
+     slot but lower and to the left of it: drawn there,
+     the box and graph staggered and the box label
+     spilled past the frame's foot (real-device report) */
+  const places = { "tidy-box": { x: 560, y: 1150 } };
+  return withApp(
+    { ...perOne, [KEY]: JSON.stringify(memos),
+      [POS_KEY]: JSON.stringify(places) },
+    async page => {
+      const place = await page.evaluate(() => {
+        const rr = sel => {
+          const b = document.querySelector(sel).getBoundingClientRect();
+          return { left: b.left, right: b.right, top: b.top,
+                   bottom: b.bottom, width: b.width, height: b.height };
+        };
+        return {
+          frame: rr("#floorEntryFrame"),
+          wrap: rr("#roomWrap"),
+          body: rr(".tidy-body"),
+          boxLabel: rr("#tidyBoxLabel"),
+          icon: rr(".dash-bubble-icon"),
+          graphLabel: rr("#dashBubbleLabel"),
+        };
+      });
+      assert.ok(Math.abs(place.body.bottom - place.icon.bottom) < 8,
+        `picture feet level: box ${place.body.bottom}, ` +
+        `graph ${place.icon.bottom}`);
+      assert.ok(Math.abs(place.boxLabel.top -
+        place.graphLabel.top) < 8, "the labels line up");
+      for (const [name, r] of [["box label", place.boxLabel],
+                               ["graph label", place.graphLabel]]) {
+        assert.ok(place.frame.top <= r.top + 1 &&
+          place.frame.bottom >= r.bottom - 1 &&
+          place.frame.left <= r.left + 1 &&
+          place.frame.right >= r.right - 1,
+          `the frame holds the whole ${name}`);
+      }
+      assert.ok(place.frame.height < 96,
+        `the frame is short: ${place.frame.height}px`);
+      assert.ok(place.wrap.bottom - place.frame.bottom >= 10,
+        "a gap is kept above the linked-account bar");
+      /* the saved place itself is not rewritten */
+      assert.deepEqual(await stored(page, POS_KEY), places);
+      assert.deepEqual(await stored(page), memos);
+    });
+});
+
 test("at the cap, tapping a room item swaps it with the chosen item", () => {
   const memos = makeMemos(42);
   return withApp({ ...perOne, [KEY]: JSON.stringify(memos) }, async page => {

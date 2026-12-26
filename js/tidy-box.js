@@ -229,7 +229,12 @@
      however the room is fitted to the screen. A box
      dragged well away from home keeps its saved place
      and the frame holds the graph entry alone until
-     the box is dragged back near home. While the
+     the box is dragged back near home, where it
+     settles into its slot in the frame, level with
+     the graph entry — a place saved by an older
+     layout near home must not leave the two entries
+     staggered inside the frame, with the box label
+     spilling past its foot. While the
      graphs are open the pill is slipped away by a CSS
      transform, so its measured place is not its
      resting place: the home place and the frame keep
@@ -281,8 +286,24 @@
              y: Math.max(840, rect[1] + rect[3] - 110) };
   }
 
+  /* where the box is drawn: its saved place, except
+     near home, where it settles into its frame slot
+     (the saved place itself is left untouched) */
+  function tidyBoxPlace(){
+    var saved = itemPos["tidy-box"];
+    if (!saved) return tidyBoxDefaultPlace();
+    var home = tidyBoxDefaultPlace();
+    if (Math.hypot(saved.x - home.x, saved.y - home.y) <= 170)
+      return home;
+    return saved;
+  }
+
   /* size the shared frame around the graph pill and,
-     while the box is at or near home, the box as well */
+     while the box is in its slot, the box as well:
+     the frame is exactly the pill's height plus a
+     little padding, so it stays short, both labels
+     sit inside it, and the gap above the bar below
+     the room is kept */
   function updateFloorEntryFrame(pos){
     var frame = document.getElementById("floorEntryFrame");
     if (!frame || dashIsSlippedAway()) return;
@@ -293,11 +314,8 @@
     var pad = 7 * pill.scale;
     var left = pill.left, top = pill.top,
         right = pill.right, bottom = pill.bottom;
-    if (nearHome){
+    if (nearHome)
       left = Math.min(left, pos.x - 62);
-      top = Math.min(top, pos.y - 76);
-      bottom = Math.max(bottom, pos.y + 38);
-    }
     left -= pad; top -= pad; right += pad; bottom += pad;
     var rx = Math.min(24 * pill.scale, (bottom - top) / 2);
     Array.prototype.forEach.call(frame.querySelectorAll("rect"),
@@ -320,7 +338,7 @@
         (ripples.compareDocumentPosition(box) &
          Node.DOCUMENT_POSITION_FOLLOWING))
       box.parentNode.insertBefore(box, ripples);
-    var pos = itemPos["tidy-box"] || tidyBoxDefaultPlace();
+    var pos = tidyBoxPlace();
     box.setAttribute("transform",
       "translate(" + f1(pos.x) + " " + f1(pos.y) + ")");
     box.setAttribute("data-x", f1(pos.x));
