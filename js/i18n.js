@@ -21,6 +21,38 @@
         return "極性語（良い・悪い印象の言葉）が当たったメモ " + a + " / " + b + "件";
       },
       dashHours:"投稿の星空（時間帯）",
+      dashBurst:"1日の連投合計時間",
+      dashBurstStat:function(total, avg){
+        return "この期間の合計 " + total + " ・ 1日平均 " + avg;
+      },
+      dashBurstStatNone:"この期間に連投はありません（合計0分）",
+      dashDur:function(days, hours, mins){
+        if (days >= 2)
+          return days + "日" + (hours ? hours + "時間" : "") +
+            (mins ? mins + "分" : "");
+        if (days || hours)
+          return (days * 24 + hours) + "時間" +
+            (mins ? mins + "分" : "");
+        if (mins) return mins + "分";
+        return "1分未満";
+      },
+      dashDurMin:function(mins){
+        return mins ? mins + "分" : "1分未満";
+      },
+      dashDurShort:function(mins){
+        if (mins < 120) return mins + "分";
+        var hours = Math.round(mins / 6) / 10;
+        return (hours % 1 ? hours : Math.round(hours)) + "時間";
+      },
+      dashBurstDay:function(label, total, bursts, count){
+        return label + " ・ 連投合計 " + total + "（連投" +
+          bursts + "回） ・ 投稿" + count + "件";
+      },
+      dashLegendBurstDay:"1日の連投合計",
+      dashLegendBurstAvg:"週の1日平均（数字は平均）",
+      dashLegendBurstZero:"投稿はあるが連投なし（0分）",
+      dashWeekdays:"日,月,火,水,木,金,土",
+      dashWeekdayMark:function(day){ return "（" + day + "）"; },
       dashOriginMastodon:"マストドン", dashOriginManual:"メモ",
       dashOriginUnknown:"不明",
       dashPos:"ポジ", dashNeg:"ネガ", dashDiff:"差",
@@ -57,13 +89,14 @@
       dashOpen:"グラフを開く", dashBack:"← 部屋に戻る",
       dashBubble:"グラフ",
       dashTabsLabel:"グラフの種類",
-      dashTabWave:"波", dashTabStar:"星空", dashTabStream:"流れ",
+      dashTabWave:"波", dashTabStar:"星空", dashTabStream:"流れ", dashTabBurst:"連投",
       dashInfoLabel:function(name){ return name + "の説明"; },
       dashCopyLabel:function(name){ return name + "の画像をコピー"; },
       dashGenreInfo:"横軸は時間で、表示期間（直近1週間・1か月・3か月）の中の、色の帯の太さがその時期のジャンル割合です（前後の時期と少しなめらかにつないでいます。白くかすんだ時期は投稿がなかった時期です）。帯をタップすると、その時期の上位ジャンルが出ます。下の数字は全メモでの割合です。メモごとに、当たった言葉の数で自然・たべもの・動き・気持ち・つくる・その他の割合を分けています。複数のジャンルに当たったら、その分だけ分けて数えます（1メモの合計は1です）。このグラフは数そのままです。部屋への反映は計算が違い、家具・骨格・床・照明・窓辺の飾り・降るもの・色調・小物の色や代表語では、自分の投稿の中で珍しい言葉ほど重く、よく出るジャンルほど割り引いて数えます。よく出る言葉やジャンルが部屋を一色にしないための割り引きで、気持ちだけを半分にするような特例はありません。投稿が少ない間（200件ほどたまるまで）は、この割り引きを少しずつ効かせ、数だけの割合に寄せます。だからグラフの割合と、部屋の見た目から受ける割合は少し違います。部屋の小物は、メモ群で当たった言葉のうち、部屋用の重み付けで合計が一番大きい代表語で決まります。代表語を分類語彙表 新旧コード対応表の分類項目に当て、その分類に合う系統の小物から選びます（だるい→飢渇・酔い・疲労・睡眠など→休息系、うれしい→快・喜び→祝い・明るい系、猫→哺乳類→哺乳類系、のように）。同じ言葉なら同じ小物になりますが、その小物がすでに出ているときは同じ系統のまだ出ていない小物になり（系統の小物が尽きたら重なります）、小物をタップすると代表語と分類と系統が見られます（当たった言葉がない群は従来の選び方です）。車・バイクの名前、ラーメン屋、鉄道の駅・路線、山、アニメの固有名詞（Wikidata、CC0）も数え、代表語になるとその分野の系統の小物（車・バイク置物系、ラーメン系、電車系、山系、アニメ系）になります。ラーメン・カフェ・鉄道の言葉（とんこつ、みそ、しょうゆ、しお、まぜそば、スタバ、フラペチーノ、タンブラー、特急、通勤電車、蒸気機関車など）も数え、代表語になると言葉ごとに決まった小物（丼の色や具の違うラーメン、緑のカップやタンブラー、色違いの電車など）になります。駅・路線名は電車系の小物だけから選ばれ、代表的な駅・路線はそれぞれ違う色・種類の電車になります。家具の変化は、上記の部屋用の重み付けをもとにしています。「はーー」のような感嘆や「しよう」「ほしい」は気持ちとして数えます。動詞・形容詞は活用形（がんばろう等）でも元の言葉として数えます。「かも」「しか」のような短いかなの言葉は、文の切れ目に立っているときだけ数えるので、「かもしれない」「ありがとう」の中では数えません。当てはまる言葉がないメモは「その他」になります。文の意味までは読めないので、目安として見てください。",
       dashCoverageInfo:"点10個のうち、色がついた分が割合です。極性語（良い・悪い印象の言葉）が1つでも入っていたメモの割合で、低いと、ネガポジ推移は一部のメモだけで見ていることになります。当たらなかった＝普通・中立、ではありません。",
-      dashWaveInfo:"横軸は時間です。波の高さは1日あたりの投稿数（前後の時期となめらかにつないだもの）で、高い時期ほど連投が多かった時期です。小さな点はその日の実際の件数です。高さは件数の平方根に比例させて圧縮しているので、件数が4倍の時期でも高さは2倍です（少ない時期も見えるようにするためです）。正確な件数はタップで出ます。波の色はネガポジの差です。明るい言葉（ポジ）が多めの時期は橙、つらい・悪い印象の言葉（ネガ）が多めの時期は青で、前後となめらかにつないだ1日あたりの差が小さいほど灰色（中立）に近く、差が大きいほど色が濃くなります（差が8語以上でいちばん濃くなります）。いちばん薄い灰色は判定できる言葉がなかった時期です。波をタップすると、その時期の1日あたり件数とポジ・ネガの数が出ます。言葉の数だけで、気持ちそのものの判定ではありません。表示期間は上のボタンで直近1週間・1か月・3か月から選べ、3枚の図すべてに効きます（いちばん新しいメモの日を右端にします）。期間より前のメモは全体のジャンル割合と判定カバー率にだけ入ります。",
+      dashWaveInfo:"横軸は時間です。波の高さは1日あたりの投稿数（前後の時期となめらかにつないだもの）で、高い時期ほど連投が多かった時期です。小さな点はその日の実際の件数です。高さは件数の平方根に比例させて圧縮しているので、件数が4倍の時期でも高さは2倍です（少ない時期も見えるようにするためです）。正確な件数はタップで出ます。波の色はネガポジの差です。明るい言葉（ポジ）が多めの時期は橙、つらい・悪い印象の言葉（ネガ）が多めの時期は青で、前後となめらかにつないだ1日あたりの差が小さいほど灰色（中立）に近く、差が大きいほど色が濃くなります（差が8語以上でいちばん濃くなります）。いちばん薄い灰色は判定できる言葉がなかった時期です。波をタップすると、その時期の1日あたり件数とポジ・ネガの数が出ます。言葉の数だけで、気持ちそのものの判定ではありません。表示期間は上のボタンで直近1週間・1か月・3か月から選べ、4枚の図すべてに効きます（いちばん新しいメモの日を右端にします）。期間より前のメモは全体のジャンル割合と判定カバー率にだけ入ります。",
       dashHoursInfo:"1つの点が1件のメモで、横軸は日付、縦軸は時刻です（上が0時、下が24時）。上のうすい帯が夜中・早朝（0〜5時）で、点がそこに集まってくる時期が見えます。右端の山は、時間帯ごとの件数の形です。時期をタップすると、その時期の夜中・早朝の割合が出ます。黄色の点がマストドンから取り込んだもので投稿した時刻、控えめな色の点は手で記録したもの（記録した時刻）と由来不明の分です。由来を記録していない分（これまでの分やJSONから読み込んだ分）は「不明」です。表示期間は上のボタンで選べます。",
+      dashBurstInfo:"棒1本が1日で、高さがその日の連投合計時間です。連投とは、投稿と投稿のあいだが30分以内でつながり、3件以上続いたものです（ちょうど30分でもつながります）。連投1回の長さは、最初の投稿から最後の投稿までで、あいだの投稿していない時間も含みます。1件だけの投稿と、2件だけの投稿は連投ではないので、0分です（投稿はあるのに0分の日は、棒の代わりに下に小さな灰色の点が出ます。投稿がなかった日は何も出ません）。同じ日に連投が何回かあれば、その合計が棒の高さになります。日付をまたぐ連投は、始まった日の分として数えます。表示期間の中の投稿だけで数えるので、期間の最初で切れた連投は、期間の中に残った分だけで数えます（残りが2件以下なら0分です）。背景の色と区切り線は7日ごとの週で、いちばん新しい日からさかのぼって区切っています（1か月・3か月のいちばん古い週だけ、残りの日数分だけ短くなります）。青い線はその週の1日平均で、線の上の数字が平均です（平均0分の週は数字を出しません）。棒をタップすると、その日の連投合計・連投の回数・投稿件数が出ます。合計は分未満を切り捨て、平均は分に四捨五入しています。表示期間は上のボタンで1週間・1か月・3か月から選べます。",
       kindNames:{ nature:"自然", food:"たべもの", movement:"動き",
         feelings:"気持ち", making:"つくる", other:"その他" },
       sns:"SNS連携",
@@ -213,6 +246,39 @@
         return a + " of " + b + " memos matched a polarity word (a word with a good or bad impression)";
       },
       dashHours:"Star field of posting times",
+      dashBurst:"Burst time per day",
+      dashBurstStat:function(total, avg){
+        return "total " + total + " · " + avg + " a day on average";
+      },
+      dashBurstStatNone:"no bursts in this period (total 0m)",
+      dashDur:function(days, hours, mins){
+        if (days >= 2)
+          return days + "d" + (hours ? " " + hours + "h" : "") +
+            (mins ? " " + mins + "m" : "");
+        if (days || hours)
+          return (days * 24 + hours) + "h" +
+            (mins ? " " + mins + "m" : "");
+        if (mins) return mins + "m";
+        return "under 1m";
+      },
+      dashDurMin:function(mins){
+        return mins ? mins + "m" : "under 1m";
+      },
+      dashDurShort:function(mins){
+        if (mins < 120) return mins + "m";
+        var hours = Math.round(mins / 6) / 10;
+        return (hours % 1 ? hours : Math.round(hours)) + "h";
+      },
+      dashBurstDay:function(label, total, bursts, count){
+        return label + " · burst time " + total + " (" +
+          bursts + (bursts === 1 ? " burst" : " bursts") +
+          ") · " + count + (count === 1 ? " post" : " posts");
+      },
+      dashLegendBurstDay:"burst time that day",
+      dashLegendBurstAvg:"that week's daily average (labelled)",
+      dashLegendBurstZero:"posts but no burst (0m)",
+      dashWeekdays:"Sun,Mon,Tue,Wed,Thu,Fri,Sat",
+      dashWeekdayMark:function(day){ return " " + day; },
       dashOriginMastodon:"Mastodon", dashOriginManual:"By hand",
       dashOriginUnknown:"Unknown",
       dashPos:"Pos", dashNeg:"Neg", dashDiff:"Diff",
@@ -249,13 +315,14 @@
       dashOpen:"Open the graphs", dashBack:"← Back to the room",
       dashBubble:"Graphs",
       dashTabsLabel:"Graph type",
-      dashTabWave:"Wave", dashTabStar:"Stars", dashTabStream:"Flow",
+      dashTabWave:"Wave", dashTabStar:"Stars", dashTabStream:"Flow", dashTabBurst:"Bursts",
       dashInfoLabel:function(name){ return "About: " + name; },
       dashCopyLabel:function(name){ return "Copy image: " + name; },
       dashGenreInfo:"Time runs left to right across the chosen period (the latest week, month or three months) and the thickness of each coloured band is that period\u2019s share of the kind, smoothed a little into the periods either side; a washed-out stretch is a stretch with no posts. Tap a band for that period\u2019s leading kinds. The numbers below are the shares over all memos. Each memo is split among nature, food, movement, feelings, making and other by the number of matched words. If several kinds match, the memo is divided between them (each memo adds up to 1). That is the graph\u2019s plain counting. The room is worked out differently: for the furniture, skeleton features, floor, lamp, window decoration, falling things, colour tone, and the items\u2019 colours and representative words, a word that is rare in your own posts counts for more and a kind that comes up often is discounted, so common words and kinds do not paint the whole room one colour; there is no special case such as halving feelings alone. While posts are still few (until roughly 200 have gathered) the discount is eased in gradually, staying closer to the plain counts. So the shares in this graph and the balance you see in the room differ a little. Each item in the room is chosen by the representative matched word for its group of memos (the word with the greatest total under the room weighting): the word is looked up in the Bunrui Goihyo code correspondence table's categories, and the item comes from the family that fits that category (だるい → 飢渇・酔い・疲労・睡眠など → a rest item; うれしい → 快・喜び → a bright, celebratory item; 猫 → 哺乳類 → a mammal item). The same word gives the same item — unless that item is already there, when an item from the same family that has not appeared yet takes its place (items repeat only once a family runs out) — and tapping an item shows its representative word, category and family; a group with no matched word keeps the previous way of choosing. Proper nouns — car and motorbike names, ramen shops, railway stations and lines, mountains and anime titles (Wikidata, CC0) — also count, and as the representative word they bring an item from their field’s family (car and motorbike, ramen, trains, mountain or anime). Ramen, café and railway words (とんこつ, みそ, しょうゆ, しお, まぜそば, スタバ, フラペチーノ, タンブラー, 特急, 通勤電車, 蒸気機関車…) also count, and as the representative word each brings its own item — a ramen bowl in its own colours and toppings, a green cup or tumbler, a train in its own livery; a station or line name brings only a train item, and the major stations and lines each bring a different colour or kind of train. The furniture follows the room weighting described above. Cries like 「はーー」, intentions (しよう) and ほしい count as feelings. Verbs and adjectives also match in their conjugated forms (がんばろう counts as がんばる). Short kana words such as かも or しか only count when they stand at a clause boundary, so they do not fire inside かもしれない or ありがとう. A memo with no matching word counts as other. It cannot read the meaning of a sentence, so take it as a rough guide.",
       dashCoverageInfo:"The filled dots out of ten show the share. It is the share of memos containing at least one polarity word (a word with a good or bad impression). If this is low, the trend is based on only some of your memos. No match does not mean neutral.",
-      dashWaveInfo:"Time runs left to right. The height of the wave is posts per day, smoothed into the periods either side, so a high stretch is a stretch of heavy posting; the small dots are each day\u2019s actual count. Height is compressed in proportion to the square root of the count, so a period with four times the posts stands twice as high (so quiet periods stay visible); tap for the exact numbers. The colour of the wave is the difference in tone: orange where bright words (positive) ran ahead and blue where hard or bad-impression words (negative) did. The smaller the smoothed difference per day, the closer the colour is to neutral grey; the larger the difference, the stronger the colour, reaching full strength at a difference of eight words or more. The palest grey is where no word matched. Tap the wave for that period\u2019s posts per day and positive / negative counts. It only counts words \u2014 it is not a judgment of how you actually felt. The period buttons above choose the latest week, month or three months for all three pictures at once, ending on the newest memo\u2019s day; memos before the window still count in the overall kind shares and the coverage.",
+      dashWaveInfo:"Time runs left to right. The height of the wave is posts per day, smoothed into the periods either side, so a high stretch is a stretch of heavy posting; the small dots are each day\u2019s actual count. Height is compressed in proportion to the square root of the count, so a period with four times the posts stands twice as high (so quiet periods stay visible); tap for the exact numbers. The colour of the wave is the difference in tone: orange where bright words (positive) ran ahead and blue where hard or bad-impression words (negative) did. The smaller the smoothed difference per day, the closer the colour is to neutral grey; the larger the difference, the stronger the colour, reaching full strength at a difference of eight words or more. The palest grey is where no word matched. Tap the wave for that period\u2019s posts per day and positive / negative counts. It only counts words \u2014 it is not a judgment of how you actually felt. The period buttons above choose the latest week, month or three months for all four pictures at once, ending on the newest memo\u2019s day; memos before the window still count in the overall kind shares and the coverage.",
       dashHoursInfo:"One dot is one memo: date runs left to right and the time of day top (0h) to bottom (24h). The pale band at the top is night and early morning (0\u20135h), so a period when dots gather there is easy to see. The hill at the right edge is the shape of the counts by hour. Tap a period for its night / early-morning share. Mastodon posts are the yellow dots, at the time they were posted; memos recorded by hand (at the time they were recorded) and ones of unknown origin are muted. Memos with no recorded origin (older ones, and ones read in from JSON) are shown as unknown. The period buttons above choose how far back the picture runs.",
+      dashBurstInfo:"One bar is one day, and its height is that day\u2019s total burst time. A burst is a run of 3 or more posts where each post follows the one before within 30 minutes (exactly 30 minutes still counts). One burst lasts from its first post to its last, including the quiet minutes in between. A lone post, or just two posts, is not a burst and counts as 0m (a day with posts but no burst keeps a small grey dot on the baseline instead of a bar; a day with no posts shows nothing). If a day has several bursts, the bar is their total. A burst that runs past midnight counts under the day it started. Only posts inside the chosen period are counted, so a burst cut by the start of the period counts only the posts inside it (0m if two or fewer remain). The shading and dividers mark weeks of seven days, counted back from the newest day (in the month and three-month views the oldest week is just the leftover days). The blue line across each week is that week\u2019s daily average, labelled with the average (no label when the average is 0m). Tap a bar for that day\u2019s burst total, number of bursts and number of posts. Totals drop the seconds; averages are rounded to the minute. The period buttons above choose the latest week, month or three months.",
       kindNames:{ nature:"Nature", food:"Food", movement:"Movement",
         feelings:"Feelings", making:"Making", other:"Other" },
       sns:"Mastodon",

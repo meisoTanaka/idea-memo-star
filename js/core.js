@@ -30,10 +30,11 @@
      stored records and keys are untouched */
   var dashPeriodDays = 7;
   /* which dashboard picture is showing — the negaposi
-     wave first, then the star field, then the stream of
-     kinds, chosen with the three tabs in the card (see
-     wireDashboard); in memory only, like the period */
-  var DASH_VIEWS = ["wave", "star", "stream"];
+     wave first, then the star field, the stream of
+     kinds, and daily burst time, chosen with the
+     four tabs in the card (see wireDashboard); in
+     memory only, like the period */
+  var DASH_VIEWS = ["wave", "star", "stream", "burst"];
   var dashView = "wave";
   var dashIsOpen = false;
   var lang = "ja";

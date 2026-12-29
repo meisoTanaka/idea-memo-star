@@ -78,7 +78,8 @@
      way: the heading, the period line, the coloured panel
      with the picture, the numbers under it and its legend
      (and, for the wave, the coverage dots; for the stream,
-     the kind shares under the panel), then the source line
+     the kind shares under the panel; for daily burst
+     time, the period total line), then the source line
      that sits under that graph on screen — so the picture
      still says what it counts once it leaves the page.
      Everything is read from the section as it stands, so
@@ -101,8 +102,17 @@
     var readoutEl = panel.querySelector(".dash-readout");
     var readout = readoutEl ? readoutEl.textContent : "";
     function dotColor(item){
-      var dot = item.querySelector(".dash-dot,.genre-dot");
+      var dot = item.querySelector(
+        ".dash-dot,.genre-dot,.dash-swatch");
       return dot ? getComputedStyle(dot).backgroundColor : "#8494a0";
+    }
+    /* a legend or stat swatch keeps its shape in the
+       picture: a bar for a day's burst total, a line
+       for the weekly average, a dot for everything else */
+    function swatchShape(item){
+      if (item.querySelector(".dash-swatch-bar")) return "bar";
+      if (item.querySelector(".dash-swatch-line")) return "line";
+      return "dot";
     }
     /* the wave's legend is the tone scale itself; the star
        field's is a row of coloured dots */
@@ -120,7 +130,8 @@
         panel.querySelectorAll(".dash-legend-item"),
         function(item){
           legendItems.push({ text:item.textContent.trim(),
-                             color:dotColor(item) });
+                             color:dotColor(item),
+                             shape:swatchShape(item) });
         });
     }
     /* the wave panel also carries the coverage dots */
@@ -152,6 +163,17 @@
           n:row.querySelector(".g-n").textContent,
           color:dotColor(row)
         });
+      });
+    /* headline lines that sit above the readout on
+       screen (the burst picture's period total),
+       copied in the same place */
+    var extraLines = [];
+    Array.prototype.forEach.call(
+      panel.querySelectorAll(".dash-copy-line"),
+      function(line){
+        extraLines.push({ text:line.textContent.trim(),
+                          color:dotColor(line),
+                          shape:swatchShape(line) });
       });
     var credits = [];
     Array.prototype.forEach.call(
@@ -225,6 +247,14 @@
       ? wrap(summary, "500 30px " + sansFont, CW) : [];
     var readoutLines = readout
       ? wrap(readout, "34px " + sansFont, innerW - 8) : [];
+    var extraWrapped = extraLines.map(function(line){
+      return wrap(line.text, "34px " + sansFont, innerW - 48);
+    });
+    var extraH = 0;
+    extraWrapped.forEach(function(lines){
+      extraH += lines.length * 50;
+    });
+    if (extraLines.length) extraH += 6;
     var covNoteLines = cov
       ? wrap(cov.note, "30px " + sansFont, innerW - 8) : [];
     var creditLines = credits.map(function(credit){
@@ -238,7 +268,8 @@
       var rowW = 0;
       legendRows = 1;
       legendItems.forEach(function(item){
-        var itemW = 24 + 12 + measure.measureText(item.text).width;
+        var itemW = (item.shape === "line" ? 56 : 36) +
+          measure.measureText(item.text).width;
         if (rowW && rowW + 40 + itemW > innerW){
           legendRows++;
           rowW = itemW;
@@ -250,8 +281,8 @@
     var legendH = toneEl ? 18 + 24 + 12 + 40 + (toneItem ? 14 + 42 : 0)
       : legendRows ? 18 + legendRows * 44 : 0;
     var covH = cov ? 22 + 46 + covNoteLines.length * 42 : 0;
-    var panelH = panelPad + svgH + 22 + readoutLines.length * 50 +
-      legendH + covH + panelPad;
+    var panelH = panelPad + svgH + 22 + extraH +
+      readoutLines.length * 50 + legendH + covH + panelPad;
     var genreH = genreRows.length
       ? 28 + Math.ceil(genreRows.length / 2) * 50 : 0;
     var creditH = 0;
@@ -316,6 +347,25 @@
         innerW, svgH);
       URL.revokeObjectURL(url);
       y = panelY + panelPad + svgH + 22;
+      function swatch(x, cy, shape, color){
+        if (shape === "line"){
+          rr(x, cy - 5, 44, 10, 5);
+          ctx.fillStyle = color;
+          ctx.fill();
+        } else if (shape === "bar"){
+          rr(x, cy - 16, 24, 32, 6);
+          ctx.fillStyle = color;
+          ctx.fill();
+        } else {
+          dot(x + 12, cy, 12, color);
+        }
+      }
+      extraLines.forEach(function(line, li){
+        swatch(PAD + panelPad, y + 24, line.shape, line.color);
+        y = drawLines(extraWrapped[li], PAD + panelPad + 60,
+          y + 36, "34px " + sansFont, readoutColor, 50) - 36;
+      });
+      if (extraLines.length) y += 6;
       y = drawLines(readoutLines, PAD + panelPad + 4, y + 36,
         "34px " + sansFont, readoutColor, 50) - 36;
       if (toneEl){
@@ -359,15 +409,16 @@
         ctx.font = "32px " + sansFont;
         var lx = PAD + panelPad;
         legendItems.forEach(function(item){
-          var itemW = 24 + 12 + ctx.measureText(item.text).width;
+          var textOff = item.shape === "line" ? 56 : 36;
+          var itemW = textOff + ctx.measureText(item.text).width;
           if (lx > PAD + panelPad && lx + itemW > PAD + panelPad + innerW){
             lx = PAD + panelPad;
             y += 44;
           }
-          dot(lx + 12, y + 20, 12, item.color);
+          swatch(lx, y + 20, item.shape, item.color);
           ctx.fillStyle = legendColor;
           ctx.textAlign = "left";
-          ctx.fillText(item.text, lx + 36, y + 32);
+          ctx.fillText(item.text, lx + textOff, y + 32);
           lx += itemW + 40;
         });
         y += 44;

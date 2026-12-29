@@ -102,7 +102,7 @@
      the i opens a short note under the heading saying what
      the chart counts and how it is judged, so the numbers
      never have to speak for themselves. When the section
-     is one of the three graphs, a copy icon sits at the
+     is one of the four graphs, a copy icon sits at the
      right end of the heading too (copyView names the
      graph), copying that graph as a picture the same way
      the room is copied (see copyDashGraph); the empty
@@ -133,7 +133,7 @@
       dashEscape(info) + "</p>";
   }
   /* ---------- the dashboard pictures ----------
-     Three flat-colour pictures over one shared time axis,
+     Four flat-colour pictures over one shared time axis,
      in the room's own language of colour faces with no
      main outline, instead of bar charts:
        1. a wave whose height is posts per day (the
@@ -151,7 +151,25 @@
           right edge;
        3. a flowing stream of kinds, each band's thickness
           that period's share, with the overall shares
-          underneath.
+          underneath;
+       4. one bar per day: the day's total burst time.
+          A burst is a run of three or more posts each
+          within thirty minutes of the one before, and
+          its length is first post to last, the quiet
+          minutes between posts included; a lone post
+          or a pair is not a burst and adds nothing.
+          A burst counts under the day it started, even
+          past midnight, and only posts inside the
+          window count, so a burst cut by the window's
+          edge counts only its posts inside. Days are
+          grouped in sevens counting back from the
+          newest day — alternate weeks shaded, a blue
+          line across each week at its daily average,
+          labelled with that average — so one week can
+          be compared with the next at a glance. A day
+          with posts but no burst keeps a small grey
+          dot on the baseline, so it is not mistaken
+          for a day with no posts at all.
      The period buttons above the pictures choose the
      window for all three at once — the latest week,
      month or three months, ending on the newest memo's
@@ -255,6 +273,10 @@
   var DASH_STAR_X0 = 32, DASH_STAR_X1 = 418;
   var DASH_STAR_TOP = 14, DASH_STAR_BOT = 182;
   var DASH_STREAM_CENTER = 76, DASH_STREAM_HALF = 58;
+  /* the burst bars: duration labels in the left gutter,
+     one bar per day across the rest */
+  var DASH_BURST_X0 = 48, DASH_BURST_X1 = 472;
+  var DASH_BURST_TOP = 22, DASH_BURST_BASE = 176;
   var dashCurrentModel = null, dashAnimState = null;
   function syncDashPeriodButtons(){
     var wrap = el("dashPeriod");
@@ -319,6 +341,101 @@
         peakDay = day;
       }
     });
+    /* bursts, from the shown posts alone: a burst is a
+       run of three or more posts where each follows the
+       one before within thirty minutes (the boundary
+       itself counts); a lone post or a pair adds
+       nothing. Each burst's whole length, first post to
+       last, counts under the day it started */
+    var bursts = [];
+    var chain = [];
+    function closeChain(){
+      if (chain.length >= 3)
+        bursts.push({
+          start:chain[0].d, end:chain[chain.length - 1].d,
+          count:chain.length,
+          durMs:chain[chain.length - 1].d - chain[0].d
+        });
+      chain = [];
+    }
+    shown.forEach(function(e, i){
+      if (i > 0 && e.d - shown[i - 1].d > 30 * 60000)
+        closeChain();
+      chain.push(e);
+    });
+    closeChain();
+    /* one entry per day of the window, posts or not, so
+       every day has its bar (or its place on the
+       baseline) */
+    var dailyBurst = [];
+    for (var di = 0; di < periodDays; di++)
+      dailyBurst.push({
+        date:new Date(windowStart.getTime() + di * DAY),
+        count:0, totalMs:0, burstCount:0
+      });
+    shown.forEach(function(e){
+      var idx = Math.round((midnight(e.d) - windowStart) / DAY);
+      if (dailyBurst[idx]) dailyBurst[idx].count++;
+    });
+    var burstTotalMs = 0, burstMaxDay = null;
+    bursts.forEach(function(b){
+      var idx = Math.round((midnight(b.start) - windowStart) / DAY);
+      if (!dailyBurst[idx]) return;
+      dailyBurst[idx].totalMs += b.durMs;
+      dailyBurst[idx].burstCount++;
+      burstTotalMs += b.durMs;
+    });
+    dailyBurst.forEach(function(day){
+      if (day.totalMs > 0 &&
+          (!burstMaxDay || day.totalMs > burstMaxDay.totalMs))
+        burstMaxDay = day;
+    });
+    /* weeks of seven days counting back from the newest
+       day, so the latest week is always a whole week
+       and every whole week holds the same weekdays;
+       only the first group can be shorter (the two
+       leftover days of a month, six of three months).
+       fromEnd keeps a week's shading the same whichever
+       period is showing */
+    var burstWeeks = [];
+    for (var we = periodDays - 1, fromEnd = 0; we >= 0;
+         we -= 7, fromEnd++){
+      var ws = Math.max(0, we - 6), wTotal = 0;
+      for (var wi2 = ws; wi2 <= we; wi2++)
+        wTotal += dailyBurst[wi2].totalMs;
+      burstWeeks.unshift({
+        startIdx:ws, endIdx:we, days:we - ws + 1,
+        startDate:dailyBurst[ws].date,
+        endDate:dailyBurst[we].date,
+        totalMs:wTotal, avgMs:wTotal / (we - ws + 1),
+        fromEnd:fromEnd
+      });
+    }
+    /* a round scale for the bars: the smallest step
+       that keeps the tallest day within three steps,
+       an hour's worth when there is nothing to show */
+    var burstMaxMin = burstMaxDay
+      ? burstMaxDay.totalMs / 60000 : 0;
+    var burstTickMin = 60, burstScaleMin = 60;
+    [5, 10, 15, 30, 60, 120, 180, 240, 360, 480, 720, 1440]
+      .forEach(function(step){
+        if (burstScaleMin === 60 && burstMaxMin > 60 &&
+            Math.ceil(burstMaxMin / step) <= 3){
+          burstTickMin = step;
+          burstScaleMin = Math.ceil(burstMaxMin / step) * step;
+        }
+      });
+    if (burstMaxMin > burstScaleMin){
+      burstTickMin = 1440;
+      burstScaleMin = Math.ceil(burstMaxMin / 1440) * 1440;
+    }
+    if (burstMaxMin > 0 && burstMaxMin <= 60){
+      burstTickMin = [5, 10, 15, 30].filter(function(step){
+        return Math.ceil(burstMaxMin / step) <= 3;
+      })[0] || 30;
+      burstScaleMin = Math.ceil(burstMaxMin / burstTickMin) *
+        burstTickMin;
+    }
     var perDay = buckets.map(function(b, i){
       var days = Math.min(bucketDays, spanDays - i * bucketDays);
       return b.count / Math.max(1, days);
@@ -368,7 +485,12 @@
       scaleMax:maxSmooth * 1.55, smoothKinds:smoothKinds,
       bandEdges:bandEdges, edgeCols:edgeCols,
       emptyVals:buckets.map(function(b){ return b.count ? 0 : 1; }),
-      dotR:shown.length > 900 ? 1.6 : shown.length > 350 ? 2 : 2.6
+      dotR:shown.length > 900 ? 1.6 : shown.length > 350 ? 2 : 2.6,
+      bursts:bursts, dailyBurst:dailyBurst,
+      burstWeeks:burstWeeks, burstTotalMs:burstTotalMs,
+      burstAvgMs:burstTotalMs / periodDays,
+      burstMaxDay:burstMaxDay,
+      burstTickMin:burstTickMin, burstScaleMin:burstScaleMin
     };
   }
   function dashBucketLabel(m, i){
@@ -495,4 +617,119 @@
     return 'cx="' + dashR(v[0]) + '" cy="' + dashR(v[1]) +
       '" r="' + dashR(Math.max(0, v[2])) + '" opacity="' +
       dashR(Math.max(0, Math.min(1, v[3]))) + '"';
+  }
+
+  /* ---------- daily burst time: geometry ----------
+     One bar per day, its height the day's total burst
+     time on a round minute scale; weeks of seven days
+     counting back from the newest day are shaded in
+     turn and carry a line at their daily average */
+  function dashBurstSlotW(m){
+    return (DASH_BURST_X1 - DASH_BURST_X0) / m.periodDays;
+  }
+  function dashBurstDayIdx(m, date){
+    var DAY = 86400000;
+    var day = new Date(date.getFullYear(), date.getMonth(),
+      date.getDate());
+    return Math.round((day - m.windowStart) / DAY);
+  }
+  function dashBurstSlotX(m, dayIdx){
+    return DASH_BURST_X0 + dayIdx * dashBurstSlotW(m);
+  }
+  function dashBurstY(m, ms){
+    return DASH_BURST_BASE - ms / (m.burstScaleMin * 60000) *
+      (DASH_BURST_BASE - DASH_BURST_TOP);
+  }
+  /* a day's bar in one window: [x, y, width, height,
+     opacity]; a day outside the window sits just past
+     the edge it left by, flat on the baseline and faded
+     out, so the morph grows it in or shrinks it away */
+  function dashBurstBarGeom(m, date){
+    var dayIdx = dashBurstDayIdx(m, date);
+    var inside = dayIdx >= 0 && dayIdx < m.periodDays;
+    var clamped = Math.max(-1, Math.min(m.periodDays, dayIdx));
+    var slotW = dashBurstSlotW(m);
+    var w = Math.max(1.6, slotW * .62);
+    var totalMs = inside ? m.dailyBurst[dayIdx].totalMs : 0;
+    var y = dashBurstY(m, totalMs);
+    return [dashBurstSlotX(m, clamped) + (slotW - w) / 2, y, w,
+      DASH_BURST_BASE - y, inside ? 1 : 0];
+  }
+  /* the baseline dot for a day with posts but no burst:
+     [cx, cy, r, opacity], faded out in any window where
+     the day is outside, empty, or has a bar of its own */
+  function dashBurstZeroGeom(m, date){
+    var dayIdx = dashBurstDayIdx(m, date);
+    var inside = dayIdx >= 0 && dayIdx < m.periodDays;
+    var clamped = Math.max(-1, Math.min(m.periodDays, dayIdx));
+    var day = inside ? m.dailyBurst[dayIdx] : null;
+    return [dashBurstSlotX(m, clamped) + dashBurstSlotW(m) / 2,
+      DASH_BURST_BASE - 3.5, 2.4,
+      day && day.count > 0 && !day.totalMs ? .65 : 0];
+  }
+  function dashBurstWeekOf(m, endDate){
+    var found = null;
+    m.burstWeeks.forEach(function(week){
+      if (week.endDate.getTime() === endDate.getTime())
+        found = week;
+    });
+    return found;
+  }
+  /* a week's shading in one window: [x, width, opacity];
+     a week the window does not reach sits past the left
+     edge it came from, faded out. Weeks are keyed by
+     their last day, which is the same day in every
+     period, so a week keeps its place and its shading
+     as the period changes */
+  function dashBurstWeekGeom(m, endDate){
+    var week = dashBurstWeekOf(m, endDate);
+    if (!week)
+      return [DASH_BURST_X0 - dashBurstSlotW(m) * 7,
+        dashBurstSlotW(m) * 7, 0];
+    return [dashBurstSlotX(m, week.startIdx),
+      dashBurstSlotW(m) * week.days, 1];
+  }
+  /* a week's daily-average line: [x1, y, x2, opacity],
+     across the week's days at the average's height */
+  function dashBurstAvgGeom(m, endDate){
+    var week = dashBurstWeekOf(m, endDate);
+    if (!week)
+      return [DASH_BURST_X0 - dashBurstSlotW(m) * 7,
+        DASH_BURST_BASE, DASH_BURST_X0, 0];
+    var inset = Math.min(3, dashBurstSlotW(m) * .3);
+    return [dashBurstSlotX(m, week.startIdx) + inset,
+      dashBurstY(m, week.avgMs),
+      dashBurstSlotX(m, week.endIdx + 1) - inset, 1];
+  }
+
+  /* a duration in words, through the i18n table: days
+     only from two days up, so a very long total
+     reads as days and hours rather than hundreds of
+     hours */
+  function dashDurText(ms){
+    var mins = Math.floor(ms / 60000);
+    return t("dashDur", Math.floor(mins / 1440),
+      Math.floor(mins % 1440 / 60), mins % 60);
+  }
+  /* a burst total in words: whole minutes, dropping
+     the seconds, but never a flat zero for a total
+     that is really there */
+  function dashBurstDurText(ms){
+    if (!ms) return t("dashDurShort", 0);
+    if (ms < 60000) return t("dashDurMin", 0);
+    return dashDurText(ms);
+  }
+  /* a daily average in words: rounded to the minute,
+     as an average is read, with the same care at zero */
+  function dashBurstAvgText(ms){
+    var mins = Math.round(ms / 60000);
+    if (!mins) return ms > 0 ? t("dashDurMin", 0)
+      : t("dashDurShort", 0);
+    return dashDurText(mins * 60000);
+  }
+  /* a short duration for the axis and the average
+     labels, where the full words would not fit:
+     minutes up to two hours, hours beyond */
+  function dashBurstShortText(mins){
+    return t("dashDurShort", mins);
   }

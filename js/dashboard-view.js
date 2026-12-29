@@ -108,7 +108,8 @@
       var emptyHead = {
         wave:["wave", t("dashWave"), t("dashWaveInfo")],
         star:["hours", t("dashHours"), t("dashHoursInfo")],
-        stream:["genre", t("dashGenre"), t("dashGenreInfo")]
+        stream:["genre", t("dashGenre"), t("dashGenreInfo")],
+        burst:["burst", t("dashBurst"), t("dashBurstInfo")]
       }[dashView];
       body.innerHTML = '<div class="dash-sec">' +
         dashHead(emptyHead[0], emptyHead[1], emptyHead[2]) +
@@ -480,6 +481,230 @@
       "</p></div>" + genreLegend +
       dashCredit("dashGenreCredit") + "</div>";
     }
+
+    /* ---- 4. daily burst time: one bar per day, weeks
+       of seven days shaded in turn, a blue line across
+       each week at its daily average ---- */
+    if (dashView === "burst"){
+    var slotW = dashBurstSlotW(m);
+    function applyBurstRect(elm, v){
+      elm.setAttribute("x", dashR(v[0]));
+      elm.setAttribute("y", dashR(v[1]));
+      elm.setAttribute("width", dashR(Math.max(0, v[2])));
+      elm.setAttribute("height", dashR(Math.max(0, v[3])));
+      elm.setAttribute("opacity",
+        dashR(Math.max(0, Math.min(1, v[4]))));
+    }
+    function applyBurstWeek(elm, v){
+      elm.setAttribute("x", dashR(v[0]));
+      elm.setAttribute("width", dashR(Math.max(0, v[1])));
+      elm.setAttribute("opacity",
+        dashR(Math.max(0, Math.min(1, v[2]))) * .55);
+    }
+    function applyBurstAvg(elm, v){
+      elm.setAttribute("x1", dashR(v[0]));
+      elm.setAttribute("y1", dashR(v[1]));
+      elm.setAttribute("x2", dashR(v[2]));
+      elm.setAttribute("y2", dashR(v[1]));
+      elm.setAttribute("opacity",
+        dashR(Math.max(0, Math.min(1, v[3]))));
+    }
+    var burstSvg = '<svg class="dash-svg" viewBox="0 0 ' + DASH_W +
+      ' 202" role="img" aria-label="' +
+      dashEscape(t("dashBurst")) + '">' +
+      '<defs><clipPath id="dashBurstClip"><rect x="' +
+      DASH_BURST_X0 + '" y="0" width="' +
+      (DASH_BURST_X1 - DASH_BURST_X0) + '" height="' +
+      DASH_BURST_BASE + '"/></clipPath></defs>' +
+      '<rect x="' + DASH_BURST_X0 + '" y="' + DASH_BURST_TOP +
+      '" width="' + (DASH_BURST_X1 - DASH_BURST_X0) +
+      '" height="' + (DASH_BURST_BASE - DASH_BURST_TOP) +
+      '" fill="#f8fbfc" rx="6"/>';
+    /* the weeks both windows know, by their last day */
+    var weekEnds = {}, weekEndDates = [];
+    [fm, m].forEach(function(model){
+      model.burstWeeks.forEach(function(week){
+        var key = week.endDate.getTime();
+        if (!weekEnds[key]){
+          weekEnds[key] = week;
+          weekEndDates.push(week.endDate);
+        }
+      });
+    });
+    weekEndDates.sort(function(a, b){ return a - b; });
+    /* alternate weeks shaded, so a week reads as one
+       piece against its neighbours */
+    burstSvg += '<g clip-path="url(#dashBurstClip)">';
+    weekEndDates.forEach(function(endDate){
+      var known = dashBurstWeekOf(m, endDate) ||
+        dashBurstWeekOf(fm, endDate);
+      if (known.fromEnd % 2 === 0) return;
+      var from = anim("burstWeek:" + endDate.getTime(), "week",
+        dashBurstWeekGeom(fm, endDate),
+        dashBurstWeekGeom(m, endDate), applyBurstWeek);
+      burstSvg += '<rect data-dash-anim class="dash-burst-week" x="' +
+        dashR(from[0]) + '" y="' + DASH_BURST_TOP + '" width="' +
+        dashR(from[1]) + '" height="' +
+        (DASH_BURST_BASE - DASH_BURST_TOP) +
+        '" fill="#dfeaf2" opacity="' + dashR(from[2] * .55) + '"/>';
+    });
+    burstSvg += "</g>";
+    /* the minute scale: gridlines and their labels name
+       the new period from the first frame, like the
+       other pictures' axes */
+    for (var tick = 0; tick <= m.burstScaleMin;
+         tick += m.burstTickMin){
+      var tickY = dashBurstY(m, tick * 60000);
+      burstSvg += '<line x1="' + DASH_BURST_X0 + '" y1="' +
+        dashR(tickY) + '" x2="' + DASH_BURST_X1 + '" y2="' +
+        dashR(tickY) + '" stroke="#d3dfe7" stroke-width="1"/>' +
+        '<text x="' + (DASH_BURST_X0 - 6) + '" y="' +
+        dashR(tickY + 3.5) + '" font-size="11" text-anchor="end" ' +
+        'fill="#8494a0">' +
+        dashEscape(dashBurstShortText(tick)) + "</text>";
+    }
+    /* a divider where each week begins */
+    m.burstWeeks.forEach(function(week, wi){
+      if (!wi) return;
+      var wx = dashBurstSlotX(m, week.startIdx);
+      burstSvg += '<line class="dash-burst-divider" x1="' +
+        dashR(wx) + '" y1="' + DASH_BURST_TOP + '" x2="' +
+        dashR(wx) + '" y2="' + DASH_BURST_BASE +
+        '" stroke="#b9cdd9" stroke-width="1"/>';
+    });
+    /* every day either window knows, by its date */
+    var burstDates = {}, burstDateList = [];
+    [fm, m].forEach(function(model){
+      model.dailyBurst.forEach(function(day){
+        var key = day.date.getTime();
+        if (!burstDates[key]){
+          burstDates[key] = day.date;
+          burstDateList.push(day.date);
+        }
+      });
+    });
+    burstDateList.sort(function(a, b){ return a - b; });
+    burstSvg += '<g clip-path="url(#dashBurstClip)">';
+    burstDateList.forEach(function(date){
+      var from = anim("burstBar:" + date.getTime(), "bar",
+        dashBurstBarGeom(fm, date), dashBurstBarGeom(m, date),
+        applyBurstRect);
+      burstSvg += '<rect data-dash-anim class="dash-burst-bar" x="' +
+        dashR(from[0]) + '" y="' + dashR(from[1]) + '" width="' +
+        dashR(from[2]) + '" height="' + dashR(from[3]) +
+        '" rx="' + dashR(Math.min(4, from[2] / 2)) +
+        '" fill="#e07f2e" opacity="' + dashR(from[4]) + '"/>';
+    });
+    burstDateList.forEach(function(date){
+      var from = anim("burstZero:" + date.getTime(), "circle",
+        dashBurstZeroGeom(fm, date), dashBurstZeroGeom(m, date),
+        applyCircle);
+      burstSvg += '<circle data-dash-anim class="dash-burst-zero" ' +
+        dashCircleAttrs(from) + ' fill="#8494a0"/>';
+    });
+    /* each week's daily average, as a blue line across
+       the week with the average written just above it */
+    weekEndDates.forEach(function(endDate){
+      var from = anim("burstAvg:" + endDate.getTime(), "avg",
+        dashBurstAvgGeom(fm, endDate),
+        dashBurstAvgGeom(m, endDate), applyBurstAvg);
+      burstSvg += '<line data-dash-anim class="dash-burst-avg" x1="' +
+        dashR(from[0]) + '" y1="' + dashR(from[1]) + '" x2="' +
+        dashR(from[2]) + '" y2="' + dashR(from[1]) +
+        '" stroke="#477fb5" stroke-width="2.5" ' +
+        'stroke-linecap="round" opacity="' + dashR(from[3]) + '"/>';
+    });
+    burstSvg += "</g>";
+    weekEndDates.forEach(function(endDate){
+      var inM = dashBurstWeekOf(m, endDate);
+      var inFm = dashBurstWeekOf(fm, endDate);
+      /* a week averaging zero needs no label: its line
+         sits on the baseline, and a row of zeroes would
+         only crowd the longer periods */
+      function avgMins(week){
+        return week ? Math.round(week.avgMs / 60000) : 0;
+      }
+      if (!avgMins(inM) && !avgMins(inFm)) return;
+      var week = avgMins(inM) ? inM : inFm;
+      var model = inM ? m : fm;
+      var geom = dashBurstAvgGeom(model, endDate);
+      var from = anim("burstAvgLabel:" + endDate.getTime(), "text",
+        { text:dashBurstShortText(avgMins(week)),
+          opacity:avgMins(inFm) ? 1 : 0 },
+        { text:dashBurstShortText(avgMins(week)),
+          opacity:avgMins(inM) ? 1 : 0 },
+        applyText);
+      burstSvg += '<text data-dash-anim class="dash-burst-avg-label" x="' +
+        dashR(geom[0] + 1) + '" y="' + dashR(geom[1] - 5) +
+        '" font-size="11" font-weight="700" fill="#477fb5" ' +
+        'paint-order="stroke" stroke="#f8fbfc" stroke-width="3" ' +
+        'opacity="' + dashR(from.opacity) + '">' +
+        dashEscape(from.text) + "</text>";
+    });
+    burstSvg += '<line x1="' + DASH_BURST_X0 + '" y1="' +
+      DASH_BURST_BASE + '" x2="' + DASH_BURST_X1 + '" y2="' +
+      DASH_BURST_BASE + '" stroke="#b9cdd9" stroke-width="1.5"/>';
+    /* dates under the bars: every day in the week view,
+       each week's first day in the longer ones, where
+       a label per day would not fit */
+    if (m.periodDays <= 7){
+      var weekdays = t("dashWeekdays").split(",");
+      m.dailyBurst.forEach(function(day, i){
+        burstSvg += '<text x="' +
+          dashR(dashBurstSlotX(m, i) + slotW / 2) + '" y="194" ' +
+          'font-size="11" text-anchor="middle" fill="#8494a0">' +
+          dashEscape(dashFmtShort(day.date) +
+            t("dashWeekdayMark", weekdays[day.date.getDay()])) +
+          "</text>";
+      });
+    } else {
+      m.burstWeeks.forEach(function(week){
+        burstSvg += '<text x="' +
+          dashR(dashBurstSlotX(m, week.startIdx) + 2) + '" y="194" ' +
+          'font-size="11" fill="#8494a0">' +
+          dashEscape(dashFmtShort(week.startDate) +
+            (lang === "en" ? "–" : "〜")) + "</text>";
+      });
+    }
+    /* tapping a day puts that day's total and count
+       under the picture */
+    function burstDayText(day){
+      return t("dashBurstDay", dashFmtDate(day.date),
+        dashBurstDurText(day.totalMs), day.burstCount, day.count);
+    }
+    m.dailyBurst.forEach(function(day, i){
+      burstSvg += dashTapRect(dashBurstSlotX(m, i), 0, slotW,
+        DASH_BURST_BASE, "dashBurstReadout", burstDayText(day));
+    });
+    burstSvg += "</svg>";
+    var burstStat = m.burstTotalMs
+      ? t("dashBurstStat", dashBurstDurText(m.burstTotalMs),
+          dashBurstAvgText(m.burstAvgMs))
+      : t("dashBurstStatNone");
+    html += '<div class="dash-sec">' +
+      dashHead("burst", t("dashBurst"), t("dashBurstInfo"),
+        "burst") +
+      '<div class="dash-panel dash-panel-burst">' + burstSvg +
+      '<div class="dash-burst-stats">' +
+      '<p class="dash-stat-line dash-copy-line">' +
+      '<span class="dash-swatch dash-swatch-bar"></span><span>' +
+      dashEscape(burstStat) + "</span></p></div>" +
+      '<p class="dash-readout" id="dashBurstReadout" ' +
+      'aria-live="polite">' +
+      dashEscape(burstDayText(
+        m.dailyBurst[m.dailyBurst.length - 1])) + "</p>" +
+      '<div class="dash-legend">' +
+      '<span class="dash-legend-item">' +
+      '<span class="dash-swatch dash-swatch-bar"></span>' +
+      dashEscape(t("dashLegendBurstDay")) + "</span>" +
+      '<span class="dash-legend-item">' +
+      '<span class="dash-swatch dash-swatch-line dash-swatch-avg"></span>' +
+      dashEscape(t("dashLegendBurstAvg")) + "</span>" +
+      '<span class="dash-legend-item">' +
+      '<span class="dash-dot" style="background:#8494a0"></span>' +
+      dashEscape(t("dashLegendBurstZero")) + "</span></div>" +
+      "</div>" + dashCredit("dashHoursCredit") + "</div>";
+    }
     body.innerHTML = html;
     openInfo.forEach(function(id){
       var note = el(id);
@@ -507,7 +732,7 @@
     bubble.setAttribute("aria-label", t("dashOpen"));
     bubble.title = bubble.getAttribute("aria-label");
   }
-  /* the three graph tabs: labels in the current language,
+  /* the four graph tabs: labels in the current language,
      the cushion under the picture showing (data-view on
      the row drives it in CSS), aria-selected to match */
   function syncDashTabs(){
@@ -534,9 +759,10 @@
     /* Tapping the pill sends the room picture away
        downwards (CSS on .dash-open) and the negaposi wave
        rises in its place, starting from one week; the
-       pill slips away with the room and the three tabs
-       in the card switch between wave, star field and
-       stream. Closing brings the room — and the pill —
+       pill slips away with the room and the four tabs
+       in the card switch between wave, star field,
+       stream and daily burst time. Closing brings the room — and
+       the pill —
        back. Reduced motion gets each change at once,
        no travel. */
     var reduced = window.matchMedia(

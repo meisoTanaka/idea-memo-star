@@ -370,7 +370,7 @@
      it reads as a special way in, not another plain
      button. Tapping it sends the room picture away
      downwards and the negaposi wave takes its place;
-     the pill itself slips away and the three graph
+     the pill itself slips away and the four graph
      tabs in the card do the switching from there.
      There is no dashboard row in the hamburger menu. */
   .room{transition:transform .68s cubic-bezier(.55,.06,.35,1),
@@ -513,25 +513,26 @@
   .dash-head h2{margin:0; font-size:16px; font-weight:700; letter-spacing:.03em}
   .dash-close{min-height:36px; padding:0 16px; border-radius:999px;
     background:#f2f6f6; color:var(--ink); font-size:13px}
-  /* switching graphs, the ordinary way made cute: three
-     icon pills in a row — wave, star field, stream —
-     with a white cushion that slides under the one
-     showing, so all three choices and the current one
-     are always in sight */
+  /* switching graphs, the ordinary way made cute: four
+     icon pills in a row — wave, star field, stream,
+     daily burst time — with a white cushion that slides
+     under the one showing, so all four choices and the
+     current one are always in sight */
   .dash-tabs{
     position:relative; display:grid;
-    grid-template-columns:repeat(3,1fr);
+    grid-template-columns:repeat(4,1fr);
     margin-top:14px; padding:4px; border-radius:999px;
     background:#e9f1f4;
   }
   .dash-tabs::before{
     content:""; position:absolute; top:4px; bottom:4px; left:4px;
-    width:calc((100% - 8px) / 3); border-radius:999px;
+    width:calc((100% - 8px) / 4); border-radius:999px;
     background:#ffffff; box-shadow:0 3px 12px rgba(51,80,94,.16);
     transition:transform .48s cubic-bezier(.22,1.28,.36,1);
   }
   .dash-tabs[data-view="star"]::before{transform:translateX(100%)}
   .dash-tabs[data-view="stream"]::before{transform:translateX(200%)}
+  .dash-tabs[data-view="burst"]::before{transform:translateX(300%)}
   .dash-tab{
     position:relative; z-index:1; min-height:46px; padding:4px 6px;
     border-radius:999px; background:transparent; color:var(--muted);
@@ -591,13 +592,15 @@
   .dash-empty{margin:0; font-size:13.5px; color:var(--muted); line-height:1.6}
   .dash-summary{margin:2px 0 4px; font-size:12.5px;
     color:var(--muted); line-height:1.6}
-  /* the three pictures: a coloured wave, a star field of
-     posting times, and a flowing stream of kinds — flat
-     colour faces with no main outline, like the room */
+  /* the four pictures: a coloured wave, a star field of
+     posting times, a flowing stream of kinds, and bars
+     of daily burst time — flat colour faces with
+     no main outline, like the room */
   .dash-panel{border-radius:16px; padding:12px 12px 10px}
   .dash-panel-wave{background:#f0f5f7}
   .dash-panel-star{background:#2f3a52}
   .dash-panel-stream{background:#faf5ec}
+  .dash-panel-burst{background:#eef4f7}
   .dash-svg{display:block; width:100%; height:auto}
   .dash-readout{margin:8px 2px 0; min-height:1.55em;
     font-size:12.5px; line-height:1.55; color:var(--ink)}
@@ -607,6 +610,19 @@
   .dash-panel-star .dash-legend{color:#b9c2da}
   .dash-legend-item{display:inline-flex; align-items:center; gap:5px}
   .dash-dot{width:10px; height:10px; border-radius:50%; flex:none}
+  /* the burst picture's headline numbers, always shown
+     above the tap readout, and its legend swatches: a
+     warm bar for a day's burst total, a blue line for
+     the week's daily average */
+  .dash-burst-stats{display:grid; gap:3px; margin-top:9px;
+    font-size:13px; line-height:1.55; color:var(--ink)}
+  .dash-stat-line{display:flex; align-items:center; gap:7px; margin:0}
+  .dash-stat-line>span:last-child{flex:1; min-width:0}
+  .dash-swatch{flex:none; border-radius:999px}
+  .dash-swatch-line{width:20px; height:5px; background:#477fb5}
+  .dash-swatch-bar{width:12px; height:15px; border-radius:3px;
+    background:#e07f2e}
+  .dash-legend .dash-swatch-line{width:18px}
   /* the tone legend is the colour scale itself: strong
      blue, through the neutral grey of a small difference,
      to strong orange, so the strength reads at a glance */
