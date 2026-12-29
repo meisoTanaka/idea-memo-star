@@ -78,8 +78,9 @@
      way: the heading, the period line, the coloured panel
      with the picture, the numbers under it and its legend
      (and, for the wave, the coverage dots; for the stream,
-     the kind shares under the panel; for daily burst
-     time, the period total line), then the source line
+     the kind shares under the panel; for the burst
+     and gap bands, the longest burst and gap lines),
+     then the source line
      that sits under that graph on screen — so the picture
      still says what it counts once it leaves the page.
      Everything is read from the section as it stands, so
@@ -107,11 +108,12 @@
       return dot ? getComputedStyle(dot).backgroundColor : "#8494a0";
     }
     /* a legend or stat swatch keeps its shape in the
-       picture: a bar for a day's burst total, a line
-       for the weekly average, a dot for everything else */
+       picture: a band for a burst, gap or the small
+       hours, the blue in three steps for the burst
+       density, a dot for everything else */
     function swatchShape(item){
-      if (item.querySelector(".dash-swatch-bar")) return "bar";
-      if (item.querySelector(".dash-swatch-line")) return "line";
+      if (item.querySelector(".dash-swatch-scale")) return "scale";
+      if (item.querySelector(".dash-swatch-band")) return "band";
       return "dot";
     }
     /* the wave's legend is the tone scale itself; the star
@@ -165,8 +167,8 @@
         });
       });
     /* headline lines that sit above the readout on
-       screen (the burst picture's period total),
-       copied in the same place */
+       screen (the band picture's longest burst and
+       longest gap), copied in the same place */
     var extraLines = [];
     Array.prototype.forEach.call(
       panel.querySelectorAll(".dash-copy-line"),
@@ -268,7 +270,7 @@
       var rowW = 0;
       legendRows = 1;
       legendItems.forEach(function(item){
-        var itemW = (item.shape === "line" ? 56 : 36) +
+        var itemW = (item.shape === "dot" ? 36 : 56) +
           measure.measureText(item.text).width;
         if (rowW && rowW + 40 + itemW > innerW){
           legendRows++;
@@ -348,14 +350,17 @@
       URL.revokeObjectURL(url);
       y = panelY + panelPad + svgH + 22;
       function swatch(x, cy, shape, color){
-        if (shape === "line"){
-          rr(x, cy - 5, 44, 10, 5);
+        if (shape === "band"){
+          rr(x, cy - 8, 44, 16, 8);
           ctx.fillStyle = color;
           ctx.fill();
-        } else if (shape === "bar"){
-          rr(x, cy - 16, 24, 32, 6);
-          ctx.fillStyle = color;
-          ctx.fill();
+        } else if (shape === "scale"){
+          ["#a9cbe8", "#6d9fcb", "#2f6fb2"].forEach(
+            function(step, si){
+              rr(x + si * 17, cy - 8, 14, 16, 8);
+              ctx.fillStyle = step;
+              ctx.fill();
+            });
         } else {
           dot(x + 12, cy, 12, color);
         }
@@ -409,7 +414,7 @@
         ctx.font = "32px " + sansFont;
         var lx = PAD + panelPad;
         legendItems.forEach(function(item){
-          var textOff = item.shape === "line" ? 56 : 36;
+          var textOff = item.shape === "dot" ? 36 : 56;
           var itemW = textOff + ctx.measureText(item.text).width;
           if (lx > PAD + panelPad && lx + itemW > PAD + panelPad + innerW){
             lx = PAD + panelPad;

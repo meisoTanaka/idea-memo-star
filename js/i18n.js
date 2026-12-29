@@ -21,36 +21,34 @@
         return "極性語（良い・悪い印象の言葉）が当たったメモ " + a + " / " + b + "件";
       },
       dashHours:"投稿の星空（時間帯）",
-      dashBurst:"1日の連投合計時間",
-      dashBurstStat:function(total, avg){
-        return "この期間の合計 " + total + " ・ 1日平均 " + avg;
+      dashBurst:"連投と空白の時間帯",
+      dashLongestBurst:function(dur, range){
+        return dur ? "一番長い連投 " + dur + "（" + range + "）"
+          : "一番長い連投 なし";
       },
-      dashBurstStatNone:"この期間に連投はありません（合計0分）",
+      dashLongestGap:function(dur, range){
+        return dur ? "一番長い空白 " + dur + "（" + range + "）"
+          : "一番長い空白 なし";
+      },
       dashDur:function(days, hours, mins){
-        if (days >= 2)
+        if (days)
           return days + "日" + (hours ? hours + "時間" : "") +
             (mins ? mins + "分" : "");
-        if (days || hours)
-          return (days * 24 + hours) + "時間" +
-            (mins ? mins + "分" : "");
+        if (hours)
+          return hours + "時間" + (mins ? mins + "分" : "");
         if (mins) return mins + "分";
         return "1分未満";
       },
       dashDurMin:function(mins){
         return mins ? mins + "分" : "1分未満";
       },
-      dashDurShort:function(mins){
-        if (mins < 120) return mins + "分";
-        var hours = Math.round(mins / 6) / 10;
-        return (hours % 1 ? hours : Math.round(hours)) + "時間";
+      dashBurstDay:function(label, burst, gap){
+        return label + " ・ 一番長い連投 " + (burst || "なし") +
+          " ・ 一番長い空白 " + (gap || "なし");
       },
-      dashBurstDay:function(label, total, bursts, count){
-        return label + " ・ 連投合計 " + total + "（連投" +
-          bursts + "回） ・ 投稿" + count + "件";
-      },
-      dashLegendBurstDay:"1日の連投合計",
-      dashLegendBurstAvg:"週の1日平均（数字は平均）",
-      dashLegendBurstZero:"投稿はあるが連投なし（0分）",
+      dashLegendBurstBand:"連投（濃いほど件数が多い）",
+      dashLegendGapBand:"空白3時間以上",
+      dashLegendNightBand:"0–6時",
       dashWeekdays:"日,月,火,水,木,金,土",
       dashWeekdayMark:function(day){ return "（" + day + "）"; },
       dashOriginMastodon:"マストドン", dashOriginManual:"メモ",
@@ -96,7 +94,7 @@
       dashCoverageInfo:"点10個のうち、色がついた分が割合です。極性語（良い・悪い印象の言葉）が1つでも入っていたメモの割合で、低いと、ネガポジ推移は一部のメモだけで見ていることになります。当たらなかった＝普通・中立、ではありません。",
       dashWaveInfo:"横軸は時間です。波の高さは1日あたりの投稿数（前後の時期となめらかにつないだもの）で、高い時期ほど連投が多かった時期です。小さな点はその日の実際の件数です。高さは件数の平方根に比例させて圧縮しているので、件数が4倍の時期でも高さは2倍です（少ない時期も見えるようにするためです）。正確な件数はタップで出ます。波の色はネガポジの差です。明るい言葉（ポジ）が多めの時期は橙、つらい・悪い印象の言葉（ネガ）が多めの時期は青で、前後となめらかにつないだ1日あたりの差が小さいほど灰色（中立）に近く、差が大きいほど色が濃くなります（差が8語以上でいちばん濃くなります）。いちばん薄い灰色は判定できる言葉がなかった時期です。波をタップすると、その時期の1日あたり件数とポジ・ネガの数が出ます。言葉の数だけで、気持ちそのものの判定ではありません。表示期間は上のボタンで直近1週間・1か月・3か月から選べ、4枚の図すべてに効きます（いちばん新しいメモの日を右端にします）。期間より前のメモは全体のジャンル割合と判定カバー率にだけ入ります。",
       dashHoursInfo:"1つの点が1件のメモで、横軸は日付、縦軸は時刻です（上が0時、下が24時）。上のうすい帯が夜中・早朝（0〜5時）で、点がそこに集まってくる時期が見えます。右端の山は、時間帯ごとの件数の形です。時期をタップすると、その時期の夜中・早朝の割合が出ます。黄色の点がマストドンから取り込んだもので投稿した時刻、控えめな色の点は手で記録したもの（記録した時刻）と由来不明の分です。由来を記録していない分（これまでの分やJSONから読み込んだ分）は「不明」です。表示期間は上のボタンで選べます。",
-      dashBurstInfo:"棒1本が1日で、高さがその日の連投合計時間です。連投とは、投稿と投稿のあいだが30分以内でつながり、3件以上続いたものです（ちょうど30分でもつながります）。連投1回の長さは、最初の投稿から最後の投稿までで、あいだの投稿していない時間も含みます。1件だけの投稿と、2件だけの投稿は連投ではないので、0分です（投稿はあるのに0分の日は、棒の代わりに下に小さな灰色の点が出ます。投稿がなかった日は何も出ません）。同じ日に連投が何回かあれば、その合計が棒の高さになります。日付をまたぐ連投は、始まった日の分として数えます。表示期間の中の投稿だけで数えるので、期間の最初で切れた連投は、期間の中に残った分だけで数えます（残りが2件以下なら0分です）。背景の色と区切り線は7日ごとの週で、いちばん新しい日からさかのぼって区切っています（1か月・3か月のいちばん古い週だけ、残りの日数分だけ短くなります）。青い線はその週の1日平均で、線の上の数字が平均です（平均0分の週は数字を出しません）。棒をタップすると、その日の連投合計・連投の回数・投稿件数が出ます。合計は分未満を切り捨て、平均は分に四捨五入しています。表示期間は上のボタンで1週間・1か月・3か月から選べます。",
+      dashBurstInfo:"1行が1日で、横軸は0時から24時までの時刻です。青い帯は連投で、件数が多いほど濃くなります。連投とは、投稿と投稿のあいだが30分以内でつながり、3件以上続いたものです（ちょうど30分でもつながります。1件だけの投稿と、2件だけの投稿は連投ではないので、帯は出ません）。連投の長さは最初の投稿から最後の投稿までで、日付をまたぐ連投は両日の行に分かれて出ますが、長さは全体で数えます。緑の帯は、表示期間の中で隣り合う投稿と投稿のあいだが3時間以上あいた空白です。表示期間の最初より前と最後よりあとは数えません。紫の部分は0時から6時です。数字は、表示期間の中で一番長い連投と一番長い空白だけを出します（一番長い空白が3時間未満のときは、緑の帯は出ません）。行をタップすると、その日にかかる一番長い連投と一番長い空白が出ます（日付をまたぐ場合も、長さは全体です）。表示期間の中の投稿だけで数えるので、期間の最初で切れた連投は、期間の中に残った分だけで数えます（残りが2件以下なら連投になりません）。表示期間は上のボタンで1週間・1か月・3か月から選べます。",
       kindNames:{ nature:"自然", food:"たべもの", movement:"動き",
         feelings:"気持ち", making:"つくる", other:"その他" },
       sns:"SNS連携",
@@ -246,37 +244,34 @@
         return a + " of " + b + " memos matched a polarity word (a word with a good or bad impression)";
       },
       dashHours:"Star field of posting times",
-      dashBurst:"Burst time per day",
-      dashBurstStat:function(total, avg){
-        return "total " + total + " · " + avg + " a day on average";
+      dashBurst:"Bursts and gaps by time of day",
+      dashLongestBurst:function(dur, range){
+        return dur ? "Longest burst " + dur + " (" + range + ")"
+          : "Longest burst none";
       },
-      dashBurstStatNone:"no bursts in this period (total 0m)",
+      dashLongestGap:function(dur, range){
+        return dur ? "Longest gap " + dur + " (" + range + ")"
+          : "Longest gap none";
+      },
       dashDur:function(days, hours, mins){
-        if (days >= 2)
+        if (days)
           return days + "d" + (hours ? " " + hours + "h" : "") +
             (mins ? " " + mins + "m" : "");
-        if (days || hours)
-          return (days * 24 + hours) + "h" +
-            (mins ? " " + mins + "m" : "");
+        if (hours)
+          return hours + "h" + (mins ? " " + mins + "m" : "");
         if (mins) return mins + "m";
         return "under 1m";
       },
       dashDurMin:function(mins){
         return mins ? mins + "m" : "under 1m";
       },
-      dashDurShort:function(mins){
-        if (mins < 120) return mins + "m";
-        var hours = Math.round(mins / 6) / 10;
-        return (hours % 1 ? hours : Math.round(hours)) + "h";
+      dashBurstDay:function(label, burst, gap){
+        return label + " · longest burst " + (burst || "none") +
+          " · longest gap " + (gap || "none");
       },
-      dashBurstDay:function(label, total, bursts, count){
-        return label + " · burst time " + total + " (" +
-          bursts + (bursts === 1 ? " burst" : " bursts") +
-          ") · " + count + (count === 1 ? " post" : " posts");
-      },
-      dashLegendBurstDay:"burst time that day",
-      dashLegendBurstAvg:"that week's daily average (labelled)",
-      dashLegendBurstZero:"posts but no burst (0m)",
+      dashLegendBurstBand:"burst (darker = more posts)",
+      dashLegendGapBand:"gap of 3h or more",
+      dashLegendNightBand:"0–6h",
       dashWeekdays:"Sun,Mon,Tue,Wed,Thu,Fri,Sat",
       dashWeekdayMark:function(day){ return " " + day; },
       dashOriginMastodon:"Mastodon", dashOriginManual:"By hand",
@@ -322,7 +317,7 @@
       dashCoverageInfo:"The filled dots out of ten show the share. It is the share of memos containing at least one polarity word (a word with a good or bad impression). If this is low, the trend is based on only some of your memos. No match does not mean neutral.",
       dashWaveInfo:"Time runs left to right. The height of the wave is posts per day, smoothed into the periods either side, so a high stretch is a stretch of heavy posting; the small dots are each day\u2019s actual count. Height is compressed in proportion to the square root of the count, so a period with four times the posts stands twice as high (so quiet periods stay visible); tap for the exact numbers. The colour of the wave is the difference in tone: orange where bright words (positive) ran ahead and blue where hard or bad-impression words (negative) did. The smaller the smoothed difference per day, the closer the colour is to neutral grey; the larger the difference, the stronger the colour, reaching full strength at a difference of eight words or more. The palest grey is where no word matched. Tap the wave for that period\u2019s posts per day and positive / negative counts. It only counts words \u2014 it is not a judgment of how you actually felt. The period buttons above choose the latest week, month or three months for all four pictures at once, ending on the newest memo\u2019s day; memos before the window still count in the overall kind shares and the coverage.",
       dashHoursInfo:"One dot is one memo: date runs left to right and the time of day top (0h) to bottom (24h). The pale band at the top is night and early morning (0\u20135h), so a period when dots gather there is easy to see. The hill at the right edge is the shape of the counts by hour. Tap a period for its night / early-morning share. Mastodon posts are the yellow dots, at the time they were posted; memos recorded by hand (at the time they were recorded) and ones of unknown origin are muted. Memos with no recorded origin (older ones, and ones read in from JSON) are shown as unknown. The period buttons above choose how far back the picture runs.",
-      dashBurstInfo:"One bar is one day, and its height is that day\u2019s total burst time. A burst is a run of 3 or more posts where each post follows the one before within 30 minutes (exactly 30 minutes still counts). One burst lasts from its first post to its last, including the quiet minutes in between. A lone post, or just two posts, is not a burst and counts as 0m (a day with posts but no burst keeps a small grey dot on the baseline instead of a bar; a day with no posts shows nothing). If a day has several bursts, the bar is their total. A burst that runs past midnight counts under the day it started. Only posts inside the chosen period are counted, so a burst cut by the start of the period counts only the posts inside it (0m if two or fewer remain). The shading and dividers mark weeks of seven days, counted back from the newest day (in the month and three-month views the oldest week is just the leftover days). The blue line across each week is that week\u2019s daily average, labelled with the average (no label when the average is 0m). Tap a bar for that day\u2019s burst total, number of bursts and number of posts. Totals drop the seconds; averages are rounded to the minute. The period buttons above choose the latest week, month or three months.",
+      dashBurstInfo:"One row is one day, and the time of day runs across it from 0h to 24h. A blue band is a burst, darker the more posts it holds. A burst is a run of 3 or more posts where each post follows the one before within 30 minutes (exactly 30 minutes still counts; a lone post, or just two posts, is not a burst and draws no band). A burst lasts from its first post to its last; one that runs past midnight is split between the two days\u2019 rows, but its length is the whole of it. A green band is a gap of 3 hours or more between neighbouring posts inside the chosen period; the quiet before the period\u2019s first post and after its last is not counted. The purple part is 0\u20136h. The only numbers are the longest burst and the longest gap in the period (when the longest gap is under 3 hours, no green band shows). Tap a row for the longest burst and the longest gap touching that day, each at its whole length even past midnight. Only posts inside the chosen period are counted, so a burst cut by the start of the period counts only the posts inside it (and is no burst at all if two or fewer remain). The period buttons above choose the latest week, month or three months.",
       kindNames:{ nature:"Nature", food:"Food", movement:"Movement",
         feelings:"Feelings", making:"Making", other:"Other" },
       sns:"Mastodon",

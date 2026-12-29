@@ -515,7 +515,8 @@
     background:#f2f6f6; color:var(--ink); font-size:13px}
   /* switching graphs, the ordinary way made cute: four
      icon pills in a row — wave, star field, stream,
-     daily burst time — with a white cushion that slides
+     the burst and gap bands — with a white cushion that
+     slides
      under the one showing, so all four choices and the
      current one are always in sight */
   .dash-tabs{
@@ -594,7 +595,7 @@
     color:var(--muted); line-height:1.6}
   /* the four pictures: a coloured wave, a star field of
      posting times, a flowing stream of kinds, and bars
-     of daily burst time — flat colour faces with
+     of burst and gap bands — flat colour faces with
      no main outline, like the room */
   .dash-panel{border-radius:16px; padding:12px 12px 10px}
   .dash-panel-wave{background:#f0f5f7}
@@ -610,19 +611,23 @@
   .dash-panel-star .dash-legend{color:#b9c2da}
   .dash-legend-item{display:inline-flex; align-items:center; gap:5px}
   .dash-dot{width:10px; height:10px; border-radius:50%; flex:none}
-  /* the burst picture's headline numbers, always shown
-     above the tap readout, and its legend swatches: a
-     warm bar for a day's burst total, a blue line for
-     the week's daily average */
+  /* the band picture's two numbers, always shown above
+     the tap readout, and its legend swatches: a blue
+     band for a burst, green for a long gap, purple
+     for the small hours, and the blue in three steps
+     for the burst density */
   .dash-burst-stats{display:grid; gap:3px; margin-top:9px;
     font-size:13px; line-height:1.55; color:var(--ink)}
   .dash-stat-line{display:flex; align-items:center; gap:7px; margin:0}
   .dash-stat-line>span:last-child{flex:1; min-width:0}
   .dash-swatch{flex:none; border-radius:999px}
-  .dash-swatch-line{width:20px; height:5px; background:#477fb5}
-  .dash-swatch-bar{width:12px; height:15px; border-radius:3px;
-    background:#e07f2e}
-  .dash-legend .dash-swatch-line{width:18px}
+  .dash-swatch-band{width:20px; height:8px}
+  .dash-swatch-burst{background:#477fb5}
+  .dash-swatch-gap{background:#7dbb96}
+  .dash-swatch-night{background:#b3a6dd}
+  .dash-swatch-scale{display:inline-flex; gap:2px}
+  .dash-swatch-scale>span{width:10px; height:8px;
+    border-radius:999px}
   /* the tone legend is the colour scale itself: strong
      blue, through the neutral grey of a small difference,
      to strong orange, so the strength reads at a glance */

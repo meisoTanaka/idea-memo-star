@@ -31,7 +31,7 @@
   var dashPeriodDays = 7;
   /* which dashboard picture is showing — the negaposi
      wave first, then the star field, the stream of
-     kinds, and daily burst time, chosen with the
+     kinds, and burst and gap bands, chosen with the
      four tabs in the card (see wireDashboard); in
      memory only, like the period */
   var DASH_VIEWS = ["wave", "star", "stream", "burst"];
