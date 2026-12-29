@@ -102,11 +102,15 @@
      the i opens a short note under the heading saying what
      the chart counts and how it is judged, so the numbers
      never have to speak for themselves. When the section
-     is one of the four graphs, a copy icon sits at the
+     is one of the graphs, a copy icon sits at the
      right end of the heading too (copyView names the
-     graph), copying that graph as a picture the same way
-     the room is copied (see copyDashGraph); the empty
-     states pass no copyView, as there is no graph yet */
+     graph), copying that one graph alone as a picture
+     the same way the room is copied (see
+     copyDashGraph) — the star field, the burst bands
+     and the daily-total bars in the star tab each copy
+     separately, as do the wave and the stream; the
+     empty states and the topics ranking pass no
+     copyView */
   function dashCredit(key){
     return '<p class="dash-credit">' + dashEscape(t(key)) + "</p>";
   }
@@ -133,7 +137,10 @@
       dashEscape(info) + "</p>";
   }
   /* ---------- the dashboard pictures ----------
-     Four flat-colour pictures over one shared time axis,
+     Flat-colour pictures over one shared time axis,
+     in three tabs — wave; star field with the burst
+     bands and daily-total bars under it; stream with
+     the topics ranking under it (js/topics.js) —
      in the room's own language of colour faces with no
      main outline, instead of bar charts:
        1. a wave whose height is posts per day (the
@@ -152,7 +159,8 @@
        3. a flowing stream of kinds, each band's thickness
           that period's share, with the overall shares
           underneath;
-       4. one row per day, the time of day across:
+       4. under the star field, one row per day, the
+          time of day across:
           blue bands where posting ran in a burst,
           darker the more posts the burst holds, green
           bands where neighbouring posts inside the
@@ -183,9 +191,11 @@
           under it, and a grey dot on a day that had
           posts but no burst (a total of zero).
           Tapping a bar gives that day's burst total,
-          burst count and post count.
+          burst count and post count. The bands and the
+          bars are two graphs, each with its own heading
+          and copy icon.
      The period buttons above the pictures choose the
-     window for all three at once — the latest week,
+     window for the graphs at once — the latest week,
      month or three months, ending on the newest memo's
      day, one week by default. Switching periods
      morphs the pictures: each shape is sampled on a fixed
@@ -295,19 +305,26 @@
   var DASH_BAND_X0 = 62, DASH_BAND_X1 = 472;
   var DASH_BAND_TOP = 24;
   var dashCurrentModel = null, dashAnimState = null;
+  /* the period row at the top of the card is the
+     graphs' alone — 1 week / 1 month / 3 months for
+     the wave, the star field with its burst bands and
+     bars, and the stream. The topics section under
+     the stream carries its own period row inside
+     itself (see topicPeriodHtml in js/topics.js), so
+     the two periods never share buttons */
   function syncDashPeriodButtons(){
     var wrap = el("dashPeriod");
     if (!wrap) return;
     wrap.setAttribute("aria-label", t("dashPeriod"));
     el("dashPeriodLabel").textContent = t("dashPeriod");
-    Array.prototype.forEach.call(
-      el("dashPeriodOpts").querySelectorAll("[data-days]"),
-      function(btn){
-        var days = parseInt(btn.getAttribute("data-days"), 10);
-        btn.textContent = t("dashPeriod" + days);
-        btn.setAttribute("aria-pressed",
-          days === dashPeriodDays ? "true" : "false");
-      });
+    el("dashPeriodOpts").innerHTML = [7, 30, 90].map(
+      function(days){
+        return '<button type="button" class="set-opt" ' +
+          'data-days="' + days + '" aria-pressed="' +
+          (days === dashPeriodDays ? "true" : "false") +
+          '">' + dashEscape(t("dashPeriod" + days)) +
+          "</button>";
+      }).join("");
   }
   /* everything one window of the pictures needs, computed
      from the dated memos; the window ends on the newest
@@ -800,7 +817,7 @@
      above it, and a day with posts but no burst
      keeps a grey dot on the baseline */
   var DASH_BAR_X0 = 62, DASH_BAR_X1 = 472;
-  var DASH_BAR_TOP = 38, DASH_BAR_BASE = 160;
+  var DASH_BAR_TOP = 20, DASH_BAR_BASE = 160;
   var DASH_BAR_H = 190;
   function dashBarSlotW(m){
     return (DASH_BAR_X1 - DASH_BAR_X0) / m.periodDays;

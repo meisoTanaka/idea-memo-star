@@ -736,24 +736,28 @@ test("a dragged box place is never moved by the new default", () => {
         "translate(200 700)");
       /* dragged well away from home, the box keeps its
          saved place and the shared frame holds the
-         graph entry alone */
+         notebook and graph entries */
       const away = await page.evaluate(() => {
         const frame = document.getElementById("floorEntryFrame")
           .getBoundingClientRect();
         const pill = document.getElementById("dashBubble")
           .getBoundingClientRect();
+        const notebook = document.getElementById("lifelogBubble")
+          .getBoundingClientRect();
         const pic = document.querySelector(".tidy-box-picture")
           .getBoundingClientRect();
-        return { frame, pill, pic };
+        return { frame, pill, notebook, pic };
       });
-      assert.ok(away.frame.left <= away.pill.left + 1 &&
-        away.frame.right >= away.pill.right - 1 &&
-        away.frame.top <= away.pill.top + 1 &&
-        away.frame.bottom >= away.pill.bottom - 1,
-        "the frame still holds the graph entry");
+      for (const [name, r] of [["notebook", away.notebook],
+                               ["graph", away.pill]])
+        assert.ok(away.frame.left <= r.left + 1 &&
+          away.frame.right >= r.right - 1 &&
+          away.frame.top <= r.top + 1 &&
+          away.frame.bottom >= r.bottom - 1,
+          `the frame still holds the ${name} entry`);
       assert.ok(away.frame.width <
-        (away.pill.right - away.pill.left) + 30,
-        "and only the graph entry");
+        (away.pill.right - away.notebook.left) + 30,
+        "and only the notebook and graph entries");
       assert.ok(away.pic.right < away.frame.left ||
         away.pic.bottom < away.frame.top,
         "the dragged box sits outside the frame, unmoved");
@@ -1236,13 +1240,14 @@ test("the box list's × stays in its corner while the list scrolls", () => {
     });
 });
 
-test("one frame, both tap open, reduced motion stills both", () => {
+test("one frame, all three tap open, reduced motion stills them", () => {
   const memos = makeMemos(6);
   return withApp({ ...perOne, [KEY]: JSON.stringify(memos) }, async page => {
-    /* the box picture and the graph pill sit side by
-       side inside the one shared frame at the lower
-       right, the box on the left, the graph on the
-       right, neither overlapping the other */
+    /* the box picture, the notebook and the graph pill
+       sit side by side inside the one shared frame at
+       the lower right, the box on the left, the
+       notebook between it and the graph on the right,
+       none overlapping another */
     const geo = await page.evaluate(() => {
       const r = el => {
         const b = el.getBoundingClientRect();
@@ -1252,25 +1257,30 @@ test("one frame, both tap open, reduced motion stills both", () => {
       return {
         frame: r(document.getElementById("floorEntryFrame")),
         box: r(document.querySelector(".tidy-box-picture")),
+        notebook: r(document.getElementById("lifelogBubble")),
         pill: r(document.getElementById("dashBubble")),
         wrap: r(document.getElementById("roomWrap")),
         aria: document.getElementById("roomSvg")
           .getAttribute("aria-label"),
       };
     });
-    for (const [name, r] of [["box", geo.box], ["graph", geo.pill]])
+    for (const [name, r] of [["box", geo.box],
+                             ["notebook", geo.notebook],
+                             ["graph", geo.pill]])
       assert.ok(geo.frame.left <= r.left + 1 &&
         geo.frame.right >= r.right - 1 &&
         geo.frame.top <= r.top + 1 &&
         geo.frame.bottom >= r.bottom - 1,
         `the shared frame holds the ${name}`);
-    assert.ok(geo.box.right <= geo.pill.left + 1,
-      "the box sits left of the graph, not over it");
+    assert.ok(geo.box.right <= geo.notebook.left + 1 &&
+      geo.notebook.right <= geo.pill.left + 1,
+      "box, notebook and graph sit in that order, not over each other");
     assert.ok(geo.frame.right > geo.wrap.right - 24 &&
       geo.frame.bottom > geo.wrap.bottom - 40 &&
       geo.wrap.bottom - geo.frame.bottom >= 10,
       "the frame is at the lower right, clear of the bar below");
-    assert.match(geo.aria, /右下のフロアでグラフと並んで同じ枠に入ったお片付け箱/);
+    assert.match(geo.aria, /右下のフロアでノートとグラフと並んで同じ枠に入ったお片付け箱/);
+    assert.match(geo.aria, /箱とグラフの間のノートをタップするとライフログが開きます/);
 
     /* the box stays still and only its flat circles
        wobble; the graph wave beside it breathes with
@@ -1288,6 +1298,13 @@ test("one frame, both tap open, reduced motion stills both", () => {
     assert.ok(moving.slice(4).every(name => name !== "none"),
       `the graph entry moves: ${moving.slice(4).join(", ")}`);
 
+    /* tapping the notebook in the middle of the frame
+       opens the lifelog, and coming back restores it */
+    await page.locator("#lifelogBubble").click();
+    assert.ok(await page.locator("#lifelogOverlay").isVisible(),
+      "tapping the notebook opens the lifelog");
+    await page.locator("#lifelogClose").click();
+    assert.ok(!(await page.locator("#lifelogOverlay").isVisible()));
     /* tapping the graph side of the frame opens the
        dashboard, and coming back restores the frame */
     await page.locator("#dashBubble").click();
@@ -1307,7 +1324,7 @@ test("one frame, both tap open, reduced motion stills both", () => {
     });
     assert.ok(back.frame.left <= back.box.left + 1 &&
       back.frame.right >= back.pill.right - 1,
-      "the frame holds both again after the dashboard");
+      "the frame holds all three again after the dashboard");
 
     /* tapping the box side of the frame (a real tap on
        a point of the box picture nothing covers) opens
@@ -1332,7 +1349,7 @@ test("one frame, both tap open, reduced motion stills both", () => {
     assert.ok(!(await page.locator("#tidyBoxPanel").isVisible()),
       "the × closes the list");
 
-    /* reduced motion stills every moving part of both
+    /* reduced motion stills every moving part of the
        entries in the frame, and nothing was recorded
        or moved along the way */
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -1341,10 +1358,10 @@ test("one frame, both tap open, reduced motion stills both", () => {
       ".tidy-box-picture", ".tidy-ball", ".tidy-body", ".tidy-box-label",
       "#dashBubble .icon-wave", "#dashBubble .icon-dot",
       "#dashBubble .icon-grad-a", "#dashBubble .icon-grad-b",
-      "#dashBubble .icon-grad-c",
+      "#dashBubble .icon-grad-c", ".lifelog-bookmark",
     ].map(sel =>
       getComputedStyle(document.querySelector(sel)).animationName));
-    assert.deepEqual(stilled, Array(9).fill("none"));
+    assert.deepEqual(stilled, Array(10).fill("none"));
     assert.deepEqual(await stored(page), memos);
     assert.equal(await stored(page, POS_KEY), null);
     assert.equal(await stored(page, BOX_KEY), null);

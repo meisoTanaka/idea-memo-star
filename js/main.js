@@ -31,6 +31,7 @@
     memos = []; itemPos = {};
     clearMemoOrigins();
     clearTidyBoxState();
+    clearLifelogChosen();
     /* the SNS link and its cursor stay, so the next open
        does not resurrect the cleared posts */
     save(true); /* the one explicit way to empty the room */

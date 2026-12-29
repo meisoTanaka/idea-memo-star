@@ -216,41 +216,44 @@
 
   /* the box in the room: its saved place (or, to start,
      its home place in the shared frame at the lower
-     right, just left of the graph entry pill, its foot
-     roughly level with the graph picture's; a place
-     dragged to by hand is never moved), the frame
-     itself, the count on its label, and its name for
-     assistive tech, refreshed on every render. The
-     pill is HTML over the SVG room, so its place is
-     converted into room coordinates through the
-     current viewBox, and the frame — drawn in the room
-     behind the box — is sized around the pill and the
-     box together, so the two sit in the one frame
-     however the room is fitted to the screen. A box
-     dragged well away from home keeps its saved place
-     and the frame holds the graph entry alone until
-     the box is dragged back near home, where it
-     settles into its slot in the frame, level with
-     the graph entry — a place saved by an older
-     layout near home must not leave the two entries
+     right, just left of the notebook entry pill
+     (which sits between the box and the graph entry),
+     its foot roughly level with the pills' pictures;
+     a place dragged to by hand is never moved), the
+     frame itself, the count on its label, and its
+     name for assistive tech, refreshed on every
+     render. The pills are HTML over the SVG room, so
+     their places are converted into room coordinates
+     through the current viewBox, and the frame —
+     drawn in the room behind the box — is sized
+     around the notebook and graph pills and the box
+     together, so the three sit in the one frame
+     however the room is fitted to the screen.
+     A box dragged well away from home keeps its saved
+     place and the frame holds the notebook and graph
+     entries until the box is dragged back near home,
+     where it settles into its slot in the frame,
+     level with the notebook and graph entries — a
+     place saved by an older
+     layout near home must not leave the entries
      staggered inside the frame, with the box label
-     spilling past its foot. While the
-     graphs are open the pill is slipped away by a CSS
-     transform, so its measured place is not its
-     resting place: the home place and the frame keep
-     their last resting geometry until it returns. */
+     spilling past its foot. While the graphs are open
+     the pill is slipped away by a CSS transform, so
+     its measured place is not its resting place: the
+     home place and the frame keep their last resting
+     geometry until it returns. */
   var tidyBoxHome = null;
 
   function dashIsSlippedAway(){
     var wrap = document.getElementById("roomWrap");
     return !!(wrap && wrap.classList.contains("dash-open"));
   }
-  /* the graph pill's place in room coordinates, and
+  /* an entry pill's place in room coordinates, and
      the room units per screen pixel, or null */
-  function graphPillPlace(){
+  function entryPillPlace(id){
     var rect = currentRect || [50, -30, 800, 880];
     var svg = document.getElementById("roomSvg");
-    var pill = document.getElementById("dashBubble");
+    var pill = document.getElementById(id);
     if (!svg || !pill) return null;
     var sr = svg.getBoundingClientRect();
     var pr = pill.getBoundingClientRect();
@@ -264,16 +267,20 @@
       bottom: rect[1] + (pr.bottom - sr.top) * scale
     };
   }
+  function graphPillPlace(){ return entryPillPlace("dashBubble"); }
+  function notebookPillPlace(){
+    return entryPillPlace("lifelogBubble");
+  }
 
   function tidyBoxDefaultPlace(){
     if (dashIsSlippedAway() && tidyBoxHome) return tidyBoxHome;
     var rect = currentRect || [50, -30, 800, 880];
-    var pill = graphPillPlace();
+    var pill = notebookPillPlace() || graphPillPlace();
     if (pill){
-      /* level with the graph entry: the box's foot on
-         the graph picture's foot (the label sits under
-         each picture), its centre a picture's width
-         left of the pill */
+      /* level with the notebook and graph entries:
+         the box's foot on their pictures' feet (the
+         label sits under each picture), its centre a
+         picture's width left of the notebook pill */
       tidyBoxHome = {
         x: Math.max(rect[0] + 40,
              Math.min(rect[0] + rect[2] - 40,
@@ -298,12 +305,12 @@
     return saved;
   }
 
-  /* size the shared frame around the graph pill and,
-     while the box is in its slot, the box as well:
-     the frame is exactly the pill's height plus a
-     little padding, so it stays short, both labels
-     sit inside it, and the gap above the bar below
-     the room is kept */
+  /* size the shared frame around the notebook and
+     graph pills and, while the box is in its slot,
+     the box as well: the frame is exactly the pills'
+     height plus a little padding, so it stays short,
+     all three labels sit inside it, and the gap
+     above the bar below the room is kept */
   function updateFloorEntryFrame(pos){
     var frame = document.getElementById("floorEntryFrame");
     if (!frame || dashIsSlippedAway()) return;
@@ -314,6 +321,13 @@
     var pad = 7 * pill.scale;
     var left = pill.left, top = pill.top,
         right = pill.right, bottom = pill.bottom;
+    var notebook = notebookPillPlace();
+    if (notebook){
+      left = Math.min(left, notebook.left);
+      top = Math.min(top, notebook.top);
+      right = Math.max(right, notebook.right);
+      bottom = Math.max(bottom, notebook.bottom);
+    }
     if (nearHome)
       left = Math.min(left, pos.x - 62);
     left -= pad; top -= pad; right += pad; bottom += pad;

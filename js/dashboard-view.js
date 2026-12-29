@@ -99,22 +99,48 @@
   }
   function renderDashboard(animate){
     var body = el("dashBody");
+    /* the topics section's edit draft survives the body
+       being rebuilt, whichever tab is showing; a tapped
+       topic word's posts leave the DOM with the rebuild */
+    if (typeof topicCaptureDraft === "function"){
+      if (topicSkipDraftCapture) topicSkipDraftCapture = false;
+      else topicCaptureDraft();
+    }
+    if (typeof clearTopicPosts === "function")
+      clearTopicPosts();
+    /* the sections of the tab showing, when there is
+       nothing to draw yet: the star tab still names
+       its three graphs, and the stream tab still
+       carries the topics section under it */
+    function emptySecs(message){
+      var heads = {
+        wave:[["wave", t("dashWave"), t("dashWaveInfo")]],
+        star:[["hours", t("dashHours"), t("dashHoursInfo")],
+              ["burst", t("dashBurst"), t("dashBurstInfo")],
+              ["burstBar", t("dashBurstBarTitle"),
+               t("dashBurstBarInfo")]],
+        stream:[["genre", t("dashGenre"), t("dashGenreInfo")]]
+      }[dashView];
+      var html = heads.map(function(head){
+        return '<div class="dash-sec">' +
+          dashHead(head[0], head[1], head[2]) +
+          '<p class="dash-empty">' + dashEscape(message) +
+          "</p></div>";
+      }).join("");
+      if (dashView === "stream" &&
+          typeof topicsSectionHtml === "function")
+        html += topicsSectionHtml();
+      return html;
+    }
     var total = (typeof memos !== "undefined" && memos)
       ? memos.length : 0;
     if (!total){
       cancelDashAnim();
       dashCurrentModel = null;
       el("dashPeriod").hidden = true;
-      var emptyHead = {
-        wave:["wave", t("dashWave"), t("dashWaveInfo")],
-        star:["hours", t("dashHours"), t("dashHoursInfo")],
-        stream:["genre", t("dashGenre"), t("dashGenreInfo")],
-        burst:["burst", t("dashBurst"), t("dashBurstInfo")]
-      }[dashView];
-      body.innerHTML = '<div class="dash-sec">' +
-        dashHead(emptyHead[0], emptyHead[1], emptyHead[2]) +
-        '<p class="dash-empty">' +
-        dashEscape(t("dashEmpty")) + "</p></div>";
+      body.innerHTML = emptySecs(t("dashEmpty"));
+      if (typeof topicsAfterRender === "function")
+        topicsAfterRender();
       return;
     }
     var kindCounts = {}, covered = 0, dated = [];
@@ -164,10 +190,18 @@
       cancelDashAnim();
       dashCurrentModel = null;
       el("dashPeriod").hidden = true;
-      body.innerHTML = '<div class="dash-sec">' +
-        dashHead("genre", t("dashGenre"), t("dashGenreInfo")) +
-        genreLegend + coverageLine +
-        dashCredit("dashGenreCredit") + "</div>";
+      if (dashView === "stream"){
+        body.innerHTML = '<div class="dash-sec">' +
+          dashHead("genre", t("dashGenre"), t("dashGenreInfo")) +
+          genreLegend + coverageLine +
+          dashCredit("dashGenreCredit") + "</div>" +
+          (typeof topicsSectionHtml === "function"
+            ? topicsSectionHtml() : "");
+      } else {
+        body.innerHTML = emptySecs(t("dashNoDated"));
+      }
+      if (typeof topicsAfterRender === "function")
+        topicsAfterRender();
       return;
     }
     dated.sort(function(a, b){ return a.d - b.d; });
@@ -480,14 +514,22 @@
             m.shown.length * 100) + "%")) +
       "</p></div>" + genreLegend +
       dashCredit("dashGenreCredit") + "</div>";
+    /* the topics ranking under the stream, in its own
+       section with its own period row; its dictionary
+       loads lazily the first time this tab opens */
+    if (typeof topicsSectionHtml === "function")
+      html += topicsSectionHtml();
     }
 
-    /* ---- 4. burst and gap bands: one row per day,
-       the time of day across, blue where posting ran
-       in a burst (deeper the more posts), green where
-       neighbouring posts sit three hours or more
-       apart, the small hours washed purple ---- */
-    if (dashView === "burst"){
+    /* ---- 4. under the star field, the burst and gap
+       bands: one row per day, the time of day across,
+       blue where posting ran in a burst (deeper the
+       more posts), green where neighbouring posts sit
+       three hours or more apart, the small hours
+       washed purple; then, as its own graph with its
+       own heading and copy icon, the daily burst-total
+       bars ---- */
+    if (dashView === "star"){
     var pitch = dashBandRowPitch(m);
     var rowsH = pitch * m.periodDays;
     var inset = pitch >= 11 ? 2.5 : 1;
@@ -629,10 +671,10 @@
     var gapStat = t("dashLongestGap",
       m.longestGap ? dashBandDurText(m.longestGap.durMs) : null,
       m.longestGap ? bandRange(m.longestGap) : null);
-    /* ---- 4b. under the bands, each day's total burst
-       time as one orange bar, the weekly average as a
-       blue line with its number, and a grey dot where
-       a day had posts but no burst ---- */
+    /* ---- 4b. each day's total burst time as one
+       orange bar, the weekly average as a blue line
+       with its number, and a grey dot where a day had
+       posts but no burst ---- */
     function applyBarLine(elm, v){
       elm.setAttribute("x1", dashR(v[0]));
       elm.setAttribute("y1", dashR(v[1]));
@@ -650,10 +692,7 @@
     var barSvg = '<svg class="dash-svg dash-burst-bar-svg" ' +
       'viewBox="0 0 ' + DASH_W + ' ' + DASH_BAR_H +
       '" role="img" aria-label="' +
-      dashEscape(t("dashBurstBarTitle")) + '">' +
-      '<text x="8" y="17" font-size="13" font-weight="700" ' +
-      'fill="#3d4a56">' + dashEscape(t("dashBurstBarTitle")) +
-      "</text>";
+      dashEscape(t("dashBurstBarTitle")) + '">';
     /* the scale's top and middle, labelled in the
        gutter the band dates use */
     [m.burstBarScaleMs, m.burstBarScaleMs / 2].forEach(
@@ -815,7 +854,11 @@
       '<span class="dash-swatch dash-swatch-band ' +
       'dash-swatch-night"></span>' +
       dashEscape(t("dashLegendNightBand")) + "</span></div>" +
-      barSvg +
+      "</div>" + dashCredit("dashHoursCredit") + "</div>";
+    html += '<div class="dash-sec">' +
+      dashHead("burstBar", t("dashBurstBarTitle"),
+        t("dashBurstBarInfo"), "burst-bar") +
+      '<div class="dash-panel dash-panel-burst">' + barSvg +
       '<div class="dash-burst-stats dash-bar-stats">' +
       '<p class="dash-stat-line dash-copy-line">' +
       '<span class="dash-swatch dash-swatch-bar"></span><span>' +
@@ -837,6 +880,8 @@
       "</div>" + dashCredit("dashHoursCredit") + "</div>";
     }
     body.innerHTML = html;
+    if (typeof topicsAfterRender === "function")
+      topicsAfterRender();
     openInfo.forEach(function(id){
       var note = el(id);
       if (!note) return;
@@ -863,7 +908,7 @@
     bubble.setAttribute("aria-label", t("dashOpen"));
     bubble.title = bubble.getAttribute("aria-label");
   }
-  /* the four graph tabs: labels in the current language,
+  /* the three graph tabs: labels in the current language,
      the cushion under the picture showing (data-view on
      the row drives it in CSS), aria-selected to match */
   function syncDashTabs(){
@@ -890,9 +935,11 @@
     /* Tapping the pill sends the room picture away
        downwards (CSS on .dash-open) and the negaposi wave
        rises in its place, starting from one week; the
-       pill slips away with the room and the four tabs
-       in the card switch between wave, star field,
-       stream and the burst and gap bands. Closing brings
+       pill slips away with the room and the three tabs
+       in the card switch between wave, star field
+       (with the burst bands and daily-total bars under
+       it) and stream (with the topics ranking under
+       it). Closing brings
        the room — and
        the pill —
        back. Reduced motion gets each change at once,
@@ -939,6 +986,10 @@
     }
     function closeDash(refocus){
       if (!dashIsOpen) return;
+      /* a tapped topic word's posts leave the DOM at
+         once, not when the card finishes leaving */
+      if (typeof clearTopicPosts === "function")
+        clearTopicPosts();
       dashIsOpen = false;
       cancelSwitch();
       wrap.classList.remove("dash-open");
@@ -960,6 +1011,8 @@
         return;
       /* the picture slides the way the tabs lie: picking
          a tab to the right sends the old picture left */
+      if (typeof clearTopicPosts === "function")
+        clearTopicPosts();
       body.style.setProperty("--switch-dir",
         DASH_VIEWS.indexOf(view) > DASH_VIEWS.indexOf(dashView)
           ? "1" : "-1");
@@ -1034,6 +1087,9 @@
         note.hidden ? "false" : "true");
     });
     el("dashPeriodOpts").addEventListener("click", function(ev){
+      /* the graphs' period only; the topics section's
+         own period buttons are handled in js/topics.js
+         and never move the graphs */
       var opt = ev.target.closest
         ? ev.target.closest("[data-days]") : null;
       if (!opt) return;

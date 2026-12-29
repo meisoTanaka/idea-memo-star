@@ -51,7 +51,7 @@
       ctx.fillRect(0, 0, W, H);
       ctx.drawImage(img, 0, 0, W, H);
       URL.revokeObjectURL(url);
-      var sansFont = "'Noto Sans JP','Hiragino Sans',sans-serif";
+      var sansFont = "system-ui,-apple-system,'Segoe UI','Hiragino Sans','Yu Gothic UI',sans-serif";
       var d = new Date();
       var label = t("pngLabel", memos.length,
         d.getFullYear() + "." + (d.getMonth()+1) + "." + d.getDate());
@@ -78,23 +78,27 @@
      way: the heading, the period line, the coloured panel
      with the picture, the numbers under it and its legend
      (and, for the wave, the coverage dots; for the stream,
-     the kind shares under the panel; for the burst
-     picture, the bands and the daily-total bars under
-     them, with the longest burst and gap lines and the
-     period total and daily average),
+     the kind shares under the panel; for the burst bands,
+     the longest burst and gap lines; for the daily-total
+     bars, the period total and daily average),
      then the source line
      that sits under that graph on screen — so the picture
      still says what it counts once it leaves the page.
-     Everything is read from the section as it stands, so
-     a readout the reader tapped out is the one copied.
-     Nothing is stored or changed by copying. */
+     Each graph copies alone: the star field, the burst
+     bands and the daily-total bars in the star tab have
+     a copy icon each and never travel together, and the
+     stream copies without the topics ranking under it.
+     Everything is read from that graph's section as it
+     stands, so a readout the reader tapped out is the
+     one copied. Nothing is stored or changed by
+     copying. */
   function dashGraphPngBlob(sec, done0){
     var done = pngDoneOnce(done0);
     var panel = sec.querySelector(".dash-panel");
-    /* a panel can hold two pictures (the burst bands
-       and the daily-total bars under them); every one
-       of them travels into the copied image, stacked
-       as they stand on screen */
+    /* the section's own picture (one per graph now);
+       every picture in the panel travels into the
+       copied image, stacked as they stand on screen,
+       and nothing from the neighbouring graphs does */
     var svgs = panel
       ? panel.querySelectorAll("svg.dash-svg") : [];
     if (!panel || !svgs.length){ done(null); return; }
@@ -214,7 +218,7 @@
       /* the axis labels inherit the page font on screen;
          the serialized picture needs it named */
       clone.setAttribute("font-family",
-        "'Noto Sans JP','Hiragino Sans','Yu Gothic UI',sans-serif");
+        "system-ui,-apple-system,'Segoe UI','Hiragino Sans','Yu Gothic UI',sans-serif");
       /* the invisible tap areas are only hidden by their
          opacity, and they carry the readouts as attributes —
          the copied picture drops them, like the room drops
@@ -229,7 +233,7 @@
       });
     });
 
-    var sansFont = "'Noto Sans JP','Hiragino Sans','Yu Gothic UI',sans-serif";
+    var sansFont = "system-ui,-apple-system,'Segoe UI','Hiragino Sans','Yu Gothic UI',sans-serif";
     var ink = "#3d4a56", muted = "#8494a0";
     var W = 1170, PAD = 56, CW = W - PAD * 2;
     var panelPad = 28, innerW = CW - panelPad * 2;

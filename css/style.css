@@ -1,7 +1,7 @@
   :root{
     --bg:#d9eaf8; --ink:#3d4a56; --muted:#8494a0; --card:#ffffff;
     --line:#dde3e6; --accent:#5f8fb4; --accent-ink:#ffffff;
-    --sans:"Noto Sans JP","Hiragino Sans","Yu Gothic UI",system-ui,sans-serif;
+    --sans:system-ui,-apple-system,"Segoe UI","Hiragino Sans","Yu Gothic UI",sans-serif;
   }
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%; height:100%; background:#ffffff}
@@ -457,6 +457,91 @@
   @media (max-width:560px){
     .dash-bubble{bottom:22px; right:10px; width:74px}
   }
+  /* the notebook entry between the tidy box and the
+     graph entry in the same shared frame: the same
+     size, height and label-under-picture shape as the
+     graph pill, sitting just left of it, with no
+     ground or shadow of its own — the frame behind it
+     carries both. The flat open-book picture (two
+     spread pages, no main outline, no brown) keeps
+     still but for its orange ribbon marker swaying a
+     little, like the box's circles and the graph's
+     dots beside it */
+  .lifelog-bubble{
+    position:absolute; bottom:26px; right:96px; z-index:5;
+    width:78px; height:70px; min-height:70px; padding:6px 6px 5px;
+    display:flex; flex-direction:column; align-items:center;
+    justify-content:flex-start;
+    border:none; border-radius:22px;
+    background:transparent;
+    color:var(--ink);
+    gap:2px;
+    font-size:13px; line-height:1.25; font-weight:700; white-space:nowrap;
+    transition:opacity .45s ease,transform .55s ease,
+      visibility 0s linear 0s;
+  }
+  .room-wrap.dash-open .lifelog-bubble{opacity:0; visibility:hidden;
+    transform:translateY(14px) scale(.92); pointer-events:none;
+    transition:opacity .4s ease,transform .5s ease,
+      visibility 0s linear .5s}
+  .lifelog-bubble:focus-visible{outline:3px solid var(--accent);
+    outline-offset:3px}
+  .lifelog-bubble-icon{width:56px; height:35px; flex:none; display:block}
+  .lifelog-bookmark{
+    animation:lifelogBookmarkSway 3.2s ease-in-out infinite;
+    transform-box:fill-box; transform-origin:50% 0}
+  @keyframes lifelogBookmarkSway{
+    0%,100%{transform:rotate(-3deg)}
+    50%{transform:rotate(3deg)}}
+  @media (max-width:560px){
+    .lifelog-bubble{bottom:22px; right:88px; width:74px}
+  }
+  /* the lifelog page: a card over the room like the
+     graphs', with its way back at the top. Post text
+     appears only in here — each day's count and the
+     one post picked for it automatically — in flat
+     pale cards with no main outline */
+  .lifelog-stage{
+    position:absolute; inset:0; z-index:7; overflow:auto;
+    padding:0 14px 24px;
+    background:linear-gradient(180deg,#c9e0f3 0,#e8f3fa 52%,#fdf6e9 100%);
+  }
+  .lifelog-stage[hidden]{display:none}
+  .lifelog-card{
+    width:min(680px,100%); margin:72px auto 0;
+    padding:16px 18px 20px;
+    background:rgba(255,255,255,.96); border-radius:26px;
+    box-shadow:0 18px 48px rgba(51,80,94,.18);
+  }
+  .lifelog-head{display:flex; align-items:center; gap:12px}
+  .lifelog-head h2{margin:0; font-size:16px; font-weight:700;
+    letter-spacing:.03em}
+  .lifelog-close{min-height:36px; padding:0 16px; border-radius:999px;
+    background:#f2f6f6; color:var(--ink); font-size:13px}
+  .lifelog-page-note{margin:10px 0 0; font-size:12.5px;
+    line-height:1.65; color:var(--muted)}
+  .lifelog-sec{margin-top:18px}
+  .lifelog-sec h3{margin:0 0 8px; font-size:16px; font-weight:700}
+  .lifelog-note{margin:0 0 10px; font-size:12.5px;
+    line-height:1.65; color:var(--muted)}
+  .lifelog-empty{margin:0; font-size:13.5px; color:var(--muted);
+    line-height:1.6}
+    font-weight:700; color:var(--muted)}
+    box-shadow:inset 0 0 0 2px var(--accent)}
+  .lifelog-meta{margin:0 0 4px; font-size:11.5px; color:var(--muted);
+    line-height:1.5}
+  .lifelog-text{margin:0; font-size:14px; line-height:1.7;
+    white-space:pre-wrap; overflow-wrap:anywhere}
+    margin-top:10px}
+    box-shadow:inset 0 0 0 2px var(--accent)}
+  .lifelog-day{
+    margin:0 0 8px; padding:10px 14px; border-radius:14px;
+    background:#f7f9f9;
+  }
+  .lifelog-day-head{display:flex; align-items:baseline; gap:10px;
+    margin:0 0 3px}
+  .lifelog-day-date{font-size:13px; font-weight:700}
+  .lifelog-day-count{font-size:12px; color:var(--muted)}
   /* the graph stage takes the room picture's place, over
      the room as it leaves; the bar below stays */
   .dash-stage{
@@ -513,27 +598,27 @@
   .dash-head h2{margin:0; font-size:16px; font-weight:700; letter-spacing:.03em}
   .dash-close{min-height:36px; padding:0 16px; border-radius:999px;
     background:#f2f6f6; color:var(--ink); font-size:13px}
-  /* switching graphs, the ordinary way made cute: four
-     icon pills in a row — wave, star field, stream,
-     the burst and gap bands — with a white cushion that
-     slides
-     under the one showing, so all four choices and the
-     current one are always in sight */
+  /* switching graphs, the ordinary way made cute: three
+     icon pills in a row — wave, star field (the burst
+     bands and daily-total bars under it) and stream
+     (the topics ranking under it) — with a white
+     cushion that slides under the one showing, so all
+     three choices and the current one are always in
+     sight */
   .dash-tabs{
     position:relative; display:grid;
-    grid-template-columns:repeat(4,1fr);
+    grid-template-columns:repeat(3,1fr);
     margin-top:14px; padding:4px; border-radius:999px;
     background:#e9f1f4;
   }
   .dash-tabs::before{
     content:""; position:absolute; top:4px; bottom:4px; left:4px;
-    width:calc((100% - 8px) / 4); border-radius:999px;
+    width:calc((100% - 8px) / 3); border-radius:999px;
     background:#ffffff; box-shadow:0 3px 12px rgba(51,80,94,.16);
     transition:transform .48s cubic-bezier(.22,1.28,.36,1);
   }
   .dash-tabs[data-view="star"]::before{transform:translateX(100%)}
   .dash-tabs[data-view="stream"]::before{transform:translateX(200%)}
-  .dash-tabs[data-view="burst"]::before{transform:translateX(300%)}
   .dash-tab{
     position:relative; z-index:1; min-height:46px; padding:4px 6px;
     border-radius:999px; background:transparent; color:var(--muted);
@@ -560,6 +645,16 @@
   .dash-period[hidden]{display:none}
   .dash-period-label{font-size:12.5px; color:var(--muted)}
   .dash-period .set-opt{min-height:40px; padding:0 16px}
+  /* the topics section's own period row, inside its
+     section under the stream graph so the two periods
+     never read as one: 1 week enabled, 3 months and
+     1 year shown but not yet enabled */
+  .topic-period{display:flex; align-items:center;
+    justify-content:space-between; flex-wrap:wrap;
+    gap:8px 12px; margin:0 0 10px}
+  .topic-period-label{font-size:12.5px; color:var(--muted)}
+  .topic-period .set-opt{min-height:40px; padding:0 16px}
+  .topic-period .set-opt-soon{opacity:.45; cursor:default}
   .dash-sec{margin-top:14px}
   .dash-sec-head{display:flex; align-items:center; gap:6px; margin-bottom:10px}
   .dash-sec h3{margin:0; font-size:16px; font-weight:700; color:var(--ink)}
@@ -602,6 +697,85 @@
   .dash-panel-star{background:#2f3a52}
   .dash-panel-stream{background:#faf5ec}
   .dash-panel-burst{background:#eef4f7}
+  .dash-panel-topics{background:#f0f5f7}
+  /* the topics ranking: flat rows, colour and size
+     carrying it, no main outline */
+  .topic-range{margin:0 0 10px; font-size:12.5px;
+    color:var(--muted); line-height:1.6}
+  .topic-list{margin:0; padding:0; list-style:none;
+    display:grid; gap:6px}
+  .topic-row{display:flex; align-items:center;
+    flex-wrap:wrap; gap:2px 10px; padding:8px 10px;
+    border-radius:12px; background:#ffffff}
+  .topic-rank{flex:none; width:20px; text-align:center;
+    font-size:13px; font-weight:700; color:var(--accent)}
+  .topic-word{min-height:36px; padding:2px 6px;
+    border-radius:8px; background:transparent;
+    color:var(--ink); font-size:17px; font-weight:700;
+    white-space:normal; text-align:left}
+  .topic-word[aria-expanded="true"]{color:var(--accent)}
+  .topic-counts{font-size:12.5px; color:var(--muted);
+    line-height:1.5}
+  .topic-g2{margin-left:auto; font-size:11.5px;
+    color:var(--muted); white-space:nowrap}
+  .topic-more{margin-top:10px}
+  .topic-more>summary,.topic-edit>summary{
+    display:flex; align-items:center; min-height:40px;
+    padding:0 10px; border-radius:12px; cursor:pointer;
+    list-style:none; color:var(--ink); font-size:13px}
+  .topic-more>summary::-webkit-details-marker,
+  .topic-edit>summary::-webkit-details-marker{display:none}
+  .topic-more>summary::after,.topic-edit>summary::after{
+    content:"＋"; margin-left:auto; color:var(--accent)}
+  .topic-more[open]>summary::after,
+  .topic-edit[open]>summary::after{content:"－"}
+  .topic-list-more{margin-top:6px}
+  .topic-list-more .topic-word{font-size:15px}
+  /* a tapped word's posts, inside this screen only;
+     closing empties this box out of the DOM */
+  .topic-posts:empty{display:none}
+  .topic-posts{margin:6px 0; padding:10px 12px;
+    border-radius:12px; background:#ffffff}
+  .topic-posts-head{display:flex; align-items:center;
+    gap:10px; margin-bottom:8px; font-size:13px;
+    font-weight:700; color:var(--ink)}
+  .topic-posts-close{margin-left:auto; flex:none;
+    min-height:34px; padding:0 14px; border-radius:999px;
+    background:#f2f6f6; color:var(--ink); font-size:12.5px}
+  .topic-post{padding:8px 0; border-top:1px solid var(--line)}
+  .topic-post-date{margin:0 0 3px; font-size:11.5px;
+    color:var(--muted)}
+  .topic-post-text{margin:0; font-size:13.5px;
+    line-height:1.65; color:var(--ink);
+    white-space:pre-wrap; word-break:break-word}
+  .topic-load-label{margin:0 0 10px; font-size:13px;
+    color:var(--ink); line-height:1.6}
+  .topic-load-track{height:10px; border-radius:999px;
+    background:#dde7ec; overflow:hidden}
+  .topic-load-bar{height:100%; border-radius:999px;
+    background:linear-gradient(90deg,#7dbb96,#5f8fb4);
+    transition:width .3s ease}
+  .topic-retry{min-height:40px; margin-top:12px;
+    padding:0 18px; border-radius:999px; font-size:13px}
+  .topic-edit{margin-top:12px}
+  .topic-edit-label{display:block; margin:12px 0 6px;
+    font-size:12.5px; color:var(--muted)}
+  .topic-edit-text,.topic-edit-min{
+    width:100%; padding:10px 13px;
+    border:1.5px solid var(--line); border-radius:12px;
+    background:#f5f9f9; color:var(--ink); font:inherit;
+    font-size:16px; outline:none}
+  .topic-edit-text{resize:vertical; line-height:1.6}
+  .topic-edit-text:focus,.topic-edit-min:focus{
+    border-color:var(--accent); background:#ffffff}
+  .topic-edit-min{width:120px; min-height:44px}
+  .topic-edit-actions{display:flex; flex-wrap:wrap;
+    gap:8px; margin-top:14px}
+  .topic-save,.topic-reset{min-height:40px;
+    padding:0 18px; border-radius:999px; font-size:13px}
+  .topic-reset{background:#f2f6f6; color:var(--ink)}
+  .topic-save-note{margin:10px 2px 0; font-size:12.5px;
+    color:var(--muted)}
   .dash-svg{display:block; width:100%; height:auto}
   .dash-readout{margin:8px 2px 0; min-height:1.55em;
     font-size:12.5px; line-height:1.55; color:var(--ink)}
@@ -631,7 +805,6 @@
   /* the daily-total bars under the bands, and their
      legend: an orange bar, the blue weekly-average
      line, and the grey zero dot */
-  .dash-burst-bar-svg{margin-top:16px}
   .dash-swatch-bar{width:10px; height:14px;
     border-radius:3px; background:#e8893a}
   .dash-swatch-line{width:20px; height:3px;
@@ -820,7 +993,8 @@
     .dash-bubble .icon-grad-a,.dash-bubble .icon-grad-b,
     .dash-bubble .icon-grad-c,
     .dash-stage,.dash-card,#dashBody,
-    #dashBody .dash-panel{animation:none}
-    .room,.head,.copy-icon,.dash-bubble,.dash-tabs::before,
+    #dashBody .dash-panel,.lifelog-bookmark{animation:none}
+    .room,.head,.copy-icon,.dash-bubble,.lifelog-bubble,
+    .dash-tabs::before,
     .dash-tab,.dash-tab svg{transition:none}
   }

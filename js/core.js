@@ -29,13 +29,20 @@
      one week by default); kept in memory only, so the
      stored records and keys are untouched */
   var dashPeriodDays = 7;
-  /* which dashboard picture is showing — the negaposi
-     wave first, then the star field, the stream of
-     kinds, and burst and gap bands, chosen with the
-     four tabs in the card (see wireDashboard); in
-     memory only, like the period */
-  var DASH_VIEWS = ["wave", "star", "stream", "burst"];
+  /* which dashboard tab is showing — the negaposi wave,
+     the star field (with the burst and gap bands and
+     the daily burst-total bars under it), and the
+     stream of kinds (with the topics ranking under
+     it), chosen with the three tabs in the card (see
+     wireDashboard); in memory only, like the period */
+  var DASH_VIEWS = ["wave", "star", "stream"];
   var dashView = "wave";
+  /* the topics section in the stream tab has its own
+     periods, apart from the graphs' period above it
+     (1 week now, 3 months and 1 year shown but not
+     yet enabled — see TOPIC_PERIODS in js/topics.js);
+     in memory only */
+  var topicPeriodId = "1w";
   var dashIsOpen = false;
   var lang = "ja";
   try{ if (localStorage.getItem(LANG_KEY) === "en") lang = "en"; }catch(e){}

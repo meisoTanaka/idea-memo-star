@@ -1,7 +1,8 @@
 "use strict";
-/* The fourth dashboard picture: burst and gap bands,
-   with a bar chart of each day's total burst time
-   under them. One row per day, the time of day
+/* Under the star field in the star tab: burst and gap
+   bands, and under them, as its own graph, a bar chart
+   of each day's total burst time. One row per day, the
+   time of day
    across: blue bands for bursts (a run of three or
    more posts each within thirty minutes of the one
    before, darker the more posts it holds), green
@@ -54,7 +55,7 @@ const MEMOS = TIMES.map(t => ({
 
 async function openBurst(page) {
   await page.locator("#dashBubble").click();
-  await page.locator('.dash-tab[data-view="burst"]').click();
+  await page.locator('.dash-tab[data-view="star"]').click();
   await page.waitForSelector(".dash-panel-burst");
   await page.waitForTimeout(450);
 }
@@ -68,7 +69,8 @@ const segCount = (page, cls) => page.evaluate(c =>
       Number(el.getAttribute("opacity")) > 0).length, cls);
 async function tapDay(page, index) {
   await page.evaluate(i => {
-    document.querySelectorAll(".dash-tap")[i]
+    document.querySelectorAll(".dash-panel-burst")[0]
+      .querySelectorAll(".dash-tap")[i]
       .dispatchEvent(new MouseEvent("click", { bubbles: true }));
   }, index);
   return page.locator("#dashBurstReadout").textContent();
@@ -103,15 +105,24 @@ test("burst bands and daily-total bars: rows, colours, numbers", async () => {
     const labels = await page.evaluate(() =>
       [...document.querySelectorAll(".dash-tab-label")]
         .map(el => el.textContent));
-    assert.deepEqual(labels, ["波", "星空", "流れ", "連投"]);
+    assert.deepEqual(labels, ["波", "星空", "流れ"]);
 
-    await page.locator('.dash-tab[data-view="burst"]').click();
+    await page.locator('.dash-tab[data-view="star"]').click();
     await page.waitForSelector(".dash-panel-burst");
     await page.waitForTimeout(450);
-    assert.equal(await page.locator(".dash-sec h3").textContent(),
-      "連投と空白の時間帯");
+    /* the star tab holds three graphs, each with its
+       own heading and copy icon */
+    assert.deepEqual(await page.evaluate(() =>
+      [...document.querySelectorAll(".dash-sec h3")]
+        .map(el => el.textContent)),
+      ["投稿の星空（時間帯）", "連投と空白の時間帯",
+       "1日の連投合計時間"]);
+    assert.deepEqual(await page.evaluate(() =>
+      [...document.querySelectorAll(".dash-copy-btn")]
+        .map(el => el.getAttribute("data-dash-copy"))),
+      ["star", "burst", "burst-bar"]);
     assert.equal(await page.evaluate(() =>
-      document.querySelector('.dash-tab[data-view="burst"]')
+      document.querySelector('.dash-tab[data-view="star"]')
         .getAttribute("aria-selected")), "true");
 
     /* the only numbers: the week's longest burst and
@@ -121,7 +132,7 @@ test("burst bands and daily-total bars: rows, colours, numbers", async () => {
       "一番長い空白 1日9時間59分（6/8 11:01–6/9 21:00）",
     ]);
     const panelText = await page.locator(".dash-panel-burst")
-      .textContent();
+      .first().textContent();
     assert.doesNotMatch(panelText, /%/);
 
     /* one row per day, the hour axis across the top,
@@ -129,8 +140,9 @@ test("burst bands and daily-total bars: rows, colours, numbers", async () => {
     assert.equal(await segCount(page, ".dash-band-row"), 7);
     assert.equal(await segCount(page, ".dash-band-night"), 1);
     const axis = await page.evaluate(() =>
-      [...document.querySelectorAll(".dash-panel-burst svg text")]
-        .slice(0, 5).map(el => el.textContent));
+      [...document.querySelectorAll(
+        ".dash-panel-burst svg text")].slice(0, 5)
+        .map(el => el.textContent));
     assert.deepEqual(axis, ["0", "6", "12", "18", "24"]);
 
     /* burst pieces: the one past midnight split in
@@ -155,24 +167,29 @@ test("burst bands and daily-total bars: rows, colours, numbers", async () => {
     /* the legends name the bands' three colours and
        the bars' three marks */
     const legend = await page.evaluate(() =>
-      [...document.querySelectorAll(".dash-legend-item")]
+      [...document.querySelectorAll(
+        ".dash-panel-burst .dash-legend-item")]
         .map(el => el.textContent.trim()));
     assert.deepEqual(legend, [
       "連投（濃いほど件数が多い）", "空白3時間以上", "0–6時",
       "1日の連投合計", "週平均（1日あたり）",
       "投稿あり・連投なし（0分）"]);
 
-    /* the only source line is the memo times */
+    /* each of the tab's three graphs carries its own
+       source line, and all three are the memo times */
     const credits = await page.evaluate(() =>
       [...document.querySelectorAll(".dash-credit")]
         .map(el => el.textContent));
-    assert.equal(credits.length, 1);
-    assert.match(credits[0], /メモの時刻/);
-    assert.doesNotMatch(credits[0], /東北大学|分類語彙表|Wikidata/);
+    assert.equal(credits.length, 3);
+    for (const credit of credits) {
+      assert.match(credit, /メモの時刻/);
+      assert.doesNotMatch(credit, /東北大学|分類語彙表|Wikidata/);
+    }
 
     /* the i note explains the definitions in plain
        words, the period ends included */
-    await page.locator(".dash-sec .dash-info-btn").click();
+    await page.locator(
+      '[aria-controls="dashInfo-burst"]').click();
     const info = await page.locator("#dashInfo-burst").textContent();
     assert.match(info, /1行が1日/);
     assert.match(info, /30分以内/);
@@ -180,11 +197,17 @@ test("burst bands and daily-total bars: rows, colours, numbers", async () => {
     assert.match(info, /3時間以上/);
     assert.match(info, /最初より前と最後よりあとは数えません/);
     assert.match(info, /0時から6時/);
-    assert.match(info, /1日の連投合計時間/);
-    assert.match(info, /始まった日に全部計上/);
-    assert.match(info, /最新日から7日ごと/);
-    assert.match(info, /灰色の点/);
-    assert.match(info, /期間合計と1日平均/);
+    assert.doesNotMatch(info, /棒グラフは、1日の連投合計時間/);
+    /* the bars carry their own i note */
+    await page.locator(
+      '[aria-controls="dashInfo-burstBar"]').click();
+    const barInfo = await page.locator("#dashInfo-burstBar")
+      .textContent();
+    assert.match(barInfo, /1日の連投合計時間|その日の連投合計時間/);
+    assert.match(barInfo, /始まった日に全部計上/);
+    assert.match(barInfo, /最新日から7日ごと/);
+    assert.match(barInfo, /灰色の点/);
+    assert.match(barInfo, /期間合計と1日平均/);
 
     /* tapping a row puts that day's longest burst and
        longest gap under the picture, and nothing
@@ -209,8 +232,8 @@ test("burst bands and daily-total bars: rows, colours, numbers", async () => {
        6/6, 6/8 and 6/10 had posts but no burst, so
        three grey dots; 6/4 had no posts at all */
     assert.equal(await page.evaluate(() =>
-      document.querySelector(".dash-burst-bar-svg text")
-        .textContent), "1日の連投合計時間");
+      [...document.querySelectorAll(".dash-sec h3")]
+        .map(el => el.textContent)[2]), "1日の連投合計時間");
     assert.equal(await visibleBars(page), 3);
     assert.equal(await visibleZeroDots(page), 3);
     assert.deepEqual(await weekLabels(page), ["19分"]);
@@ -257,7 +280,7 @@ test("burst bands: switching the period keeps one row per day", async () => {
     assert.equal(await segCount(page, ".dash-band-row"), 30);
     assert.equal(await segCount(page, ".dash-band-burst"), 5);
     assert.equal(await page.evaluate(() =>
-      document.querySelector(".dash-panel-burst svg")
+      document.querySelectorAll(".dash-panel-burst svg")[0]
         .getAttribute("viewBox")), "0 0 480 360");
     /* 5/20 is the ninth day of the month window */
     assert.equal(await tapDay(page, 8),
@@ -286,7 +309,7 @@ test("burst bands: switching the period keeps one row per day", async () => {
     ]);
     assert.equal(await segCount(page, ".dash-band-row"), 90);
     assert.equal(await page.evaluate(() =>
-      document.querySelector(".dash-panel-burst svg")
+      document.querySelectorAll(".dash-panel-burst svg")[0]
         .getAttribute("viewBox")), "0 0 480 480");
     /* three months: the same total over 90 days, and
        thirteen weekly average lines */
@@ -354,7 +377,7 @@ test("burst bands: the longest of several, and a gap of exactly 3h", async () =>
   } finally { await page.close(); }
 });
 
-test("burst bands: the copy icon copies one picture with its numbers", async () => {
+test("star tab: each graph copies alone, with its numbers", async () => {
   const { page, errors } = await openApp(browser,
     { storage: { [KEY]: JSON.stringify(MEMOS) } });
   try {
@@ -369,8 +392,6 @@ test("burst bands: the copy icon copies one picture with its numbers", async () 
         }
         async getType(type) { return await this.data[type]; }
       };
-    });
-    await page.evaluate(() => {
       window.__copied = null;
       Object.defineProperty(navigator, "clipboard", {
         value: { write: async items => {
@@ -380,55 +401,64 @@ test("burst bands: the copy icon copies one picture with its numbers", async () 
         } },
       });
     });
-    await page.locator(".dash-copy-btn").click();
-    await page.waitForFunction(() => window.__copied);
-    const copied = await page.evaluate(() => window.__copied);
-    assert.equal(copied.type, "image/png");
-    assert.ok(copied.size > 10000,
-      "the copied PNG carries the picture, numbers and legend");
-    /* success turns the icon into a check */
-    assert.equal(await page.evaluate(() =>
-      document.querySelector(".dash-copy-btn")
-        .classList.contains("copied")), true);
-    /* the one copied picture holds both charts: the
-       bands' green and blue in its upper part, the
-       bars' orange below them */
-    const pixels = await page.evaluate(async () => {
-      const url = URL.createObjectURL(window.__copiedBlob);
-      const img = new Image();
-      await new Promise((resolve, reject) => {
-        img.onload = resolve; img.onerror = reject;
-        img.src = url;
-      });
-      const canvas = document.createElement("canvas");
-      canvas.width = img.naturalWidth;
-      canvas.height = img.naturalHeight;
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(img, 0, 0);
-      URL.revokeObjectURL(url);
-      const data = ctx.getImageData(
-        0, 0, canvas.width, canvas.height).data;
-      let orange = 0, green = 0, blue = 0, orangeTop = -1;
-      for (let i = 0; i < data.length; i += 4) {
-        const r = data[i], g = data[i + 1], b = data[i + 2];
-        if (r > 200 && g > 100 && g < 175 && b < 100) {
-          orange++;
-          const y = Math.floor(i / 4 / canvas.width);
-          if (orangeTop < 0) orangeTop = y;
+    const copyPixels = async view => {
+      await page.evaluate(() => { window.__copied = null; });
+      await page.locator(
+        `[data-dash-copy="${view}"]`).click();
+      await page.waitForFunction(() => window.__copied);
+      const copied = await page.evaluate(() => window.__copied);
+      assert.equal(copied.type, "image/png");
+      assert.ok(copied.size > 10000,
+        view + ": the PNG carries the picture and numbers");
+      /* success turns that graph's icon into a check */
+      assert.equal(await page.evaluate(v =>
+        document.querySelector(`[data-dash-copy="${v}"]`)
+          .classList.contains("copied"), view), true);
+      return page.evaluate(async () => {
+        const url = URL.createObjectURL(window.__copiedBlob);
+        const img = new Image();
+        await new Promise((resolve, reject) => {
+          img.onload = resolve; img.onerror = reject;
+          img.src = url;
+        });
+        const canvas = document.createElement("canvas");
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0);
+        URL.revokeObjectURL(url);
+        const data = ctx.getImageData(
+          0, 0, canvas.width, canvas.height).data;
+        let orange = 0, green = 0, blue = 0, navy = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i], g = data[i + 1], b = data[i + 2];
+          if (r > 200 && g > 100 && g < 175 && b < 100) orange++;
+          if (g > 130 && g > r + 25 && g > b + 10) green++;
+          if (b > 130 && b > r + 40 && b > g + 15) blue++;
+          if (r < 60 && g > 45 && g < 70 && b > 70 && b < 95) navy++;
         }
-        if (g > 130 && g > r + 25 && g > b + 10) green++;
-        if (b > 130 && b > r + 40 && b > g + 15) blue++;
-      }
-      return { w: canvas.width, h: canvas.height,
-               orange, green, blue, orangeTop };
-    });
-    assert.ok(pixels.h > pixels.w,
-      "both pictures stacked make a tall image");
-    assert.ok(pixels.green > 500, "the gap bands are in it");
-    assert.ok(pixels.blue > 200, "the burst bands are in it");
-    assert.ok(pixels.orange > 500, "the orange bars are in it");
-    assert.ok(pixels.orangeTop > pixels.h / 3,
-      "the bars sit under the bands");
+        return { w: canvas.width, h: canvas.height,
+                 orange, green, blue, navy };
+      });
+    };
+    /* the star field alone: its navy panel, no bands,
+       no orange bars */
+    const star = await copyPixels("star");
+    assert.ok(star.navy > 5000, "the star panel is in it");
+    assert.ok(star.orange < 50, "no bars in the star copy");
+    /* the bands alone: green gaps and blue bursts, no
+       orange bars under them */
+    const bands = await copyPixels("burst");
+    assert.ok(bands.green > 500, "the gap bands are in it");
+    assert.ok(bands.blue > 200, "the burst bands are in it");
+    assert.ok(bands.orange < 50, "no bars in the bands copy");
+    assert.ok(bands.navy < 50, "no star panel in the bands copy");
+    /* the bars alone: orange bars, no green gap bands,
+       no star panel */
+    const bars = await copyPixels("burst-bar");
+    assert.ok(bars.orange > 500, "the orange bars are in it");
+    assert.ok(bars.green < 50, "no gap bands in the bars copy");
+    assert.ok(bars.navy < 50, "no star panel in the bars copy");
 
     assert.deepEqual(errors, []);
   } finally { await page.close(); }
@@ -455,7 +485,7 @@ test("burst bands: a refused copy still shows the picture to long-press", async 
         value: { write: () => Promise.reject(new Error("denied")) },
       });
     });
-    await page.locator(".dash-copy-btn").click();
+    await page.locator('[data-dash-copy="burst-bar"]').click();
     await page.waitForFunction(() =>
       !document.getElementById("pngOverlay").hidden);
     assert.match(await page.locator("#pngNote").textContent(),
@@ -479,31 +509,40 @@ test("burst bands: English labels and the empty state", async () => {
   });
   try {
     await openBurst(page);
-    assert.equal(await page.evaluate(() =>
-      document.querySelector('.dash-tab[data-view="burst"] .dash-tab-label')
-        .textContent), "Bursts");
-    assert.equal(await page.locator(".dash-sec h3").textContent(),
-      "Bursts and gaps by time of day");
+    assert.deepEqual(await page.evaluate(() =>
+      [...document.querySelectorAll(".dash-tab-label")]
+        .map(el => el.textContent)), ["Wave", "Stars", "Flow"]);
+    assert.deepEqual(await page.evaluate(() =>
+      [...document.querySelectorAll(".dash-sec h3")]
+        .map(el => el.textContent)),
+      ["Star field of posting times",
+       "Bursts and gaps by time of day",
+       "Total burst time per day"]);
     assert.deepEqual(await statsLines(page), [
       "Longest burst 1h (6/7 8:00–9:00)",
       "Longest gap 1d 9h 59m (6/8 11:01–6/9 21:00)",
     ]);
-    await page.locator(".dash-sec .dash-info-btn").click();
+    await page.locator('[aria-controls="dashInfo-burst"]').click();
     const info = await page.locator("#dashInfo-burst").textContent();
     assert.match(info, /One row is one day/);
     assert.match(info, /within 30 minutes/);
     assert.match(info, /3 or more posts/);
     assert.match(info, /gap of 3 hours or more/);
     assert.match(info, /before the period/);
-    assert.match(info, /total burst time per day/);
-    assert.match(info, /counted on the day it started/);
-    assert.match(info, /counted back in sevens/);
-    assert.match(info, /grey dot/);
+    await page.locator(
+      '[aria-controls="dashInfo-burstBar"]').click();
+    const barInfo = await page.locator("#dashInfo-burstBar")
+      .textContent();
+    assert.match(barInfo, /total burst time/);
+    assert.match(barInfo, /counted on the day it started/);
+    assert.match(barInfo, /counted back in sevens/);
+    assert.match(barInfo, /grey dot/);
     assert.equal(await tapDay(page, 5),
       "2026/6/9 · longest burst 40m · longest gap 1d 9h 59m");
     assert.equal(await page.evaluate(() =>
-      document.querySelector(".dash-burst-bar-svg text")
-        .textContent), "Total burst time per day");
+      [...document.querySelectorAll(".dash-sec h3")]
+        .map(el => el.textContent)[2]),
+      "Total burst time per day");
     assert.equal(await barStats(page),
       "Period total 2h 10m · daily average 19m");
     assert.deepEqual(await weekLabels(page), ["19m"]);
@@ -517,12 +556,15 @@ test("burst bands: English labels and the empty state", async () => {
   const empty = await openApp(browser);
   try {
     await empty.page.locator("#dashBubble").click();
-    await empty.page.locator('.dash-tab[data-view="burst"]').click();
+    await empty.page.locator('.dash-tab[data-view="star"]').click();
     await empty.page.waitForTimeout(450);
-    assert.equal(await empty.page.locator(".dash-sec h3").textContent(),
-      "連投と空白の時間帯");
-    assert.match(await empty.page.locator(".dash-empty").textContent(),
-      /メモがまだありません/);
+    assert.deepEqual(await empty.page.evaluate(() =>
+      [...document.querySelectorAll(".dash-sec h3")]
+        .map(el => el.textContent)),
+      ["投稿の星空（時間帯）", "連投と空白の時間帯",
+       "1日の連投合計時間"]);
+    assert.match(await empty.page.locator(".dash-empty")
+      .first().textContent(), /メモがまだありません/);
     assert.equal(await empty.page.evaluate(() =>
       document.querySelector(".dash-copy-btn")), null);
     assert.deepEqual(empty.errors, []);

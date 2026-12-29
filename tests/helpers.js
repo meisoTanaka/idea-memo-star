@@ -4,7 +4,7 @@ const path = require("node:path");
 const { chromium } = require("playwright");
 
 const ROOT = path.join(__dirname, "..");
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".jpg": "image/jpeg" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".jpg": "image/jpeg", ".gz": "application/gzip", ".md": "text/markdown; charset=utf-8", ".txt": "text/plain; charset=utf-8" };
 const URL_UNDER_TEST = "http://app.local/";
 const KEY = "hakoniwa-memo-v1";
 /* storage seeds localStorage before the first load only; all network is cut
