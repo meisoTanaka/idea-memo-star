@@ -17,7 +17,11 @@
      refuses to overwrite stored memos with fewer (or zero)
      memos — it merges the stored ones back in instead.
      The only way to empty the room is the explicit
-     "部屋をまっさらに" button, which also drops the backup. */
+     "保存データを全部消す" (delete all saved data)
+     button in js/main.js, which removes the whole
+     hakoniwa-memo-v1 family and the old key, unlinks
+     Mastodon, and leaves only the cleared marker so
+     recovery cannot resurrect anything. */
   var ROOMS_KEY = STORAGE_KEY + "-rooms-v1";
   var POS_KEY = STORAGE_KEY + "-item-pos";
   var POS_V2_KEY = STORAGE_KEY + "-pos-v2";

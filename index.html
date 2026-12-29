@@ -209,6 +209,7 @@
         <summary id="snsSummary">SNS連携</summary>
         <div class="json-box sns-box">
           <p class="sns-note" id="snsNote">Mastodonの公開投稿と「ひかえめ」な投稿（返信・ブースト・フォロワー限定・ダイレクトを除く）を、メモとして取り込みます。初回は最新40件、次からは新しい投稿だけを取り込みます。連携後は、開くたびに自動で確認します。ログインやパスワードは不要で、合言葉を自分のプロフィールに一時的に書いて本人確認します。</p>
+          <p class="sns-note" id="privacyNote">投稿はこの端末のブラウザに保存され、アプリの運営者には送られません。取得のときだけ、あなたのインスタンスに接続します。共用の端末では使わないでください。</p>
           <details class="sns-guide">
             <summary id="snsGuideSummary">画像で見る手順</summary>
             <div class="sns-guide-body">
@@ -252,7 +253,7 @@
             <button type="button" id="copyJsonBtn">JSONをコピー</button>
             <button type="button" id="importBtn">JSONを読み込む</button>
             <input type="file" id="importFile" />
-            <button type="button" id="clearBtn" class="danger">部屋をまっさらに</button>
+            <button type="button" id="clearBtn" class="danger">保存データを全部消す</button>
           </div>
           <p class="status" id="status" role="status"></p>
           <p class="credit-note">アプリ独自キーワードの一部: 日本語ワードネット（2.1版）© 2009-2011 NICT, 2012-2015 Francis Bond and 2016-2024 Francis Bond, Takayuki Kuribayashi <a href="https://bond-lab.github.io/wnja/" target="_blank" rel="noopener">https://bond-lab.github.io/wnja/</a></p>

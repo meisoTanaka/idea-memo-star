@@ -164,10 +164,11 @@
       pastMemos:"過去のメモ（JSON）",
       exportJson:"JSONを書き出す", copyJson:"JSONをコピー",
       exported:function(n){ return n + "件のメモを書き出しました。"; },
-      importJson:"JSONを読み込む", clearRoom:"部屋をまっさらに",
-      clearConfirm:"ほんとうに消す",
-      clearWarning:"部屋と、メモがすべて消えます。もう一度押すと消えます。",
-      cleared:"部屋がまっさらになりました。",
+      importJson:"JSONを読み込む", clearRoom:"保存データを全部消す",
+      clearConfirm:"ほんとうに全部消す",
+      clearWarning:"消えるもの：投稿（メモ）とそのバックアップ、小物の配置とお片付け箱、投稿の由来、ライフログ、部屋の設定、言語、話題の不要語・まとめ語・下限、Mastodonの連携先（解除されます）。もう一度押すと全部消えます。",
+      cleared:"保存データを全部消しました。",
+      privacyNote:"投稿はこの端末のブラウザに保存され、アプリの運営者には送られません。取得のときだけ、あなたのインスタンスに接続します。共用の端末では使わないでください。",
       roomImage:"部屋の画像", share:"共有", download:"ダウンロード",
       close:"閉じる",
       pngNoteFail:"コピーできませんでした。画像を長押しして保存・共有するか、ダウンロードしてください。",
@@ -454,10 +455,11 @@
       exported:function(n){
         return "Exported " + n + (n === 1 ? " memo." : " memos.");
       },
-      importJson:"Import JSON", clearRoom:"Clear the room",
-      clearConfirm:"Really clear it?",
-      clearWarning:"The room and all your memos will be deleted. Press again to delete them.",
-      cleared:"The room is clear again.",
+      importJson:"Import JSON", clearRoom:"Delete all saved data",
+      clearConfirm:"Really delete everything?",
+      clearWarning:"This deletes: your posts (memos) and their backup, item positions and the tidy box, post origins, the lifelog, room settings, language, topic excluded/merged words and minimum, and your Mastodon link (it will be unlinked). Press again to delete everything.",
+      cleared:"All saved data has been deleted.",
+      privacyNote:"Your posts are saved in this device's browser and are never sent to the app's operator. The app connects to your instance only when fetching posts. Please don't use it on a shared device.",
       roomImage:"Picture of the room", share:"Share", download:"Download",
       close:"Close",
       pngNoteFail:"Couldn't copy. Long-press the image to save or share it, or download it.",
@@ -648,6 +650,7 @@
         typeof memos !== "undefined") renderDashboard();
     el("snsSummary").textContent = t("sns");
     el("snsNote").textContent = t("snsNote");
+    el("privacyNote").textContent = t("privacyNote");
     el("snsGuideSummary").textContent = t("snsGuide");
     el("snsGuideNote").textContent = t("snsGuideNote");
     el("snsGuideImg").alt = t("snsGuideAlt");

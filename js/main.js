@@ -27,15 +27,55 @@
     }
     clearTimeout(clearTimer);
     clearArmed = false;
-    clearBtn.textContent = t("clearRoom");
+    /* delete every saved entry of this app: the whole
+       hakoniwa-memo-v1 family (posts, backup, positions,
+       box, origins, lifelog, settings, language, topic
+       settings, the Mastodon link) and the previous
+       app's key. Only the cleared marker stays, so the
+       recovery scan cannot resurrect anything on the
+       next load; it holds no post or account data.
+       A sync already in flight is invalidated by the
+       generation bump, so it cannot re-save posts or
+       the link after the wipe. */
+    if (typeof snsSyncGeneration !== "undefined")
+      snsSyncGeneration++;
+    try{
+      var doomed = [];
+      for (var i = 0; i < localStorage.length; i++){
+        var k = localStorage.key(i);
+        if (!k || k === CLEARED_KEY) continue;
+        if (k === STORAGE_KEY ||
+            k.indexOf(STORAGE_KEY + "-") === 0 ||
+            k === OLD_KEY) doomed.push(k);
+      }
+      doomed.forEach(function(k){ localStorage.removeItem(k); });
+      localStorage.setItem(CLEARED_KEY, "1");
+    }catch(e){}
     memos = []; itemPos = {};
     clearMemoOrigins();
     clearTidyBoxState();
     clearLifelogChosen();
-    /* the SNS link and its cursor stay, so the next open
-       does not resurrect the cleared posts */
-    save(true); /* the one explicit way to empty the room */
-    saveItemPos(true);
+    settings = { perItem:5, theme:"ao",
+                 roomLimit:DEFAULT_ROOM_LIMIT };
+    if (typeof topicDefaultSettings === "function"){
+      topicSettings = topicDefaultSettings();
+      topicResult = null; topicOpenWord = null;
+      topicDraft = null; topicSaveNote = "";
+      topicNounCache = Object.create(null);
+      topicNounCacheSize = 0;
+    }
+    if (typeof clearTopicPosts === "function")
+      clearTopicPosts();
+    snsAccount = ""; snsLastId = "";
+    snsUnlistedReady = false;
+    snsChallenge = null; snsVerifiedPending = false;
+    snsInput.value = "";
+    lang = "ja";
+    clearBtn.textContent = t("clearRoom");
+    applyLanguage();
+    applyThemeVars();
+    refreshSnsUi();
+    setSnsStatus("");
     renderRoom();
     setStatus(t("cleared"));
   });

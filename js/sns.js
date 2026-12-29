@@ -333,6 +333,10 @@
   }
   var snsBusy = false;
   var snsCheckingHandle = "";
+  /* bumped by "delete all saved data" so a sync that
+     was already in flight cannot re-save posts or the
+     link after the wipe */
+  var snsSyncGeneration = 0;
   function syncMastodon(opts){
     if (snsBusy) return;
     var auto = !!(opts && opts.auto);
@@ -367,6 +371,7 @@
        40 already includes unlisted posts. */
     var needsBackfill = sameAccount && !!sinceId && !snsUnlistedReady;
     var differentialMax = "";
+    var syncGeneration = snsSyncGeneration;
     snsBusy = true;
     snsSyncBtn.disabled = true;
     snsUnlinkBtn.disabled = true;
@@ -437,6 +442,7 @@
       });
     })
     .then(function(statuses){
+      if (syncGeneration !== snsSyncGeneration) return;
       memos = dedupeMemos(memos);
       var seenKeys = {};
       memos.forEach(function(m){ seenKeys[memoKey(m)] = true; });
@@ -522,6 +528,7 @@
       if (added) showToast(t("importedToast", added));
     })
     .catch(function(err){
+      if (syncGeneration !== snsSyncGeneration) return;
       /* an automatic sync on open fails quietly: no toast,
          the room is already drawn and untouched — the
          reason only waits inside the SNS box */
