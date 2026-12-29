@@ -628,6 +628,16 @@
   .dash-swatch-scale{display:inline-flex; gap:2px}
   .dash-swatch-scale>span{width:10px; height:8px;
     border-radius:999px}
+  /* the daily-total bars under the bands, and their
+     legend: an orange bar, the blue weekly-average
+     line, and the grey zero dot */
+  .dash-burst-bar-svg{margin-top:16px}
+  .dash-swatch-bar{width:10px; height:14px;
+    border-radius:3px; background:#e8893a}
+  .dash-swatch-line{width:20px; height:3px;
+    background:#2f6fb2}
+  .dash-swatch-zero{width:10px; height:10px;
+    border-radius:50%; background:#9aa7ad}
   /* the tone legend is the colour scale itself: strong
      blue, through the neutral grey of a small difference,
      to strong orange, so the strength reads at a glance */

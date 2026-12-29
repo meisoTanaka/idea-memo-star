@@ -629,6 +629,160 @@
     var gapStat = t("dashLongestGap",
       m.longestGap ? dashBandDurText(m.longestGap.durMs) : null,
       m.longestGap ? bandRange(m.longestGap) : null);
+    /* ---- 4b. under the bands, each day's total burst
+       time as one orange bar, the weekly average as a
+       blue line with its number, and a grey dot where
+       a day had posts but no burst ---- */
+    function applyBarLine(elm, v){
+      elm.setAttribute("x1", dashR(v[0]));
+      elm.setAttribute("y1", dashR(v[1]));
+      elm.setAttribute("x2", dashR(v[2]));
+      elm.setAttribute("y2", dashR(v[1]));
+      elm.setAttribute("opacity",
+        dashR(Math.max(0, Math.min(1, v[3]))));
+    }
+    function applyBarLabel(elm, v){
+      elm.setAttribute("x", dashR(v[0]));
+      elm.setAttribute("y", dashR(v[1]));
+      elm.setAttribute("opacity",
+        dashR(Math.max(0, Math.min(1, v[2]))));
+    }
+    var barSvg = '<svg class="dash-svg dash-burst-bar-svg" ' +
+      'viewBox="0 0 ' + DASH_W + ' ' + DASH_BAR_H +
+      '" role="img" aria-label="' +
+      dashEscape(t("dashBurstBarTitle")) + '">' +
+      '<text x="8" y="17" font-size="13" font-weight="700" ' +
+      'fill="#3d4a56">' + dashEscape(t("dashBurstBarTitle")) +
+      "</text>";
+    /* the scale's top and middle, labelled in the
+       gutter the band dates use */
+    [m.burstBarScaleMs, m.burstBarScaleMs / 2].forEach(
+      function(ms){
+        var gy = dashBarY(m, ms);
+        barSvg += '<line x1="' + DASH_BAR_X0 + '" y1="' +
+          dashR(gy) + '" x2="' + DASH_BAR_X1 + '" y2="' +
+          dashR(gy) + '" stroke="#d3dfe7" stroke-width="1" ' +
+          'opacity=".8"/>' +
+          '<text x="' + (DASH_BAR_X0 - 6) + '" y="' +
+          dashR(gy + 3.5) + '" font-size="10.5" ' +
+          'text-anchor="end" fill="#8494a0">' +
+          dashEscape(dashBurstTotalText(ms)) + "</text>";
+      });
+    barSvg += '<line x1="' + DASH_BAR_X0 + '" y1="' +
+      DASH_BAR_BASE + '" x2="' + DASH_BAR_X1 + '" y2="' +
+      DASH_BAR_BASE + '" stroke="#b9c9d2" stroke-width="1.5"/>' +
+      '<text x="' + (DASH_BAR_X0 - 6) + '" y="' +
+      (DASH_BAR_BASE + 3.5) + '" font-size="10.5" ' +
+      'text-anchor="end" fill="#8494a0">0</text>';
+    /* the days both windows know, so bars and grey
+       dots travel to their new slots as the period
+       changes, fading out as they leave the window */
+    var barDayByKey = {}, barDayList = [];
+    [fm, m].forEach(function(model){
+      model.burstDays.forEach(function(day){
+        var key = day.date.getTime();
+        if (!barDayByKey[key]){
+          barDayByKey[key] = day;
+          barDayList.push(day);
+        }
+      });
+    });
+    barDayList.sort(function(a, b){ return a.date - b.date; });
+    barDayList.forEach(function(day){
+      var from = anim("bar:" + day.date.getTime(), "band",
+        dashBarGeom(fm, day.date), dashBarGeom(m, day.date),
+        applyBandRect);
+      barSvg += '<rect data-dash-anim class="dash-bar" x="' +
+        dashR(from[0]) + '" y="' + dashR(from[1]) +
+        '" width="' + dashR(from[2]) + '" height="' +
+        dashR(from[3]) + '" rx="' +
+        dashR(Math.min(3, from[2] / 2)) +
+        '" fill="#e8893a" opacity="' + dashR(from[4]) + '"/>';
+    });
+    barDayList.forEach(function(day){
+      var from = anim("barZero:" + day.date.getTime(), "circle",
+        dashBarZeroGeom(fm, day.date),
+        dashBarZeroGeom(m, day.date), applyCircle);
+      barSvg += '<circle data-dash-anim class="dash-bar-zero" ' +
+        dashCircleAttrs(from) + ' fill="#9aa7ad"/>';
+    });
+    /* the weekly averages, keyed by each week's last
+       day (the weeks count back from the latest day
+       in every window, so they keep their identity);
+       the number names the new period from the first
+       frame, like the axis labels */
+    var barWeekByKey = {}, barWeekList = [];
+    [fm, m].forEach(function(model){
+      model.burstWeeks.forEach(function(week){
+        var key = week.endDate.getTime();
+        if (!barWeekByKey[key]){
+          barWeekByKey[key] = week;
+          barWeekList.push(week);
+        }
+      });
+    });
+    barWeekList.sort(function(a, b){
+      return a.endDate - b.endDate;
+    });
+    barWeekList.forEach(function(week){
+      var from = anim("barWeek:" + week.endDate.getTime(),
+        "barLine", dashBarWeekGeom(fm, week.endDate),
+        dashBarWeekGeom(m, week.endDate), applyBarLine);
+      barSvg += '<line data-dash-anim class="dash-bar-week" ' +
+        'x1="' + dashR(from[0]) + '" y1="' + dashR(from[1]) +
+        '" x2="' + dashR(from[2]) + '" y2="' + dashR(from[1]) +
+        '" stroke="#2f6fb2" stroke-width="2.5" ' +
+        'stroke-linecap="round" opacity="' +
+        dashR(from[3]) + '"/>';
+    });
+    var weekLabelSize = m.periodDays <= 7 ? 11.5
+      : m.periodDays <= 30 ? 10.5 : 9;
+    barWeekList.forEach(function(week){
+      var shownWeek = dashBarWeekEntry(m, week.endDate) || week;
+      var from = anim("barWeekLabel:" + week.endDate.getTime(),
+        "barLabel", dashBarWeekLabelGeom(fm, week.endDate),
+        dashBarWeekLabelGeom(m, week.endDate), applyBarLabel);
+      barSvg += '<text data-dash-anim ' +
+        'class="dash-bar-week-label" x="' + dashR(from[0]) +
+        '" y="' + dashR(from[1]) + '" font-size="' +
+        weekLabelSize + '" font-weight="700" ' +
+        'text-anchor="middle" fill="#2f6fb2" ' +
+        'stroke="#eef4f7" stroke-width="3" ' +
+        'paint-order="stroke" opacity="' + dashR(from[2]) +
+        '">' + dashEscape(dashBurstAvgText(shownWeek.avgMs)) +
+        "</text>";
+    });
+    /* dates under the bars, as sparse as the band rows */
+    var barSlot = dashBarSlotW(m);
+    m.burstDays.forEach(function(day, i){
+      if (i % labelStep !== 0 && i !== m.periodDays - 1) return;
+      barSvg += '<text x="' +
+        dashR(DASH_BAR_X0 + (i + .5) * barSlot) + '" y="' +
+        (DASH_BAR_BASE + 18) + '" font-size="' +
+        (m.periodDays <= 7 ? 11 : 10.5) +
+        '" text-anchor="middle" fill="#8494a0">' +
+        dashEscape(dashFmtShort(day.date) +
+          (m.periodDays <= 7
+            ? t("dashWeekdayMark", weekdays[day.date.getDay()])
+            : "")) + "</text>";
+    });
+    /* tapping a bar puts that day's burst total, burst
+       count and post count under the picture */
+    function barDayText(day){
+      return t("dashBurstBarDay", dashFmtDate(day.date),
+        dashBurstTotalText(day.totalMs), day.burstCount,
+        day.postCount);
+    }
+    m.burstDays.forEach(function(day, i){
+      barSvg += dashTapRect(DASH_BAR_X0 + i * barSlot,
+        DASH_BAR_TOP - 8, barSlot,
+        DASH_BAR_BASE - DASH_BAR_TOP + 8,
+        "dashBurstBarReadout", barDayText(day));
+    });
+    barSvg += "</svg>";
+    var barStat = t("dashBurstBarStats",
+      dashBurstTotalText(m.burstTotalMs),
+      dashBurstAvgText(m.burstTotalMs / m.periodDays));
     html += '<div class="dash-sec">' +
       dashHead("burst", t("dashBurst"), t("dashBurstInfo"),
         "burst") +
@@ -661,6 +815,25 @@
       '<span class="dash-swatch dash-swatch-band ' +
       'dash-swatch-night"></span>' +
       dashEscape(t("dashLegendNightBand")) + "</span></div>" +
+      barSvg +
+      '<div class="dash-burst-stats dash-bar-stats">' +
+      '<p class="dash-stat-line dash-copy-line">' +
+      '<span class="dash-swatch dash-swatch-bar"></span><span>' +
+      dashEscape(barStat) + "</span></p></div>" +
+      '<p class="dash-readout" id="dashBurstBarReadout" ' +
+      'aria-live="polite">' +
+      dashEscape(barDayText(
+        m.burstDays[m.burstDays.length - 1])) + "</p>" +
+      '<div class="dash-legend dash-bar-legend">' +
+      '<span class="dash-legend-item">' +
+      '<span class="dash-swatch dash-swatch-bar"></span>' +
+      dashEscape(t("dashLegendBurstBar")) + "</span>" +
+      '<span class="dash-legend-item">' +
+      '<span class="dash-swatch dash-swatch-line"></span>' +
+      dashEscape(t("dashLegendWeekAvg")) + "</span>" +
+      '<span class="dash-legend-item">' +
+      '<span class="dash-swatch dash-swatch-zero"></span>' +
+      dashEscape(t("dashLegendZeroDay")) + "</span></div>" +
       "</div>" + dashCredit("dashHoursCredit") + "</div>";
     }
     body.innerHTML = html;

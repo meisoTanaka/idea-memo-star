@@ -1,14 +1,22 @@
 "use strict";
-/* The fourth dashboard picture: burst and gap bands.
-   One row per day, the time of day across: blue bands
-   for bursts (a run of three or more posts each
-   within thirty minutes of the one before, darker
-   the more posts it holds), green bands for gaps of
-   three hours or more between neighbouring posts
-   inside the window, and the small hours 0–6 washed
-   purple. The only numbers are the longest burst
-   and the longest gap — for the window, and for the
-   day whose row is tapped. */
+/* The fourth dashboard picture: burst and gap bands,
+   with a bar chart of each day's total burst time
+   under them. One row per day, the time of day
+   across: blue bands for bursts (a run of three or
+   more posts each within thirty minutes of the one
+   before, darker the more posts it holds), green
+   bands for gaps of three hours or more between
+   neighbouring posts inside the window, and the
+   small hours 0–6 washed purple. The numbers are
+   the longest burst and the longest gap — for the
+   window, and for the day whose row is tapped — and,
+   for the bars, one orange bar per day with a burst
+   counted whole on the day it started, a blue weekly
+   average line with its number (weeks counted back
+   in sevens from the latest day), the period total
+   and daily average, a grey dot on a day with posts
+   but no burst, and a tapped bar's day total, burst
+   count and post count. */
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { chromium, openApp, KEY } = require("./helpers");
@@ -51,7 +59,8 @@ async function openBurst(page) {
   await page.waitForTimeout(450);
 }
 const statsLines = page => page.evaluate(() =>
-  [...document.querySelectorAll(".dash-burst-stats .dash-stat-line")]
+  [...document.querySelectorAll(
+    ".dash-burst-stats:not(.dash-bar-stats) .dash-stat-line")]
     .map(el => el.textContent.trim()));
 const segCount = (page, cls) => page.evaluate(c =>
   [...document.querySelectorAll(c)]
@@ -64,8 +73,29 @@ async function tapDay(page, index) {
   }, index);
   return page.locator("#dashBurstReadout").textContent();
 }
+async function tapBar(page, index) {
+  await page.evaluate(i => {
+    document.querySelectorAll(".dash-burst-bar-svg .dash-tap")[i]
+      .dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  }, index);
+  return page.locator("#dashBurstBarReadout").textContent();
+}
+const barStats = page => page.evaluate(() =>
+  document.querySelector(".dash-bar-stats .dash-stat-line")
+    .textContent.trim());
+const weekLabels = page => page.evaluate(() =>
+  [...document.querySelectorAll(".dash-bar-week-label")]
+    .filter(el => Number(el.getAttribute("opacity")) > 0)
+    .map(el => el.textContent));
+const visibleBars = page => page.evaluate(() =>
+  [...document.querySelectorAll(".dash-bar")]
+    .filter(el => Number(el.getAttribute("opacity")) > 0 &&
+      Number(el.getAttribute("height")) > 0).length);
+const visibleZeroDots = page => page.evaluate(() =>
+  [...document.querySelectorAll(".dash-bar-zero")]
+    .filter(el => Number(el.getAttribute("opacity")) > 0).length);
 
-test("burst bands: rows, colours, only the two longest numbers", async () => {
+test("burst bands and daily-total bars: rows, colours, numbers", async () => {
   const { page, errors } = await openApp(browser,
     { storage: { [KEY]: JSON.stringify(MEMOS) } });
   try {
@@ -92,7 +122,7 @@ test("burst bands: rows, colours, only the two longest numbers", async () => {
     ]);
     const panelText = await page.locator(".dash-panel-burst")
       .textContent();
-    assert.doesNotMatch(panelText, /合計|平均|回|%/);
+    assert.doesNotMatch(panelText, /%/);
 
     /* one row per day, the hour axis across the top,
        the small hours washed purple */
@@ -122,12 +152,15 @@ test("burst bands: rows, colours, only the two longest numbers", async () => {
     assert.ok(lum(fills[3]) < lum(fills[2]),
       "more posts, deeper blue");
 
-    /* the legend names the three colours */
+    /* the legends name the bands' three colours and
+       the bars' three marks */
     const legend = await page.evaluate(() =>
       [...document.querySelectorAll(".dash-legend-item")]
         .map(el => el.textContent.trim()));
     assert.deepEqual(legend, [
-      "連投（濃いほど件数が多い）", "空白3時間以上", "0–6時"]);
+      "連投（濃いほど件数が多い）", "空白3時間以上", "0–6時",
+      "1日の連投合計", "週平均（1日あたり）",
+      "投稿あり・連投なし（0分）"]);
 
     /* the only source line is the memo times */
     const credits = await page.evaluate(() =>
@@ -147,6 +180,11 @@ test("burst bands: rows, colours, only the two longest numbers", async () => {
     assert.match(info, /3時間以上/);
     assert.match(info, /最初より前と最後よりあとは数えません/);
     assert.match(info, /0時から6時/);
+    assert.match(info, /1日の連投合計時間/);
+    assert.match(info, /始まった日に全部計上/);
+    assert.match(info, /最新日から7日ごと/);
+    assert.match(info, /灰色の点/);
+    assert.match(info, /期間合計と1日平均/);
 
     /* tapping a row puts that day's longest burst and
        longest gap under the picture, and nothing
@@ -162,6 +200,40 @@ test("burst bands: rows, colours, only the two longest numbers", async () => {
       "2026/6/6 ・ 一番長い連投 30分 ・ 一番長い空白 1日7時間40分");
     assert.equal(await tapDay(page, 0),
       "2026/6/4 ・ 一番長い連投 なし ・ 一番長い空白 なし");
+
+    /* the bars under the bands: the week's bursts are
+       30 (starting 6/5, past midnight), 60 and 40
+       minutes, so three orange bars, a period total
+       of 2h10m and a daily average of 19m, which is
+       also the one week's average on the blue line.
+       6/6, 6/8 and 6/10 had posts but no burst, so
+       three grey dots; 6/4 had no posts at all */
+    assert.equal(await page.evaluate(() =>
+      document.querySelector(".dash-burst-bar-svg text")
+        .textContent), "1日の連投合計時間");
+    assert.equal(await visibleBars(page), 3);
+    assert.equal(await visibleZeroDots(page), 3);
+    assert.deepEqual(await weekLabels(page), ["19分"]);
+    assert.equal(await page.evaluate(() =>
+      [...document.querySelectorAll(".dash-bar-week")]
+        .filter(el => Number(el.getAttribute("opacity")) > 0)
+        .length), 1);
+    assert.equal(await barStats(page),
+      "期間合計 2時間10分 ・ 1日平均 19分");
+    assert.equal(
+      await page.locator("#dashBurstBarReadout").textContent(),
+      "2026/6/10 ・ 連投合計 0分 ・ 連投0回 ・ 投稿2件");
+    /* tapping a bar: that day's total, burst count
+       and post count — 6/5 carries the whole burst
+       past midnight, on the day it started */
+    assert.equal(await tapBar(page, 5),
+      "2026/6/9 ・ 連投合計 40分 ・ 連投1回 ・ 投稿4件");
+    assert.equal(await tapBar(page, 1),
+      "2026/6/5 ・ 連投合計 30分 ・ 連投1回 ・ 投稿1件");
+    assert.equal(await tapBar(page, 4),
+      "2026/6/8 ・ 連投合計 0分 ・ 連投0回 ・ 投稿3件");
+    assert.equal(await tapBar(page, 0),
+      "2026/6/4 ・ 連投合計 0分 ・ 連投0回 ・ 投稿0件");
 
     assert.deepEqual(errors, []);
   } finally { await page.close(); }
@@ -191,6 +263,18 @@ test("burst bands: switching the period keeps one row per day", async () => {
     assert.equal(await tapDay(page, 8),
       "2026/5/20 ・ 一番長い連投 1時間30分 ・ " +
       "一番長い空白 16日2時間20分");
+    /* the month's bars add the 90 minutes on 5/20:
+       total 3h40m, daily average 7m, and the weeks
+       counted back from 6/10 average 0, 13m (the
+       week holding 5/20), 0, 0 and 19m a day */
+    assert.equal(await barStats(page),
+      "期間合計 3時間40分 ・ 1日平均 7分");
+    assert.deepEqual(await weekLabels(page),
+      ["0分", "13分", "0分", "0分", "19分"]);
+    assert.equal(await visibleBars(page), 4);
+    assert.equal(await visibleZeroDots(page), 3);
+    assert.equal(await tapBar(page, 8),
+      "2026/5/20 ・ 連投合計 1時間30分 ・ 連投1回 ・ 投稿5件");
 
     /* three months: still one row per day, the same
        two numbers */
@@ -204,6 +288,12 @@ test("burst bands: switching the period keeps one row per day", async () => {
     assert.equal(await page.evaluate(() =>
       document.querySelector(".dash-panel-burst svg")
         .getAttribute("viewBox")), "0 0 480 480");
+    /* three months: the same total over 90 days, and
+       thirteen weekly average lines */
+    assert.equal(await barStats(page),
+      "期間合計 3時間40分 ・ 1日平均 2分");
+    assert.equal((await weekLabels(page)).length, 13);
+    assert.equal(await visibleBars(page), 4);
 
     await page.locator('#dashPeriodOpts [data-days="7"]').click();
     await page.waitForTimeout(1100);
@@ -214,6 +304,10 @@ test("burst bands: switching the period keeps one row per day", async () => {
     assert.equal(await segCount(page, ".dash-band-row"), 7);
     assert.equal(await segCount(page, ".dash-band-burst"), 4);
     assert.equal(await segCount(page, ".dash-band-gap"), 8);
+    assert.equal(await barStats(page),
+      "期間合計 2時間10分 ・ 1日平均 19分");
+    assert.deepEqual(await weekLabels(page), ["19分"]);
+    assert.equal(await visibleBars(page), 3);
 
     assert.deepEqual(errors, []);
   } finally { await page.close(); }
@@ -246,6 +340,16 @@ test("burst bands: the longest of several, and a gap of exactly 3h", async () =>
        exact 3h, and 12:20–20:00 */
     assert.equal(await segCount(page, ".dash-band-gap"), 4);
     assert.equal(await segCount(page, ".dash-band-burst"), 2);
+    /* both bursts fall on 6/10, so one bar of 65
+       minutes, a daily average of 9m, and the lone
+       post on 6/9 keeps its grey dot */
+    assert.equal(await barStats(page),
+      "期間合計 1時間5分 ・ 1日平均 9分");
+    assert.deepEqual(await weekLabels(page), ["9分"]);
+    assert.equal(await visibleBars(page), 1);
+    assert.equal(await visibleZeroDots(page), 1);
+    assert.equal(await tapBar(page, 6),
+      "2026/6/10 ・ 連投合計 1時間5分 ・ 連投2回 ・ 投稿7件");
     assert.deepEqual(errors, []);
   } finally { await page.close(); }
 });
@@ -271,6 +375,7 @@ test("burst bands: the copy icon copies one picture with its numbers", async () 
       Object.defineProperty(navigator, "clipboard", {
         value: { write: async items => {
           const blob = await items[0].getType("image/png");
+          window.__copiedBlob = blob;
           window.__copied = { size: blob.size, type: blob.type };
         } },
       });
@@ -285,6 +390,45 @@ test("burst bands: the copy icon copies one picture with its numbers", async () 
     assert.equal(await page.evaluate(() =>
       document.querySelector(".dash-copy-btn")
         .classList.contains("copied")), true);
+    /* the one copied picture holds both charts: the
+       bands' green and blue in its upper part, the
+       bars' orange below them */
+    const pixels = await page.evaluate(async () => {
+      const url = URL.createObjectURL(window.__copiedBlob);
+      const img = new Image();
+      await new Promise((resolve, reject) => {
+        img.onload = resolve; img.onerror = reject;
+        img.src = url;
+      });
+      const canvas = document.createElement("canvas");
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0);
+      URL.revokeObjectURL(url);
+      const data = ctx.getImageData(
+        0, 0, canvas.width, canvas.height).data;
+      let orange = 0, green = 0, blue = 0, orangeTop = -1;
+      for (let i = 0; i < data.length; i += 4) {
+        const r = data[i], g = data[i + 1], b = data[i + 2];
+        if (r > 200 && g > 100 && g < 175 && b < 100) {
+          orange++;
+          const y = Math.floor(i / 4 / canvas.width);
+          if (orangeTop < 0) orangeTop = y;
+        }
+        if (g > 130 && g > r + 25 && g > b + 10) green++;
+        if (b > 130 && b > r + 40 && b > g + 15) blue++;
+      }
+      return { w: canvas.width, h: canvas.height,
+               orange, green, blue, orangeTop };
+    });
+    assert.ok(pixels.h > pixels.w,
+      "both pictures stacked make a tall image");
+    assert.ok(pixels.green > 500, "the gap bands are in it");
+    assert.ok(pixels.blue > 200, "the burst bands are in it");
+    assert.ok(pixels.orange > 500, "the orange bars are in it");
+    assert.ok(pixels.orangeTop > pixels.h / 3,
+      "the bars sit under the bands");
 
     assert.deepEqual(errors, []);
   } finally { await page.close(); }
@@ -317,6 +461,9 @@ test("burst bands: a refused copy still shows the picture to long-press", async 
     assert.match(await page.locator("#pngNote").textContent(),
       /長押し/);
     assert.match(await page.evaluate(() =>
+      document.querySelector(".toast").textContent),
+      /コピーできませんでした/);
+    assert.match(await page.evaluate(() =>
       document.getElementById("pngImg").src), /^blob:/);
 
     assert.deepEqual(errors, []);
@@ -348,8 +495,22 @@ test("burst bands: English labels and the empty state", async () => {
     assert.match(info, /3 or more posts/);
     assert.match(info, /gap of 3 hours or more/);
     assert.match(info, /before the period/);
+    assert.match(info, /total burst time per day/);
+    assert.match(info, /counted on the day it started/);
+    assert.match(info, /counted back in sevens/);
+    assert.match(info, /grey dot/);
     assert.equal(await tapDay(page, 5),
       "2026/6/9 · longest burst 40m · longest gap 1d 9h 59m");
+    assert.equal(await page.evaluate(() =>
+      document.querySelector(".dash-burst-bar-svg text")
+        .textContent), "Total burst time per day");
+    assert.equal(await barStats(page),
+      "Period total 2h 10m · daily average 19m");
+    assert.deepEqual(await weekLabels(page), ["19m"]);
+    assert.equal(await tapBar(page, 5),
+      "2026/6/9 · burst total 40m · 1 burst · 4 posts");
+    assert.equal(await tapBar(page, 6),
+      "2026/6/10 · burst total 0m · 0 bursts · 2 posts");
     assert.deepEqual(errors, []);
   } finally { await page.close(); }
 

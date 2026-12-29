@@ -79,7 +79,9 @@
      with the picture, the numbers under it and its legend
      (and, for the wave, the coverage dots; for the stream,
      the kind shares under the panel; for the burst
-     and gap bands, the longest burst and gap lines),
+     picture, the bands and the daily-total bars under
+     them, with the longest burst and gap lines and the
+     period total and daily average),
      then the source line
      that sits under that graph on screen — so the picture
      still says what it counts once it leaves the page.
@@ -89,8 +91,13 @@
   function dashGraphPngBlob(sec, done0){
     var done = pngDoneOnce(done0);
     var panel = sec.querySelector(".dash-panel");
-    var svg = panel ? panel.querySelector("svg.dash-svg") : null;
-    if (!panel || !svg){ done(null); return; }
+    /* a panel can hold two pictures (the burst bands
+       and the daily-total bars under them); every one
+       of them travels into the copied image, stacked
+       as they stand on screen */
+    var svgs = panel
+      ? panel.querySelectorAll("svg.dash-svg") : [];
+    if (!panel || !svgs.length){ done(null); return; }
     var titleEl = sec.querySelector("h3");
     var title = titleEl ? titleEl.textContent : "";
     /* the period line above the picture, minus the tap
@@ -101,7 +108,10 @@
       .replace(/ · tap a picture for that period's numbers$/, "")
       : "";
     var readoutEl = panel.querySelector(".dash-readout");
-    var readout = readoutEl ? readoutEl.textContent : "";
+    var readouts = [];
+    Array.prototype.forEach.call(
+      panel.querySelectorAll(".dash-readout"),
+      function(el){ readouts.push(el.textContent); });
     function dotColor(item){
       var dot = item.querySelector(
         ".dash-dot,.genre-dot,.dash-swatch");
@@ -114,6 +124,8 @@
     function swatchShape(item){
       if (item.querySelector(".dash-swatch-scale")) return "scale";
       if (item.querySelector(".dash-swatch-band")) return "band";
+      if (item.querySelector(".dash-swatch-bar")) return "bar";
+      if (item.querySelector(".dash-swatch-line")) return "line";
       return "dot";
     }
     /* the wave's legend is the tone scale itself; the star
@@ -188,31 +200,45 @@
     var legendColor = legendEl
       ? getComputedStyle(legendEl).color : "#8494a0";
 
-    var clone = svg.cloneNode(true);
-    var vb = (svg.getAttribute("viewBox") || "0 0 480 168")
-      .split(/\s+/).map(Number);
-    clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-    clone.setAttribute("width", Math.round(vb[2] * 3));
-    clone.setAttribute("height", Math.round(vb[3] * 3));
-    /* the axis labels inherit the page font on screen;
-       the serialized picture needs it named */
-    clone.setAttribute("font-family",
-      "'Noto Sans JP','Hiragino Sans','Yu Gothic UI',sans-serif");
-    /* the invisible tap areas are only hidden by their
-       opacity, and they carry the readouts as attributes —
-       the copied picture drops them, like the room drops
-       its drag hit areas */
-    var taps = clone.querySelectorAll(".dash-tap");
-    for (var ti = taps.length - 1; ti >= 0; ti--) taps[ti].remove();
-    var xml = new XMLSerializer().serializeToString(clone);
-    var url = URL.createObjectURL(
-      new Blob([xml], { type:"image/svg+xml;charset=utf-8" }));
+    /* each picture serialized on its own and redrawn
+       on the canvas below — never foreignObject, which
+       several browsers refuse to rasterize */
+    var svgParts = [];
+    Array.prototype.forEach.call(svgs, function(svg){
+      var clone = svg.cloneNode(true);
+      var vb = (svg.getAttribute("viewBox") || "0 0 480 168")
+        .split(/\s+/).map(Number);
+      clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+      clone.setAttribute("width", Math.round(vb[2] * 3));
+      clone.setAttribute("height", Math.round(vb[3] * 3));
+      /* the axis labels inherit the page font on screen;
+         the serialized picture needs it named */
+      clone.setAttribute("font-family",
+        "'Noto Sans JP','Hiragino Sans','Yu Gothic UI',sans-serif");
+      /* the invisible tap areas are only hidden by their
+         opacity, and they carry the readouts as attributes —
+         the copied picture drops them, like the room drops
+         its drag hit areas */
+      var taps = clone.querySelectorAll(".dash-tap");
+      for (var ti = taps.length - 1; ti >= 0; ti--) taps[ti].remove();
+      var xml = new XMLSerializer().serializeToString(clone);
+      svgParts.push({
+        vb:vb,
+        url:URL.createObjectURL(new Blob([xml],
+          { type:"image/svg+xml;charset=utf-8" }))
+      });
+    });
 
     var sansFont = "'Noto Sans JP','Hiragino Sans','Yu Gothic UI',sans-serif";
     var ink = "#3d4a56", muted = "#8494a0";
     var W = 1170, PAD = 56, CW = W - PAD * 2;
     var panelPad = 28, innerW = CW - panelPad * 2;
-    var svgH = innerW * vb[3] / vb[2];
+    var svgGap = 36;
+    var svgH = svgGap * (svgParts.length - 1);
+    svgParts.forEach(function(part){
+      part.h = innerW * part.vb[3] / part.vb[2];
+      svgH += part.h;
+    });
     var measure = document.createElement("canvas").getContext("2d");
     /* wrap by character (Japanese has no spaces to break
        on), backing up to the last space when there is one
@@ -247,8 +273,11 @@
     }
     var summaryLines = summary
       ? wrap(summary, "500 30px " + sansFont, CW) : [];
-    var readoutLines = readout
-      ? wrap(readout, "34px " + sansFont, innerW - 8) : [];
+    var readoutLines = [];
+    readouts.forEach(function(readout){
+      wrap(readout, "34px " + sansFont, innerW - 8)
+        .forEach(function(line){ readoutLines.push(line); });
+    });
     var extraWrapped = extraLines.map(function(line){
       return wrap(line.text, "34px " + sansFont, innerW - 48);
     });
@@ -295,8 +324,28 @@
       (summaryLines.length ? 12 + summaryLines.length * 44 : 0) +
       28 + panelH + genreH + creditH + 48);
 
-    var img = new Image();
-    img.onload = function(){
+    var imgs = [], imgsLoaded = 0, imgsFailed = false;
+    function revokeSvgUrls(){
+      svgParts.forEach(function(part){
+        URL.revokeObjectURL(part.url);
+      });
+    }
+    svgParts.forEach(function(part){
+      var img = new Image();
+      imgs.push(img);
+      img.onload = function(){
+        imgsLoaded++;
+        if (imgsLoaded === svgParts.length) drawPicture();
+      };
+      img.onerror = function(){
+        if (imgsFailed) return;
+        imgsFailed = true;
+        revokeSvgUrls();
+        done(null);
+      };
+      img.src = part.url;
+    });
+    function drawPicture(){
      try{
       var canvas = document.createElement("canvas");
       canvas.width = W; canvas.height = H;
@@ -345,13 +394,25 @@
       rr(PAD, panelY, CW, panelH, 36);
       ctx.fillStyle = panelBg;
       ctx.fill();
-      ctx.drawImage(img, PAD + panelPad, panelY + panelPad,
-        innerW, svgH);
-      URL.revokeObjectURL(url);
+      var svgY = panelY + panelPad;
+      svgParts.forEach(function(part, pi){
+        ctx.drawImage(imgs[pi], PAD + panelPad, svgY,
+          innerW, part.h);
+        svgY += part.h + svgGap;
+      });
+      revokeSvgUrls();
       y = panelY + panelPad + svgH + 22;
       function swatch(x, cy, shape, color){
         if (shape === "band"){
           rr(x, cy - 8, 44, 16, 8);
+          ctx.fillStyle = color;
+          ctx.fill();
+        } else if (shape === "bar"){
+          rr(x + 8, cy - 15, 20, 30, 5);
+          ctx.fillStyle = color;
+          ctx.fill();
+        } else if (shape === "line"){
+          rr(x, cy - 3, 44, 6, 3);
           ctx.fillStyle = color;
           ctx.fill();
         } else if (shape === "scale"){
@@ -476,10 +537,8 @@
           "26px " + sansFont, muted, 40) - 28;
       });
       canvas.toBlob(function(blob){ done(blob); }, "image/png");
-     }catch(e){ URL.revokeObjectURL(url); done(null); }
-    };
-    img.onerror = function(){ URL.revokeObjectURL(url); done(null); };
-    img.src = url;
+     }catch(e){ revokeSvgUrls(); done(null); }
+    }
   }
   /* Copying an image is finicky, especially on iOS Safari and
      in webviews: the ClipboardItem has to be handed to the
