@@ -173,8 +173,9 @@
     tidyBoxState = { boxed:[], returned:[] };
     try{ localStorage.removeItem(BOX_KEY); }catch(e){}
   }
-  /* The lifelog's own storage entry (the existing key
-     plus a lifelog suffix), apart from the memos: the
+  /* The diary's own storage entry (the existing key
+     plus its old lifelog suffix, kept as it was),
+     apart from the memos: the
      records, the JSON shape {date, text, kind}, the
      JSON written out and every existing key stay
      exactly as they were. The day's one post is now
@@ -183,7 +184,7 @@
      written here and an entry saved by the earlier
      choose-it-yourself version is left untouched —
      it is simply not read. Clearing the room drops
-     the lifelog entry with the memos. */
+     the diary entry with the memos. */
   var LIFELOG_KEY = STORAGE_KEY + "-lifelog-v1";
   function clearLifelogChosen(){
     try{ localStorage.removeItem(LIFELOG_KEY); }catch(e){}
@@ -269,6 +270,8 @@
                 k === BACKUP_KEY || k === OLD_KEY || k === CLEARED_KEY ||
                 k === ORIGIN_KEY || k === BOX_KEY ||
                 k === LIFELOG_KEY ||
+                k === STORAGE_KEY + "-weather-v1" ||
+                k === STORAGE_KEY + "-cycle-v1" ||
                 k === STORAGE_KEY + "-topics-v1") continue;
             if (!/hakoniwa|inside-?room|idea-memo/i.test(k)) continue;
             if (/pos/i.test(k)) continue;

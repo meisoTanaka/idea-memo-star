@@ -30,7 +30,7 @@
     /* delete every saved entry of this app: the whole
        hakoniwa-memo-v1 family (posts, backup, positions,
        box, origins, lifelog, settings, language, topic
-       settings, the Mastodon link) and the previous
+       settings, weather, period dates, the Mastodon link) and the previous
        app's key. Only the cleared marker stays, so the
        recovery scan cannot resurrect anything on the
        next load; it holds no post or account data.
@@ -55,6 +55,8 @@
     clearMemoOrigins();
     clearTidyBoxState();
     clearLifelogChosen();
+    if (typeof clearWeatherData === "function")
+      clearWeatherData();
     settings = { perItem:5, theme:"ao",
                  roomLimit:DEFAULT_ROOM_LIMIT };
     if (typeof topicDefaultSettings === "function"){
@@ -70,9 +72,8 @@
     snsUnlistedReady = false;
     snsChallenge = null; snsVerifiedPending = false;
     snsInput.value = "";
-    lang = "ja";
     clearBtn.textContent = t("clearRoom");
-    applyLanguage();
+    applyWording();
     applyThemeVars();
     refreshSnsUi();
     setSnsStatus("");
@@ -81,11 +82,16 @@
   });
 
   /* the first wording and colours, here rather than beside
-     applyLanguage: it reaches into files loaded after it */
-  applyLanguage();
+     applyWording: it reaches into files loaded after it */
+  applyWording();
   applyThemeVars();
   fitRoom(memos.length, true);
   renderRoom();
+  /* today's weather for the window sky, after the room
+     is drawn; until it lands (or if it fails) the sky
+     is the one the room has always had */
+  if (typeof weatherEnsureTodaySky === "function")
+    weatherEnsureTodaySky();
   /* linked account: differential sync on open, after the
      room is drawn — it only ever adds newer posts */
   if (snsAccount) syncMastodon({ auto:true });
@@ -94,7 +100,12 @@
   (function scheduleMidnight(){
     var now = new Date();
     var next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 5);
-    setTimeout(function(){ renderRoom(); scheduleMidnight(); }, next - now);
+    setTimeout(function(){
+      renderRoom();
+      if (typeof weatherEnsureTodaySky === "function")
+        weatherEnsureTodaySky();
+      scheduleMidnight();
+    }, next - now);
   })();
   /* the sky outside follows the clock while the page stays
      open — dawn, day, dusk and night melt into each other
@@ -102,7 +113,13 @@
      nothing else in the room moves (see refreshSky) */
   setInterval(refreshSky, 30000);
   document.addEventListener("visibilitychange", function(){
-    if (!document.hidden) refreshSky();
+    if (!document.hidden){
+      refreshSky();
+      /* a sky copy gone stale while the page was away
+         is fetched again; a fresh one is left alone */
+      if (typeof weatherEnsureTodaySky === "function")
+        weatherEnsureTodaySky();
+    }
   });
   var resizeTimer = null;
   window.addEventListener("resize", function(){

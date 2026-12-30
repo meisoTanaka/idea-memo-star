@@ -216,7 +216,7 @@
 
   /* the box in the room: its saved place (or, to start,
      its home place in the shared frame at the lower
-     right, just left of the notebook entry pill
+     right, just left of the diary entry pill
      (which sits between the box and the graph entry),
      its foot roughly level with the pills' pictures;
      a place dragged to by hand is never moved), the
@@ -226,14 +226,14 @@
      their places are converted into room coordinates
      through the current viewBox, and the frame —
      drawn in the room behind the box — is sized
-     around the notebook and graph pills and the box
+     around the diary and graph pills and the box
      together, so the three sit in the one frame
      however the room is fitted to the screen.
      A box dragged well away from home keeps its saved
-     place and the frame holds the notebook and graph
+     place and the frame holds the diary and graph
      entries until the box is dragged back near home,
      where it settles into its slot in the frame,
-     level with the notebook and graph entries — a
+     level with the diary and graph entries — a
      place saved by an older
      layout near home must not leave the entries
      staggered inside the frame, with the box label
@@ -277,7 +277,7 @@
     var rect = currentRect || [50, -30, 800, 880];
     var pill = notebookPillPlace() || graphPillPlace();
     if (pill){
-      /* level with the notebook and graph entries:
+      /* level with the diary and graph entries:
          the box's foot on their pictures' feet (the
          label sits under each picture), its centre a
          picture's width left of the notebook pill */
@@ -305,7 +305,7 @@
     return saved;
   }
 
-  /* size the shared frame around the notebook and
+  /* size the shared frame around the diary and
      graph pills and, while the box is in its slot,
      the box as well: the frame is exactly the pills'
      height plus a little padding, so it stays short,
@@ -415,7 +415,7 @@
       dot.style.background = KINDS[kind].color;
       var name = document.createElement("span");
       name.className = "tidy-kind-name";
-      name.textContent = STR[lang].kindNames[kind];
+      name.textContent = STR.kindNames[kind];
       var n = document.createElement("span");
       n.className = "tidy-kind-count";
       n.textContent = t("tidyBoxCount", rows.length);

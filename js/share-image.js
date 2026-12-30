@@ -80,14 +80,27 @@
      (and, for the wave, the coverage dots; for the stream,
      the kind shares under the panel; for the burst bands,
      the longest burst and gap lines; for the daily-total
-     bars, the period total and daily average),
-     then the source line
+     bars, the period total and daily average; for
+     the wave, the weather tendency line and its
+     chance note when one is shown), then the source line
      that sits under that graph on screen — so the picture
      still says what it counts once it leaves the page.
      Each graph copies alone: the star field, the burst
      bands and the daily-total bars in the star tab have
      a copy icon each and never travel together, and the
      stream copies without the topics ranking under it.
+     The compare cards in the diary （直近24時間と
+     普段・直近7日と普段・直近30日と普段）
+     copy the same way, as one picture each: they
+     have no SVG, so their rows are drawn as text in
+     the panel instead, with their own date-and-time
+     range line rather than the graphs' period line. On screen the definition
+     sits in the card's i note only, with just the
+     polarity source under the card; the copied
+     picture carries that card's own definition as a
+     credit too — the section's data-credit-kind says
+     which one — because it leaves the page without
+     the i note to explain what it counts.
      Everything is read from that graph's section as it
      stands, so a readout the reader tapped out is the
      one copied. Nothing is stored or changed by
@@ -101,25 +114,44 @@
        and nothing from the neighbouring graphs does */
     var svgs = panel
       ? panel.querySelectorAll("svg.dash-svg") : [];
-    if (!panel || !svgs.length){ done(null); return; }
+    var todayRowEls = panel
+      ? panel.querySelectorAll(".today-row") : [];
+    if (!panel || (!svgs.length && !todayRowEls.length)){
+      done(null); return;
+    }
     var titleEl = sec.querySelector("h3");
     var title = titleEl ? titleEl.textContent : "";
     /* the period line above the picture, minus the tap
-       instruction, which means nothing in a still picture */
-    var summaryEl = document.querySelector(".dash-summary");
-    var summary = summaryEl ? summaryEl.textContent
-      .replace(/ ・ 図をタップするとその時期の数字が出ます$/, "")
-      .replace(/ · tap a picture for that period's numbers$/, "")
-      : "";
+       instruction, which means nothing in a still
+       picture; a compare card carries its own line */
+    var summary;
+    if (todayRowEls.length){
+      var todaySummaryEl = sec.querySelector(".today-summary");
+      summary = todaySummaryEl
+        ? todaySummaryEl.textContent : "";
+    } else {
+      var summaryEl = document.querySelector(".dash-summary");
+      summary = summaryEl ? summaryEl.textContent
+        .replace(/ ・ 図をタップするとその時期の数字が出ます$/, "")
+        .replace(/ · tap a picture for that period's numbers$/, "")
+        : "";
+    }
     var readoutEl = panel.querySelector(".dash-readout");
     var readouts = [];
+    /* the weather tendency line under the wave, and
+       the chance note under it, are part of the
+       wave's story, so they travel too */
     Array.prototype.forEach.call(
-      panel.querySelectorAll(".dash-readout"),
+      panel.querySelectorAll(
+        ".dash-readout,.weather-tendency," +
+        ".weather-tendency-note"),
       function(el){ readouts.push(el.textContent); });
     function dotColor(item){
       var dot = item.querySelector(
-        ".dash-dot,.genre-dot,.dash-swatch");
-      return dot ? getComputedStyle(dot).backgroundColor : "#8494a0";
+        ".dash-dot,.genre-dot,.dash-swatch,.today-dot");
+      var color = dot ? getComputedStyle(dot).backgroundColor : "";
+      return color && color !== "rgba(0, 0, 0, 0)" &&
+        color !== "transparent" ? color : "#8494a0";
     }
     /* a legend or stat swatch keeps its shape in the
        picture: a band for a burst, gap or the small
@@ -143,7 +175,11 @@
       var toneItemEl = toneEl.querySelector(".dash-legend-item");
       if (toneItemEl) toneItem = {
         text:toneItemEl.textContent.trim(), color:dotColor(toneItemEl) };
-    } else {
+    }
+    /* the wave has no weather line or legend to
+       carry any more; its legend is the tone scale
+       above. The other graphs' legend items travel */
+    if (!toneEl){
       Array.prototype.forEach.call(
         panel.querySelectorAll(".dash-legend-item"),
         function(item){
@@ -194,9 +230,54 @@
                           shape:swatchShape(line) });
       });
     var credits = [];
+    /* the compare card's definition, which the screen
+       keeps in its i note alone, travels in the
+       picture ahead of the source line under the
+       card; data-credit-kind on the section names
+       the stretch length (24h, 7d or 30d), so each
+       card's picture defines itself in its own
+       直近／普段（中央値） wording — with that
+       kind's maximum number of past stretches —
+       ahead of the polarity
+       source line read from under the card below */
+    if (todayRowEls.length){
+      var creditKind = sec.getAttribute("data-credit-kind");
+      if (!COMPARE_LENGTHS[creditKind]) creditKind = "24h";
+      var creditLength = t("compareTab" + creditKind);
+      credits.push(t("dashCompareCredit",
+        t("dashCompareRecentCol", creditLength),
+        COMPARE_MAX_PERIODS[creditKind]));
+    }
     Array.prototype.forEach.call(
       sec.querySelectorAll(".dash-credit"),
       function(credit){ credits.push(credit.textContent); });
+    /* the compare card's rows, header and note,
+       read as they stand so the picture carries the
+       same numbers, tendency words and short-record
+       note as the screen */
+    var todayHead = [], todayRows = [], todayNote = "";
+    if (todayRowEls.length){
+      Array.prototype.forEach.call(
+        panel.querySelectorAll(".today-head > span"),
+        function(cell){ todayHead.push(cell.textContent); });
+      Array.prototype.forEach.call(todayRowEls,
+        function(row){
+          var trendEl = row.querySelector(".today-trend");
+          todayRows.push({
+            label:row.querySelector(".today-label")
+              .textContent.trim(),
+            today:row.querySelector(".today-value")
+              .textContent.trim(),
+            usual:row.querySelector(".today-usual")
+              .textContent.trim(),
+            trend:trendEl.textContent.trim(),
+            trendKind:trendEl.getAttribute("data-trend"),
+            color:dotColor(row)
+          });
+        });
+      var todayNoteEl = panel.querySelector(".today-note");
+      todayNote = todayNoteEl ? todayNoteEl.textContent : "";
+    }
     var panelBg = getComputedStyle(panel).backgroundColor;
     var readoutColor = readoutEl
       ? getComputedStyle(readoutEl).color : "#3d4a56";
@@ -238,7 +319,8 @@
     var W = 1170, PAD = 56, CW = W - PAD * 2;
     var panelPad = 28, innerW = CW - panelPad * 2;
     var svgGap = 36;
-    var svgH = svgGap * (svgParts.length - 1);
+    var svgH = svgParts.length
+      ? svgGap * (svgParts.length - 1) : 0;
     svgParts.forEach(function(part){
       part.h = innerW * part.vb[3] / part.vb[2];
       svgH += part.h;
@@ -313,11 +395,24 @@
         }
       });
     }
-    var legendH = toneEl ? 18 + 24 + 12 + 40 + (toneItem ? 14 + 42 : 0)
+    var legendH = toneEl ? 18 + 24 + 12 + 40 + (toneItem ? 14 + 42 : 0) +
+        (legendRows ? 14 + legendRows * 44 : 0)
       : legendRows ? 18 + legendRows * 44 : 0;
     var covH = cov ? 22 + 46 + covNoteLines.length * 42 : 0;
+    /* the compare card's table under its headline: a
+       header row, one white row per metric, then the
+       note (the two stretches standing whole, or how
+       short the records are) */
+    var todayNoteLines = todayNote
+      ? wrap(todayNote, "30px " + sansFont, innerW - 8) : [];
+    var todayH = todayRows.length
+      ? 18 + 44 + todayRows.length * 68 - 12 +
+        (todayNoteLines.length
+          ? 16 + todayNoteLines.length * 42 : 0)
+      : 0;
     var panelH = panelPad + svgH + 22 + extraH +
-      readoutLines.length * 50 + legendH + covH + panelPad;
+      readoutLines.length * 50 + todayH + legendH + covH +
+      panelPad;
     var genreH = genreRows.length
       ? 28 + Math.ceil(genreRows.length / 2) * 50 : 0;
     var creditH = 0;
@@ -349,6 +444,8 @@
       };
       img.src = part.url;
     });
+    /* a compare card has no picture to wait for */
+    if (!svgParts.length) drawPicture();
     function drawPicture(){
      try{
       var canvas = document.createElement("canvas");
@@ -420,7 +517,7 @@
           ctx.fillStyle = color;
           ctx.fill();
         } else if (shape === "scale"){
-          ["#a9cbe8", "#6d9fcb", "#2f6fb2"].forEach(
+          ["#ffeaa8", "#ffdf74", "#ffd23f"].forEach(
             function(step, si){
               rr(x + si * 17, cy - 8, 14, 16, 8);
               ctx.fillStyle = step;
@@ -438,14 +535,76 @@
       if (extraLines.length) y += 6;
       y = drawLines(readoutLines, PAD + panelPad + 4, y + 36,
         "34px " + sansFont, readoutColor, 50) - 36;
+      if (todayRows.length){
+        /* the same flat white rows as on screen: label
+           with its dot, the recent stretch large, the
+           one before it muted, and the tendency as a
+           soft pill — orange-tinted for more / longer /
+           more positive, blue for the other way, grey
+           for about the same */
+        var todayX = PAD + panelPad;
+        var todayColR = todayX + 440;
+        var usualColR = todayX + 700;
+        var trendColR = todayX + innerW - 18;
+        y += 18;
+        ctx.font = "28px " + sansFont;
+        ctx.fillStyle = muted;
+        ctx.textAlign = "right";
+        if (todayHead[1]) ctx.fillText(todayHead[1],
+          todayColR, y + 30);
+        if (todayHead[2]) ctx.fillText(todayHead[2],
+          usualColR, y + 30);
+        if (todayHead[3]) ctx.fillText(todayHead[3],
+          trendColR, y + 30);
+        y += 44;
+        todayRows.forEach(function(row){
+          rr(todayX, y, innerW, 56, 16);
+          ctx.fillStyle = "#ffffff";
+          ctx.fill();
+          dot(todayX + 28, y + 28, 11, row.color);
+          ctx.font = "34px " + sansFont;
+          ctx.fillStyle = ink;
+          ctx.textAlign = "left";
+          ctx.fillText(row.label, todayX + 52, y + 40);
+          ctx.font = "700 40px " + sansFont;
+          ctx.textAlign = "right";
+          ctx.fillText(row.today, todayColR, y + 42);
+          ctx.font = "34px " + sansFont;
+          ctx.fillStyle = muted;
+          ctx.fillText(row.usual, usualColR, y + 40);
+          ctx.font = "29px " + sansFont;
+          var pillW = ctx.measureText(row.trend).width + 36;
+          rr(trendColR - pillW, y + 9, pillW, 38, 19);
+          ctx.fillStyle =
+            row.trendKind === "more" ||
+            row.trendKind === "longer" ||
+            row.trendKind === "positive" ? "#fde3cf"
+            : row.trendKind === "less" ||
+              row.trendKind === "shorter" ||
+              row.trendKind === "negative" ? "#dcebf5"
+            : "#e7edef";
+          ctx.fill();
+          ctx.fillStyle = "#4e6b7a";
+          ctx.textAlign = "center";
+          ctx.fillText(row.trend, trendColR - pillW / 2,
+            y + 36);
+          y += 68;
+        });
+        y -= 12;
+        if (todayNoteLines.length){
+          y += 16;
+          y = drawLines(todayNoteLines, todayX + 4,
+            y + 30, "30px " + sansFont, muted, 42) - 30;
+        }
+      }
       if (toneEl){
         y += 18;
         /* the same scale as .dash-tone-bar on screen */
         var grad = ctx.createLinearGradient(
           PAD + panelPad, 0, PAD + panelPad + innerW, 0);
-        grad.addColorStop(0, "#477fb5");
-        grad.addColorStop(.5, "#b7bfc1");
-        grad.addColorStop(1, "#de8433");
+        grad.addColorStop(0, "#6d94b8");
+        grad.addColorStop(.5, "#c6cccd");
+        grad.addColorStop(1, "#df9c63");
         rr(PAD + panelPad, y, innerW, 24, 12);
         ctx.fillStyle = grad;
         ctx.fill();
@@ -473,6 +632,27 @@
           ctx.textAlign = "left";
           ctx.fillText(toneItem.text, PAD + panelPad + 36, y + 32);
           y += 42;
+        }
+        if (legendItems.length){
+          y += 14;
+          ctx.font = "32px " + sansFont;
+          var wx = PAD + panelPad;
+          legendItems.forEach(function(item){
+            var textOff = item.shape === "dot" ? 36 : 56;
+            var itemW = textOff +
+              ctx.measureText(item.text).width;
+            if (wx > PAD + panelPad &&
+                wx + itemW > PAD + panelPad + innerW){
+              wx = PAD + panelPad;
+              y += 44;
+            }
+            swatch(wx, y + 20, item.shape, item.color);
+            ctx.fillStyle = legendColor;
+            ctx.textAlign = "left";
+            ctx.fillText(item.text, wx + textOff, y + 32);
+            wx += itemW + 40;
+          });
+          y += 44;
         }
       } else if (legendItems.length){
         y += 18;

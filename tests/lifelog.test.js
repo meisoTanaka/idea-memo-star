@@ -1,13 +1,17 @@
 "use strict";
-/* The notebook between the tidy box and the graph
-   entry, and the lifelog page it opens: each day's
-   post count and the one post picked for that day
-   automatically — the representative of the day's
-   largest group of posts within ten minutes of each
-   other, picked inside the group by made-or-finished
-   words, then links, then length. There is no
-   choosing UI. Post text lives on that page only,
-   while it is open. */
+/* The diary between the tidy box and the graph
+   entry, and the diary page it opens: two tabs in
+   the graphs' shape, 「くらべる」 first (its own
+   tests are in today-usual.test.js) and
+   「これまで」 second — each day's post count and
+   the one post picked for that day automatically,
+   the representative of the day's largest group of
+   posts within ten minutes of each other, picked
+   inside the group by made-or-finished words, then
+   links, then length. There is no choosing UI for
+   the timeline. Post text lives on that tab only,
+   while the page is open. The internal lifelog
+   names and storage key keep their old spelling. */
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { chromium, openApp, stored, KEY } = require("./helpers");
@@ -15,7 +19,6 @@ const { chromium, openApp, stored, KEY } = require("./helpers");
 const LIFELOG_KEY = KEY + "-lifelog-v1";
 const POS_KEY = KEY + "-item-pos";
 const BOX_KEY = KEY + "-tidy-box-v1";
-const LANG_KEY = KEY + "-lang-v1";
 /* helpers fix the clock at 2026-06-10 12:00 Asia/Tokyo */
 const TODAY = "2026-06-10";
 
@@ -27,22 +30,31 @@ const memo = (date, text) => ({ date, text, kind: "making" });
 const seed = entries => Object.fromEntries(Object.entries(entries)
   .map(([k, v]) => [k, typeof v === "string" ? v : JSON.stringify(v)]));
 
+/* switch to the timeline tab and wait for the
+   switch to land: the period row belongs to that
+   tab alone, so its appearing marks the redraw */
+async function openTimeline(page) {
+  await page.locator('[data-lifelog-view="timeline"]').click();
+  await page.waitForFunction(() =>
+    !document.getElementById("lifelogPeriod").hidden);
+}
+
 async function withApp(storage, body) {
   const { page, errors } = await openApp(browser, { storage });
   try { await body(page); assert.deepEqual(errors, []); }
   finally { await page.close(); }
 }
 
-test("the notebook sits between the box and the graph, flat, and opens the lifelog", () => {
+test("the diary sits between the box and the graph, flat, and opens the diary", () => {
   const secret = "ひみつの今日の投稿テキスト";
   const memos = [memo(TODAY + "T09:00:00+09:00", secret)];
   return withApp(seed({ [KEY]: memos }), async page => {
     /* post text is nowhere on the room page before opening */
     assert.ok(!(await page.locator("#roomWrap").textContent())
       .includes(secret));
-    assert.equal(await page.textContent("#lifelogBubbleLabel"), "ノート");
+    assert.equal(await page.textContent("#lifelogBubbleLabel"), "日記");
     assert.equal(await page.getAttribute("#lifelogBubble", "aria-label"),
-      "ライフログを開く");
+      "日記を開く");
 
     const geo = await page.evaluate(() => {
       const r = sel => {
@@ -60,11 +72,13 @@ test("the notebook sits between the box and the graph, flat, and opens the lifel
         notebook: r("#lifelogBubble"),
         notebookIcon: r(".lifelog-bubble-icon"),
         notebookLabel: r("#lifelogBubbleLabel"),
-        coverLeft: r(".lifelog-cover-left"),
-        coverRight: r(".lifelog-cover-right"),
-        pageLeft: r(".lifelog-page-left"),
-        pageRight: r(".lifelog-page-right"),
-        spine: r(".lifelog-spine"),
+        cover: r(".lifelog-cover"),
+        coverFill: document.querySelector(".lifelog-cover")
+          .getAttribute("fill"),
+        coverPath: document.querySelector(".lifelog-cover")
+          .getAttribute("d"),
+        pages: !!document.querySelector(".lifelog-pages"),
+        flip: !!document.querySelector(".lifelog-page-flip"),
         graph: r("#dashBubble"),
         graphIcon: r(".dash-bubble-icon"),
         graphLabel: r("#dashBubbleLabel"),
@@ -76,9 +90,9 @@ test("the notebook sits between the box and the graph, flat, and opens the lifel
     /* box, then notebook, then graph, none overlapping,
        all inside the one shared frame, at 390px */
     assert.ok(geo.box.right <= geo.notebook.left + 1,
-      "the notebook is right of the box");
+      "the diary is right of the box");
     assert.ok(geo.notebook.right <= geo.graph.left + 1,
-      "the notebook is left of the graph");
+      "the diary is left of the graph");
     for (const [name, r] of [["box", geo.box],
                              ["notebook", geo.notebook],
                              ["graph", geo.graph]])
@@ -90,30 +104,25 @@ test("the notebook sits between the box and the graph, flat, and opens the lifel
     assert.ok(geo.scrollW <= 390, "no sideways overflow at 390px");
     /* pictures level, labels under them and level */
     assert.ok(Math.abs(geo.boxBody.bottom -
-      geo.notebookIcon.bottom) < 8, "box and notebook feet level");
+      geo.notebookIcon.bottom) < 8, "box and diary feet level");
     assert.ok(Math.abs(geo.notebookIcon.bottom -
-      geo.graphIcon.bottom) < 8, "notebook and graph feet level");
+      geo.graphIcon.bottom) < 8, "diary and graph feet level");
     assert.ok(geo.notebookLabel.top >= geo.notebookIcon.bottom - 2,
-      "the notebook label sits under its picture");
+      "the diary label sits under its picture");
     assert.ok(Math.abs(geo.boxLabel.top - geo.notebookLabel.top) < 8 &&
       Math.abs(geo.notebookLabel.top - geo.graphLabel.top) < 8,
       "the three labels line up");
-    /* an open book: two spread pages meeting at the
-       spine in the middle of the picture, the cover
-       showing around them */
-    const iconCenter = (geo.notebookIcon.left +
-      geo.notebookIcon.right) / 2;
-    assert.ok(geo.pageLeft.width > 15 && geo.pageRight.width > 15,
-      "both spread pages are wide");
-    assert.ok(Math.abs(geo.pageLeft.right - iconCenter) < 3,
-      "the left page ends at the middle");
-    assert.ok(Math.abs(geo.pageRight.left - iconCenter) < 3,
-      "the right page starts at the middle");
-    assert.ok(Math.abs((geo.spine.left + geo.spine.right) / 2 -
-      iconCenter) < 3, "the spine sits in the middle");
-    assert.ok(geo.coverLeft.left < geo.pageLeft.left &&
-      geo.coverRight.right > geo.pageRight.right,
-      "the cover shows around the pages");
+    /* the open book drawn for this app: two flat
+       pages in the shared gradient, no page-flip */
+    assert.ok(geo.cover.width > 20 && geo.cover.height > 20,
+      "the book icon is icon-sized");
+    assert.ok(geo.cover.width / geo.cover.height > 1.2 &&
+      geo.cover.width / geo.cover.height < 1.55,
+      "the open book is not squashed flat");
+    assert.equal(geo.coverFill, "url(#lifelogCoverGrad)");
+    assert.equal(geo.coverPath, null);
+    assert.equal(geo.pages, false);
+    assert.equal(geo.flip, false);
     /* flat: no main outline, and no brown anywhere */
     assert.equal(geo.stroked, 0);
     const browns = ["#8b4513", "#a0522d", "#964b00", "#7b4b2a",
@@ -121,13 +130,20 @@ test("the notebook sits between the box and the graph, flat, and opens the lifel
     assert.ok(geo.fills.every(f => !browns.includes((f || "").toLowerCase())),
       `no brown fills: ${geo.fills.join(",")}`);
 
-    /* tapping the notebook opens the lifelog page, where
+    /* tapping the diary opens the diary page on its
+       first tab: the compare card, no post text
+       anywhere on it. The timeline tab is where
        today's count and its automatic one appear */
     await page.locator("#lifelogBubble").click();
     assert.ok(await page.locator("#lifelogOverlay").isVisible());
     assert.equal(await page.getAttribute("#lifelogBubble", "aria-expanded"),
       "true");
-    assert.equal(await page.textContent("#lifelogTitle"), "ライフログ");
+    assert.equal(await page.textContent("#lifelogTitle"), "日記");
+    assert.ok(await page.locator(".dash-panel-today").isVisible());
+    assert.ok(!(await page.locator("#lifelogBody").textContent())
+      .includes(secret),
+      "no post text on the compare tab");
+    await openTimeline(page);
     const todayRow = page.locator(`.lifelog-day[data-day="${TODAY}"]`);
     assert.ok((await todayRow.textContent()).includes("1件"));
     assert.ok((await todayRow.textContent()).includes(secret));
@@ -187,8 +203,10 @@ test("the largest group wins, and made words, links and length pick its represen
     assert.deepEqual(auto, [3, "置いた https://example.com/x"]);
 
     await page.locator("#lifelogBubble").click();
+    await openTimeline(page);
     const note = await page.locator("#lifelogNote").textContent();
-    assert.match(note, /自動で決めた1件/);
+    assert.match(note, /自動で決めた1件を「これまで」に残します/);
+    assert.ok(!note.includes("年表"));
     assert.doesNotMatch(note, /選ぶ作業はありません|過去の日も同じです|投稿の本文が出るのはこのページの中だけです/);
     const todayRow = page.locator(`.lifelog-day[data-day="${TODAY}"]`);
     assert.ok((await todayRow.textContent()).includes("5件"));
@@ -238,6 +256,7 @@ test("the timeline counts each day over one week, one month and three months, pa
       Object.fromEntries(keys.map(k => [k, localStorage.getItem(k)])),
       [KEY, POS_KEY, BOX_KEY, LIFELOG_KEY]);
     await page.locator("#lifelogBubble").click();
+    await openTimeline(page);
     const days = () => page.$$eval(".lifelog-day",
       els => els.map(el => el.getAttribute("data-day")));
     /* one week to start, newest first, counts and the
@@ -282,34 +301,19 @@ test("the timeline counts each day over one week, one month and three months, pa
   });
 });
 
-test("the lifelog speaks English, and an empty room stays empty", () => {
-  const memos = [memo(TODAY + "T09:00:00+09:00", "made a thing")];
-  return withApp(seed({ [KEY]: memos, [LANG_KEY]: "en" }), async page => {
-    assert.equal(await page.textContent("#lifelogBubbleLabel"), "Notes");
-    assert.equal(await page.getAttribute("#lifelogBubble", "aria-label"),
-      "Open the lifelog");
+test("an empty room stays empty", () =>
+  withApp({}, async page => {
     await page.locator("#lifelogBubble").click();
-    assert.equal(await page.textContent("#lifelogTitle"), "Lifelog");
-    assert.equal(await page.textContent("#lifelogClose"),
-      "← Back to the room");
-    assert.ok((await page.locator("#lifelogBody").textContent())
-      .includes("Timeline"));
-    assert.ok(!(await page.locator("#lifelogNote").textContent())
-      .includes("nothing to choose"));
-    assert.ok(!(await page.locator("#lifelogNote").textContent())
-      .includes("Post text appears only on this page"));
-    assert.equal(await page.textContent(
-      '#lifelogPeriodOpts [data-days="7"]'), "1 week");
-  }).then(() => withApp({}, async page => {
-    await page.locator("#lifelogBubble").click();
+    /* the first tab still shows today's card, at zero */
+    assert.ok(await page.locator(".dash-panel-today").isVisible());
+    await openTimeline(page);
     const body = await page.locator("#lifelogBody").textContent();
     assert.ok(body.includes("この期間の投稿はありません。"));
     assert.equal(await page.locator(".lifelog-day").count(), 0);
     assert.equal(await stored(page, LIFELOG_KEY), null);
   }));
-});
 
-test("clearing the room drops the lifelog entry with the memos", () => {
+test("clearing the room drops the diary entry with the memos", () => {
   const memos = [memo(TODAY + "T09:00:00+09:00", "今日は作った")];
   const chosen = {
     [TODAY]: { date: memos[0].date, text: "今日は作った" },

@@ -51,10 +51,12 @@
        daylight — a soft moonlight at night, the full white
        pour by day. */
     var daylight = wx.sky.daylight;
-    var strength = (wx.precip ? .22 : wx.cloudy ? .42 : 1.12) *
+    var strength = (wx.precip ? .22 : wx.cloudy ? .42
+      : wx.partly ? .75 : 1.12) *
       (1 + 1.75 * sad) * (.10 + .90 * daylight);
     if (sad) strength = Math.max(strength, sad * (.30 + .70 * daylight));
-    var col = wx.precip ? "#eef3f6" : wx.cloudy ? "#f5f9fc" : "#f8fbff";
+    var col = wx.precip ? "#eef3f6" : wx.cloudy ? "#f5f9fc"
+      : wx.partly ? "#f7fbfe" : "#f8fbff";
     if (wx.sky.body.moon){
       col = mixHex(col, "#d9e4f2", .5 * wx.sky.dark);
     } else {

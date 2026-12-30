@@ -427,19 +427,15 @@
     why.textContent = info.rep
       ? (info.rep.category
           ? t("whyRepCat", info.rep.display || info.rep.w,
-              lang === "en"
-                ? (info.rep.category.nameEn ||
-                   info.rep.category.name)
-                : info.rep.category.name,
-              lang === "en" ? info.rep.category.poolEn
-                            : info.rep.category.poolJa)
+              info.rep.category.name,
+              info.rep.category.pool)
           : t("whyRep", info.rep.display || info.rep.w,
-              STR[lang].kindNames[info.rep.kind]))
+              STR.kindNames[info.rep.kind]))
       : t("whyNoWord");
     var kinds = document.createElement("p");
     kinds.className = "why-kinds";
     kinds.textContent = t("whyKinds") + info.shares.map(function(r){
-      return STR[lang].kindNames[r.kind] + " " + r.whole + "%";
+      return STR.kindNames[r.kind] + " " + r.whole + "%";
     }).join(t("whyJoin"));
     var closeBtn = document.createElement("button");
     closeBtn.type = "button";

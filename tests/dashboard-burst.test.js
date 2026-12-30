@@ -3,9 +3,9 @@
    bands, and under them, as its own graph, a bar chart
    of each day's total burst time. One row per day, the
    time of day
-   across: blue bands for bursts (a run of three or
-   more posts each within thirty minutes of the one
-   before, darker the more posts it holds), green
+   across: pale blue bands for bursts (a run of three
+   or more posts each within thirty minutes of the
+   one before, brighter the more posts it holds), green
    bands for gaps of three hours or more between
    neighbouring posts inside the window, and the
    small hours 0–6 washed purple. The numbers are
@@ -37,7 +37,7 @@ test.after(() => browser.close());
    - 6/8: 30 minutes then 31 — the run breaks, so no
      burst that day; the quiet after it, 6/8 11:01 to
      6/9 21:00 (1d 9h 59m), is the week's longest gap
-   - 6/9: a 40-minute, 4-post burst (darker blue)
+   - 6/9: a 40-minute, 4-post burst (brighter blue)
    - 6/10: two posts only — never a burst */
 const TIMES = [
   "2026-05-20T20:00", "2026-05-20T20:20", "2026-05-20T20:40",
@@ -103,9 +103,16 @@ test("burst bands and daily-total bars: rows, colours, numbers", async () => {
   try {
     await page.locator("#dashBubble").click();
     const labels = await page.evaluate(() =>
-      [...document.querySelectorAll(".dash-tab-label")]
+      [...document.querySelectorAll("#dashTabs .dash-tab-label")]
         .map(el => el.textContent));
     assert.deepEqual(labels, ["波", "星空", "流れ"]);
+    /* the wave's tone scale: muted, a little light,
+       blue for negative through neutral grey to
+       orange for positive, the two ends still apart */
+    const toneBar = await page.evaluate(() =>
+      getComputedStyle(document.querySelector(".dash-tone-bar"))
+        .backgroundImage);
+    assert.match(toneBar, /rgb\(109, 148, 184\).*rgb\(198, 204, 205\).*rgb\(223, 156, 99\)/);
 
     await page.locator('.dash-tab[data-view="star"]').click();
     await page.waitForSelector(".dash-panel-burst");
@@ -153,8 +160,9 @@ test("burst bands and daily-total bars: rows, colours, numbers", async () => {
     assert.equal(await segCount(page, ".dash-band-burst"), 4);
     assert.equal(await segCount(page, ".dash-band-gap"), 8);
 
-    /* the 4-post burst on 6/9 is a deeper blue than
-       the 3-post burst on 6/7 */
+    /* the 4-post burst on 6/9 is a deeper yellow than
+       the 3-post burst on 6/7, on the navy the whole
+       star tab shares */
     const fills = await page.evaluate(() =>
       [...document.querySelectorAll(".dash-band-burst")]
         .filter(el => Number(el.getAttribute("opacity")) > 0)
@@ -162,7 +170,22 @@ test("burst bands and daily-total bars: rows, colours, numbers", async () => {
     const lum = hex => [1, 3, 5].reduce((sum, i) =>
       sum + parseInt(hex.substr(i, 2), 16), 0);
     assert.ok(lum(fills[3]) < lum(fills[2]),
-      "more posts, deeper blue");
+      "more posts, deeper yellow");
+    /* all three graphs of the tab sit on the same
+       bright navy, with light readout text on it */
+    assert.deepEqual(await page.evaluate(() =>
+      [...document.querySelectorAll(
+        ".dash-panel-star,.dash-panel-burst")]
+        .map(el => getComputedStyle(el).backgroundColor)),
+      ["rgb(58, 76, 112)", "rgb(58, 76, 112)",
+       "rgb(58, 76, 112)"]);
+    assert.deepEqual(await page.evaluate(() =>
+      [...document.querySelectorAll(
+        ".dash-panel-star .dash-readout," +
+        ".dash-panel-burst .dash-readout")]
+        .map(el => getComputedStyle(el).color)),
+      ["rgb(238, 242, 251)", "rgb(238, 242, 251)",
+       "rgb(238, 242, 251)"]);
 
     /* the legends name the bands' three colours and
        the bars' three marks */
@@ -429,16 +452,18 @@ test("star tab: each graph copies alone, with its numbers", async () => {
         URL.revokeObjectURL(url);
         const data = ctx.getImageData(
           0, 0, canvas.width, canvas.height).data;
-        let orange = 0, green = 0, blue = 0, navy = 0;
+        let orange = 0, green = 0, blue = 0, navy = 0, yellow = 0;
         for (let i = 0; i < data.length; i += 4) {
           const r = data[i], g = data[i + 1], b = data[i + 2];
           if (r > 200 && g > 100 && g < 175 && b < 100) orange++;
-          if (g > 130 && g > r + 25 && g > b + 10) green++;
+          if (g > 120 && g > r + 25 && g >= b - 5) green++;
           if (b > 130 && b > r + 40 && b > g + 15) blue++;
-          if (r < 60 && g > 45 && g < 70 && b > 70 && b < 95) navy++;
+          if (r > 220 && g > 180 && b < 180) yellow++;
+          if (r > 45 && r < 75 && g > 65 && g < 90 &&
+              b > 95 && b < 130) navy++;
         }
         return { w: canvas.width, h: canvas.height,
-                 orange, green, blue, navy };
+                 orange, green, blue, navy, yellow };
       });
     };
     /* the star field alone: its navy panel, no bands,
@@ -446,19 +471,19 @@ test("star tab: each graph copies alone, with its numbers", async () => {
     const star = await copyPixels("star");
     assert.ok(star.navy > 5000, "the star panel is in it");
     assert.ok(star.orange < 50, "no bars in the star copy");
-    /* the bands alone: green gaps and blue bursts, no
-       orange bars under them */
+    /* the bands alone: light-blue gaps and yellow
+       bursts on the same navy, no orange bars */
     const bands = await copyPixels("burst");
-    assert.ok(bands.green > 500, "the gap bands are in it");
-    assert.ok(bands.blue > 200, "the burst bands are in it");
+    assert.ok(bands.blue > 500, "the gap bands are in it");
+    assert.ok(bands.yellow > 200, "the burst bands are in it");
     assert.ok(bands.orange < 50, "no bars in the bands copy");
-    assert.ok(bands.navy < 50, "no star panel in the bands copy");
-    /* the bars alone: orange bars, no green gap bands,
-       no star panel */
+    assert.ok(bands.navy > 5000, "the bands copy is navy too");
+    /* the bars alone: orange bars on the same navy,
+       no green gap bands */
     const bars = await copyPixels("burst-bar");
     assert.ok(bars.orange > 500, "the orange bars are in it");
-    assert.ok(bars.green < 50, "no gap bands in the bars copy");
-    assert.ok(bars.navy < 50, "no star panel in the bars copy");
+    assert.ok(bars.yellow < 50, "no burst bands in the bars copy");
+    assert.ok(bars.navy > 5000, "the bars copy is navy too");
 
     assert.deepEqual(errors, []);
   } finally { await page.close(); }
@@ -500,59 +525,7 @@ test("burst bands: a refused copy still shows the picture to long-press", async 
   } finally { await page.close(); }
 });
 
-test("burst bands: English labels and the empty state", async () => {
-  const { page, errors } = await openApp(browser, {
-    storage: {
-      [KEY]: JSON.stringify(MEMOS),
-      [KEY + "-lang-v1"]: "en",
-    },
-  });
-  try {
-    await openBurst(page);
-    assert.deepEqual(await page.evaluate(() =>
-      [...document.querySelectorAll(".dash-tab-label")]
-        .map(el => el.textContent)), ["Wave", "Stars", "Flow"]);
-    assert.deepEqual(await page.evaluate(() =>
-      [...document.querySelectorAll(".dash-sec h3")]
-        .map(el => el.textContent)),
-      ["Star field of posting times",
-       "Bursts and gaps by time of day",
-       "Total burst time per day"]);
-    assert.deepEqual(await statsLines(page), [
-      "Longest burst 1h (6/7 8:00–9:00)",
-      "Longest gap 1d 9h 59m (6/8 11:01–6/9 21:00)",
-    ]);
-    await page.locator('[aria-controls="dashInfo-burst"]').click();
-    const info = await page.locator("#dashInfo-burst").textContent();
-    assert.match(info, /One row is one day/);
-    assert.match(info, /within 30 minutes/);
-    assert.match(info, /3 or more posts/);
-    assert.match(info, /gap of 3 hours or more/);
-    assert.match(info, /before the period/);
-    await page.locator(
-      '[aria-controls="dashInfo-burstBar"]').click();
-    const barInfo = await page.locator("#dashInfo-burstBar")
-      .textContent();
-    assert.match(barInfo, /total burst time/);
-    assert.match(barInfo, /counted on the day it started/);
-    assert.match(barInfo, /counted back in sevens/);
-    assert.match(barInfo, /grey dot/);
-    assert.equal(await tapDay(page, 5),
-      "2026/6/9 · longest burst 40m · longest gap 1d 9h 59m");
-    assert.equal(await page.evaluate(() =>
-      [...document.querySelectorAll(".dash-sec h3")]
-        .map(el => el.textContent)[2]),
-      "Total burst time per day");
-    assert.equal(await barStats(page),
-      "Period total 2h 10m · daily average 19m");
-    assert.deepEqual(await weekLabels(page), ["19m"]);
-    assert.equal(await tapBar(page, 5),
-      "2026/6/9 · burst total 40m · 1 burst · 4 posts");
-    assert.equal(await tapBar(page, 6),
-      "2026/6/10 · burst total 0m · 0 bursts · 2 posts");
-    assert.deepEqual(errors, []);
-  } finally { await page.close(); }
-
+test("burst bands: the empty state", async () => {
   const empty = await openApp(browser);
   try {
     await empty.page.locator("#dashBubble").click();

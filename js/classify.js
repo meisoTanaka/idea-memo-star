@@ -197,15 +197,15 @@
      classification. */
   var WIKIDATA_FIELDS = {
     car_bike:{ kind:"movement", pool:"carBike",
-      labelJa:"車・バイク", labelEn:"cars and motorbikes" },
+      label:"車・バイク" },
     ramen:{ kind:"food", pool:"ramen",
-      labelJa:"ラーメン屋", labelEn:"ramen shops" },
+      label:"ラーメン屋" },
     railway:{ kind:"movement", pool:"railway",
-      labelJa:"鉄道", labelEn:"railways" },
+      label:"鉄道" },
     mountain:{ kind:"nature", pool:"mountain",
-      labelJa:"山", labelEn:"mountains" },
+      label:"山" },
     anime:{ kind:"making", pool:"anime",
-      labelJa:"アニメ", labelEn:"anime" }
+      label:"アニメ" }
   };
   var WIKIDATA_WORDS = IR_DATA.WIKIDATA_WORDS;
   /* Topic words for the three subjects people post
@@ -236,11 +236,11 @@
      items are plain green cups, tumblers and mugs. */
   var TOPIC_FIELDS = {
     ramen_topic:{ kind:"food", pool:"ramen",
-      labelJa:"ラーメン", labelEn:"ramen" },
+      label:"ラーメン" },
     cafe_topic:{ kind:"food", pool:"cafe",
-      labelJa:"スタバ・カフェ", labelEn:"cafe drinks" },
+      label:"スタバ・カフェ" },
     railway_topic:{ kind:"movement", pool:"railway",
-      labelJa:"鉄道", labelEn:"railways" }
+      label:"鉄道" }
   };
   var TOPIC_WORDS = {
     ramen_topic:[

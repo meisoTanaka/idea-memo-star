@@ -161,8 +161,8 @@
           underneath;
        4. under the star field, one row per day, the
           time of day across:
-          blue bands where posting ran in a burst,
-          darker the more posts the burst holds, green
+          yellow bands where posting ran in a burst,
+          brighter the more posts the burst holds, blue
           bands where neighbouring posts inside the
           window sit three hours or more apart, and
           the small hours (0–6) washed purple behind
@@ -239,15 +239,18 @@
      proportion to the difference, orange where positive
      runs ahead and blue where negative does, reaching
      full strength at a difference of eight words a day.
-     The palest grey is kept apart for stretches where no
-     word matched at all, which is not the same as neutral */
+     The two ends are kept soft and a little light —
+     muted orange against muted blue, still plainly
+     apart — and the palest grey is kept apart for
+     stretches where no word matched at all, which is
+     not the same as neutral */
   function dashToneColor(pos, neg){
-    if (!pos && !neg) return "#d3dbdd";
+    if (!pos && !neg) return "#dfe5e7";
     var diff = pos - neg;
     var strength = Math.min(1, Math.abs(diff) / 8);
     if (diff >= 0)
-      return dashMix("#b7bfc1", "#de8433", strength);
-    return dashMix("#b7bfc1", "#477fb5", strength);
+      return dashMix("#c6cccd", "#df9c63", strength);
+    return dashMix("#c6cccd", "#6d94b8", strength);
   }
   /* a smooth curve through points (Catmull-Rom as cubic
      Beziers), as a path fragment starting with M or L */
@@ -335,6 +338,11 @@
       return new Date(d.getFullYear(), d.getMonth(), d.getDate());
     }
     var lastDay = midnight(dated[dated.length - 1].d);
+    /* the first day the records cover at all: days
+       before it are not quiet days, they are days
+       with no records, and must not be counted as
+       zero posts (the weather correlation uses this) */
+    var firstDay = midnight(dated[0].d);
     var windowStart = new Date(lastDay.getTime() -
       (periodDays - 1) * DAY);
     var spanDays = periodDays;
@@ -577,7 +585,8 @@
     }));
     return {
       periodDays:periodDays, windowStart:windowStart,
-      lastDay:lastDay, spanDays:spanDays, bucketDays:bucketDays,
+      lastDay:lastDay, firstDay:firstDay,
+      spanDays:spanDays, bucketDays:bucketDays,
       nB:nB, buckets:buckets, shown:shown, daily:daily,
       peakDay:peakDay, peakCount:peakCount,
       hourCounts:hourCounts, originTotals:originTotals,
@@ -769,12 +778,13 @@
       pitch - inset * 2,
       m.bandSegByKey[desc.key] ? 1 : 0];
   }
-  /* a burst band's blue, deeper the more posts the
-     burst holds: three posts is the palest, twelve
-     or more the deepest */
+  /* a burst band's yellow on the star tab's navy,
+     brighter the more posts the burst holds, like a
+     band of stars: three posts is the dimmest, twelve
+     or more the brightest */
   function dashBandBurstColor(count){
     var strength = Math.min(1, Math.max(0, (count - 3) / 9));
-    return dashMix("#a9cbe8", "#2f6fb2", strength);
+    return dashMix("#ffeaa8", "#ffd23f", strength);
   }
 
   /* a duration in words, through the i18n table, in

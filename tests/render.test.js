@@ -15,9 +15,9 @@ const saved = fs.existsSync(FILE) ? JSON.parse(fs.readFileSync(FILE, "utf8")) : 
 const WORDS = ["ラーメンを食べて嬉しい", "電車で旅行", "山で花を見た", "悲しい雨の夜", "絵を描いて作った",
   "猫と本を読む", "仕事の会議", "新幹線で富士山", "コーヒーとカフェ", "アニメを見た"];
 const CASES = [
-  { name: "christmas-noon-ja", now: "2026-12-25T12:00:00+09:00", memos: 600, width: 390, lang: "ja" },
-  { name: "june-night-en", now: "2026-06-10T22:00:00+09:00", memos: 900, width: 1280, lang: "en" },
-  { name: "newyear-dawn-ja", now: "2026-01-03T06:00:00+09:00", memos: 40, width: 820, lang: "ja" },
+  { name: "christmas-noon-ja", now: "2026-12-25T12:00:00+09:00", memos: 600, width: 390 },
+  { name: "june-night-ja", now: "2026-06-10T22:00:00+09:00", memos: 900, width: 1280 },
+  { name: "newyear-dawn-ja", now: "2026-01-03T06:00:00+09:00", memos: 40, width: 820 },
 ];
 
 let browser;
@@ -37,7 +37,6 @@ for (const c of CASES) {
     }));
     const { page, errors } = await openApp(browser,
       { now: c.now, width: c.width, storage: { [KEY]: JSON.stringify(memos) } });
-    if (c.lang === "en") await page.evaluate(() => document.getElementById("langToggle").click());
     await page.evaluate(() => document.getElementById("dashBubble").click());
     await page.waitForTimeout(1500);
     const hashes = await page.evaluate(() => ["roomSvg", "dashBody"]

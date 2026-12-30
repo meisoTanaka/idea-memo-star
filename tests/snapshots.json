@@ -1,14 +1,14 @@
 {
   "christmas-noon-ja": {
-    "roomSvg": "4ad67a32f06dd9605d58269b8309d0b3d768b62c",
-    "dashBody": "019d4c23595efba9cf3350e38ba517033f09d693"
-  },
-  "june-night-en": {
-    "roomSvg": "17c69db1bee3bbdea34a8e6ffc3430becb3760d2",
-    "dashBody": "07ef7a94ff891c7ed71d573246c5df884b480d77"
+    "roomSvg": "97c01e3f54ef267950cc9a83c1802784997d9833",
+    "dashBody": "f81a5c6e458c8aed63ec0465caf5c8671a71ef10"
   },
   "newyear-dawn-ja": {
-    "roomSvg": "5ae90c93bed83b312ceb0583b7a974b436c625aa",
-    "dashBody": "375301f70f35c9228767ef16b5f6b46e5680a5d8"
+    "roomSvg": "0d611e7dbaedab9726da43257d8acc40750e3adb",
+    "dashBody": "bf5c0631497a02579376396f6609ca69a13a8e49"
+  },
+  "june-night-ja": {
+    "roomSvg": "e2aeccb32053d428ee6851275721b658feadffa5",
+    "dashBody": "1a1ef699a4d49ea596a9709ba2a790fddbea8def"
   }
 }

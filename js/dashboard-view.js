@@ -160,7 +160,7 @@
       genreLegend += '<div class="genre-row">' +
         '<span class="genre-dot" style="background:' +
         KINDS[k].color + '"></span><span class="g-name">' +
-        dashEscape(STR[lang].kindNames[k]) +
+        dashEscape(STR.kindNames[k]) +
         '</span><span class="g-pct">' +
         (kindCounts[k] / total * 100).toFixed(1) +
         '%</span><span class="g-n">' +
@@ -297,6 +297,12 @@
     /* ---- 1. the wave: height is posts per day, colour
        is the tone, dots are each day's actual count ---- */
     if (dashView === "wave"){
+    /* the weather for this window and region, fetched
+       if missing (see js/weather.js) for the one
+       correlation note under the wave — no weather
+       line or legend is drawn, and the posting wave
+       is on screen at once, fetch or no fetch */
+    var weatherWin = weatherEnsure(m);
     var waveFrom = anim("wave", "path", dashWavePts(fm),
       dashWavePts(m), applyWavePath);
     var waveSvg = '<svg class="dash-svg" viewBox="0 0 ' + DASH_W +
@@ -332,10 +338,10 @@
         dashDailyGeom(fm, date), dashDailyGeom(m, date),
         applyCircle);
       waveSvg += '<circle data-dash-anim ' + dashCircleAttrs(from) +
-        ' fill="#4e6b7a"/>';
+        ' fill="#5d7a89"/>';
     });
     waveSvg += axisLabels("waveLabel", DASH_X0, DASH_X1, 160,
-      "#8494a0");
+      "#8d9ca8");
     m.buckets.forEach(function(b, i){
       waveSvg += dashTapRect(dashBucketLeft(m, i), 0,
         plotW / m.nB, DASH_WAVE_BASE, "dashWaveReadout",
@@ -345,7 +351,8 @@
     waveSvg += "</svg>";
     html += '<div class="dash-sec">' +
       dashHead("wave", t("dashWave"), t("dashWaveInfo"), "wave") +
-      '<div class="dash-panel dash-panel-wave">' + waveSvg +
+      '<div class="dash-panel dash-panel-wave">' +
+      waveSvg +
       '<p class="dash-readout" id="dashWaveReadout" ' +
       'aria-live="polite">' + dashEscape(
         t("dashPeak", dashFmtDate(m.peakDay), m.peakCount) + " ・ " +
@@ -359,12 +366,13 @@
       dashEscape(t("dashToneNeutral")) + "</span><span>" +
       dashEscape(t("dashPosMore")) + "</span></span>" +
       '<span class="dash-legend-item"><span class="dash-dot" ' +
-      'style="background:#d3dbdd"></span>' +
+      'style="background:#dfe5e7"></span>' +
       dashEscape(t("dashNoWords")) + "</span></div>" +
+      weatherTendencyHtml(m, weatherWin, dated) +
       coverageLine + "</div>" +
+      weatherCreditHtml(weatherWin) +
       dashCredit("dashPolarityCredit") +
       dashCredit("dashHoursCredit") + "</div>";
-
     }
     /* ---- 2. the star field: one dot per memo, date
        across, time of day down ---- */
@@ -382,28 +390,28 @@
       '" fill="#ffffff" opacity=".13" rx="6"/>' +
       '<text x="' + (DASH_STAR_X0 + 7) + '" y="' +
       (DASH_STAR_TOP + 14) +
-      '" font-size="11.5" fill="#cdd6ee">' +
+      '" font-size="11.5" fill="#d7e0f5">' +
       dashEscape(t("dashNightBand")) + "</text>";
     [0, 6, 12, 18, 24].forEach(function(hr){
       starSvg += '<line x1="' + DASH_STAR_X0 + '" y1="' +
         dashR(dashStarY(hr)) +
         '" x2="' + DASH_STAR_X1 + '" y2="' + dashR(dashStarY(hr)) +
-        '" stroke="#ffffff" stroke-width="1" opacity=".09"/>' +
+        '" stroke="#ffffff" stroke-width="1" opacity=".12"/>' +
         '<text x="' + (DASH_STAR_X0 - 6) + '" y="' +
         dashR(dashStarY(hr) + 3.5) + '" font-size="11" ' +
-        'text-anchor="end" fill="#93a3c4">' + hr + "</text>";
+        'text-anchor="end" fill="#aebdd9">' + hr + "</text>";
     });
     /* the shape of the counts by hour, as a hill at the
        right edge (smoothed round the clock) */
     var hillFrom = anim("hill", "path", dashHillPts(fm),
       dashHillPts(m), applyHillPath);
     starSvg += '<path data-dash-anim d="' + dashHillPathD(hillFrom) +
-      '" fill="#8fa3cc" opacity=".5"/>';
+      '" fill="#a8bce0" opacity=".45"/>';
     /* Mastodon is the main stream of posts, so its dots
        are the yellow stars; by-hand and unknown memos
        stay in muted blue-greys behind them */
-    var originColors = { mastodon:"#ffd23f", manual:"#93a7c9",
-                         unknown:"#77839a" };
+    var originColors = { mastodon:"#ffd23f", manual:"#a9bde0",
+                         unknown:"#8d9ab5" };
     starSvg += '<g clip-path="url(#dashStarClip)">';
     dated.forEach(function(e){
       var fromG = dashStarGeom(fm, e), toG = dashStarGeom(m, e);
@@ -415,7 +423,7 @@
     });
     starSvg += "</g>";
     starSvg += axisLabels("starLabel", DASH_STAR_X0, DASH_STAR_X1,
-      204, "#93a3c4");
+      204, "#aebdd9");
     m.buckets.forEach(function(b, i){
       starSvg += dashTapRect(
         DASH_STAR_X0 + i / m.nB * (DASH_STAR_X1 - DASH_STAR_X0), 0,
@@ -490,7 +498,7 @@
       var parts = ranked.slice(0, 3).filter(function(r){
         return r.share >= .05;
       }).map(function(r){
-        return STR[lang].kindNames[r.k] + " " +
+        return STR.kindNames[r.k] + " " +
           Math.round(r.share * 100) + "%";
       }).join(" ・ ");
       streamSvg += dashTapRect(dashBucketLeft(m, i),
@@ -509,7 +517,7 @@
       'aria-live="polite">' + dashEscape(
         t("dashStreamReadout",
           dashFmtDate(m.windowStart) + "–" + dashFmtDate(m.lastDay),
-          STR[lang].kindNames[topKind] + " " +
+          STR.kindNames[topKind] + " " +
           Math.round(m.shownKindCounts[topKind] /
             m.shown.length * 100) + "%")) +
       "</p></div>" + genreLegend +
@@ -523,8 +531,8 @@
 
     /* ---- 4. under the star field, the burst and gap
        bands: one row per day, the time of day across,
-       blue where posting ran in a burst (deeper the
-       more posts), green where neighbouring posts sit
+       yellow where posting ran in a burst (brighter
+       the more posts), pale blue where neighbouring posts sit
        three hours or more apart, the small hours
        washed purple; then, as its own graph with its
        own heading and copy icon, the daily burst-total
@@ -550,7 +558,7 @@
       burstSvg += '<text x="' + dashR(hx) + '" y="15" ' +
         'font-size="11.5" text-anchor="' +
         (hr === 0 ? "start" : hr === 24 ? "end" : "middle") +
-        '" fill="#8494a0">' + hr + "</text>";
+        '" fill="#aebdd9">' + hr + "</text>";
     });
     /* each day's row, alternating a shade so the rows
        stay apart where they run thin */
@@ -561,20 +569,21 @@
         (DASH_BAND_X1 - DASH_BAND_X0) + '" height="' +
         dashR(pitch - inset * 2) + '" rx="' +
         dashR(Math.min(5, (pitch - inset * 2) / 2)) +
-        '" fill="' + (i % 2 ? "#edf3f6" : "#f8fbfc") + '"/>';
+        '" fill="#ffffff" opacity="' +
+        (i % 2 ? ".1" : ".05") + '"/>';
     });
     /* the small hours, 0–6, washed purple behind the
        bands so a band there still reads as itself */
     burstSvg += '<rect class="dash-band-night" x="' +
       DASH_BAND_X0 + '" y="' + DASH_BAND_TOP + '" width="' +
       dashR(dashBandTimeX(6 / 24) - DASH_BAND_X0) +
-      '" height="' + rowsH + '" fill="#8b7cc8" opacity=".26"/>';
+      '" height="' + rowsH + '" fill="#dceffa" opacity=".28"/>';
     [6, 12, 18].forEach(function(hr){
       var gx = dashBandTimeX(hr / 24);
       burstSvg += '<line x1="' + dashR(gx) + '" y1="' +
         DASH_BAND_TOP + '" x2="' + dashR(gx) + '" y2="' +
         (DASH_BAND_TOP + rowsH) +
-        '" stroke="#d3dfe7" stroke-width="1" opacity=".7"/>';
+        '" stroke="#ffffff" stroke-width="1" opacity=".16"/>';
     });
     /* the bands both windows know, gaps first so a
        burst always sits on top of the quiet around it */
@@ -594,7 +603,7 @@
     var nightOver = '<rect class="dash-band-night-over" x="' +
       DASH_BAND_X0 + '" y="' + DASH_BAND_TOP + '" width="' +
       dashR(dashBandTimeX(6 / 24) - DASH_BAND_X0) +
-      '" height="' + rowsH + '" fill="#8b7cc8" opacity=".16"/>';
+      '" height="' + rowsH + '" fill="#dceffa" opacity=".16"/>';
     var nightOverDone = false;
     segList.forEach(function(desc){
       /* the purple wash again over the green, under
@@ -614,8 +623,8 @@
         '" width="' + dashR(from[2]) + '" height="' +
         dashR(from[3]) + '" rx="' +
         dashR(Math.min(4, from[3] / 2)) + '" fill="' +
-        (isBurst ? dashBandBurstColor(desc.count) : "#4fae7d") +
-        '"' + (isBurst ? "" : ' fill-opacity=".55"') +
+        (isBurst ? dashBandBurstColor(desc.count) : "#7fc4f0") +
+        '"' + (isBurst ? "" : ' fill-opacity=".5"') +
         ' opacity="' + dashR(from[4]) + '"/>';
     });
     if (!nightOverDone) burstSvg += nightOver;
@@ -629,7 +638,7 @@
       burstSvg += '<text x="' + (DASH_BAND_X0 - 6) + '" y="' +
         dashR(dashBandRowY(m, i) + pitch / 2 + 3.5) +
         '" font-size="' + (m.periodDays <= 7 ? 11 : 10.5) +
-        '" text-anchor="end" fill="#8494a0">' +
+        '" text-anchor="end" fill="#aebdd9">' +
         dashEscape(dashFmtShort(day.date) +
           (m.periodDays <= 7
             ? t("dashWeekdayMark", weekdays[day.date.getDay()])
@@ -700,19 +709,19 @@
         var gy = dashBarY(m, ms);
         barSvg += '<line x1="' + DASH_BAR_X0 + '" y1="' +
           dashR(gy) + '" x2="' + DASH_BAR_X1 + '" y2="' +
-          dashR(gy) + '" stroke="#d3dfe7" stroke-width="1" ' +
-          'opacity=".8"/>' +
+          dashR(gy) + '" stroke="#ffffff" stroke-width="1" ' +
+          'opacity=".18"/>' +
           '<text x="' + (DASH_BAR_X0 - 6) + '" y="' +
           dashR(gy + 3.5) + '" font-size="10.5" ' +
-          'text-anchor="end" fill="#8494a0">' +
+          'text-anchor="end" fill="#aebdd9">' +
           dashEscape(dashBurstTotalText(ms)) + "</text>";
       });
     barSvg += '<line x1="' + DASH_BAR_X0 + '" y1="' +
       DASH_BAR_BASE + '" x2="' + DASH_BAR_X1 + '" y2="' +
-      DASH_BAR_BASE + '" stroke="#b9c9d2" stroke-width="1.5"/>' +
+      DASH_BAR_BASE + '" stroke="#8fa3c4" stroke-width="1.5"/>' +
       '<text x="' + (DASH_BAR_X0 - 6) + '" y="' +
       (DASH_BAR_BASE + 3.5) + '" font-size="10.5" ' +
-      'text-anchor="end" fill="#8494a0">0</text>';
+      'text-anchor="end" fill="#aebdd9">0</text>';
     /* the days both windows know, so bars and grey
        dots travel to their new slots as the period
        changes, fading out as they leave the window */
@@ -736,14 +745,14 @@
         '" width="' + dashR(from[2]) + '" height="' +
         dashR(from[3]) + '" rx="' +
         dashR(Math.min(3, from[2] / 2)) +
-        '" fill="#e8893a" opacity="' + dashR(from[4]) + '"/>';
+        '" fill="#f2a65a" opacity="' + dashR(from[4]) + '"/>';
     });
     barDayList.forEach(function(day){
       var from = anim("barZero:" + day.date.getTime(), "circle",
         dashBarZeroGeom(fm, day.date),
         dashBarZeroGeom(m, day.date), applyCircle);
       barSvg += '<circle data-dash-anim class="dash-bar-zero" ' +
-        dashCircleAttrs(from) + ' fill="#9aa7ad"/>';
+        dashCircleAttrs(from) + ' fill="#c3cede"/>';
     });
     /* the weekly averages, keyed by each week's last
        day (the weeks count back from the latest day
@@ -770,7 +779,7 @@
       barSvg += '<line data-dash-anim class="dash-bar-week" ' +
         'x1="' + dashR(from[0]) + '" y1="' + dashR(from[1]) +
         '" x2="' + dashR(from[2]) + '" y2="' + dashR(from[1]) +
-        '" stroke="#2f6fb2" stroke-width="2.5" ' +
+        '" stroke="#7fc4f0" stroke-width="2.5" ' +
         'stroke-linecap="round" opacity="' +
         dashR(from[3]) + '"/>';
     });
@@ -785,8 +794,8 @@
         'class="dash-bar-week-label" x="' + dashR(from[0]) +
         '" y="' + dashR(from[1]) + '" font-size="' +
         weekLabelSize + '" font-weight="700" ' +
-        'text-anchor="middle" fill="#2f6fb2" ' +
-        'stroke="#eef4f7" stroke-width="3" ' +
+        'text-anchor="middle" fill="#7fc4f0" ' +
+        'stroke="#3a4c70" stroke-width="3" ' +
         'paint-order="stroke" opacity="' + dashR(from[2]) +
         '">' + dashEscape(dashBurstAvgText(shownWeek.avgMs)) +
         "</text>";
@@ -799,7 +808,7 @@
         dashR(DASH_BAR_X0 + (i + .5) * barSlot) + '" y="' +
         (DASH_BAR_BASE + 18) + '" font-size="' +
         (m.periodDays <= 7 ? 11 : 10.5) +
-        '" text-anchor="middle" fill="#8494a0">' +
+        '" text-anchor="middle" fill="#aebdd9">' +
         dashEscape(dashFmtShort(day.date) +
           (m.periodDays <= 7
             ? t("dashWeekdayMark", weekdays[day.date.getDay()])
@@ -842,9 +851,9 @@
       '<div class="dash-legend">' +
       '<span class="dash-legend-item">' +
       '<span class="dash-swatch dash-swatch-scale">' +
-      '<span style="background:#a9cbe8"></span>' +
-      '<span style="background:#6d9fcb"></span>' +
-      '<span style="background:#2f6fb2"></span></span>' +
+      '<span style="background:#ffeaa8"></span>' +
+      '<span style="background:#ffdf74"></span>' +
+      '<span style="background:#ffd23f"></span></span>' +
       dashEscape(t("dashLegendBurstBand")) + "</span>" +
       '<span class="dash-legend-item">' +
       '<span class="dash-swatch dash-swatch-band ' +
@@ -961,6 +970,7 @@
       if (typeof closeItemWhy === "function") closeItemWhy();
       dashIsOpen = true;
       dashView = "wave";
+      weatherInvalidateReady();
       /* each opening starts from one week, as the wave
          does; the period chosen last time is not kept */
       dashPeriodDays = 7;
@@ -1013,6 +1023,7 @@
          a tab to the right sends the old picture left */
       if (typeof clearTopicPosts === "function")
         clearTopicPosts();
+      weatherInvalidateReady();
       body.style.setProperty("--switch-dir",
         DASH_VIEWS.indexOf(view) > DASH_VIEWS.indexOf(dashView)
           ? "1" : "-1");
@@ -1064,6 +1075,12 @@
        copies its graph; delegated, because the stage's
        contents are rebuilt on every open */
     body.addEventListener("click", function(ev){
+      if (ev.target.closest &&
+          ev.target.closest("#weatherRetry")){
+        if (dashCurrentModel) weatherRetry(dashCurrentModel);
+        renderDashboard();
+        return;
+      }
       var tap = ev.target.closest
         ? ev.target.closest("[data-readout]") : null;
       if (tap){
@@ -1105,6 +1122,7 @@
         return;
       }
       dashPeriodDays = days;
+      weatherInvalidateReady();
       syncDashPeriodButtons();
       cancelSwitch();
       renderDashboard(true);

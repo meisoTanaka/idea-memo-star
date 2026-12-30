@@ -52,13 +52,6 @@
     box-shadow:0 12px 32px rgba(51,80,94,.18); backdrop-filter:blur(4px);
   }
   .menu-panel[hidden]{display:none}
-  .menu-row{
-    width:100%; min-height:46px; padding:0 12px; border-radius:12px;
-    background:transparent; color:var(--ink);
-    font-size:14px; font-weight:400; justify-content:flex-start;
-    text-align:left;
-  }
-  .menu-row:active{background:#f2f6f6; opacity:1}
   .menu-panel>details{border-top:1px solid var(--line)}
   /* no line above the first section (SNS連携) */
   .menu-panel>.sns-details{border-top:none}
@@ -66,6 +59,7 @@
   .menu-sec-title{margin:0 0 10px; font-size:14px; color:var(--ink)}
   .set-section + .set-section{margin-top:14px}
   .set-section p{margin:0 0 8px; font-size:12px; color:var(--muted)}
+  .set-section p.set-note{margin:8px 0 0; line-height:1.6}
   .set-opts{display:flex; flex-wrap:wrap; gap:6px}
   .set-opt{
     min-height:36px; padding:0 12px; border-radius:999px;
@@ -426,11 +420,11 @@
      and cools, the middle blushes pink then settles,
      and the blue end slides toward teal and violet,
      so the wave never quite keeps the same colours */
-  .dash-bubble .icon-grad-a{
+  .dash-bubble .icon-grad-a,.lifelog-bubble .icon-grad-a{
     stop-color:#e3a967; animation:dashGradA 6s ease-in-out infinite}
-  .dash-bubble .icon-grad-b{
+  .dash-bubble .icon-grad-b,.lifelog-bubble .icon-grad-b{
     stop-color:#b39aa6; animation:dashGradB 6s ease-in-out infinite}
-  .dash-bubble .icon-grad-c{
+  .dash-bubble .icon-grad-c,.lifelog-bubble .icon-grad-c{
     stop-color:#83a9cb; animation:dashGradC 6s ease-in-out infinite}
   @keyframes dashGradA{
     0%,100%{stop-color:#e3a967}
@@ -457,16 +451,14 @@
   @media (max-width:560px){
     .dash-bubble{bottom:22px; right:10px; width:74px}
   }
-  /* the notebook entry between the tidy box and the
+  /* the diary entry between the tidy box and the
      graph entry in the same shared frame: the same
      size, height and label-under-picture shape as the
      graph pill, sitting just left of it, with no
      ground or shadow of its own — the frame behind it
-     carries both. The flat open-book picture (two
-     spread pages, no main outline, no brown) keeps
-     still but for its orange ribbon marker swaying a
-     little, like the box's circles and the graph's
-     dots beside it */
+     carries both. The flat closed-book icon (spine
+     at the left, pages fanning at the top, no main
+     outline, no brown) keeps still */
   .lifelog-bubble{
     position:absolute; bottom:26px; right:96px; z-index:5;
     width:78px; height:70px; min-height:70px; padding:6px 6px 5px;
@@ -487,20 +479,17 @@
   .lifelog-bubble:focus-visible{outline:3px solid var(--accent);
     outline-offset:3px}
   .lifelog-bubble-icon{width:56px; height:35px; flex:none; display:block}
-  .lifelog-bookmark{
-    animation:lifelogBookmarkSway 3.2s ease-in-out infinite;
-    transform-box:fill-box; transform-origin:50% 0}
-  @keyframes lifelogBookmarkSway{
-    0%,100%{transform:rotate(-3deg)}
-    50%{transform:rotate(3deg)}}
   @media (max-width:560px){
     .lifelog-bubble{bottom:22px; right:88px; width:74px}
   }
-  /* the lifelog page: a card over the room like the
-     graphs', with its way back at the top. Post text
-     appears only in here — each day's count and the
-     one post picked for it automatically — in flat
-     pale cards with no main outline */
+  /* the diary page: a card over the room like the
+     graphs', with its way back at the top and two
+     tabs under it in the graphs' shape — the
+     compare cards first, the timeline second.
+     Post text appears only on the timeline tab —
+     each day's count and the one post picked for it
+     automatically — in flat pale cards with no main
+     outline */
   .lifelog-stage{
     position:absolute; inset:0; z-index:7; overflow:auto;
     padding:0 14px 24px;
@@ -520,6 +509,58 @@
     background:#f2f6f6; color:var(--ink); font-size:13px}
   .lifelog-page-note{margin:10px 0 0; font-size:12.5px;
     line-height:1.65; color:var(--muted)}
+  .lifelog-page-note[hidden]{display:none}
+  /* the diary's two tabs ride the graphs' tab row,
+     two across instead of three, the same white
+     cushion sliding under the one showing */
+  .dash-tabs.lifelog-tabs{grid-template-columns:repeat(2,1fr)}
+  .dash-tabs.lifelog-tabs::before{width:calc((100% - 8px) / 2)}
+  .dash-tabs.lifelog-tabs[data-view="timeline"]::before{
+    transform:translateX(100%)}
+  /* the compare sub-tabs inside the first tab: a
+     smaller row in the graphs' tab shape — three
+     across, the same white cushion sliding under
+     the one showing, flat, no brown */
+  .compare-tabs{
+    position:relative; display:grid;
+    grid-template-columns:repeat(3,1fr);
+    margin-top:14px; padding:3px; border-radius:999px;
+    background:#e9f1f4;
+  }
+  .compare-tabs::before{
+    content:""; position:absolute; top:3px; bottom:3px; left:3px;
+    width:calc((100% - 6px) / 3); border-radius:999px;
+    background:#ffffff; box-shadow:0 2px 8px rgba(51,80,94,.14);
+    transition:transform .48s cubic-bezier(.22,1.28,.36,1);
+  }
+  .compare-tabs[data-compare-view="week"]::before{
+    transform:translateX(100%)}
+  .compare-tabs[data-compare-view="month"]::before{
+    transform:translateX(200%)}
+  .compare-tab{
+    position:relative; z-index:1; min-height:36px;
+    padding:3px 4px; border-radius:999px;
+    background:transparent; color:var(--muted);
+    font-size:12.5px; font-weight:500;
+    transition:color .3s ease;
+  }
+  .compare-tab[aria-selected="true"]{color:var(--ink);
+    font-weight:700}
+  .compare-tab:focus-visible{outline:3px solid var(--accent);
+    outline-offset:2px}
+  @media (max-width:380px){
+    .compare-tab{font-size:11.5px; padding:3px 2px}
+  }
+  /* switching diary tabs, the graphs' switch: the old
+     contents slip away, the new ones stretch in */
+  #lifelogBody{--switch-dir:1}
+  #lifelogBody.lifelog-switch-out{
+    animation:dashSwitchOut .21s ease-in both}
+  #lifelogBody.lifelog-switch-in{
+    animation:dashSwitchIn .58s cubic-bezier(.22,1.15,.36,1) both}
+  #lifelogBody.lifelog-switch-in .dash-panel{
+    animation:dashPanelMorph .62s cubic-bezier(.22,1.2,.36,1) both;
+    transform-origin:50% 0}
   .lifelog-sec{margin-top:18px}
   .lifelog-sec h3{margin:0 0 8px; font-size:16px; font-weight:700}
   .lifelog-note{margin:0 0 10px; font-size:12.5px;
@@ -694,9 +735,12 @@
      no main outline, like the room */
   .dash-panel{border-radius:16px; padding:12px 12px 10px}
   .dash-panel-wave{background:#f0f5f7}
-  .dash-panel-star{background:#2f3a52}
+  /* the whole star tab — star field, burst bands and
+     daily-total bars — sits on one bright navy, like
+     a night sky a little lifted; the marks on it are
+     pale points and bands */
+  .dash-panel-star,.dash-panel-burst{background:#3a4c70}
   .dash-panel-stream{background:#faf5ec}
-  .dash-panel-burst{background:#eef4f7}
   .dash-panel-topics{background:#f0f5f7}
   /* the topics ranking: flat rows, colour and size
      carrying it, no main outline */
@@ -779,26 +823,28 @@
   .dash-svg{display:block; width:100%; height:auto}
   .dash-readout{margin:8px 2px 0; min-height:1.55em;
     font-size:12.5px; line-height:1.55; color:var(--ink)}
-  .dash-panel-star .dash-readout{color:#e8ecf6}
+  .dash-panel-star .dash-readout,
+  .dash-panel-burst .dash-readout{color:#eef2fb}
   .dash-legend{display:flex; flex-wrap:wrap; gap:4px 14px;
     margin-top:8px; font-size:11.5px; color:var(--muted)}
-  .dash-panel-star .dash-legend{color:#b9c2da}
+  .dash-panel-star .dash-legend,
+  .dash-panel-burst .dash-legend{color:#c2cde6}
   .dash-legend-item{display:inline-flex; align-items:center; gap:5px}
   .dash-dot{width:10px; height:10px; border-radius:50%; flex:none}
   /* the band picture's two numbers, always shown above
-     the tap readout, and its legend swatches: a blue
-     band for a burst, green for a long gap, purple
-     for the small hours, and the blue in three steps
+     the tap readout, and its legend swatches: a yellow
+     band for a burst, pale blue for a long gap, purple
+     for the small hours, and the yellow in three steps
      for the burst density */
   .dash-burst-stats{display:grid; gap:3px; margin-top:9px;
-    font-size:13px; line-height:1.55; color:var(--ink)}
+    font-size:13px; line-height:1.55; color:#eef2fb}
   .dash-stat-line{display:flex; align-items:center; gap:7px; margin:0}
   .dash-stat-line>span:last-child{flex:1; min-width:0}
   .dash-swatch{flex:none; border-radius:999px}
   .dash-swatch-band{width:20px; height:8px}
-  .dash-swatch-burst{background:#477fb5}
-  .dash-swatch-gap{background:#7dbb96}
-  .dash-swatch-night{background:#b3a6dd}
+  .dash-swatch-burst{background:#ffdf74}
+  .dash-swatch-gap{background:#7fc4f0}
+  .dash-swatch-night{background:#dceffa}
   .dash-swatch-scale{display:inline-flex; gap:2px}
   .dash-swatch-scale>span{width:10px; height:8px;
     border-radius:999px}
@@ -806,17 +852,17 @@
      legend: an orange bar, the blue weekly-average
      line, and the grey zero dot */
   .dash-swatch-bar{width:10px; height:14px;
-    border-radius:3px; background:#e8893a}
+    border-radius:3px; background:#f2a65a}
   .dash-swatch-line{width:20px; height:3px;
-    background:#2f6fb2}
+    background:#7fc4f0}
   .dash-swatch-zero{width:10px; height:10px;
-    border-radius:50%; background:#9aa7ad}
+    border-radius:50%; background:#c3cede}
   /* the tone legend is the colour scale itself: strong
      blue, through the neutral grey of a small difference,
      to strong orange, so the strength reads at a glance */
   .dash-tone-legend{display:block}
   .dash-tone-bar{display:block; height:10px; border-radius:999px;
-    background:linear-gradient(90deg,#477fb5 0%,#b7bfc1 50%,#de8433 100%)}
+    background:linear-gradient(90deg,#6d94b8 0%,#c6cccd 50%,#df9c63 100%)}
   .dash-tone-labels{display:flex; justify-content:space-between;
     gap:8px; margin-top:4px}
   .dash-tone-labels span{min-width:0}
@@ -824,6 +870,74 @@
   .dash-tone-labels span:last-child{text-align:right}
   .dash-tone-legend .dash-legend-item{margin-top:6px}
   .dash-tap{cursor:pointer}
+  /* the weather behind the wave's correlation note:
+     no line and no legend are drawn, so all that
+     shows is the note itself in the panel, the
+     region choice in the hamburger settings, and
+     the credit with its fetch state and retry
+     button under the wave — flat, no brown */
+  .weather-region{max-width:100%; min-height:36px;
+    padding:0 10px; border:1px solid #cfdde6;
+    border-radius:999px; background:#ffffff;
+    color:var(--ink); font-size:13px}
+  .weather-region:focus-visible{outline:3px solid var(--accent);
+    outline-offset:2px}
+  .weather-tendency{margin:8px 2px 0; font-size:13px;
+    line-height:1.6; color:var(--ink)}
+  .weather-tendency-note{margin:2px 2px 0; font-size:11.5px;
+    line-height:1.6; color:var(--muted)}
+  .weather-status-row{display:flex; align-items:center;
+    flex-wrap:wrap; gap:6px 10px; margin:4px 2px 0;
+    font-size:12.5px; color:var(--muted)}
+  .weather-retry{min-height:36px; padding:0 14px;
+    border-radius:999px; background:#f2f6f6;
+    color:var(--ink); font-size:12.5px}
+  .weather-retry:focus-visible{outline:3px solid var(--accent);
+    outline-offset:2px}
+  .weather-credit a{color:inherit}
+  /* the compare cards （直近24時間と普段 and its
+     7日／30日 kin), in the diary's first tab: one
+     flat card, white rows on pale blue-grey, colour
+     only in the small dots and the soft tendency
+     pills — no outline, no brown. The today-*
+     class names are the card's old internal names,
+     kept as they are */
+  .dash-panel-today{background:#f0f5f7}
+  .today-summary{margin:2px 2px 0; font-size:12.5px;
+    color:var(--muted); line-height:1.6}
+  .today-headline{font-weight:700}
+  .today-table{display:grid; gap:6px; margin-top:10px}
+  .today-head,.today-row{display:grid; align-items:center;
+    grid-template-columns:minmax(72px,1fr)
+      minmax(58px,.7fr) minmax(70px,.9fr)
+      minmax(58px,auto);
+    gap:7px}
+  .today-head{padding:0 10px; font-size:10.5px;
+    color:var(--muted); text-align:right; white-space:nowrap}
+  .today-head>span:first-child{text-align:left}
+  .today-row{padding:8px 10px; border-radius:12px;
+    background:#ffffff}
+  .today-label{display:flex; align-items:center; gap:6px;
+    min-width:0; font-size:12.5px; color:var(--ink);
+    line-height:1.4}
+  .today-dot{width:10px; height:10px; border-radius:50%;
+    flex:none}
+  .today-value{text-align:right; font-size:16px;
+    font-weight:700; color:var(--ink); white-space:nowrap}
+  .today-usual{text-align:right; font-size:13.5px;
+    color:var(--muted); white-space:nowrap}
+  .today-trend{justify-self:end; min-width:58px;
+    padding:3px 8px; border-radius:999px;
+    background:#e7edef; color:#4e6b7a; font-size:11.5px;
+    line-height:1.4; text-align:center; white-space:nowrap}
+  .today-trend[data-trend="more"],
+  .today-trend[data-trend="longer"],
+  .today-trend[data-trend="positive"]{background:#fde3cf}
+  .today-trend[data-trend="less"],
+  .today-trend[data-trend="shorter"],
+  .today-trend[data-trend="negative"]{background:#dcebf5}
+  .today-note{margin:10px 2px 0; font-size:12px;
+    line-height:1.6; color:var(--muted)}
   .genre-legend{margin-top:10px; display:grid; gap:5px 22px;
     grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
   .genre-row{display:flex; align-items:center; gap:8px; font-size:13px}
@@ -991,10 +1105,11 @@
     .tidy-ball,
     .dash-bubble .icon-wave,.dash-bubble .icon-dot,
     .dash-bubble .icon-grad-a,.dash-bubble .icon-grad-b,
-    .dash-bubble .icon-grad-c,
-    .dash-stage,.dash-card,#dashBody,
-    #dashBody .dash-panel,.lifelog-bookmark{animation:none}
+    .dash-bubble .icon-grad-c,.lifelog-bubble .icon-grad-a,
+    .lifelog-bubble .icon-grad-b,.lifelog-bubble .icon-grad-c,
+    .dash-stage,.dash-card,#dashBody,#lifelogBody,
+    #dashBody .dash-panel,#lifelogBody .dash-panel,
     .room,.head,.copy-icon,.dash-bubble,.lifelog-bubble,
-    .dash-tabs::before,
-    .dash-tab,.dash-tab svg{transition:none}
+    .dash-tabs::before,.compare-tabs::before,
+    .dash-tab,.dash-tab svg,.compare-tab{transition:none;animation:none}
   }

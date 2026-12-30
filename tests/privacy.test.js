@@ -39,26 +39,29 @@ test("delete all saved data wipes every app key and stays wiped", () => {
     [KEY + "-settings-v1"]: { perItem: 1, theme: "momo", roomLimit: 20 },
     [KEY + "-lang-v1"]: "en",
     [KEY + "-topics-v1"]: { stopwords: ["猫"], aliases: {}, minCount: 3 },
+    [KEY + "-weather-v1"]: { region: "miyazaki", regions: {} },
     [KEY + "-mastodon-v1"]:
       { handle: "@user@instance.example", lastId: "123", unlisted: true },
     "idea-memo-star-v1": memos,
     "some-other-app": "keep me",
   }), async page => {
-    /* the privacy wording is on screen, in English here
-       because the saved language is English */
+    /* the privacy wording is on screen, in Japanese even
+       though a saved language setting says English */
     assert.equal(await page.textContent("#privacyNote"),
-      "Your posts are saved in this device's browser and are never " +
-      "sent to the app's operator. The app connects to your instance " +
-      "only when fetching posts. Please don't use it on a shared device.");
+      "投稿はこの端末のブラウザに保存され、アプリの運営者には" +
+      "送られません。取得のときだけ、あなたのインスタンスと" +
+      "Open-Meteoに接続します。送るのは座標と期間だけです。" +
+      "共用の端末では使わないでください。");
     assert.equal(await page.textContent("#clearBtn"),
-      "Delete all saved data");
+      "保存データを全部消す");
     const tap = () =>
       page.evaluate(() => document.getElementById("clearBtn").click());
     /* first tap only arms it and lists what will go */
     await tap();
     const warning = await page.textContent("#status");
-    for (const word of ["posts", "backup", "tidy box", "lifelog",
-                        "settings", "language", "Mastodon"])
+    for (const word of ["投稿", "バックアップ", "お片付け箱",
+                        "日記", "部屋の設定", "言語", "天気",
+                        "Mastodon"])
       assert.ok(warning.includes(word), warning);
     assert.equal(await page.textContent("#totalCount"), "1");
     assert.ok((await allKeys(page)).includes(KEY));
@@ -72,15 +75,16 @@ test("delete all saved data wipes every app key and stays wiped", () => {
       [KEY + "-cleared-v1", "some-other-app"]);
     assert.equal(await page.evaluate(
       () => localStorage.getItem("some-other-app")), "keep me");
-    /* unlinked, and back to the default language */
+    /* unlinked; the wording is Japanese, as always */
     assert.equal(await page.evaluate(
       () => document.getElementById("snsLinked").hidden), true);
     assert.equal(await page.textContent("#clearBtn"),
       "保存データを全部消す");
     assert.equal(await page.textContent("#privacyNote"),
       "投稿はこの端末のブラウザに保存され、アプリの運営者には" +
-      "送られません。取得のときだけ、あなたのインスタンスに" +
-      "接続します。共用の端末では使わないでください。");
+      "送られません。取得のときだけ、あなたのインスタンスと" +
+      "Open-Meteoに接続します。送るのは座標と期間だけです。" +
+      "共用の端末では使わないでください。");
     await page.reload();
     assert.equal(await page.textContent("#totalCount"), "0");
     assert.deepEqual(await allKeys(page),
@@ -98,6 +102,9 @@ test("post text with tags is shown as text, never run as HTML", () => {
   ];
   return withApp(seed({ [KEY]: memos }), async page => {
     await page.locator("#lifelogBubble").click();
+    /* post text shows on the diary's timeline tab */
+    await page.locator('[data-lifelog-view="timeline"]').click();
+    await page.waitForSelector(".lifelog-day");
     const body = await page.locator("#lifelogBody").textContent();
     assert.ok(body.includes(payload), body);
     assert.equal(await page.evaluate(() => window.__xss), undefined);

@@ -305,15 +305,12 @@
       : (code ? poolForCode(code) : null);
     var category = poolName ? (field ? {
       code:null,
-      name:field.labelJa,
-      nameEn:field.labelEn,
-      poolJa:ITEM_POOLS[poolName].ja,
-      poolEn:ITEM_POOLS[poolName].en
+      name:field.label,
+      pool:ITEM_POOLS[poolName].name
     } : (code ? {
       code:code,
       name:BUNRUI_CODE_NAMES[code] || code,
-      poolJa:ITEM_POOLS[poolName].ja,
-      poolEn:ITEM_POOLS[poolName].en
+      pool:ITEM_POOLS[poolName].name
     } : null)) : null;
     if (repWord.field === "railway"){
       /* a station or line name: trains only, the

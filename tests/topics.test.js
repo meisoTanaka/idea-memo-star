@@ -318,7 +318,7 @@ test("topics under the stream ranks with the mocked dictionary, lazily loaded, a
     const fit = await page.evaluate(() => {
       const card = document.querySelector(".dash-card")
         .getBoundingClientRect();
-      const tabs = [...document.querySelectorAll(".dash-tab")]
+      const tabs = [...document.querySelectorAll("#dashTabs .dash-tab")]
         .map(t => t.getBoundingClientRect());
       return {
         count: tabs.length,
@@ -476,31 +476,6 @@ test("loading progress is shown while the dictionary loads", async () => {
     assert.ok((await page.locator("#topicLoadLabel").textContent())
       .includes("辞書を読み込んでいます"));
     await page.waitForSelector(".topic-row");
-    assert.deepEqual(errors, []);
-  } finally { await page.close(); }
-});
-
-test("topics under the stream in English", async () => {
-  const { page, errors } = await openApp(browser, {
-    storage: {
-      [KEY]: JSON.stringify(seedMemos()),
-      [KEY + "-lang-v1"]: "en"
-    },
-    before: mockKuromoji()
-  });
-  try {
-    await openTopics(page);
-    await page.waitForSelector(".topic-row");
-    const text = await page.locator("#dashBody").textContent();
-    assert.ok(text.includes("Top 5 topics"));
-    assert.ok(text.includes("now 6 of 10 · usually 1 of 10"));
-    assert.equal(await page.locator(
-      '.dash-tab[data-view="stream"] .dash-tab-label').textContent(),
-      "Flow");
-    assert.equal(await page.locator(".topic-period-label")
-      .textContent(), "Topic period");
-    assert.equal(await page.locator(
-      '[data-topic-period="3m"]').isDisabled(), true);
     assert.deepEqual(errors, []);
   } finally { await page.close(); }
 });

@@ -83,12 +83,3 @@ test("memos with the same instant and text are one memo", async () => {
   ];
   assert.equal((await call("dedupeMemos", list)).length, 2);
 });
-
-/* the first wording is applied from main.js, after every file has loaded */
-test("a saved English setting is in place right after load", async () => {
-  const app = await openApp(browser, { storage: { "hakoniwa-memo-v1-lang-v1": "en" } });
-  assert.equal(await app.page.evaluate(() => document.documentElement.lang), "en");
-  assert.equal(await app.page.textContent("#dashBubbleLabel"), "Graphs");
-  assert.deepEqual(app.errors, []);
-  await app.page.close();
-});

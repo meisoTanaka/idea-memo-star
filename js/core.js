@@ -1,5 +1,5 @@
 "use strict";
-/* 定数、言語と期間の初期状態 */
+/* 定数と期間の初期状態 */
   var STORAGE_KEY = "hakoniwa-memo-v1";
   /* How many small items the room holds at most is a
      setting (settings.roomLimit in js/theme.js): 20, 40
@@ -19,11 +19,11 @@
      the cap it swaps with a room item the user taps,
      so the room never holds more than the cap. */
   var DEFAULT_ROOM_LIMIT = 40;
-  /* ---------- UI language: Japanese / English ----------
-     Only the interface wording switches; memos, item
-     positions and the JSON shape are untouched. The
-     choice is remembered on this browser, defaulting
-     to Japanese. */
+  /* The interface is Japanese only. A language choice
+     saved by an older version (this key, "en") is simply
+     ignored on load — the wording is Japanese either
+     way — and the key itself stays part of what
+     delete-all wipes, like every hakoniwa-memo-v1 key. */
   var LANG_KEY = STORAGE_KEY + "-lang-v1";
   /* dashboard window in days (1 week / 1 month / 3 months,
      one week by default); kept in memory only, so the
@@ -44,5 +44,3 @@
      in memory only */
   var topicPeriodId = "1w";
   var dashIsOpen = false;
-  var lang = "ja";
-  try{ if (localStorage.getItem(LANG_KEY) === "en") lang = "en"; }catch(e){}

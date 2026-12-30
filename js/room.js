@@ -38,10 +38,19 @@
      The sun belongs to the day only and the moon to the
      night only: dawn and dusk are glow alone, with neither
      body in them. The day's weather still rides on top:
-     cloud and precipitation grey the palette toward
-     overcast, hide the stars and dim the sun or moon
-     behind the cloud rather than erasing it, and in winter
-     precipitation is snow, exactly as before. Everything
+     today's real weather for the chosen region (see
+     weatherTodaySky in js/weather.js) when it could be
+     fetched — rain, snow in any season, cloud, partly
+     cloud, clear — and otherwise the sky the room has
+     always had, picked from the date, with winter
+     precipitation as snow. Cloud and precipitation grey
+     the palette toward overcast, hide the stars and dim
+     the sun or moon behind the cloud rather than erasing
+     it; a clear day thins the drifting clouds out and a
+     partly cloudy one greys the sky only a little, so
+     the time-of-day sky, the clouds and the snow that
+     were already there carry the weather instead of
+     competing with it. Everything
      is plain SVG
      shapes and a gradient — no page CSS — so the copied
      PNG shows the same sky. The room itself is untouched:
@@ -130,24 +139,56 @@
   function weather(){
     var now = new Date(), month = now.getMonth() + 1;
     var dateKey = now.getFullYear() + "-" + month + "-" + now.getDate();
-    var r = hashStr(dateKey) % 9;
-    var precip = r < 2, cloudy = r === 2;
-    var snowy = month === 12 || month === 1 || month === 2;
+    /* today's real weather at the hour nearest to now,
+       when it was fetched for the chosen region; without
+       it — a failed fetch, an older saved entry — the
+       date-picked sky the room has always had */
+    var real = typeof weatherTodaySky === "function"
+      ? weatherTodaySky() : null;
+    var kind, precipMm = null;
+    if (real){
+      kind = real.kind;
+      precipMm = real.precip;
+    } else {
+      var r = hashStr(dateKey) % 9;
+      var winter = month === 12 || month === 1 || month === 2;
+      kind = r < 2 ? (winter ? "snow" : "rain")
+        : r === 2 ? "cloudy" : "clear";
+    }
+    var precip = kind === "rain" || kind === "snow";
+    var cloudy = kind === "cloudy";
+    var partly = kind === "partly";
     var sky = skyByTime(now);
-    if (precip || cloudy){
+    if (precip || cloudy || partly){
       /* overcast greys the whole sky toward the weather's
          own tone — pale by day, deep by night — so a snowy
          dusk is a muted orange under dark grey, not a clear
-         sunset with flakes pasted on */
+         sunset with flakes pasted on; partly cloudy only
+         greys it a little */
       var grey = mixHex("#b6c7d1", "#465873", sky.dark);
-      var f = precip ? .5 : .38;
+      var f = precip ? .5 : cloudy ? .38 : .12;
       sky.top = mixHex(sky.top, grey, f);
       sky.mid = mixHex(sky.mid, grey, f);
       sky.hor = mixHex(sky.hor, grey, f);
-      sky.cloud = mixHex(sky.cloud,
-                         mixHex("#eef3f4", "#5d6f8f", sky.dark), .55);
+      if (precip || cloudy)
+        sky.cloud = mixHex(sky.cloud,
+                           mixHex("#eef3f4", "#5d6f8f", sky.dark), .55);
     }
-    return { precip:precip, cloudy:cloudy, snowy:snowy,
+    return { precip:precip, cloudy:cloudy, partly:partly,
+             snowy:kind === "snow", kind:kind,
+             real:!!real, precipMm:precipMm,
+             /* how much of the drifting cloud, the stars
+                and the sun/moon the weather lets through:
+                a clear day thins the clouds right out, a
+                partly cloudy one dims everything a
+                little, cloud and precipitation take the
+                stars away entirely, as before */
+             cloudFactor:kind === "clear" && real ? .35
+               : partly ? .75 : 1,
+             starFactor:precip || cloudy ? 0
+               : partly ? .55 : 1,
+             sunDim:precip ? .55 : cloudy ? .7
+               : partly ? .85 : 1,
              dateKey:dateKey, sky:sky };
   }
   /* one flat cloud: a single solid colour, a flat underside
@@ -176,7 +217,7 @@
   function skyBody(wx, x, y, w, h){
     var body = wx.sky.body;
     if (body.vis <= .02) return "";
-    var dim = wx.precip ? .55 : wx.cloudy ? .7 : 1;
+    var dim = wx.sunDim;
     var fx = .14 + .72 * body.p;
     var cx = x + w * fx;
     /* the pane's centreline at this x, the body offset
@@ -207,7 +248,11 @@
            '<circle cx="' + f1(cx) + '" cy="' + f1(cy) + '" r="15" fill="' +
              sunCol + '" opacity="' + sop.toFixed(3) + '"/>';
   }
+  /* the weather kind the windows currently show, so
+     refreshSky can tell when the hour has moved it on */
+  var skyKindShown = null;
   function skyScene(wx, x, y, w, h, clipId, showSun, fix, side){
+    skyKindShown = wx.kind + (wx.real ? ":real" : ":old");
     var sky = wx.sky;
     /* the gradient runs across the pane, perpendicular to
        its slanted top and bottom edges, so the horizon
@@ -235,7 +280,7 @@
     /* stars, always drawn but only as visible as the night
        is dark and clear, so refreshSky can fade them in at
        dusk without rebuilding the window */
-    var starOp = (wx.precip || wx.cloudy) ? 0 :
+    var starOp = wx.starFactor *
       Math.min(1, Math.max(0, (sky.dark - .3) / .7));
     var sr = rng(hashStr(clipId + "stars"));
     out += '<g id="' + clipId + 'Stars" opacity="' + starOp.toFixed(3) + '">';
@@ -262,7 +307,7 @@
     var cloudDur = w / 4.5;
     var cloudDelay = -((hashStr(clipId) % 100) / 100) * cloudDur;
     out += '<g class="cloud" id="' + clipId + 'Clouds" opacity="' +
-      (1 - .35 * sky.dark).toFixed(3) +
+      ((1 - .35 * sky.dark) * wx.cloudFactor).toFixed(3) +
       '" style="--cloud-shift:' + f1(w) +
       'px;animation-duration:' + f1(cloudDur) +
       's;animation-delay:' + f1(cloudDelay) + 's">';
@@ -274,16 +319,27 @@
     });
     out += '</g>';
     if (wx.precip){
+      /* flat drops and flakes, colour only, no outline:
+         a slanted filled ellipse for rain, a white disc
+         for snow. With real weather the amount sets how
+         many fall; without it, the count is the one the
+         room has always had */
       var pr = rng(hashStr(wx.dateKey + "precip" + x));
-      for (var k=0;k<18;k++){
+      var drops = wx.precipMm == null ? 18
+        : Math.min(28, Math.max(10,
+            10 + Math.round(wx.precipMm * 6)));
+      for (var k=0;k<drops;k++){
         var px = x + 6 + pr()*(w-12), py = y + 8 + pr()*(h-30), d = f1(pr()*1.6);
         if (wx.snowy){
           out += '<circle class="flake" cx="' + f1(px) + '" cy="' + f1(py) + '" r="' + f1(1.8 + pr()*2) +
                  '" fill="#ffffff" opacity=".9" style="animation-delay:-' + d + 's"/>';
         } else {
-          out += '<line class="drop" x1="' + f1(px) + '" y1="' + f1(py) + '" x2="' + f1(px-4) + '" y2="' + f1(py+13) +
-                 '" stroke="' + mixHex("#9dbccb", "#c7d6e8", sky.dark) +
-                 '" stroke-width="2.4" stroke-linecap="round" opacity=".8" style="animation-delay:-' + d + 's"/>';
+          out += '<g class="drop" opacity=".8" style="animation-delay:-' + d + 's">' +
+                 '<ellipse cx="' + f1(px) + '" cy="' + f1(py) +
+                 '" rx="1.7" ry="6.5" fill="' +
+                 mixHex("#9dbccb", "#c7d6e8", sky.dark) +
+                 '" transform="rotate(16 ' + f1(px) + ' ' +
+                 f1(py) + ')"/></g>';
         }
       }
     }
@@ -296,6 +352,19 @@
      progress is undisturbed */
   function refreshSky(){
     var wx = weather(), sky = wx.sky;
+    /* the hour nearest to now can move the weather on
+       while the page stays open — rain starting, cloud
+       clearing — and drops and flakes are drawn, not
+       recoloured, so a change of kind redraws the room
+       once, unless a drag is in progress, in which case
+       the next half-minute step tries again */
+    var kindKey = wx.kind + (wx.real ? ":real" : ":old");
+    if (skyKindShown !== null && kindKey !== skyKindShown &&
+        !document.querySelector(".dragging")){
+      skyKindShown = kindKey;
+      if (typeof renderRoom === "function"){ renderRoom(); return; }
+    }
+    skyKindShown = kindKey;
     var stops = [sky.top, sky.mid, mixHex(sky.mid, sky.hor, .65), sky.hor];
     WINDOWS.forEach(function(w){
       stops.forEach(function(c, i){
@@ -304,11 +373,12 @@
       });
       var stars = document.getElementById(w.clip + "Stars");
       if (stars) stars.setAttribute("opacity",
-        ((wx.precip || wx.cloudy) ? 0 :
+        (wx.starFactor *
           Math.min(1, Math.max(0, (sky.dark - .3) / .7))).toFixed(3));
       var clouds = document.getElementById(w.clip + "Clouds");
       if (clouds){
-        clouds.setAttribute("opacity", (1 - .35 * sky.dark).toFixed(3));
+        clouds.setAttribute("opacity",
+          ((1 - .35 * sky.dark) * wx.cloudFactor).toFixed(3));
         var parts = clouds.querySelectorAll("g");
         for (var i = 0; i < parts.length; i++)
           parts[i].setAttribute("fill", sky.cloud);

@@ -435,20 +435,8 @@ test("the room cap is a setting: 20/40/60/all, saved and reloaded", () => {
       .includes(SECRET));
     await page.keyboard.press("Escape");
 
-    /* the wording follows in English too, and the
-       hand-boxed item can still come back */
-    await page.locator("#menuBtn").click();
-    await page.locator("#langToggle").click();
-    assert.equal(await page.textContent("#setRoomLimitLabel"),
-      "Items shown in the room");
-    assert.equal((await opt("all").textContent()).trim(), "All");
-    assert.equal(await opt("all").getAttribute("aria-pressed"), "true");
-    await page.locator("#menuBtn").click();
+    /* the hand-boxed item can still come back */
     await openBox(page);
-    assert.match(await page.textContent("#tidyBoxNote"),
-      /All items are shown in the room/);
-    assert.match(await page.textContent("#tidyBoxNote"),
-      /choose 20, 40, 60 or all in settings/);
     await page.locator(".tidy-return").click();
     assert.equal(await roomCount(page), 46);
     assert.equal(await boxedCount(page), "0");
@@ -966,39 +954,27 @@ test("more dragged items than the cap: still strict, swap picks the chosen one",
   });
 });
 
-test("the swap guide and short note follow in English", () => {
+test("the swap guide: Escape cancels, raising the cap lets it out", () => {
   const memos = makeMemos(42);
   return withApp(
-    { ...perOne, [KEY]: JSON.stringify(memos),
-      [KEY + "-lang-v1"]: "en" },
+    { ...perOne, [KEY]: JSON.stringify(memos) },
     async page => {
       assert.equal(await roomCount(page), 40);
       assert.equal(await boxedCount(page), "2");
       await openBox(page);
       const note = await page.textContent("#tidyBoxNote");
-      assert.match(note, /Up to 40 items in the room/);
-      assert.match(note, /choose 20, 40, 60 or all in settings/);
-      assert.match(note, /40 now, 2 in the box/);
+      assert.match(note, /部屋の小物は40個までです/);
+      assert.match(note, /設定で20・40・60・全部から選べます/);
+      assert.match(note, /いま40個、箱に2個/);
       assert.ok(!note.includes(SECRET), "post text is never shown");
       assert.ok(await page.locator("#tidyBoxFull").isVisible());
       assert.match(await page.textContent("#tidyBoxFull"),
-        /The room is full/);
-      assert.match(await page.textContent("#tidyBoxFull"), /swap/);
+        /上限いっぱいです/);
+      assert.match(await page.textContent("#tidyBoxFull"),
+        /入れ替えられます/);
 
       await page.locator(".tidy-return").first().click();
       assert.ok(!(await page.locator("#tidyBoxPanel").isVisible()));
-      assert.ok(await page.locator("#tidySwapGuide").isVisible());
-      assert.match(await page.textContent("#tidySwapText"),
-        /pass the limit/);
-      assert.match(await page.textContent("#tidySwapText"),
-        /tap one item in the room/);
-      assert.equal(await page.textContent("#tidySwapCancel"), "Cancel");
-      assert.equal(await roomCount(page), 40);
-
-      /* the guide follows a language switch mid-swap */
-      await page.locator("#menuBtn").click();
-      await page.locator("#langToggle").click();
-      await page.locator("#menuBtn").click();
       assert.ok(await page.locator("#tidySwapGuide").isVisible());
       assert.equal(await page.textContent("#tidySwapText"),
         "上限を超えるので、部屋の小物を1つしまってください");
@@ -1279,8 +1255,8 @@ test("one frame, all three tap open, reduced motion stills them", () => {
       geo.frame.bottom > geo.wrap.bottom - 40 &&
       geo.wrap.bottom - geo.frame.bottom >= 10,
       "the frame is at the lower right, clear of the bar below");
-    assert.match(geo.aria, /右下のフロアでノートとグラフと並んで同じ枠に入ったお片付け箱/);
-    assert.match(geo.aria, /箱とグラフの間のノートをタップするとライフログが開きます/);
+    assert.match(geo.aria, /右下のフロアで日記とグラフと並んで同じ枠に入ったお片付け箱/);
+    assert.match(geo.aria, /箱とグラフの間の日記をタップすると日記が開きます/);
 
     /* the box stays still and only its flat circles
        wobble; the graph wave beside it breathes with
@@ -1298,11 +1274,11 @@ test("one frame, all three tap open, reduced motion stills them", () => {
     assert.ok(moving.slice(4).every(name => name !== "none"),
       `the graph entry moves: ${moving.slice(4).join(", ")}`);
 
-    /* tapping the notebook in the middle of the frame
-       opens the lifelog, and coming back restores it */
+    /* tapping the diary in the middle of the frame
+       opens the diary, and coming back restores it */
     await page.locator("#lifelogBubble").click();
     assert.ok(await page.locator("#lifelogOverlay").isVisible(),
-      "tapping the notebook opens the lifelog");
+      "tapping the diary opens the diary");
     await page.locator("#lifelogClose").click();
     assert.ok(!(await page.locator("#lifelogOverlay").isVisible()));
     /* tapping the graph side of the frame opens the
@@ -1358,10 +1334,10 @@ test("one frame, all three tap open, reduced motion stills them", () => {
       ".tidy-box-picture", ".tidy-ball", ".tidy-body", ".tidy-box-label",
       "#dashBubble .icon-wave", "#dashBubble .icon-dot",
       "#dashBubble .icon-grad-a", "#dashBubble .icon-grad-b",
-      "#dashBubble .icon-grad-c", ".lifelog-bookmark",
+      "#dashBubble .icon-grad-c",
     ].map(sel =>
       getComputedStyle(document.querySelector(sel)).animationName));
-    assert.deepEqual(stilled, Array(10).fill("none"));
+    assert.deepEqual(stilled, Array(9).fill("none"));
     assert.deepEqual(await stored(page), memos);
     assert.equal(await stored(page, POS_KEY), null);
     assert.equal(await stored(page, BOX_KEY), null);
