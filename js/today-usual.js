@@ -251,40 +251,91 @@
       }
     };
   }
-  function compareTrendText(key, trend){
-    if (!trend) return t("dashCompareTrendNone");
-    if (trend === "about")
-      return t("dashCompareTrendAbout");
-    if (key === "burst")
-      return t(trend === "more"
-        ? "dashCompareTrendLonger"
-        : "dashCompareTrendShorter");
-    if (key === "tone")
-      return t(trend === "more"
-        ? "dashCompareTrendPos" : "dashCompareTrendNeg");
-    return t(trend === "more"
-      ? "dashCompareTrendMore" : "dashCompareTrendLess");
-  }
-  function compareTrendKind(key, trend){
-    if (!trend) return "none";
-    if (trend === "about") return "about";
-    if (key === "burst")
-      return trend === "more" ? "longer" : "shorter";
-    if (key === "tone")
-      return trend === "more" ? "positive" : "negative";
-    return trend;
+  /* the comparison card's one SVG picture, the same
+     horizontal bars as the trial: blue for the recent
+     stretch, grey for 「普段」 (a dash and no bar where
+     no complete past stretch exists yet), each metric
+     scaled to the larger of its two values, and the
+     tone difference growing out of the centre */
+  function compareBarsSvg(rows, title, curLabel, usualLabel){
+    var X0 = 8, X1 = 472, headerH = 30, rowH = 64;
+    var H = headerH + rows.length * rowH + 6;
+    var svg = '<svg class="dash-svg compare-svg" viewBox="0 0 480 ' +
+      H + '" role="img" aria-label="' + dashEscape(title) + '">';
+    svg += '<circle cx="' + (X0 + 6) + '" cy="14" r="6" ' +
+      'fill="#5b8cc0"/><text class="compare-legend-label" x="' +
+      (X0 + 18) + '" y="19" font-size="13" fill="#3d4a56">' +
+      dashEscape(curLabel) + "</text>" +
+      '<circle cx="156" cy="14" r="6" fill="#b9c6cc"/>' +
+      '<text class="compare-legend-label" x="168" y="19" ' +
+      'font-size="13" fill="#8494a0">' +
+      dashEscape(usualLabel) + "</text>";
+    rows.forEach(function(r, i){
+      var y = headerH + i * rowH;
+      svg += '<g data-compare-row="' + r.key + '">' +
+        '<text class="compare-label" x="' + X0 + '" y="' +
+        (y + 18) + '" font-size="15" font-weight="700" ' +
+        'fill="#3d4a56">' + dashEscape(r.label) +
+        (r.sub ? ' <tspan font-size="11.5" font-weight="400" ' +
+          'fill="#8494a0">' + dashEscape(r.sub) + "</tspan>" : "") +
+        "</text>" +
+        '<text class="compare-recent" x="368" y="' + (y + 19) +
+        '" font-size="17" font-weight="700" text-anchor="end" ' +
+        'fill="#477fb5">' + dashEscape(r.recentText) + "</text>" +
+        '<text class="compare-usual" x="' + X1 + '" y="' +
+        (y + 19) + '" font-size="15" text-anchor="end" ' +
+        'fill="#8494a0">' + dashEscape(r.usualText) + "</text>";
+      var barYs = [y + 28, y + 43], barH = 10, trackW = X1 - X0;
+      var vals = [r.recent, r.usual];
+      barYs.forEach(function(barY, bi){
+        svg += '<rect class="compare-track" x="' + X0 + '" y="' +
+          barY + '" width="' + trackW + '" height="' + barH +
+          '" rx="5" fill="#e1eaee"/>';
+        var v = vals[bi];
+        if (v === null || v === undefined || !v) return;
+        var fill = bi === 1 ? "#b9c6cc" : "#5b8cc0";
+        var cls = bi === 1 ? "compare-bar-usual"
+                           : "compare-bar-recent";
+        if (r.diff){
+          var maxAbs = Math.max(
+            r.recent === null ? 0 : Math.abs(r.recent),
+            r.usual === null || r.usual === undefined
+              ? 0 : Math.abs(r.usual), 1);
+          var cx = (X0 + X1) / 2;
+          var w = Math.max(8, Math.abs(v) / maxAbs * trackW / 2);
+          svg += '<rect class="' + cls + '" x="' +
+            dashR(v > 0 ? cx : cx - w) + '" y="' + barY +
+            '" width="' + dashR(w) + '" height="' + barH +
+            '" rx="5" fill="' + fill + '"/>';
+        } else {
+          var maxV = Math.max(r.recent || 0,
+            r.usual === null || r.usual === undefined
+              ? 0 : r.usual, .0001);
+          svg += '<rect class="' + cls + '" x="' + X0 +
+            '" y="' + barY + '" width="' +
+            dashR(Math.max(8, v / maxV * trackW)) +
+            '" height="' + barH + '" rx="5" fill="' + fill + '"/>';
+        }
+      });
+      if (r.diff)
+        svg += '<line x1="' + (X0 + X1) / 2 + '" y1="' +
+          (barYs[0] - 2) + '" x2="' + (X0 + X1) / 2 + '" y2="' +
+          (barYs[1] + barH + 2) + '" stroke="#c3d0d6" ' +
+          'stroke-width="1.5"/>';
+      svg += "</g>";
+    });
+    return svg + "</svg>";
   }
   /* the comparison card, in the graphs' section
      shape: heading with its i note and copy icon at
      the right end, the flat panel under it — the
      recent stretch's date-and-time range and what
      「普段」 rests on, a headline from the post count
-     alone, the four totals side by side with how
-     they look, and the note naming any shortage —
-     and the polarity source under that. The
-     definition is in the i note only on screen; the
-     copied picture carries this card's own
-     definition (data-credit-kind, see
+     alone, the horizontal bars, and the note naming
+     any shortage — and the polarity source under
+     that. The definition is in the i note only on
+     screen; the copied picture carries this card's
+     own definition (data-credit-kind, see
      js/share-image.js) */
   function recentCompareSectionHtml(m){
     var lengthLabel = t("compareTab" + m.kind);
@@ -293,28 +344,31 @@
     var title = t("dashCompareTitle", lengthLabel);
     var cur = m.current.values, usual = m.usual.values;
     var rows = [
-      { key:"posts", label:t("dashComparePosts"),
-        color:"#5f8fb4",
-        recent:t("dashCompareCount", cur.posts),
-        usual:usual
+      { key:"posts", label:t("dashComparePosts"), sub:"",
+        recent:cur.posts, usual:usual ? usual.posts : null,
+        recentText:t("dashCompareCount", cur.posts),
+        usualText:usual
           ? t("dashCompareCount", usual.posts) : "—" },
       { key:"burst", label:t("dashCompareBurst"),
-        color:"#e8893a",
-        recent:dashBurstTotalText(cur.burstMs),
+        sub:t("dashCompareBurstSub"),
+        recent:cur.burstMs, usual:usual ? usual.burstMs : null,
+        recentText:dashBurstTotalText(cur.burstMs),
         /* a median can land between whole minutes;
            rounded to the nearest minute, as the
            daily average is, a true zero staying zero */
-        usual:usual
+        usualText:usual
           ? dashBurstAvgText(usual.burstMs) : "—" },
       { key:"tone", label:t("dashCompareTone"),
-        color:"#b39aa6",
-        recent:t("dashCompareDiff", cur.toneDiff),
-        usual:usual
+        sub:t("dashCompareToneSub"), diff:true,
+        recent:cur.toneDiff, usual:usual ? usual.toneDiff : null,
+        recentText:t("dashCompareDiff", cur.toneDiff),
+        usualText:usual
           ? t("dashCompareDiff", usual.toneDiff) : "—" },
       { key:"night", label:t("dashCompareNight"),
-        color:"#8f83c4",
-        recent:t("dashCompareCount", cur.night),
-        usual:usual
+        sub:t("dashCompareNightSub"),
+        recent:cur.night, usual:usual ? usual.night : null,
+        recentText:t("dashCompareCount", cur.night),
+        usualText:usual
           ? t("dashCompareCount", usual.night) : "—" }
     ];
     var headline = !usual
@@ -338,7 +392,7 @@
             m.usual.count, m.usual.maxCount)
       : t("dashCompareNoteFull",
           m.usual.count, m.usual.maxCount);
-    var html = '<div class="dash-sec dash-sec-today ' +
+    return '<div class="dash-sec dash-sec-today ' +
       'dash-sec-period" data-compare-card="' + m.kind +
       '" data-credit-kind="' + m.kind + '">' +
       dashHead("compare" + m.kind, title,
@@ -352,37 +406,9 @@
           m.usual.count)) + "</p>" +
       '<p class="dash-readout today-headline">' +
       dashEscape(headline) + "</p>" +
-      '<div class="today-table" role="table" aria-label="' +
-      dashEscape(title) + '">' +
-      '<div class="today-head" role="row">' +
-      '<span role="columnheader"></span>' +
-      '<span role="columnheader">' + dashEscape(curLabel) +
-      "</span>" +
-      '<span role="columnheader">' +
-      dashEscape(usualLabel) + "</span>" +
-      '<span role="columnheader">' +
-      dashEscape(t("dashCompareTrendCol")) + "</span></div>";
-    rows.forEach(function(row){
-      var trend = m.trends[row.key];
-      html += '<div class="today-row" role="row" ' +
-        'data-today-row="' + row.key + '">' +
-        '<span class="today-label" role="cell">' +
-        '<span class="today-dot" aria-hidden="true" ' +
-        'style="background:' + row.color + '"></span>' +
-        dashEscape(row.label) + "</span>" +
-        '<span class="today-value" role="cell">' +
-        dashEscape(row.recent) + "</span>" +
-        '<span class="today-usual" role="cell">' +
-        dashEscape(row.usual) + "</span>" +
-        '<span class="today-trend" role="cell" data-trend="' +
-        compareTrendKind(row.key, trend) + '">' +
-        dashEscape(compareTrendText(row.key, trend)) +
-        "</span></div>";
-    });
-    html += "</div>" +
+      compareBarsSvg(rows, title, curLabel, usualLabel) +
       '<p class="today-note">' + dashEscape(note) + "</p>" +
       "</div>" +
       dashCredit("dashPolarityCredit") +
       "</div>";
-    return html;
   }

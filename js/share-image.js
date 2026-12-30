@@ -91,10 +91,12 @@
      stream copies without the topics ranking under it.
      The compare cards in the diary （直近24時間と
      普段・直近7日と普段・直近30日と普段）
-     copy the same way, as one picture each: they
-     have no SVG, so their rows are drawn as text in
-     the panel instead, with their own date-and-time
-     range line rather than the graphs' period line. On screen the definition
+     copy the same way, as one picture each: the
+     horizontal-bars SVG travels like any graph's
+     picture, with their own date-and-time range
+     line rather than the graphs' period line, the
+     headline, and the shortage note under the bars.
+     On screen the definition
      sits in the card's i note only, with just the
      polarity source under the card; the copied
      picture carries that card's own definition as a
@@ -114,9 +116,8 @@
        and nothing from the neighbouring graphs does */
     var svgs = panel
       ? panel.querySelectorAll("svg.dash-svg") : [];
-    var todayRowEls = panel
-      ? panel.querySelectorAll(".today-row") : [];
-    if (!panel || (!svgs.length && !todayRowEls.length)){
+    var isCompare = sec.hasAttribute("data-compare-card");
+    if (!panel || !svgs.length){
       done(null); return;
     }
     var titleEl = sec.querySelector("h3");
@@ -125,7 +126,7 @@
        instruction, which means nothing in a still
        picture; a compare card carries its own line */
     var summary;
-    if (todayRowEls.length){
+    if (isCompare){
       var todaySummaryEl = sec.querySelector(".today-summary");
       summary = todaySummaryEl
         ? todaySummaryEl.textContent : "";
@@ -148,7 +149,7 @@
       function(el){ readouts.push(el.textContent); });
     function dotColor(item){
       var dot = item.querySelector(
-        ".dash-dot,.genre-dot,.dash-swatch,.today-dot");
+        ".dash-dot,.genre-dot,.dash-swatch");
       var color = dot ? getComputedStyle(dot).backgroundColor : "";
       return color && color !== "rgba(0, 0, 0, 0)" &&
         color !== "transparent" ? color : "#8494a0";
@@ -240,7 +241,7 @@
        kind's maximum number of past stretches —
        ahead of the polarity
        source line read from under the card below */
-    if (todayRowEls.length){
+    if (isCompare){
       var creditKind = sec.getAttribute("data-credit-kind");
       if (!COMPARE_LENGTHS[creditKind]) creditKind = "24h";
       var creditLength = t("compareTab" + creditKind);
@@ -251,30 +252,11 @@
     Array.prototype.forEach.call(
       sec.querySelectorAll(".dash-credit"),
       function(credit){ credits.push(credit.textContent); });
-    /* the compare card's rows, header and note,
-       read as they stand so the picture carries the
-       same numbers, tendency words and short-record
-       note as the screen */
-    var todayHead = [], todayRows = [], todayNote = "";
-    if (todayRowEls.length){
-      Array.prototype.forEach.call(
-        panel.querySelectorAll(".today-head > span"),
-        function(cell){ todayHead.push(cell.textContent); });
-      Array.prototype.forEach.call(todayRowEls,
-        function(row){
-          var trendEl = row.querySelector(".today-trend");
-          todayRows.push({
-            label:row.querySelector(".today-label")
-              .textContent.trim(),
-            today:row.querySelector(".today-value")
-              .textContent.trim(),
-            usual:row.querySelector(".today-usual")
-              .textContent.trim(),
-            trend:trendEl.textContent.trim(),
-            trendKind:trendEl.getAttribute("data-trend"),
-            color:dotColor(row)
-          });
-        });
+    /* the compare card's shortage note under its
+       bars, read as it stands so the picture carries
+       the same note as the screen */
+    var todayNote = "";
+    if (isCompare){
       var todayNoteEl = panel.querySelector(".today-note");
       todayNote = todayNoteEl ? todayNoteEl.textContent : "";
     }
@@ -399,17 +381,11 @@
         (legendRows ? 14 + legendRows * 44 : 0)
       : legendRows ? 18 + legendRows * 44 : 0;
     var covH = cov ? 22 + 46 + covNoteLines.length * 42 : 0;
-    /* the compare card's table under its headline: a
-       header row, one white row per metric, then the
-       note (the two stretches standing whole, or how
-       short the records are) */
+    /* the compare card's note under its bars */
     var todayNoteLines = todayNote
       ? wrap(todayNote, "30px " + sansFont, innerW - 8) : [];
-    var todayH = todayRows.length
-      ? 18 + 44 + todayRows.length * 68 - 12 +
-        (todayNoteLines.length
-          ? 16 + todayNoteLines.length * 42 : 0)
-      : 0;
+    var todayH = todayNoteLines.length
+      ? 16 + todayNoteLines.length * 42 : 0;
     var panelH = panelPad + svgH + 22 + extraH +
       readoutLines.length * 50 + todayH + legendH + covH +
       panelPad;
@@ -444,8 +420,6 @@
       };
       img.src = part.url;
     });
-    /* a compare card has no picture to wait for */
-    if (!svgParts.length) drawPicture();
     function drawPicture(){
      try{
       var canvas = document.createElement("canvas");
@@ -535,67 +509,10 @@
       if (extraLines.length) y += 6;
       y = drawLines(readoutLines, PAD + panelPad + 4, y + 36,
         "34px " + sansFont, readoutColor, 50) - 36;
-      if (todayRows.length){
-        /* the same flat white rows as on screen: label
-           with its dot, the recent stretch large, the
-           one before it muted, and the tendency as a
-           soft pill — orange-tinted for more / longer /
-           more positive, blue for the other way, grey
-           for about the same */
-        var todayX = PAD + panelPad;
-        var todayColR = todayX + 440;
-        var usualColR = todayX + 700;
-        var trendColR = todayX + innerW - 18;
-        y += 18;
-        ctx.font = "28px " + sansFont;
-        ctx.fillStyle = muted;
-        ctx.textAlign = "right";
-        if (todayHead[1]) ctx.fillText(todayHead[1],
-          todayColR, y + 30);
-        if (todayHead[2]) ctx.fillText(todayHead[2],
-          usualColR, y + 30);
-        if (todayHead[3]) ctx.fillText(todayHead[3],
-          trendColR, y + 30);
-        y += 44;
-        todayRows.forEach(function(row){
-          rr(todayX, y, innerW, 56, 16);
-          ctx.fillStyle = "#ffffff";
-          ctx.fill();
-          dot(todayX + 28, y + 28, 11, row.color);
-          ctx.font = "34px " + sansFont;
-          ctx.fillStyle = ink;
-          ctx.textAlign = "left";
-          ctx.fillText(row.label, todayX + 52, y + 40);
-          ctx.font = "700 40px " + sansFont;
-          ctx.textAlign = "right";
-          ctx.fillText(row.today, todayColR, y + 42);
-          ctx.font = "34px " + sansFont;
-          ctx.fillStyle = muted;
-          ctx.fillText(row.usual, usualColR, y + 40);
-          ctx.font = "29px " + sansFont;
-          var pillW = ctx.measureText(row.trend).width + 36;
-          rr(trendColR - pillW, y + 9, pillW, 38, 19);
-          ctx.fillStyle =
-            row.trendKind === "more" ||
-            row.trendKind === "longer" ||
-            row.trendKind === "positive" ? "#fde3cf"
-            : row.trendKind === "less" ||
-              row.trendKind === "shorter" ||
-              row.trendKind === "negative" ? "#dcebf5"
-            : "#e7edef";
-          ctx.fill();
-          ctx.fillStyle = "#4e6b7a";
-          ctx.textAlign = "center";
-          ctx.fillText(row.trend, trendColR - pillW / 2,
-            y + 36);
-          y += 68;
-        });
-        y -= 12;
-        if (todayNoteLines.length){
-          y += 16;
-          y = drawLines(todayNoteLines, todayX + 4,
-            y + 30, "30px " + sansFont, muted, 42) - 30;
-        }
+      if (todayNoteLines.length){
+        y += 16;
+        y = drawLines(todayNoteLines, PAD + panelPad + 4,
+          y + 30, "30px " + sansFont, muted, 42) - 30;
       }
       if (toneEl){
         y += 18;

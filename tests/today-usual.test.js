@@ -107,16 +107,20 @@ function fullMemos() {
   ];
 }
 
+/* the horizontal bars, as the trial draws them:
+   one SVG group per metric, blue recent and grey
+   usual values as its texts */
 const rows = page => page.evaluate(() =>
-  [...document.querySelectorAll(".today-row")].map(row => [
-    row.getAttribute("data-today-row"),
-    row.querySelector(".today-label").textContent.trim(),
-    row.querySelector(".today-value").textContent.trim(),
-    row.querySelector(".today-usual").textContent.trim(),
-    row.querySelector(".today-trend").textContent.trim(),
-  ]));
+  [...document.querySelectorAll("[data-compare-row]")]
+    .map(row => [
+      row.getAttribute("data-compare-row"),
+      row.querySelector(".compare-label").textContent
+        .replace(/\s+/g, " ").trim(),
+      row.querySelector(".compare-recent").textContent.trim(),
+      row.querySelector(".compare-usual").textContent.trim(),
+    ]));
 const headCols = page => page.evaluate(() =>
-  [...document.querySelectorAll(".today-head > span")]
+  [...document.querySelectorAll(".compare-legend-label")]
     .map(el => el.textContent));
 const compareTabs = page => page.evaluate(() =>
   [...document.querySelectorAll(".compare-tab")]
@@ -258,13 +262,52 @@ test("full records: 24h/7d/30d cards, tabs, i definitions, copy definitions, sto
     assert.equal(await page.textContent(".today-headline"),
       "投稿は普段（中央値）より多めに見えます。");
     assert.deepEqual(await headCols(page),
-      ["", "直近24時間", "普段（中央値）", "見え方"]);
+      ["直近24時間", "普段（中央値）"]);
     assert.deepEqual(await rows(page), [
-      ["posts", "投稿数", "8件", "0件", "多め"],
-      ["burst", "連投時間", "1時間5分", "0分", "長め"],
-      ["tone", "ネガポジ差", "+1", "0", "同じくらい"],
-      ["night", "夜中（0–6時）", "2件", "0件", "多め"],
+      ["posts", "投稿数", "8件", "0件"],
+      ["burst", "連投時間 3件以上の連投", "1時間5分", "0分"],
+      ["tone", "ネガポジ差 ポジ−ネガ（語数）", "+1", "0"],
+      ["night", "夜中投稿数 0–6時", "2件", "0件"],
     ]);
+    /* the trial's horizontal bars, not the old table:
+       one SVG, blue recent and grey usual bars on pale
+       tracks, scaled to the larger value — posts 8
+       against 0 fills the track with no grey bar, and
+       the tone bars grow out of the centre. The long
+       durations that overlapped in the table now sit
+       at fixed SVG positions, recent ending well
+       before the usual value at the right edge */
+    assert.deepEqual(await page.evaluate(() => {
+      const svg = document.querySelector(".compare-svg");
+      const row = key => svg.querySelector(
+        `[data-compare-row="${key}"]`);
+      const bar = (key, cls) => row(key).querySelector(cls);
+      const postsRecent = bar("posts", ".compare-bar-recent");
+      const burstRecent = row("burst")
+        .querySelector(".compare-recent");
+      const burstUsual = row("burst")
+        .querySelector(".compare-usual");
+      return {
+        viewBox: svg.getAttribute("viewBox"),
+        tracks: svg.querySelectorAll(".compare-track").length,
+        postsRecentFill: postsRecent.getAttribute("fill"),
+        postsRecentWidth: Number(
+          postsRecent.getAttribute("width")),
+        postsUsualBar: !!bar("posts", ".compare-bar-usual"),
+        burstRecentX: Number(burstRecent.getAttribute("x")),
+        burstUsualX: Number(burstUsual.getAttribute("x")),
+        table: !!document.querySelector(".today-table"),
+      };
+    }), {
+      viewBox: "0 0 480 292",
+      tracks: 8,
+      postsRecentFill: "#5b8cc0",
+      postsRecentWidth: 464,
+      postsUsualBar: false,
+      burstRecentX: 368,
+      burstUsualX: 472,
+      table: false,
+    });
     assert.equal(await page.textContent(".today-note"),
       "普段は、直近の直前から重ならない同じ長さの過去" +
       "28期間（最大28期間）の中央値です。");
@@ -304,7 +347,7 @@ test("full records: 24h/7d/30d cards, tabs, i definitions, copy definitions, sto
       "記録がその期間の始まり以前からある、完全にそろった期間だけ",
       "そろった期間が最大28期間に満たないときは、使えた期間数分の中央値を出し、記録の始まりと不足を表示します",
       "そろった期間が1つもないとき",
-      "普段を「—」にして見え方を出しません",
+      "普段を「—」にして一言を出しません",
       "境目の時刻ちょうどの投稿は古い側の期間に入り",
       "いまちょうどの投稿は直近24時間に入ります",
       "いまより後の時刻の投稿はまだ数えません",
@@ -318,7 +361,7 @@ test("full records: 24h/7d/30d cards, tabs, i definitions, copy definitions, sto
       "記録の始まりにもしません",
       "普段の絶対値の2割",
       "同じくらい",
-      "一言は投稿数をもとにした見え方で、断定ではありません",
+      "一言は投稿数の差が、1件または普段の絶対値の2割のうち",
       "気持ちや体調の判定ではありません",
       "「これまで」の表示期間には連動しません",
       "保存はせず",
@@ -339,7 +382,7 @@ test("full records: 24h/7d/30d cards, tabs, i definitions, copy definitions, sto
     await page.locator('[data-lifelog-view="usual"]').click();
     await page.waitForSelector(".dash-panel-today");
     assert.deepEqual((await rows(page))[0],
-      ["posts", "投稿数", "8件", "0件", "多め"]);
+      ["posts", "投稿数", "8件", "0件"]);
 
     /* the 24h picture: this card's definition and the
        polarity source travel, no other card's does */
@@ -349,10 +392,7 @@ test("full records: 24h/7d/30d cards, tabs, i definitions, copy definitions, sto
       "2026/6/9", "12:00–2026/6/10",
       "普段（中央値）", "過去28期間分",
       "投稿は普段（中央値）より多めに見えます",
-      "投稿数", "8件", "0件", "多め",
-      "連投時間", "1時間5分", "0分", "長め",
-      "ネガポジ差", "+1", "同じくらい",
-      "夜中（0–6時）", "2件",
+      "普段は、直近の直前から重ならない同じ長さの過去28期間",
       "定義：直近24時間と普段（中央値）を比べます",
       "暦ではなく時刻で区切ります",
       "最大28期間",
@@ -383,17 +423,17 @@ test("full records: 24h/7d/30d cards, tabs, i definitions, copy definitions, sto
     assert.equal(await page.getAttribute(
       ".dash-sec-today", "data-credit-kind"), "7d");
     assert.deepEqual(await headCols(page),
-      ["", "直近7日", "普段（中央値）", "見え方"]);
+      ["直近7日", "普段（中央値）"]);
     assert.equal(await page.textContent(".today-summary"),
       "直近7日 2026/6/3 12:00–2026/6/10 12:00 ・ " +
       "普段（中央値） 過去4期間分");
     assert.equal(await page.textContent(".today-headline"),
       "投稿は普段（中央値）より多めに見えます。");
     assert.deepEqual(await rows(page), [
-      ["posts", "投稿数", "14件", "0.5件", "多め"],
-      ["burst", "連投時間", "1時間35分", "0分", "長め"],
-      ["tone", "ネガポジ差", "+1", "+0.5", "同じくらい"],
-      ["night", "夜中（0–6時）", "3件", "0件", "多め"],
+      ["posts", "投稿数", "14件", "0.5件"],
+      ["burst", "連投時間 3件以上の連投", "1時間35分", "0分"],
+      ["tone", "ネガポジ差 ポジ−ネガ（語数）", "+1", "+0.5"],
+      ["night", "夜中投稿数 0–6時", "3件", "0件"],
     ]);
     assert.equal(await page.textContent(".today-note"),
       "普段は、直近の直前から重ならない同じ長さの過去" +
@@ -409,9 +449,8 @@ test("full records: 24h/7d/30d cards, tabs, i definitions, copy definitions, sto
       "直近7日と普段",
       "2026/6/3", "12:00–2026/6/10",
       "過去4期間分",
-      "投稿数", "14件", "0.5件", "多め",
-      "連投時間", "1時間35分", "長め",
-      "ネガポジ差", "+0.5",
+      "投稿は普段（中央値）より多めに見えます",
+      "普段は、直近の直前から重ならない同じ長さの過去4期間",
       "定義：直近7日と普段（中央値）を比べます",
       "最大4期間",
       "日本語評価極性辞書 ver.1.0",
@@ -433,17 +472,17 @@ test("full records: 24h/7d/30d cards, tabs, i definitions, copy definitions, sto
     assert.equal(await page.textContent(".dash-sec-today h3"),
       "直近30日と普段");
     assert.deepEqual(await headCols(page),
-      ["", "直近30日", "普段（中央値）", "見え方"]);
+      ["直近30日", "普段（中央値）"]);
     assert.equal(await page.textContent(".today-summary"),
       "直近30日 2026/5/11 12:00–2026/6/10 12:00 ・ " +
       "普段（中央値） 過去1期間分");
     assert.equal(await page.textContent(".today-headline"),
       "投稿は普段（中央値）より多めに見えます。");
     assert.deepEqual(await rows(page), [
-      ["posts", "投稿数", "17件", "1件", "多め"],
-      ["burst", "連投時間", "1時間35分", "0分", "長め"],
-      ["tone", "ネガポジ差", "+3", "-1", "ポジ寄り"],
-      ["night", "夜中（0–6時）", "4件", "0件", "多め"],
+      ["posts", "投稿数", "17件", "1件"],
+      ["burst", "連投時間 3件以上の連投", "1時間35分", "0分"],
+      ["tone", "ネガポジ差 ポジ−ネガ（語数）", "+3", "-1"],
+      ["night", "夜中投稿数 0–6時", "4件", "0件"],
     ]);
     assert.equal(await page.textContent(".today-note"),
       "記録は2026/4/1 10:00からなので、普段は過去1期間分" +
@@ -453,7 +492,7 @@ test("full records: 24h/7d/30d cards, tabs, i definitions, copy definitions, sto
       "直近30日と普段",
       "過去1期間分",
       "記録は2026/4/1 10:00からなので、普段は過去1期間分",
-      "ネガポジ差", "-1",
+      "投稿は普段（中央値）より多めに見えます",
       "定義：直近30日と普段（中央値）を比べます",
       "最大3期間",
       "日本語評価極性辞書 ver.1.0",
@@ -814,8 +853,9 @@ test("short records on the card: 普段 —, start and shortage stated, copy car
       ["2件", "0分", "0", "0件"]);
     assert.deepEqual((await rows(page)).map(r => r[3]),
       ["—", "—", "—", "—"]);
-    assert.deepEqual((await rows(page)).map(r => r[4]),
-      ["—", "—", "—", "—"]);
+    assert.equal(await page.evaluate(() =>
+      document.querySelectorAll(
+        ".compare-bar-usual").length), 0);
     assert.equal(await page.textContent(".today-headline"),
       "普段（中央値）と比べる記録がそろっていないので、" +
       "直近24時間の分だけ出しています。");
@@ -832,7 +872,7 @@ test("short records on the card: 普段 —, start and shortage stated, copy car
       "定義：直近24時間と普段（中央値）を比べます",
       "最大28期間",
       "そろった期間が1つもないとき",
-      "普段を「—」にして見え方を出しません",
+      "普段を「—」にして一言を出しません",
       "日本語評価極性辞書 ver.1.0",
     ]) assert.ok(drawn.includes(part), part);
 
@@ -865,7 +905,7 @@ test("records starting 6/1: 24h 普段 rests on 8 days, 7d and 30d 普段 is —
       "直近24時間 2026/6/9 12:00–2026/6/10 12:00 ・ " +
       "普段（中央値） 過去8期間分");
     assert.deepEqual((await rows(page))[0],
-      ["posts", "投稿数", "1件", "0件", "同じくらい"]);
+      ["posts", "投稿数", "1件", "0件"]);
     assert.equal(await page.textContent(".today-headline"),
       "投稿は普段（中央値）と同じくらいに見えます。");
     assert.equal(await page.textContent(".today-note"),
@@ -881,7 +921,7 @@ test("records starting 6/1: 24h 普段 rests on 8 days, 7d and 30d 普段 is —
       "直近7日 2026/6/3 12:00–2026/6/10 12:00 ・ " +
       "普段（中央値） そろった過去期間なし");
     assert.deepEqual((await rows(page))[0],
-      ["posts", "投稿数", "1件", "—", "—"]);
+      ["posts", "投稿数", "1件", "—"]);
     assert.equal(await page.textContent(".today-headline"),
       "普段（中央値）と比べる記録がそろっていないので、" +
       "直近7日の分だけ出しています。");
@@ -913,8 +953,9 @@ test("no records at all, and one old record with nothing recent", async () => {
       ["0件", "0分", "0", "0件"]);
     assert.deepEqual((await rows(empty.page)).map(r => r[3]),
       ["—", "—", "—", "—"]);
-    assert.deepEqual((await rows(empty.page)).map(r => r[4]),
-      ["—", "—", "—", "—"]);
+    assert.equal(await empty.page.evaluate(() =>
+      document.querySelectorAll(
+        ".compare-bar-usual").length), 0);
     assert.equal(await empty.page.textContent(".today-headline"),
       "普段（中央値）と比べる記録がそろっていないので、" +
       "直近24時間の分だけ出しています。");
@@ -944,10 +985,10 @@ test("no records at all, and one old record with nothing recent", async () => {
       "直近30日 2026/5/11 12:00–2026/6/10 12:00 ・ " +
       "普段（中央値） 過去1期間分");
     assert.deepEqual(await rows(zero.page), [
-      ["posts", "投稿数", "0件", "0件", "同じくらい"],
-      ["burst", "連投時間", "0分", "0分", "同じくらい"],
-      ["tone", "ネガポジ差", "0", "0", "同じくらい"],
-      ["night", "夜中（0–6時）", "0件", "0件", "同じくらい"],
+      ["posts", "投稿数", "0件", "0件"],
+      ["burst", "連投時間 3件以上の連投", "0分", "0分"],
+      ["tone", "ネガポジ差 ポジ−ネガ（語数）", "0", "0"],
+      ["night", "夜中投稿数 0–6時", "0件", "0件"],
     ]);
     assert.equal(await zero.page.textContent(".today-headline"),
       "投稿は普段（中央値）と同じくらいに見えます。");
