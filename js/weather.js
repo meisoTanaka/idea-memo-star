@@ -5,9 +5,12 @@
      line and no weather legend are drawn on the wave),
      and the sky outside the room's windows today.
      For the note, one archive (reanalysis) request
-     covers the whole span that is missing, then, only
-     for recent days the archive does not have yet, one
-     forecast request with past_days. Hourly temperature,
+     covers the missing span up to yesterday — the
+     archive refuses an end_date of today or later
+     with a 400, so today is never asked of it — then,
+     only for recent days the archive does not have
+     yet (today included), one forecast request with
+     past_days. Hourly temperature,
      humidity and surface pressure are averaged by day
      here; the pressure change from the day before is
      also worked out here, which is why the day before
@@ -545,16 +548,14 @@
           typeof renderDashboard === "function")
         renderDashboard();
     }
-    var archiveUrl = "https://archive-api.open-meteo.com/v1/archive" +
-      "?latitude=" + region.lat + "&longitude=" + region.lon +
-      "&start_date=" + win.needed[0] +
-      "&end_date=" + win.needed[win.needed.length - 1] +
-      "&hourly=" + WEATHER_HOURLY + "&timezone=Asia%2FTokyo";
-    weatherFetchJson(archiveUrl).then(function(json){
-      if (!alive()) return null;
-      /* reanalysis may replace a forecast day anywhere
-         in the span it was fetched for */
-      merge(weatherDailyAverages(json, "archive"), win.dates, true, json);
+    /* the archive's end_date may be yesterday at the
+       latest: asking it for today is a 400, which used
+       to fail the whole fetch before the forecast fill
+       below could run. Today is left to that fill */
+    var archiveNeeded = win.needed.filter(function(date){
+      return date < win.today;
+    });
+    function forecastFill(){
       /* recent days the archive still has nothing
          complete for — or only a forecast day, among
          the latest three — are filled from the
@@ -575,7 +576,26 @@
         if (!alive()) return;
         merge(weatherDailyAverages(fjson, "forecast"), fill, false, fjson);
       });
-    }).then(function(){ finish(true); },
+    }
+    var archiveDone;
+    if (archiveNeeded.length){
+      var archiveUrl = "https://archive-api.open-meteo.com/v1/archive" +
+        "?latitude=" + region.lat + "&longitude=" + region.lon +
+        "&start_date=" + archiveNeeded[0] +
+        "&end_date=" + archiveNeeded[archiveNeeded.length - 1] +
+        "&hourly=" + WEATHER_HOURLY + "&timezone=Asia%2FTokyo";
+      archiveDone = weatherFetchJson(archiveUrl).then(function(json){
+        if (!alive()) return null;
+        /* reanalysis may replace a forecast day anywhere
+           in the span it was fetched for */
+        merge(weatherDailyAverages(json, "archive"), win.dates, true, json);
+        return forecastFill();
+      });
+    } else {
+      /* only today is needed: the forecast alone */
+      archiveDone = Promise.resolve().then(forecastFill);
+    }
+    archiveDone.then(function(){ finish(true); },
             function(){ finish(false); });
     return win;
   }

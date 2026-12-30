@@ -77,6 +77,16 @@ async function withWeather(options, body) {
           ? server.failArchive : server.failForecast;
         if (fail)
           return route.fulfill({ status: 500, headers, body: "{}" });
+        /* the real archive refuses an end_date of today
+           or later with a 400 (its range ends yesterday);
+           reproduce that, or a request for today would
+           pass here and fail for real */
+        if (source === "archive" &&
+            url.searchParams.get("end_date") >= TODAY)
+          return route.fulfill({ status: 400, headers,
+            contentType: "application/json",
+            body: JSON.stringify({ error: true, reason:
+              "Parameter 'end_date' is out of allowed range" }) });
         const lat = Number(url.searchParams.get("latitude"));
         const dates = source === "archive"
           ? datesBetween(url.searchParams.get("start_date"),
@@ -164,7 +174,11 @@ test("archive first, forecast fills recent days, sources kept apart", () => {
     assert.equal(archive.url.searchParams.get("longitude"), "139.753");
     assert.equal(archive.url.searchParams.get("start_date"),
       "2026-06-03");
-    assert.equal(archive.url.searchParams.get("end_date"), TODAY);
+    /* yesterday at the latest: today would be a 400
+       from the real archive, so it is the forecast
+       fill below that brings today in */
+    assert.equal(archive.url.searchParams.get("end_date"),
+      "2026-06-09");
     assert.equal(archive.url.searchParams.get("hourly"),
       "temperature_2m,relative_humidity_2m,surface_pressure," +
       "weather_code,precipitation,cloud_cover");
@@ -256,7 +270,7 @@ test("archive first, forecast fills recent days, sources kept apart", () => {
     assert.equal(server.requests[6].url.searchParams.get("start_date"),
       "2026-06-08");
     assert.equal(server.requests[6].url.searchParams.get("end_date"),
-      TODAY);
+      "2026-06-09");
     assert.equal(server.requests[7].url.searchParams.get("past_days"),
       "2");
     await page.locator("#menuBtn").click(); /* close the menu */
