@@ -1071,9 +1071,10 @@
       if (tab) tab.focus();
       ev.preventDefault();
     });
-    /* the i buttons toggle their note and the copy icon
-       copies its graph; delegated, because the stage's
-       contents are rebuilt on every open */
+    /* the i buttons toggle their note and the copy
+       icons copy their graph; delegated,
+       because the stage's contents are rebuilt on
+       every open */
     body.addEventListener("click", function(ev){
       if (ev.target.closest &&
           ev.target.closest("#weatherRetry")){

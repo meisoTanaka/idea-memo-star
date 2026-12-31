@@ -1,6 +1,12 @@
 "use strict";
 /* 画像としての書き出しとコピー */
-  /* ---------- room as a PNG, for sharing ---------- */
+  /* every copied picture carries the app's name and
+     this URL, small, so it still says where it came
+     from once it leaves the page — never any post
+     text */
+  var PNG_CREDIT_URL =
+    "https://meisotanaka.github.io/idea-memo-star/";
+  /* ---------- room as a PNG, for copying ---------- */
   /* done is called exactly once, whatever happens: a
      render that throws or never finishes must still
      settle, or the clipboard write waiting on it hangs
@@ -57,8 +63,11 @@
         d.getFullYear() + "." + (d.getMonth()+1) + "." + d.getDate());
       ctx.font = "500 30px " + sansFont;
       var tw = ctx.measureText(label).width;
+      ctx.font = "400 20px " + sansFont;
+      var uw = ctx.measureText(PNG_CREDIT_URL).width;
       ctx.fillStyle = "rgba(255,255,255,.82)";
-      var px = 28, py = H - 84, pw = tw + 44, ph = 56, pr2 = 28;
+      var px = 28, ph = 88, py = H - ph - 28,
+          pw = Math.max(tw, uw) + 44, pr2 = 28;
       ctx.beginPath();
       ctx.moveTo(px+pr2, py);
       ctx.arcTo(px+pw, py, px+pw, py+ph, pr2);
@@ -66,15 +75,20 @@
       ctx.arcTo(px, py+ph, px, py, pr2);
       ctx.arcTo(px, py, px+pw, py, pr2);
       ctx.closePath(); ctx.fill();
+      ctx.textAlign = "left";
       ctx.fillStyle = "#3d4a56";
-      ctx.fillText(label, px + 22, py + 39);
+      ctx.font = "500 30px " + sansFont;
+      ctx.fillText(label, px + 22, py + 38);
+      ctx.fillStyle = "#8494a0";
+      ctx.font = "400 20px " + sansFont;
+      ctx.fillText(PNG_CREDIT_URL, px + 22, py + 68);
       canvas.toBlob(function(blob){ done(blob); }, "image/png");
      }catch(e){ URL.revokeObjectURL(url); done(null); }
     };
     img.onerror = function(){ URL.revokeObjectURL(url); done(null); };
     img.src = url;
   }
-  /* One dashboard graph as a PNG, for sharing the same
+  /* One dashboard graph as a PNG, for copying the same
      way: the heading, the period line, the coloured panel
      with the picture, the numbers under it and its legend
      (and, for the wave, the coverage dots; for the stream,
@@ -395,7 +409,7 @@
     creditLines.forEach(function(lines){
       creditH += 22 + lines.length * 40;
     });
-    var H = Math.round(48 + 58 +
+    var H = Math.round(48 + 88 +
       (summaryLines.length ? 12 + summaryLines.length * 44 : 0) +
       28 + panelH + genreH + creditH + 48);
 
@@ -460,7 +474,9 @@
       ctx.fillStyle = muted;
       ctx.textAlign = "right";
       ctx.fillText("InnerRoom", PAD + CW, y + 46);
-      y += 58;
+      ctx.font = "400 20px " + sansFont;
+      ctx.fillText(PNG_CREDIT_URL, PAD + CW, y + 76);
+      y += 88;
       if (summaryLines.length)
         y = drawLines(summaryLines, PAD, y + 12 + 32,
           "500 30px " + sansFont, muted, 44) - 32;
@@ -649,13 +665,12 @@
      refused, so nothing lands on the clipboard to paste.
      If the clipboard still refuses (or does not exist here),
      the finished PNG is shown in an overlay instead, where it
-     can be long-pressed to save/share or downloaded. The
+     can be long-pressed to save or downloaded. The
      toast only claims success when a write actually resolves. */
   var pngOverlay = document.getElementById("pngOverlay");
   var pngImg = document.getElementById("pngImg");
   var pngNote = document.getElementById("pngNote");
   var pngDownload = document.getElementById("pngDownload");
-  var pngShareBtn = document.getElementById("pngShare");
   var pngObjectUrl = null, pngBlob = null;
   var pngFilename = "inner-room.png";
   function roomPngPromise(){
@@ -666,7 +681,7 @@
       });
     });
   }
-  function showPngOverlay(blob, filename, label){
+  function showPngOverlay(blob, filename, label, note){
     pngBlob = blob;
     pngFilename = filename || "inner-room.png";
     if (label){
@@ -678,13 +693,7 @@
     pngImg.src = pngObjectUrl;
     pngDownload.href = pngObjectUrl;
     pngDownload.download = pngFilename;
-    pngNote.textContent = t("pngNoteFail");
-    var canShareFile = false;
-    try{
-      canShareFile = !!(navigator.canShare && navigator.share &&
-        navigator.canShare({ files:[new File([blob], pngFilename, { type:"image/png" })] }));
-    }catch(e){ canShareFile = false; }
-    pngShareBtn.hidden = !canShareFile;
+    pngNote.textContent = note || t("pngNoteFail");
     pngOverlay.hidden = false;
     document.getElementById("pngClose").focus();
   }
@@ -695,17 +704,6 @@
   });
   document.addEventListener("keydown", function(ev){
     if (ev.key === "Escape" && !pngOverlay.hidden) hidePngOverlay();
-  });
-  pngShareBtn.addEventListener("click", function(){
-    if (!pngBlob || !navigator.share) return;
-    var file = new File([pngBlob], pngFilename, { type:"image/png" });
-    navigator.share({ files:[file], title:"InnerRoom" }).then(
-      function(){ showToast(t("shared")); },
-      function(err){
-        if (err && err.name === "AbortError") return;
-        showToast(t("shareFail"));
-      }
-    );
   });
   /* the one copy path, for the room and for each graph:
      the ClipboardItem is handed over synchronously inside
@@ -780,6 +778,14 @@
   document.getElementById("pngCopyBtn").addEventListener("click", function(){
     copyPngBlob(roomPngPromise(), "inner-room.png", t("roomImage"), this);
   });
+  function dashGraphPngPromise(sec){
+    return new Promise(function(resolve, reject){
+      dashGraphPngBlob(sec, function(blob){
+        if (blob) resolve(blob);
+        else reject(new Error("png render failed"));
+      });
+    });
+  }
   /* a graph's copy icon: render that section and copy it
      through the same path as the room, still inside the
      tap so the clipboard accepts the Promise */
@@ -787,14 +793,7 @@
     var sec = btn.closest ? btn.closest(".dash-sec") : null;
     if (!sec) return;
     var titleEl = sec.querySelector("h3");
-    var blobPromise = new Promise(function(resolve, reject){
-      dashGraphPngBlob(sec, function(blob){
-        if (blob) resolve(blob);
-        else reject(new Error("png render failed"));
-      });
-    });
-    copyPngBlob(blobPromise,
+    copyPngBlob(dashGraphPngPromise(sec),
       "inner-room-" + btn.getAttribute("data-dash-copy") + ".png",
       titleEl ? titleEl.textContent : t("dashboard"), btn);
   }
-

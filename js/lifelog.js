@@ -477,8 +477,8 @@
       switchCompare(LIFELOG_COMPARE_VIEWS[i]);
       ev.preventDefault();
     });
-    /* inside the page: the card's i note and copy
-       icon work as the graphs' do — delegated,
+    /* inside the page: the card's i note and copy icon
+       work as the graphs' do — delegated,
        because the page's contents are rebuilt on
        every switch */
     body.addEventListener("click", function(ev){

@@ -105,12 +105,12 @@
      is one of the graphs, a copy icon sits at the
      right end of the heading too (copyView names the
      graph), copying that one graph alone as a picture
-     the same way the room is copied (see
-     copyDashGraph) — the star field, the burst bands
-     and the daily-total bars in the star tab each copy
-     separately, as do the wave and the stream; the
-     empty states and the topics ranking pass no
-     copyView */
+     the same way the room is (see copyDashGraph) —
+     the star field,
+     the burst bands and the daily-total bars in the
+     star tab each travel separately, as do the wave
+     and the stream; the empty states and the topics
+     ranking pass no copyView */
   function dashCredit(key){
     return '<p class="dash-credit">' + dashEscape(t(key)) + "</p>";
   }
